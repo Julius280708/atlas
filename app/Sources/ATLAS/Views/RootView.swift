@@ -1,0 +1,134 @@
+import SwiftUI
+
+struct RootView: View {
+    @Environment(AppModel.self) private var model
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
+
+    var body: some View {
+        @Bindable var model = model
+        NavigationSplitView(columnVisibility: $columnVisibility) {
+            Sidebar()
+                .navigationSplitViewColumnWidth(min: 190, ideal: 214, max: 280)
+        } detail: {
+            ZStack(alignment: .bottom) {
+                detail
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Theme.canvas)
+                if let toast = model.toast {
+                    Text(toast)
+                        .font(Theme.body)
+                        .padding(.horizontal, 14).padding(.vertical, 8)
+                        .background(.regularMaterial, in: Capsule())
+                        .padding(.bottom, 18)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: model.toast)
+        }
+        .tint(Theme.accent)
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        switch model.engineState {
+        case .stopped, .starting:
+            VStack(spacing: 12) {
+                ProgressView().controlSize(.small)
+                Text("Starting ATLAS…").font(Theme.body).foregroundStyle(Theme.ink2)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .failed(let msg):
+            EmptyState(symbol: "exclamationmark.triangle", title: "ATLAS could not start", message: msg,
+                       action: ("Try Again", { Task { await model.boot() } }))
+        case .running:
+            if let api = model.api {
+                SectionView(section: model.section)
+                    .environment(\.api, api)
+                    .id(model.section)
+            }
+        }
+    }
+}
+
+struct SectionView: View {
+    let section: NavSection
+    var body: some View {
+        switch section {
+        case .home: HomeView()
+        case .discover: DiscoverView()
+        case .learning: LearningView()
+        case .library: LibraryView()
+        case .notebook: NotebookView()
+        case .professor: ProfessorView()
+        case .exams: ExamsView()
+        case .graph: GraphView()
+        case .settings: SettingsView()
+        }
+    }
+}
+
+struct Sidebar: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        List(selection: Binding(get: { model.section }, set: { if let s = $0 { model.open(s) } })) {
+            Section {
+                row(.home)
+                row(.discover)
+            }
+            Section("Study") {
+                row(.learning)
+                row(.professor)
+                row(.exams)
+            }
+            Section("Knowledge") {
+                row(.library)
+                row(.notebook)
+                row(.graph)
+            }
+        }
+        .listStyle(.sidebar)
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 0) {
+                if model.engineState == .running && !model.ollamaOnline {
+                    Button {
+                        model.startOllama()
+                    } label: {
+                        Label("Local AI offline — Start", systemImage: "bolt.horizontal.circle")
+                            .font(Theme.caption)
+                            .foregroundStyle(Theme.caution)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 16).padding(.vertical, 6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                Button {
+                    model.open(.settings)
+                } label: {
+                    Label("Settings", systemImage: NavSection.settings.symbol)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(model.section == .settings ? Color.primary.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 6))
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 10).padding(.bottom, 10)
+            }
+        }
+    }
+
+    private func row(_ s: NavSection) -> some View {
+        Label(s.title, systemImage: s.symbol).tag(s)
+    }
+}
+
+private struct APIKey: EnvironmentKey {
+    static let defaultValue: API? = nil
+}
+
+extension EnvironmentValues {
+    var api: API? {
+        get { self[APIKey.self] }
+        set { self[APIKey.self] = newValue }
+    }
+}

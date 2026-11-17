@@ -1,0 +1,356 @@
+"""Local inference through Ollama.
+
+Four independent roles (tutor, research, evaluator, document) plus vision and
+embedding. Each role has its own model, temperature, context size and
+thinking switch, stored in settings and editable from the app.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+import subprocess
+from dataclasses import asdict, dataclass, field
+from typing import Any, AsyncIterator
+
+import httpx
+
+from .config import OLLAMA_URL
+
+ROLES = ("tutor", "research", "evaluator", "document", "vision", "embedding")
+
+PREFERRED_CHAT = ["qwen3.5:9b", "gemma4:12b", "qwen3.5:4b", "qwen2.5:latest", "qwen2.5:7b", "llama3.1:latest", "gemma3:4b"]
+PREFERRED_VISION = ["qwen3.5:9b", "qwen3-vl:8b", "gemma4:e4b", "qwen3-vl:4b", "gemma3:4b"]
+PREFERRED_EMBED = ["qwen3-embedding:0.6b", "embeddinggemma:300m", "bge-m3:latest", "nomic-embed-text:latest"]
+
+# Models users can download from Settings. Sizes are the Ollama Q4 download sizes.
+CATALOG = [
+    {"name": "qwen3.5:9b", "size_gb": 6.6, "kind": "chat+vision", "ram_gb": 9,
+     "note": "Recommended for 16 GB Macs. Strong reasoning, German and English, image input, reliable JSON."},
+    {"name": "qwen3.5:4b", "size_gb": 3.3, "kind": "chat+vision", "ram_gb": 5,
+     "note": "Faster and lighter; noticeably weaker on long derivations."},
+    {"name": "gemma4:12b", "size_gb": 7.7, "kind": "chat+vision", "ram_gb": 11,
+     "note": "Excellent explanations; tight on 16 GB with other apps open."},
+    {"name": "gemma4:e4b", "size_gb": 6.6, "kind": "chat+vision", "ram_gb": 7,
+     "note": "Efficient multimodal Gemma variant."},
+    {"name": "qwen3-vl:8b", "size_gb": 6.2, "kind": "vision", "ram_gb": 8,
+     "note": "Specialised vision-language model for document and handwriting transcription."},
+    {"name": "deepseek-r1:8b", "size_gb": 5.2, "kind": "chat", "ram_gb": 7,
+     "note": "Reasoning-focused; slow (long thinking traces)."},
+    {"name": "qwen3-embedding:0.6b", "size_gb": 0.6, "kind": "embedding", "ram_gb": 1,
+     "note": "Multilingual embeddings for note retrieval (recommended)."},
+    {"name": "embeddinggemma:300m", "size_gb": 0.6, "kind": "embedding", "ram_gb": 1,
+     "note": "Alternative multilingual embedding model."},
+]
+
+
+@dataclass
+class RoleConfig:
+    model: str
+    temperature: float = 0.4
+    num_ctx: int = 8192
+    think: bool = False
+    keep_alive: str = "10m"
+
+
+DEFAULT_ROLE_PARAMS: dict[str, dict] = {
+    "tutor": {"temperature": 0.5, "num_ctx": 8192, "think": False},
+    "research": {"temperature": 0.2, "num_ctx": 16384, "think": False},
+    "evaluator": {"temperature": 0.1, "num_ctx": 8192, "think": False},
+    "document": {"temperature": 0.1, "num_ctx": 8192, "think": False},
+    "vision": {"temperature": 0.0, "num_ctx": 8192, "think": False},
+    "embedding": {"temperature": 0.0, "num_ctx": 2048, "think": False},
+}
+
+
+class LLMError(RuntimeError):
+    pass
+
+
+class OllamaUnavailable(LLMError):
+    pass
+
+
+def _pick(installed: list[str], preferred: list[str]) -> str | None:
+    norm = {n: n for n in installed}
+    for p in preferred:
+        if p in norm:
+            return p
+        if ":" not in p and f"{p}:latest" in norm:
+            return f"{p}:latest"
+    return None
+
+
+class LLM:
+    def __init__(self, db, base_url: str = OLLAMA_URL):
+        self.db = db
+        self.base_url = base_url
+        self._active: dict[str, int] = {}
+
+    # -- configuration -------------------------------------------------------
+    def role_config(self, role: str) -> RoleConfig:
+        saved = self.db.get_setting(f"role.{role}") or {}
+        params = {**DEFAULT_ROLE_PARAMS[role], **saved}
+        if not params.get("model"):
+            params["model"] = self._default_model(role)
+        return RoleConfig(**{k: v for k, v in params.items() if k in RoleConfig.__dataclass_fields__})
+
+    def set_role_config(self, role: str, **kw) -> RoleConfig:
+        if role not in ROLES:
+            raise ValueError(role)
+        saved = self.db.get_setting(f"role.{role}") or {}
+        saved.update({k: v for k, v in kw.items() if k in RoleConfig.__dataclass_fields__ and v is not None})
+        self.db.set_setting(f"role.{role}", saved)
+        return self.role_config(role)
+
+    def all_roles(self) -> dict[str, dict]:
+        return {r: asdict(self.role_config(r)) for r in ROLES}
+
+    def _default_model(self, role: str) -> str:
+        installed = self._installed_cache()
+        if role == "embedding":
+            return _pick(installed, PREFERRED_EMBED) or PREFERRED_EMBED[0]
+        if role == "vision":
+            return _pick(installed, PREFERRED_VISION) or PREFERRED_VISION[0]
+        return _pick(installed, PREFERRED_CHAT) or PREFERRED_CHAT[0]
+
+    def _installed_cache(self) -> list[str]:
+        import time
+        cached = getattr(self, "_tags_cache", None)
+        if cached and time.time() - cached[0] < 30:
+            return cached[1]
+        try:
+            r = httpx.get(f"{self.base_url}/api/tags", timeout=3)
+            names = [m["name"] for m in r.json().get("models", [])]
+        except Exception:
+            names = []
+        self._tags_cache = (time.time(), names)
+        return names
+
+    # -- status & management ----------------------------------------------------
+    async def status(self) -> dict:
+        out: dict[str, Any] = {"ollama": False, "models": [], "loaded": [], "hardware": hardware_info()}
+        try:
+            async with httpx.AsyncClient(timeout=4) as c:
+                v = await c.get(f"{self.base_url}/api/version")
+                out["ollama"] = True
+                out["ollama_version"] = v.json().get("version")
+                tags = (await c.get(f"{self.base_url}/api/tags")).json().get("models", [])
+                ps = (await c.get(f"{self.base_url}/api/ps")).json().get("models", [])
+        except Exception as e:
+            out["error"] = f"Ollama is not reachable at {self.base_url} ({type(e).__name__})."
+            return out
+        out["models"] = [
+            {
+                "name": m["name"],
+                "size": m.get("size"),
+                "family": m.get("details", {}).get("family"),
+                "parameters": m.get("details", {}).get("parameter_size"),
+                "quantization": m.get("details", {}).get("quantization_level"),
+                "modified_at": m.get("modified_at"),
+            }
+            for m in tags
+        ]
+        out["loaded"] = [
+            {"name": m["name"], "size_vram": m.get("size_vram"), "size": m.get("size"),
+             "expires_at": m.get("expires_at"), "context_length": m.get("context_length")}
+            for m in ps
+        ]
+        out["active_requests"] = dict(self._active)
+        out["roles"] = self.all_roles()
+        out["catalog"] = CATALOG
+        return out
+
+    async def pull(self, name: str) -> AsyncIterator[dict]:
+        async with httpx.AsyncClient(timeout=None) as c:
+            async with c.stream("POST", f"{self.base_url}/api/pull", json={"model": name, "stream": True}) as r:
+                async for line in r.aiter_lines():
+                    if line.strip():
+                        yield json.loads(line)
+
+    async def delete_model(self, name: str) -> None:
+        async with httpx.AsyncClient(timeout=30) as c:
+            r = await c.request("DELETE", f"{self.base_url}/api/delete", json={"model": name})
+            r.raise_for_status()
+
+    async def load(self, model: str) -> None:
+        async with httpx.AsyncClient(timeout=300) as c:
+            await c.post(f"{self.base_url}/api/generate", json={"model": model, "keep_alive": "10m"})
+
+    async def unload(self, model: str) -> None:
+        async with httpx.AsyncClient(timeout=30) as c:
+            await c.post(f"{self.base_url}/api/generate", json={"model": model, "keep_alive": 0})
+
+    # -- inference -------------------------------------------------------------
+    def _options(self, cfg: RoleConfig, extra: dict | None = None) -> dict:
+        opts = {"temperature": cfg.temperature, "num_ctx": cfg.num_ctx}
+        if extra:
+            opts.update(extra)
+        return opts
+
+    async def chat(
+        self,
+        role: str,
+        messages: list[dict],
+        *,
+        schema: dict | None = None,
+        images: list[str] | None = None,
+        options: dict | None = None,
+        timeout: float = 600,
+    ) -> str:
+        cfg = self.role_config(role)
+        body: dict[str, Any] = {
+            "model": cfg.model,
+            "messages": _attach_images(messages, images),
+            "stream": False,
+            "options": self._options(cfg, options),
+            "keep_alive": cfg.keep_alive,
+            "think": cfg.think,
+        }
+        if schema is not None:
+            body["format"] = schema
+        self._active[role] = self._active.get(role, 0) + 1
+        try:
+            async with httpx.AsyncClient(timeout=timeout) as c:
+                try:
+                    r = await c.post(f"{self.base_url}/api/chat", json=body)
+                except httpx.ConnectError as e:
+                    raise OllamaUnavailable("Ollama is not running. Start it with `ollama serve` or open the Ollama app.") from e
+                if r.status_code == 400 and "think" in r.text:
+                    body.pop("think", None)
+                    r = await c.post(f"{self.base_url}/api/chat", json=body)
+                if r.status_code == 404:
+                    raise LLMError(f"Model '{cfg.model}' is not installed. Download it in Settings → Models.")
+                if r.status_code >= 400:
+                    raise LLMError(f"Ollama error {r.status_code}: {r.text[:300]}")
+                return r.json()["message"]["content"]
+        finally:
+            self._active[role] -= 1
+
+    async def chat_json(self, role: str, messages: list[dict], schema: dict, *, images=None, retries: int = 2, options=None) -> Any:
+        last_err: Exception | None = None
+        for attempt in range(retries + 1):
+            raw = await self.chat(role, messages, schema=schema, images=images, options=options)
+            try:
+                return parse_json(raw)
+            except ValueError as e:
+                last_err = e
+                messages = messages + [
+                    {"role": "assistant", "content": raw[:2000]},
+                    {"role": "user", "content": "That was not valid JSON for the schema. Reply with only the corrected JSON."},
+                ]
+        raise LLMError(f"Model did not return valid JSON: {last_err}")
+
+    async def stream(self, role: str, messages: list[dict], *, options=None) -> AsyncIterator[str]:
+        cfg = self.role_config(role)
+        body = {
+            "model": cfg.model,
+            "messages": messages,
+            "stream": True,
+            "options": self._options(cfg, options),
+            "keep_alive": cfg.keep_alive,
+            "think": cfg.think,
+        }
+        self._active[role] = self._active.get(role, 0) + 1
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(600, connect=5)) as c:
+                try:
+                    async with c.stream("POST", f"{self.base_url}/api/chat", json=body) as r:
+                        if r.status_code == 404:
+                            raise LLMError(f"Model '{cfg.model}' is not installed. Download it in Settings → Models.")
+                        if r.status_code >= 400:
+                            raise LLMError(f"Ollama error {r.status_code}: {(await r.aread())[:300]!r}")
+                        async for line in r.aiter_lines():
+                            if not line.strip():
+                                continue
+                            d = json.loads(line)
+                            if d.get("error"):
+                                raise LLMError(d["error"])
+                            piece = d.get("message", {}).get("content", "")
+                            if piece:
+                                yield piece
+                            if d.get("done"):
+                                break
+                except httpx.ConnectError as e:
+                    raise OllamaUnavailable("Ollama is not running. Start it with `ollama serve` or open the Ollama app.") from e
+        finally:
+            self._active[role] -= 1
+
+    async def embed(self, texts: list[str], batch: int = 16) -> tuple[list[list[float]], str]:
+        cfg = self.role_config("embedding")
+        out: list[list[float]] = []
+        async with httpx.AsyncClient(timeout=300) as c:
+            for i in range(0, len(texts), batch):
+                try:
+                    r = await c.post(
+                        f"{self.base_url}/api/embed",
+                        json={"model": cfg.model, "input": texts[i : i + batch], "keep_alive": cfg.keep_alive,
+                              "truncate": True},
+                    )
+                except httpx.ConnectError as e:
+                    raise OllamaUnavailable("Ollama is not running.") from e
+                if r.status_code == 404:
+                    raise LLMError(f"Embedding model '{cfg.model}' is not installed.")
+                r.raise_for_status()
+                out.extend(r.json()["embeddings"])
+        return out, cfg.model
+
+
+def _attach_images(messages: list[dict], images: list[str] | None) -> list[dict]:
+    if not images:
+        return messages
+    msgs = [dict(m) for m in messages]
+    for m in reversed(msgs):
+        if m["role"] == "user":
+            m["images"] = images
+            break
+    return msgs
+
+
+_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.M)
+
+
+def parse_json(raw: str) -> Any:
+    s = raw.strip()
+    s = re.sub(r"<think>.*?</think>", "", s, flags=re.S).strip()
+    if s.startswith("```"):
+        s = _FENCE.sub("", s).strip()
+    try:
+        return json.loads(s)
+    except json.JSONDecodeError:
+        pass
+    # take the outermost {...} or [...]
+    for open_c, close_c in (("{", "}"), ("[", "]")):
+        a, b = s.find(open_c), s.rfind(close_c)
+        if a != -1 and b > a:
+            try:
+                return json.loads(s[a : b + 1])
+            except json.JSONDecodeError:
+                continue
+    raise ValueError("no JSON object found")
+
+
+def hardware_info() -> dict:
+    def sysctl(name: str) -> str:
+        try:
+            return subprocess.run(["sysctl", "-n", name], capture_output=True, text=True, timeout=2).stdout.strip()
+        except Exception:
+            return ""
+
+    total = int(sysctl("hw.memsize") or 0)
+    free_bytes = None
+    try:
+        # Same figure Activity Monitor's memory pressure is based on.
+        mp = subprocess.run(["memory_pressure", "-Q"], capture_output=True, text=True, timeout=3).stdout
+        m = re.search(r"free percentage:\s*(\d+)%", mp)
+        if m and total:
+            free_bytes = int(total * int(m.group(1)) / 100)
+    except Exception:
+        pass
+    return {
+        "chip": sysctl("machdep.cpu.brand_string"),
+        "cores": int(sysctl("hw.ncpu") or 0),
+        "memory_total": total,
+        "memory_available": free_bytes,
+        "metal": True if sysctl("hw.optional.arm64") == "1" else False,
+    }

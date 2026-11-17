@@ -1,0 +1,123 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="katex/katex.min.css">
+<script src="katex/katex.min.js"></script>
+<script src="marked.min.js"></script>
+<style>
+  :root {
+    --ink: #1F1D1A; --ink2: #6A655D; --rule: #E3DED5; --accent: #9C3F24;
+    --code-bg: #F3F0EA; --orig: transparent; --ai: #F4EFE3; --ai-rule: #D9C9A3;
+    --verified: #E6F0E8; --verified-rule: #9BC2A5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #ECE8E1; --ink2: #A39D93; --rule: #3A3835; --accent: #E08A68;
+      --code-bg: #2B2A27; --ai: #2E2A21; --ai-rule: #6B5B36;
+      --verified: #22302A; --verified-rule: #4F7A5E;
+    }
+  }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  body {
+    font: 15px/1.6 ui-serif, "New York", Georgia, serif;
+    color: var(--ink); -webkit-font-smoothing: antialiased;
+    overflow: hidden; word-wrap: break-word;
+  }
+  body.ui { font: 13.5px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+  #content > :first-child { margin-top: 0; }
+  #content > :last-child { margin-bottom: 0; }
+  h1, h2, h3, h4 { font-family: ui-serif, "New York", Georgia, serif; font-weight: 600; line-height: 1.25; }
+  h1 { font-size: 1.6em; margin: 1.2em 0 .4em; }
+  h2 { font-size: 1.3em; margin: 1.3em 0 .4em; padding-bottom: .2em; border-bottom: .5px solid var(--rule); }
+  h3 { font-size: 1.1em; margin: 1.1em 0 .3em; }
+  p { margin: .55em 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; background: var(--code-bg); padding: 1px 4px; border-radius: 3px; }
+  pre { background: var(--code-bg); padding: 10px 12px; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  blockquote { margin: .8em 0; padding: .1em 0 .1em 1em; border-left: 2px solid var(--rule); color: var(--ink2); }
+  table { border-collapse: collapse; margin: .8em 0; font-size: .95em; }
+  th, td { border-bottom: .5px solid var(--rule); padding: 5px 10px; text-align: left; vertical-align: top; }
+  th { font-weight: 600; }
+  ul, ol { padding-left: 1.4em; }
+  li { margin: .2em 0; }
+  hr { border: none; border-top: .5px solid var(--rule); margin: 1.4em 0; }
+  .katex-display { margin: .8em 0; overflow-x: auto; overflow-y: hidden; }
+  .katex { font-size: 1.05em; }
+  .math-error { color: #A63A32; font-family: ui-monospace, monospace; font-size: 12px; }
+  /* Provenance blocks in structured notes */
+  .prov { margin: .7em 0; padding: .4em .8em; border-radius: 4px; }
+  .prov-ai { background: var(--ai); border-left: 2px solid var(--ai-rule); }
+  .prov-verified { background: var(--verified); border-left: 2px solid var(--verified-rule); }
+  .prov-label { display: block; font: 600 10px -apple-system, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--ink2); margin-bottom: .2em; }
+  .env { margin: .8em 0; }
+  .env-title { font-weight: 600; font-style: normal; }
+  .env-theorem, .env-definition { font-style: normal; }
+</style>
+</head>
+<body>
+<div id="content"></div>
+<script>
+  // Protect math from the markdown parser, render with KaTeX afterwards.
+  function protectMath(src) {
+    const store = [];
+    const put = (tex, display) => { store.push({ tex, display }); return `@@MATH${store.length - 1}@@`; };
+    // fenced code is left untouched
+    const parts = src.split(/(```[\s\S]*?```|`[^`\n]*`)/g);
+    for (let i = 0; i < parts.length; i += 2) {
+      let s = parts[i];
+      s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => put(t, true));
+      s = s.replace(/\\\[([\s\S]+?)\\\]/g, (_, t) => put(t, true));
+      s = s.replace(/\\begin\{(equation\*?|align\*?|gather\*?|multline\*?)\}([\s\S]+?)\\end\{\1\}/g,
+                    (m) => put(m.replace(/^\\begin\{equation\*?\}|\\end\{equation\*?\}$/g, ''), true));
+      s = s.replace(/\\\(([\s\S]+?)\\\)/g, (_, t) => put(t, false));
+      s = s.replace(/(^|[^\\$])\$(?!\s)([^\n$]+?)(?<!\s)\$(?!\d)/g, (_, pre, t) => pre + put(t, false));
+      parts[i] = s;
+    }
+    return { text: parts.join(''), store };
+  }
+  function renderMath(html, store) {
+    return html.replace(/@@MATH(\d+)@@/g, (_, i) => {
+      const m = store[+i];
+      try {
+        return katex.renderToString(m.tex, { displayMode: m.display, throwOnError: true, strict: 'ignore', trust: false });
+      } catch (e) {
+        const esc = m.tex.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        return `<span class="math-error" title="${String(e.message).replace(/"/g, '&quot;')}">${m.display ? '$$' : '$'}${esc}${m.display ? '$$' : '$'}</span>`;
+      }
+    });
+  }
+  // ::: ai / ::: verified fenced divs → provenance blocks
+  function provenance(src) {
+    return src.replace(/^:::\s*(ai|verified|definition|theorem|example|remark)\s*(.*)\n([\s\S]*?)^:::\s*$/gm, (_, kind, title, inner) => {
+      const label = { ai: 'AI clarification', verified: 'Verified correction' }[kind];
+      if (label) return `<div class="prov prov-${kind}"><span class="prov-label">${label}${title ? ' · ' + title : ''}</span>\n\n${inner}\n</div>\n`;
+      const cap = kind[0].toUpperCase() + kind.slice(1);
+      return `<div class="env env-${kind}"><span class="env-title">${cap}${title ? ' (' + title + ')' : ''}.</span> \n\n${inner}\n</div>\n`;
+    });
+  }
+  function postHeight() {
+    const h = Math.ceil(document.getElementById('content').getBoundingClientRect().height) + 2;
+    window.webkit.messageHandlers.height.postMessage(h);
+  }
+  window.atlasRender = function (markdown, mode) {
+    document.body.className = mode || '';
+    const { text, store } = protectMath(provenance(markdown || ''));
+    marked.setOptions({ gfm: true, breaks: false });
+    const html = renderMath(marked.parse(text), store);
+    const el = document.getElementById('content');
+    el.innerHTML = html;
+    el.querySelectorAll('a').forEach(a => a.addEventListener('click', ev => {
+      ev.preventDefault(); window.webkit.messageHandlers.link.postMessage(a.href);
+    }));
+    requestAnimationFrame(postHeight);
+    setTimeout(postHeight, 80);
+  };
+  new ResizeObserver(postHeight).observe(document.getElementById('content'));
+  window.webkit.messageHandlers.ready.postMessage(true);
+</script>
+</body>
+</html>

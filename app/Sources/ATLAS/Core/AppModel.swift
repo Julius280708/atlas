@@ -1,0 +1,125 @@
+import SwiftUI
+
+enum NavSection: String, CaseIterable, Identifiable, Hashable {
+    case home, discover, learning, library, notebook, professor, exams, graph, settings
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .home: return "Home"
+        case .discover: return "Discover"
+        case .learning: return "My Learning"
+        case .library: return "Library"
+        case .notebook: return "Notebook"
+        case .professor: return "AI Professor"
+        case .exams: return "Examinations"
+        case .graph: return "Knowledge Graph"
+        case .settings: return "Settings"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .home: return "house"
+        case .discover: return "safari"
+        case .learning: return "graduationcap"
+        case .library: return "books.vertical"
+        case .notebook: return "note.text"
+        case .professor: return "person.crop.circle.badge.questionmark"
+        case .exams: return "checklist"
+        case .graph: return "point.3.connected.trianglepath.dotted"
+        case .settings: return "gearshape"
+        }
+    }
+
+    var shortcut: KeyEquivalent {
+        switch self {
+        case .home: return "1"
+        case .discover: return "2"
+        case .learning: return "3"
+        case .library: return "4"
+        case .notebook: return "5"
+        case .professor: return "6"
+        case .exams: return "7"
+        case .graph: return "8"
+        case .settings: return "9"
+        }
+    }
+}
+
+/// Requests to open something in a section (e.g. "open programme 4").
+enum Route: Equatable {
+    case programme(Int)
+    case note(Int)
+    case exam(Int)
+    case tutor(session: Int?, programme: Int?, module: Int?, concept: String?)
+    case feynman(concept: String, programme: Int?)
+    case resource(Int)
+    case review
+    case research(String)
+    case concept(Int)
+}
+
+@MainActor
+@Observable
+final class AppModel {
+    var section: NavSection = .home
+    var route: Route?
+    let engine = EngineProcess()
+    var engineState: EngineProcess.State = .stopped
+    var api: API?
+    var ollamaOnline = true
+    var searchText = ""
+    var showInspector = false
+    var toast: String?
+
+    func boot() async {
+        engineState = .starting
+        await engine.start()
+        engineState = engine.state
+        if engine.state == .running {
+            api = API(base: engine.baseURL, token: engine.token)
+            await refreshOllama()
+        }
+    }
+
+    func refreshOllama() async {
+        guard let api else { return }
+        struct S: Decodable { let ollama: Bool }
+        if let s: S = try? await api.get("ai/status") { ollamaOnline = s.ollama }
+    }
+
+    func open(_ section: NavSection, _ route: Route? = nil) {
+        self.section = section
+        self.route = route
+    }
+
+    func flash(_ message: String) {
+        toast = message
+        Task {
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            if toast == message { toast = nil }
+        }
+    }
+
+    func startOllama() {
+        let candidates = ["/opt/homebrew/bin/ollama", "/usr/local/bin/ollama", "/Applications/Ollama.app/Contents/Resources/ollama"]
+        if FileManager.default.fileExists(atPath: "/Applications/Ollama.app") {
+            NSWorkspace.shared.open(URL(fileURLWithPath: "/Applications/Ollama.app"))
+        } else if let bin = candidates.first(where: { FileManager.default.isExecutableFile(atPath: $0) }) {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: bin)
+            p.arguments = ["serve"]
+            p.standardOutput = FileHandle.nullDevice
+            p.standardError = FileHandle.nullDevice
+            try? p.run()
+        }
+        Task {
+            for _ in 0..<20 {
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                await refreshOllama()
+                if ollamaOnline { break }
+            }
+        }
+    }
+}
