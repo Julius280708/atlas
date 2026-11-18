@@ -371,7 +371,7 @@ struct ModuleDetail: View {
             }
         }
         if let review = module.review, !review.isNull {
-            ReviewSection(review: review, moduleId: module.id, reload: reload).padding(.bottom, 26)
+            ReviewSection(review: review, moduleId: module.id, reload: reload).padding(.bottom, 26).id("review")
         }
         block("Need more help?") {
             VStack(alignment: .leading, spacing: 10) {

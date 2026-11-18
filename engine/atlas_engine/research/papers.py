@@ -103,8 +103,26 @@ async def openalex(query: str, *, kind: str = "any", limit: int = 10, since: int
     return out
 
 
+_STOP = {"the", "and", "for", "with", "from", "how", "what", "why", "does", "are", "its", "into", "over", "than", "that",
+         "this", "which", "their", "between", "about", "versus", "achieve", "role", "using"}
+
+
+def relevance(query: str, item: dict) -> float:
+    """Share of the query's significant words found in title + description (cheap pre-filter before reading)."""
+    words = {w.lower()[:6] for w in re.findall(r"[A-Za-z\u00c0-\u017f][\w\-]{2,}", query) if w.lower() not in _STOP}
+    if not words:
+        return 1.0
+    hay = ((item.get("title") or "") + " " + (item.get("description") or "")).lower()
+    return sum(1 for w in words if w in hay) / len(words)
+
+
 async def arxiv(query: str, limit: int = 8) -> list[dict]:
-    q = " AND ".join(f'all:"{t}"' if " " in t else f"all:{t}" for t in [query])
+    # A whole sentence as one phrase matches nothing and arXiv then returns an unrelated date listing;
+    # use the significant words, all required.
+    words = [w for w in re.findall(r"[A-Za-z][A-Za-z\-]{2,}", query) if w.lower() not in _STOP][:5]
+    if not words:
+        return []
+    q = " AND ".join(f"all:{w}" for w in words)
     try:
         r = await fetch("https://export.arxiv.org/api/query", {"search_query": q, "max_results": limit, "sortBy": "relevance"}, ttl=7 * 86400)
     except FetchError:

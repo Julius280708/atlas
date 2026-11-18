@@ -106,3 +106,56 @@ async def test_ordinary_phrase_not_replaced_by_related_term(fake_engine):
     out = await _run(fake_engine, text, [{"term": "nicht verzinste Reserven", "english": "non-interest-bearing reserves"}],
                      candidates=["Mindestreserven"])
     assert out["nicht verzinste Reserven"]["status"] != "incorrect"
+
+
+def test_generic_head_is_not_a_shared_stem():
+    from atlas_engine.learning.terminology import lexical_overlap
+    assert not lexical_overlap("Bilanzverlängerungseffekt", "Multiplikatoreffekt")
+    assert lexical_overlap("Hauptleitungszinssatz", "Hauptrefinanzierungssatz")
+    assert lexical_overlap("Mindestreservierungsregime", "Mindestreservepflicht")
+    assert lexical_overlap("Basisgeldangebot", "Geldbasis")
+    assert not lexical_overlap("geldpolitische Rahmen", "Wirtschafts- und Währungsunion")
+
+
+async def test_multiword_phrase_never_replaced(fake_engine):
+    DWDS.update({"Satzung": 50000, "Ezb": 20000})
+    WIKIDATA["satzung des europäischen systems der zentralbanken und der europäischen zentralbank"] = {
+        "id": "Q7", "de": ["Satzung des Europäischen Systems der Zentralbanken und der Europäischen Zentralbank"],
+        "en": ["Statute of the ECB"]}
+    out = await _run(fake_engine, "Die Satzung der EZB regelt das.", [{"term": "Satzung der EZB", "english": "Statute of the ECB"}],
+                     candidates=["Satzung des Europäischen Systems der Zentralbanken und der Europäischen Zentralbank"])
+    assert out["Satzung der EZB"]["status"] != "incorrect"
+
+
+async def test_unreachable_source_is_reported_not_treated_as_absent(monkeypatch):
+    from atlas_engine.learning import terminology as T
+    from atlas_engine.research.http import FetchError
+
+    calls = {"n": 0}
+
+    async def boom(*a, **k):
+        calls["n"] += 1
+        raise FetchError("https://www.wikidata.org", 429, "refused")
+    monkeypatch.setattr(T.asyncio, "sleep", lambda *a, **k: _noop())
+    assert await T._retrying(boom) is None        # unavailable, not "no entry"
+    assert calls["n"] == 2                        # retried once
+
+    async def ok():
+        return {"status": 200, "search": []}
+    assert await T._retrying(ok) == {"status": 200, "search": []}
+
+
+async def _noop():
+    return None
+
+
+def test_corrections_cover_inflected_forms():
+    from atlas_engine.learning.terminology import apply_corrections
+    f = [{"term": "Hauptleitungszinssatz", "status": "incorrect", "suggestion": "Leitzins"},
+         {"term": "Mindestreservierung", "status": "incorrect", "suggestion": "Mindestreserve"}]
+    out, n = apply_corrections({"o": ["Die Höhe des Hauptleitungszinssatzes steigt.", "Der Hauptleitungszinssatz sinkt.",
+                                      "Mindestreservierungen der Banken", "Hauptleitungszinssatzkorridor bleibt"]}, f)
+    assert out["o"][0] == "Die Höhe des Leitzinses steigt."
+    assert out["o"][1] == "Der Leitzins sinkt."
+    assert out["o"][2] == "Mindestreserven der Banken"
+    assert out["o"][3] == "Hauptleitungszinssatzkorridor bleibt"      # other compounds untouched

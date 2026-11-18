@@ -81,7 +81,9 @@ struct SectionView: View {
         case .home: HomeView()
         case .discover: DiscoverView()
         case .learning:
-            if case .programme(let pid) = route { LearningView(initialProgramme: pid) } else { LearningView() }
+            // One view identity: LearningView consumes the route itself. (An if/else here replaced the view
+            // with a fresh list as soon as the route was cleared, so "open programme" never stuck.)
+            LearningView()
         case .library: LibraryView()
         case .notebook: NotebookView()
         case .professor: ProfessorView()

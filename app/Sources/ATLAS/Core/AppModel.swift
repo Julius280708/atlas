@@ -112,6 +112,10 @@ final class AppModel {
             NotificationCenter.default.post(name: Notification.Name("atlasSelectModule"), object: mid)
             return
         }
+        if cmd.hasPrefix("scroll/") {
+            NotificationCenter.default.post(name: Notification.Name("atlasScrollTo"), object: String(cmd.dropFirst(7)))
+            return
+        }
         if cmd.hasPrefix("notetab/") {
             NotificationCenter.default.post(name: Notification.Name("atlasNoteTab"), object: String(cmd.dropFirst(8)))
             return

@@ -256,3 +256,34 @@ regrade, research marked "interrupted"), per-note LaTeX build lock + atomic PDF 
 text PDF pages (150-page import < 60 s, < 400 kB/page), window close keeps ATLAS running while work is in
 progress, quitting asks first. Tests: tests/test_reliability.py (9), stall test, terminology tests,
 Swift contract tests (10), OCR-asserted visual smoke test (light/dark + offline state).
+
+### Phase 6 — Final verification (2026-11-18)
+
+**17-step workflow (live, qwen3.5:9b, internet): 17/17 passed in 956 s.** Roadmap usable after 104 s
+(5 modules, rest in background); books catalogue-verified (Griffiths, Shankar, Sakurai); TUM courses from
+TUMonline (Quantenmechanik CH4108, Theoretische Physik 3, …); handwritten notes → structured document with
+1 page flagged for review; LaTeX compiled; ZIP export; exam from the notes graded; 5 weak concepts scheduled
+(FSRS); 53 graph nodes; "continue" restored.
+
+**Live reliability: passed.** Engine killed with SIGKILL mid-curriculum → on restart the programme was found,
+the job resumed and the remaining modules were written. Window closed during exam generation → ATLAS stayed
+running and finished the exam.
+
+**Found and fixed in this round**
+
+| Problem (found live) | Fix |
+|---|---|
+| Research report failed: "no accessible sources" | Three causes. (1) OpenAlex's keyless daily budget for the network was used up and errors were swallowed → detected (429), optional free key in Settings, Crossref fallback, the error says why. (2) The extraction prompt made the model reject documents that answered only one sub-question → relevant if it addresses any. (3) arXiv got a whole sentence as one phrase and returned an unrelated date listing (hexaquarks, traffic flow) → significant words AND-ed, plus a lexical pre-filter. Re-run: 9 documents read, 5 used, report in 286 s. |
+| Model errors during source reading were silently skipped | Logged; per-source outcome recorded. |
+| Wikipedia background lookups unguarded → crash with a raw network error when offline | Guarded (caught by the offline unit test). |
+| Terminology: multi-word phrases rewritten ("Satzung der EZB" → full statute title; "nicht verzinste Reserven" → "Mindestreserven") | Phrases are never replaced automatically; an alternative is shown. |
+| Terminology: correction matched on a generic head noun only ("Bilanzverlängerungseffekt" → "Multiplikatoreffekt") | Generic heads (-effekt, -rahmen, -politik, …) excluded from the shared-stem check. |
+| Terminology: Wikidata briefly refused requests and the outage looked like "term not found" | One retry with back-off; unreachable sources are named in the verdict. |
+| Corrections missed inflected forms (objective still said "Hauptleitungszinssatzes") and module titles | Inflected forms replaced with the ending carried over ("Leitzinses"); titles included. |
+| "Open programme" from Home/route showed the list instead | The section view switched view identity when the route was cleared; one LearningView now consumes the route. Verified in the running app. |
+
+Terminology after the fixes (German EZB programme, module 1): "Geldmehrfacher → Geldschöpfungsmultiplikator"
+applied; "Bilanzverlängerungseffekt" no longer changed; 17 terms valid, 3 shown as unusual/uncertain.
+
+Visual: German module with the terminology review section inspected in the running app (light); the visual
+smoke test passes 8/8 in light and 8/8 in dark. Tests: 60 Python, 10 Swift contract tests.

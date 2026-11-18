@@ -9,6 +9,7 @@ are removed and flagged.
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
 
 from ..db import Database, jdumps, jloads, now_iso
@@ -52,6 +53,8 @@ AUTHORITATIVE = (".gov", ".edu", ".ac.uk", "tum.de", "lmu.de", "mpg.de", "nature
                  "nobelprize.org", "destatis.de", "bundesregierung.de", "bpb.de")
 LOW_QUALITY = ("pinterest.", "quora.com", "reddit.com", "facebook.com", "tiktok.com", "instagram.com", "x.com", "twitter.com",
                "brainly", "chegg.com", "coursehero.com", "studocu.com", "scribd.com")
+
+log = logging.getLogger("atlas")
 
 
 def _norm_words(text: str) -> list[str]:
@@ -173,6 +176,12 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
                 s["abstract_only"] = True
                 s["accessed_at"] = now_iso()
 
+    # cheap lexical pre-filter so the model does not spend a minute on clearly unrelated hits
+    # (scholarly queries are English, so this also works for German questions)
+    topic = " ".join([query, *subs, *plan["scholarly_queries"]])
+    uniq = [s for s in uniq if s.get("source") == "wikipedia"
+            or max(papers.relevance(q, s) for q in [query, *plan["scholarly_queries"]]) >= 0.5
+            or papers.relevance(topic, s) >= 0.2] or uniq
     candidates = uniq[:14]
     await asyncio.gather(*(get_text(s) for s in candidates))
     candidates = [s for s in candidates if s.get("text")][:9]
@@ -184,12 +193,18 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
         try:
             ex = await llm.chat_json("research", [
                 {"role": "system", "content": "Extract findings from ONE document. Every claim must be supported by a verbatim quote "
-                 "copied from the document text (max 40 words). If the document does not address the sub-questions, set relevant=false."},
+                 "copied from the document text (max 40 words). A document is relevant if it addresses ANY of the "
+                 "sub-questions, even partly or only in its abstract — extract what it does say and note what it does not "
+                 "cover under limitations. Set relevant=false only if it addresses none of them. Ignore page navigation, "
+                 "menus and citation boilerplate."},
                 {"role": "user", "content": f"Sub-questions:\n{sub_list}\n\nDocument: {s['title']}\n\"\"\"\n{clip(s['text'], 7000)}\n\"\"\""},
             ], EXTRACT_SCHEMA)
-        except Exception:  # noqa: BLE001
+        except Exception as err:  # noqa: BLE001
+            log.warning("research: extraction failed for %s: %s", s.get("url"), err)
+            s["outcome"] = f"could not be read by the model ({type(err).__name__})"
             continue
         if not ex.get("relevant"):
+            s["outcome"] = "not relevant to the sub-questions"
             continue
         good = []
         for f in ex["findings"]:
@@ -199,6 +214,7 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
                 f["verified_quote"] = True
                 good.append(f)
         s["rejected_findings"] = len(ex["findings"]) - len(good)
+        s["outcome"] = f"{len(good)} verified, {s['rejected_findings']} rejected"
         if good:
             s["findings"] = good
             s["limitations"] = ex.get("limitations")

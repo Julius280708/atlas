@@ -159,12 +159,18 @@ struct Page<Content: View>: View {
     var maxWidth: CGFloat = Theme.contentMaxWidth
     @ViewBuilder var content: Content
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) { content }
-                .frame(maxWidth: maxWidth, alignment: .leading)
-                .padding(.horizontal, Theme.pagePadding)
-                .padding(.vertical, 28)
-                .frame(maxWidth: .infinity)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) { content }
+                    .frame(maxWidth: maxWidth, alignment: .leading)
+                    .padding(.horizontal, Theme.pagePadding)
+                    .padding(.vertical, 28)
+                    .frame(maxWidth: .infinity)
+            }
+            // used by the non-intrusive inspection mode ("scroll/<anchor>") to reach sections without input events
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("atlasScrollTo"))) { n in
+                if let id = n.object as? String { withAnimation { proxy.scrollTo(id, anchor: .top) } }
+            }
         }
         .background(Theme.canvas)
     }

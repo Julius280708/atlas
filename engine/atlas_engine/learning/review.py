@@ -103,7 +103,7 @@ async def review_module(db: Database, llm, module_id: int, priority: str = "low"
     p = db.one("SELECT * FROM programmes WHERE id=?", (m["programme_id"],))
     concepts = jloads(m["concepts"], [])
     fields = {
-        "summary": m["summary"], "objectives": jloads(m["objectives"], []), "concepts": concepts,
+        "title": m["title"], "summary": m["summary"], "objectives": jloads(m["objectives"], []), "concepts": concepts,
         "exercises": jloads(m["exercises"], []),
     }
     terminology: list[dict] = []
@@ -125,8 +125,8 @@ async def review_module(db: Database, llm, module_id: int, priority: str = "low"
         rec = {"at": now_iso(), "sources": [], "corrections": [], "terminology": terminology,
                "overall": "No reference articles could be retrieved (offline?)."}
         with db.tx() as c:
-            c.execute("UPDATE modules SET summary=?, objectives=?, concepts=?, exercises=?, review=? WHERE id=?",
-                      (fields["summary"], jdumps(fields["objectives"]), jdumps(fields["concepts"]), jdumps(fields["exercises"]),
+            c.execute("UPDATE modules SET title=?, summary=?, objectives=?, concepts=?, exercises=?, review=? WHERE id=?",
+                      (fields["title"], fields["summary"], jdumps(fields["objectives"]), jdumps(fields["concepts"]), jdumps(fields["exercises"]),
                        jdumps(rec), module_id))
         return rec
     ref_text = "\n\n".join(f"[{i}] {r['title']} ({r['url']}):\n{clip(r['extract'], 1200)}" for i, r in enumerate(refs))
@@ -158,7 +158,7 @@ async def review_module(db: Database, llm, module_id: int, priority: str = "low"
            "corrections": applied_list, "suggestions": suggested, "overall": out.get("overall", ""),
            "terminology": terminology, "terminology_fixes": term_fixes}
     with db.tx() as c:
-        c.execute("UPDATE modules SET summary=?, objectives=?, concepts=?, exercises=?, review=? WHERE id=?",
-                  (fields["summary"], jdumps(fields["objectives"]), jdumps(fields["concepts"]), jdumps(fields["exercises"]),
+        c.execute("UPDATE modules SET title=?, summary=?, objectives=?, concepts=?, exercises=?, review=? WHERE id=?",
+                  (fields["title"], fields["summary"], jdumps(fields["objectives"]), jdumps(fields["concepts"]), jdumps(fields["exercises"]),
                    jdumps(rec), module_id))
     return rec

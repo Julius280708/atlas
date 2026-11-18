@@ -51,14 +51,28 @@ def _norm(s: str) -> str:
 # ---------------------------------------------------------------------------
 # Evidence sources
 
-async def iate(term: str, source: str = "de", target: str = "en") -> list[dict]:
-    try:
-        r = await fetch("https://iate.europa.eu/em-api/entries/_search", {"expand": "true", "limit": 8, "offset": 0},
-                        method="POST", data=None, ttl=30 * 86400, timeout=20,
-                        headers={"Content-Type": "application/json", "Accept": "application/json"},
-                        json_body={"query": term, "source": source, "targets": [target]})
-    except FetchError:
-        return []
+async def _retrying(make, attempts: int = 2, pause: float = 3.0):
+    """Run a lookup; on a network error or server refusal wait and try once more. Returns None if it never
+    succeeded, so callers can tell 'source unavailable' from 'source has no entry'."""
+    for i in range(attempts):
+        try:
+            r = await make()
+            if isinstance(r, dict) and r.get("status", 200) >= 429:
+                raise FetchError(r.get("url", ""), r["status"], "refused")
+            return r
+        except FetchError:
+            if i + 1 < attempts:
+                await asyncio.sleep(pause * (i + 1))
+    return None
+
+
+async def iate(term: str, source: str = "de", target: str = "en") -> list[dict] | None:
+    r = await _retrying(lambda: fetch("https://iate.europa.eu/em-api/entries/_search", {"expand": "true", "limit": 8, "offset": 0},
+                                      method="POST", data=None, ttl=30 * 86400, timeout=20,
+                                      headers={"Content-Type": "application/json", "Accept": "application/json"},
+                                      json_body={"query": term, "source": source, "targets": [target]}))
+    if r is None:
+        return None
     if r["status"] >= 400:
         return []
     import json
@@ -78,21 +92,21 @@ async def iate(term: str, source: str = "de", target: str = "en") -> list[dict]:
     return out
 
 
-async def wikidata(term: str, lang: str = "de") -> list[dict]:
-    try:
-        d = await fetch_json("https://www.wikidata.org/w/api.php", {"action": "wbsearchentities", "search": term, "language": lang,
-                                                                   "uselang": lang, "format": "json", "limit": 5}, ttl=30 * 86400)
-    except FetchError:
-        return []
+async def wikidata(term: str, lang: str = "de") -> list[dict] | None:
+    d = await _retrying(lambda: fetch_json("https://www.wikidata.org/w/api.php", {
+        "action": "wbsearchentities", "search": term, "language": lang, "uselang": lang, "format": "json", "limit": 5},
+        ttl=30 * 86400))
+    if d is None:
+        return None
     hits = [h for h in d.get("search", []) if _norm(h.get("match", {}).get("text", "")) == _norm(term)]
     if not hits:
         return []
     ids = "|".join(h["id"] for h in hits[:4])
-    try:
-        e = await fetch_json("https://www.wikidata.org/w/api.php", {"action": "wbgetentities", "ids": ids, "props": "labels|aliases|descriptions",
-                                                                   "languages": "de|en", "format": "json"}, ttl=30 * 86400)
-    except FetchError:
-        return []
+    e = await _retrying(lambda: fetch_json("https://www.wikidata.org/w/api.php", {
+        "action": "wbgetentities", "ids": ids, "props": "labels|aliases|descriptions", "languages": "de|en", "format": "json"},
+        ttl=30 * 86400))
+    if e is None:
+        return None
     out = []
     for qid, ent in e.get("entities", {}).items():
         def names(l):
@@ -179,10 +193,32 @@ def lookup_form(term: str) -> str:
     return re.sub(r"\s*\([^)]*\)", "", term).strip()
 
 
+# Generic head nouns: sharing only one of these ('Bilanzverlängerungseffekt' / 'Multiplikatoreffekt') says
+# nothing about the concept.
+_GENERIC_HEADS = ("effekt", "effekte", "rahmen", "politik", "maßnahme", "maßnahmen", "system", "prozess", "modell",
+                  "theorie", "struktur", "funktion", "bereich", "ebene", "faktor", "faktoren", "mechanismus", "prinzip",
+                  "konzept", "instrument", "instrumente", "verfahren", "problem", "analyse", "entwicklung")
+
+
+def _strip_generic(term: str) -> str:
+    out = []
+    for w in term.lower().split():
+        for h in sorted(_GENERIC_HEADS, key=len, reverse=True):
+            if w.endswith(h) and len(w) > len(h) + 3:
+                w = w[: -len(h)]
+                break
+            if w == h:
+                w = ""
+                break
+        out.append(w)
+    return " ".join(x for x in out if x)
+
+
 def lexical_overlap(a: str, b: str, n: int = 4) -> bool:
-    """Do two German terms share a word stem (any common substring of n letters)? Guards against
-    termbase aliases that name a different concept ('geldpolitische Rahmen' → 'Wirtschafts- und Währungsunion')."""
-    a, b = a.lower(), b.lower()
+    """Do two German terms share a word stem (any common substring of n letters, generic head nouns excluded)?
+    Guards against termbase aliases that name a different concept ('geldpolitische Rahmen' → 'Wirtschafts- und
+    Währungsunion') and against matches on a generic head only ('…effekt')."""
+    a, b = _strip_generic(a), _strip_generic(b)
     grams = {a[i:i + n] for i in range(len(a) - n + 1) if a[i:i + n].isalpha()}
     return any(b[i:i + n] in grams for i in range(len(b) - n + 1))
 
@@ -215,8 +251,11 @@ async def evidence(db: Database | None, term: str) -> dict:
     multi = " " in term.strip()
     ia, wd, dw, oa, wp = await asyncio.gather(iate(term), wikidata(term), dwds_hits(term), openalex_de(term),
                                              dewiki_phrase_hits(term) if multi else asyncio.sleep(0, result=None))
+    unavailable = [n for n, v in (("IATE", ia), ("Wikidata", wd)) if v is None]
+    ia, wd = ia or [], wd or []
     iate_exact = [e for e in ia if any(_norm(x) == _norm(term) for x in e["de"])]
     return {
+        "unavailable": unavailable,
         "term": term,
         "iate": iate_exact[:3],
         "wikidata": wd[:3],
@@ -284,10 +323,10 @@ async def reverse_candidates(english: str) -> list[str]:
     if not english:
         return []
     out: list[str] = []
-    for e in await iate(english, source="en", target="de"):
+    for e in (await iate(english, source="en", target="de")) or []:
         if any(_norm(x) == _norm(english) for x in e["en"]):
             out += e["de"][:2]
-    for e in await wikidata(english, lang="en"):
+    for e in (await wikidata(english, lang="en")) or []:
         out += e["de"][:2]
     seen, uniq = set(), []
     for t in out:
@@ -375,7 +414,10 @@ async def validate(db: Database | None, llm, text: str, subject: str = "", progr
                 # "used nowhere" is only meaningful for single words: ordinary phrases rarely occur verbatim
                 zero = (not attested_any and (ev["dwds_hits"] or 0) == 0 and len(lookup_form(t["term"]).split()) == 1)
                 truncation = c.lower() in t["term"].lower()                 # 'Einlagen' for 'Einlagengeldbestand' drops meaning
-                confident = (lexical_overlap(t["term"], c) and not truncation and
+                # multi-word phrases are never replaced automatically: in live runs every such replacement was
+                # wrong ('Satzung der EZB' → full statute title, 'Rechtlicher Rahmen der EZB-Satzung' → 'Rechtsrahmen')
+                multi = len(lookup_form(t["term"]).split()) > 1
+                confident = (not multi and lexical_overlap(t["term"], c) and not truncation and
                              (c in reverse or (auth and (same_concept(t["english"], cev) or zero))))
                 if best is None or (confident and not best_conf):
                     best, best_conf = (c, cev), confident
@@ -390,7 +432,9 @@ async def validate(db: Database | None, llm, text: str, subject: str = "", progr
                         reason=f"{unattested}; “{best[0]}” is the established term ({how}).",
                         suggestion_evidence=summarise(best[1]), sources=source_links(best[0], best[1]))
         elif parts and len(lookup_form(t["term"]).split()) > 1:
-            item.update(status="valid", reason="A phrase of ordinary, well-attested German words.")
+            item.update(status="valid", reason="A phrase of ordinary, well-attested German words."
+                        + (f" A related established term is “{best[0]}” (not changed: phrases are never replaced "
+                           "automatically)." if best else ""), alternative=best[0] if best else None)
         elif parts:
             item.update(status="unusual",
                         reason=f"Not attested as a whole, but a regular German compound of attested words ({' + '.join(parts)})."
@@ -402,6 +446,11 @@ async def validate(db: Database | None, llm, text: str, subject: str = "", progr
                                "termbase confirms it is the same concept.", sources=source_links(best[0], best[1]))
         else:
             item.update(status="unverified", reason=f"{unattested}, and no verified alternative was found. Check this term.")
+        down = sorted(set(ev.get("unavailable", []) + (best[1].get("unavailable", []) if best else [])))
+        if down and item["status"] != "valid":
+            item["unavailable"] = down
+            item["reason"] += (f" Note: {' and '.join(down)} could not be reached during this check, so the verdict may be "
+                               "incomplete; run the check again later.")
         findings.append(item)
     order = {"incorrect": 0, "uncertain_translation": 1, "unverified": 2, "unusual": 3, "valid": 4}
     findings.sort(key=lambda f: order.get(f["status"], 9))
@@ -413,6 +462,16 @@ def _context(text: str, term: str, width: int = 160) -> str:
     return text[max(0, i - width): i + len(term) + width] if i >= 0 else ""
 
 
+def _inflect(base: str, ending: str) -> str:
+    if not ending or " " in base:
+        return base
+    if base.endswith("e") and ending in ("e", "en", "es"):
+        ending = {"e": "", "en": "n", "es": "s"}[ending]
+    elif base.endswith(("s", "z", "ß", "x")) and ending == "s":
+        ending = "es"
+    return base + ending
+
+
 def apply_corrections(obj, findings: list[dict]):
     """Replace only terms judged incorrect *and* backed by a verified alternative."""
     fixes = [(f["term"], f["suggestion"]) for f in findings if f["status"] == "incorrect" and f.get("suggestion")]
@@ -420,7 +479,10 @@ def apply_corrections(obj, findings: list[dict]):
     def walk(x):
         if isinstance(x, str):
             for a, b in fixes:
-                x = re.sub(rf"(?<![\wäöüß]){re.escape(a)}(?![\wäöüß])", b, x)
+                # also inflected forms (genitive/plural/dative endings), carrying the ending over:
+                # 'Hauptleitungszinssatzes' → 'Leitzinses', 'Mindestreservierungen' → 'Mindestreserven'
+                x = re.sub(rf"(?<![\wäöüß]){re.escape(a)}(es|en|er|ern|s|n|e)?(?![\wäöüß])",
+                           lambda m, b=b: _inflect(b, m.group(1) or ""), x)
             return x
         if isinstance(x, list):
             return [walk(i) for i in x]

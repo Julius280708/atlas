@@ -168,7 +168,7 @@ Keyboard: ⌘1–⌘9 sections, ⌘N new note, ⇧⌘I import notes, ⇧⌘K ask
 ## Testing
 
 ```sh
-cd engine && .venv/bin/python -m pytest                    # 55 unit/integration tests (offline, fake model)
+cd engine && .venv/bin/python -m pytest                    # 60 unit/integration tests (offline, fake model)
 cd app && env -u TOOLCHAINS xcrun swift test                  # 10 contract tests: every screen decodes real engine JSON
 scripts/ui_smoke.sh light && scripts/ui_smoke.sh dark       # renders Notebook, Examinations, Revision, Graph, Library,
                                                             # Research and the offline state; asserts on-screen text by OCR
@@ -187,7 +187,9 @@ UI inspection never takes focus: `scripts/ui_inspect.sh` runs ATLAS in the backg
 
 See `DEVELOPMENT_LOG.md` for full tables.
 
-- 17-step workflow: see the final run at the end of `DEVELOPMENT_LOG.md`.
+- 17-step workflow with the real model and internet: 17/17 passed (956 s).
+- Live reliability: engine killed mid-curriculum resumed on restart; window closed mid-exam finished the work.
+- Visual smoke test: 8/8 screens in light and 8/8 in dark.
 - Visual inspection: all ten screens inspected in the running app, light and dark, empty and populated,
   minimum window size, offline and engine-failure states; defects found are listed in the log and fixed.
 - Handwritten maths (200 real expressions): qwen3.5:9b 26 % exact, symbol accuracy 0.78, structure 0.68;
@@ -220,7 +222,10 @@ See `DEVELOPMENT_LOG.md` for full tables.
   LMU websites and LMU's official MOOCs.
 - **Web search** engines throttle automated use; university web results can be thin when throttled
   (structured sources — TUMonline, OPEN vhb, MOOC catalogues — are unaffected).
-- **Research reports** stand on what can be read: the first live report used a single source after quote
-  verification rejected most findings; quote matching has since been made robust to PDF hyphenation and
-  punctuation, and thin reports carry a visible caution.
+- **Research reports** stand on what can be read. Many publisher pages expose only an abstract; OpenAlex's
+  keyless daily budget is shared per network and can run out (ATLAS then uses Crossref and says so; a free
+  key can be added in Settings). The final live test used 5 of 9 documents read; reports with fewer than
+  three sources carry a visible caution.
+- **Terminology corrections** are applied only to single terms; phrases get a suggestion, never an automatic
+  rewrite. When IATE or Wikidata cannot be reached the verdict says so.
 - **Overleaf** export sends the LaTeX source only; use the ZIP project when a note contains page images.
