@@ -233,7 +233,8 @@ async def generate(db: Database, llm, exam_id: int, progress) -> dict:
          "knowledge a student at this level is expected to have), and 'source' must be the excerpt number it is based on. "
          "Never ask about content that is not in the excerpts. Use LaTeX ($...$) for mathematics. For mcq: 4 options, "
          "correct_option is the 0-based index; for other types options=[] and correct_option=-1. 'answer' is a model answer; "
-         "'rubric' lists the key points a full answer must contain. 'concept' names the concept tested (as named in the excerpt)."},
+         "'rubric' lists the key points a full answer must contain. 'concept' names the concept tested (as named in the excerpt). "
+         "Never mention excerpt numbers or 'the source' in the question text — the learner does not see them."},
         {"role": "user", "content": f"Examination: {spec['label']} (level: {level}; difficulty: {spec['difficulty']}).\n"
          f"Write exactly {len(mix)} questions with these types in this order: {', '.join(mix)}.\n"
          + "\n".join(f"- {t}: {QTYPE_GUIDE[t]}" for t in dict.fromkeys(mix)) + "\n"
@@ -251,6 +252,7 @@ async def generate(db: Database, llm, exam_id: int, progress) -> dict:
             if len(opts) < 3 or not 0 <= q.get("correct_option", -1) < len(opts):
                 continue
             q["options"] = opts
+        q["prompt"] = strip_source_mentions(q["prompt"])
         if not q["prompt"].strip():
             continue
         kept.append((q, sources[src]))
@@ -276,6 +278,14 @@ async def generate(db: Database, llm, exam_id: int, progress) -> dict:
                        crow["id"] if crow else None, cname, q.get("difficulty"), jdumps(s["ref"])))
         c.execute("UPDATE exams SET status='open' WHERE id=?", (exam_id,))
     return {"exam_id": exam_id, "questions": len(kept), "discarded": len(out.get("questions", [])) - len(kept)}
+
+
+def strip_source_mentions(text: str) -> str:
+    t = re.sub(r"\s*\((?:see |from |per )?(?:source|excerpt|quelle|auszug)\s*\[?\d+\]?\)", "", text, flags=re.I)
+    t = re.sub(r"^(?:based on|according to|laut|gemäß)\s+(?:source|excerpt|quelle|auszug)\s*\[?\d+\]?,?\s*", "", t, flags=re.I)
+    t = re.sub(r"\b(?:in|from)\s+(?:source|excerpt)\s*\[\d+\]", "in your notes", t, flags=re.I)
+    t = re.sub(r"(?:source|excerpt|quelle)\s*\[\d+\]", "your notes", t, flags=re.I)
+    return t[:1].upper() + t[1:] if t else t
 
 
 # ---------------------------------------------------------------------------

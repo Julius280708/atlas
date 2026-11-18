@@ -78,6 +78,7 @@ class Client:
 
 
 def step(n, name, ok, detail=""):
+    ok = bool(ok)
     RESULTS.append((f"{n:02d} {name}", ok, detail))
     print(f"[{'PASS' if ok else 'FAIL'}] {n:02d} {name} — {detail}", flush=True)
 

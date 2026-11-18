@@ -140,6 +140,9 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         lang = body.get("language", db.get_setting("language", "en"))
 
         async def run(pr):
+            from .research.http import online
+            if not await online():
+                raise RuntimeError("Discovery needs an internet connection to verify suggestions against real sources.")
             pr(0.1, "Finding subjects")
             out = await discover.suggest(db, llm, count=int(body.get("count", 5)), category=body.get("category"),
                                          query=body.get("query"), language=lang)

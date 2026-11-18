@@ -180,7 +180,11 @@ See **Testing results** below and `DEVELOPMENT_LOG.md` for details.
 
 ## Testing results (2026-11-18, M1 Pro, qwen3.5:9b)
 
-See the end of `DEVELOPMENT_LOG.md` for the latest end-to-end run.
+- End-to-end workflow (17 steps, real model + internet): **17/17 passed** — details in `DEVELOPMENT_LOG.md`.
+- Offline operation: passed. Model switching: passed. Unit/integration tests: 39 passed.
+- Handwritten maths: 27 % exact, mean CER 0.24 on 30 real handwritten expressions.
+- Typical timings: roadmap usable in ~2 min (full curriculum 8–14 min in background),
+  resource search 4–10 min, 2-page handwritten import ~2 min, tutor answer 10–70 s.
 
 ## Limitations (measured, not assumed)
 

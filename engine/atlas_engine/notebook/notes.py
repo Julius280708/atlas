@@ -239,8 +239,12 @@ async def restructure(db: Database, llm, note_id: int) -> dict:
     meta = {"title": note["title"], "subject": note["subject"], "concepts": []}
     try:
         meta = await S.classify(llm, blocks, note["title"] if note["origin"] == "typed" else "")
-    except Exception:  # noqa: BLE001 - classification is a refinement only
-        pass
+    except Exception as e:  # noqa: BLE001 - classification is a refinement only
+        import logging
+        logging.getLogger("atlas").warning("note %s classification failed: %s", note_id, e)
+    first_heading = next((b["text"] for b in blocks if b["type"] == "heading"), None)
+    if note["origin"] == "import" and (not meta.get("title") or meta.get("title") == note["title"]) and first_heading:
+        meta["title"] = first_heading
     cov = S.coverage(source, blocks)
     blocks = _merge_extras(blocks, extra)
     doc = {"title": meta.get("title") or note["title"], "subject": note["subject"] or meta.get("subject"),

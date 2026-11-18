@@ -104,3 +104,42 @@ Tests: 10 passed.
   reviews from recall cards, Feynman and examinations.
 - Knowledge graph from real structure + model-suggested cross-subject bridges
   (labelled), force-directed SwiftUI Canvas view with inspector.
+
+## 2026-11-18 — Stage 7: Verification
+
+**End-to-end "definition of success" (tests/live/e2e_workflow.py), fresh data dir, real
+qwen3.5:9b, real internet: 17/17 steps passed.**
+
+| # | Step | Result |
+|---|---|---|
+| 1–2 | Open, "I want to understand quantum mechanics." | intent → programme |
+| 3 | Roadmap | 7 modules ("Foundations of Quantum Reality"); first modules usable after 124 s |
+| 4 | Books | Griffiths, Shankar, Sakurai, Zee — catalogue-verified |
+| 5 | YouTube | MIT OpenCourseWare, NPTEL, … — oEmbed-verified |
+| 6 | TUM/LMU | TUMonline: "Theoretische Physik 3 (Quantenmechanik)" (N. Kaiser), "Quantenmechanik, Übung (CH4108)" (F. Ortmann), access = enrolment required; 579 s (shared model with background curriculum writing) |
+| 7 | AI Professor | 5.3k-char contextual answer in 66 s |
+| 8–9 | Handwritten upload (2 pages) | structured (definition/theorem/example/observation/equation); 1 page flagged for review; 103 s |
+| 10–11 | LaTeX, Overleaf, ZIP | compiles locally, no repairs needed |
+| 12–13 | Questions from notes | 5 grounded questions (52 s); answered |
+| 14 | Evaluation | overall 0.34 for deliberately generic answers; per-dimension scores; 3 weak concepts named |
+| 15 | Revision | weak concepts due next day, stronger one in 3 days (FSRS) |
+| 16 | Graph | 71 nodes, 208 edges, 5 assessed concepts |
+| 17 | Restart & continue | programme, current module, note LaTeX and assessments restored |
+
+Fixed from the run: imported note title fell back to the file name (now first heading);
+question text leaked internal excerpt numbers ("Based on Source [4]") — prompt + strip.
+
+**Offline check (tests/live/offline_check.py): passed** — with all internet blocked,
+local AI, notes, LaTeX and tutoring work; discovery withholds unverifiable topics (now
+fails fast with a clear message); adding a link reports the network error.
+
+**Model switching:** tutor role switched live to qwen2.5 and back; other roles unaffected.
+
+**Unit/integration tests:** 39 passed (offline, fake model; includes DB corruption
+recovery, LaTeX compile + repair, PDF import of 12 pages, scanned PDF, FTS diacritics,
+exam grounding/grading/placement, FSRS, mastery, graph).
+
+**UI:** Home, Settings, My Learning, programme and module views verified by screenshot
+on this Mac. Notebook, Examinations, Graph, Library/Research views compile without
+warnings; their flows were verified through the engine API, but not yet by screenshot
+(the display was locked at the end of the session).
