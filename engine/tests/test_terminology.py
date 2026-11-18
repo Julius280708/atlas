@@ -96,3 +96,13 @@ async def test_live_run_regressions(fake_engine, monkeypatch):
     assert not any(k.startswith("Gegeben") for k in out)                # sentences are not terminology
     _, n = T.apply_corrections({"t": text}, list(out.values()))
     assert n == 0
+
+
+async def test_ordinary_phrase_not_replaced_by_related_term(fake_engine):
+    """'nicht verzinste Reserven' (non-interest-bearing reserves) must not become 'Mindestreserven'."""
+    DWDS.update({"Nicht": 5_000_000, "Verzinste": 3000, "Reserven": 90000, "Mindestreserven": 4000})
+    WIKIDATA["mindestreserven"] = {"id": "Q6", "de": ["Mindestreserven"], "en": ["minimum reserves"]}
+    text = "Die Bank hält nicht verzinste Reserven."
+    out = await _run(fake_engine, text, [{"term": "nicht verzinste Reserven", "english": "non-interest-bearing reserves"}],
+                     candidates=["Mindestreserven"])
+    assert out["nicht verzinste Reserven"]["status"] != "incorrect"

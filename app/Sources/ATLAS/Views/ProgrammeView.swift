@@ -54,6 +54,9 @@ struct ProgrammeView: View {
             }
         }
         .task { await load() }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("atlasSelectModule"))) { obj in
+            if let mid = obj.object as? Int { selected = mid }
+        }
     }
 
     // MARK: outline column

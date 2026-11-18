@@ -108,6 +108,14 @@ final class AppModel {
             Task { _ = try? await api.post("exams", ["kind": "quick", "note_id": nid], as: ExamCreated.self) }
             return
         }
+        if cmd.hasPrefix("module/"), let mid = Int(cmd.dropFirst(7)) {
+            NotificationCenter.default.post(name: Notification.Name("atlasSelectModule"), object: mid)
+            return
+        }
+        if cmd.hasPrefix("notetab/") {
+            NotificationCenter.default.post(name: Notification.Name("atlasNoteTab"), object: String(cmd.dropFirst(8)))
+            return
+        }
         if cmd == "window/close" {
             NSApp.windows.first(where: { $0.isVisible && !$0.title.isEmpty })?.performClose(nil)
             return

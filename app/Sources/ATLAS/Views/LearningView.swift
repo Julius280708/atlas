@@ -4,40 +4,47 @@ struct LearningView: View {
     @Environment(\.api) private var api
     @Environment(AppModel.self) private var model
     @State private var programmes: [ProgrammeSummary] = []
-    @State private var path: [Int]
+    @State private var openProgramme: Int?
 
     init(initialProgramme: Int? = nil) {
-        _path = State(initialValue: initialProgramme.map { [$0] } ?? [])
+        _openProgramme = State(initialValue: initialProgramme)
     }
     @State private var loaded = false
     @State private var showNew = false
     @State private var showArchived = false
 
     var body: some View {
-        NavigationStack(path: $path) {
-            Group {
-                if loaded && programmes.isEmpty {
-                    EmptyState(symbol: "graduationcap", title: "No learning programmes yet",
-                               message: "Tell ATLAS what you want to understand and it will design a structured curriculum.",
-                               action: ("New Programme", { showNew = true }))
-                } else {
-                    list
-                }
-            }
-            .navigationDestination(for: Int.self) { pid in
+        // Explicit state instead of a NavigationStack path: a path set while the view is created was
+        // ignored, so "Continue learning" opened the list instead of the programme.
+        Group {
+            if let pid = openProgramme {
                 ProgrammeView(programmeId: pid)
+                    .id(pid)
+                    .toolbar {
+                        ToolbarItem(placement: .navigation) {
+                            Button { openProgramme = nil; Task { await load() } } label: { Label("All Programmes", systemImage: "chevron.left") }
+                                .help("Back to all programmes")
+                                .keyboardShortcut("[", modifiers: .command)
+                        }
+                    }
+            } else if loaded && programmes.isEmpty {
+                EmptyState(symbol: "graduationcap", title: "No learning programmes yet",
+                           message: "Tell ATLAS what you want to understand and it will design a structured curriculum.",
+                           action: ("New Programme", { showNew = true }))
+            } else {
+                list
             }
-            .toolbar {
-                ToolbarItem {
-                    Button { showNew = true } label: { Label("New Programme", systemImage: "plus") }
-                        .help("New learning programme")
-                }
+        }
+        .toolbar {
+            ToolbarItem {
+                Button { showNew = true } label: { Label("New Programme", systemImage: "plus") }
+                    .help("New learning programme")
             }
         }
         .sheet(isPresented: $showNew) {
             NewProgrammeSheet { pid in
                 showNew = false
-                path = [pid]
+                openProgramme = pid
                 Task { await load() }
             }
         }
@@ -51,9 +58,7 @@ struct LearningView: View {
     private func consumeRoute() {
         if case .programme(let pid) = model.route {
             model.route = nil
-            if path.last != pid {
-                DispatchQueue.main.async { path = [pid] }
-            }
+            openProgramme = pid
         }
     }
 
@@ -80,7 +85,7 @@ struct LearningView: View {
     private func programmeList(_ items: [ProgrammeSummary]) -> some View {
         Panel(padding: 0) {
             ForEach(Array(items.enumerated()), id: \.element.id) { i, p in
-                NavigationLink(value: p.id) {
+                Button { openProgramme = p.id } label: {
                     HStack(alignment: .center, spacing: 14) {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(spacing: 8) {

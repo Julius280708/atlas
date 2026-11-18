@@ -1,0 +1,87 @@
+[
+ [
+  "01 Open ATLAS (engine healthy, local AI reachable)",
+  true,
+  "data dir /var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/atlas-e2e-ry72kqh6"
+ ],
+ [
+  "02 Natural-language request understood",
+  true,
+  "{\"intent\": \"learn_subject\", \"subject\": \"quantum mechanics\", \"category\": \"Physics\", \"depth\": \"foundation\", \"language\": \"en\"}"
+ ],
+ [
+  "03 Learning roadmap",
+  true,
+  "Quantum Foundations: From Classical Intuition to Probabilistic Reality: 5 modules after 104s (rest continue in background): The Failure of Classical Determinism: Wave-Particle Duality and Quantization | The Language of States: Complex Numbers and Linear Algebra for Quantum Systems | The Wave Function: Probability Amplitudes, Normalization, and the Uncertainty Principle | Dynamics of Quantum Systems: The Time-Dependent Schrödinger Equation | Measurement Theory: Eigenstates, Collapse, and Expectation Values"
+ ],
+ [
+  "04 High-quality books (catalogue-verified)",
+  true,
+  "Introduction to Quantum Mechanics (2nd Edition) — David Jeffrey Griffiths, Darrell F. Schroeter; Principles of quantum mechanics — Ramamurti Shankar; Modern quantum mechanics — Jun John Sakurai"
+ ],
+ [
+  "05 YouTube lectures (oEmbed-verified)",
+  true,
+  "Engineering Physics | Quantum Mechanics Complete C [BTech Wallah]; 15. Black-Body Radiation and the Early History of  [MIT OpenCourseWare]; Mod-01 Lec-02 Blackbody definition [nptelhrd]; Lecture 3 - Blackbody Radiation & Quantum Mechanic [The University of Chicago]"
+ ],
+ [
+  "06 TUM/LMU courses and material",
+  true,
+  "Physik für Elektroingenieure (PH9009) (Technical University of Munich (TUM), enrolment, lecturer: None); Quantenmechanik (CH4108) (Technical University of Munich (TUM), enrolment, lecturer: Frank Ortmann); Theoretische Physik 3 (Quantenmechanik) (Technical University of Munich (TUM), enrolment, lecturer: Norbert Kaiser); Fortgeschrittene Quantenmechanik (Technical University of Munich (TUM), enrolment, lecturer: Laura Classen); Quantenmechanik 2 (Technical University of Munich (TUM), enrolment, lecturer: Andreas Weiler) — 578s"
+ ],
+ [
+  "07 AI Professor teaches in context",
+  true,
+  "5322 chars in 63s: 'Welcome back. Let us dive into one of the most pivotal moments in the history of science: the failure of classical physics to describe **blackbody radiation**. '"
+ ],
+ [
+  "08 Upload handwritten notes (2 pages)",
+  true,
+  "note 1"
+ ],
+ [
+  "09 Converted into a structured academic document",
+  true,
+  "title 'Linear Algebra - Lecture 7', block types ['definition', 'equation', 'example', 'heading', 'observation', 'remark', 'theorem'], 1 page(s) flagged for review, 85s"
+ ],
+ [
+  "10 Valid LaTeX (compiled locally)",
+  true,
+  "validation {'ok': True, 'repairs': [], 'warnings': 0, 'compiler': 'latexmk/pdflatex', 'at': '2026-11-18T12:25:52+00:00'}"
+ ],
+ [
+  "11 Overleaf / ZIP export",
+  true,
+  "zip 1498 bytes"
+ ],
+ [
+  "12 Questions generated from the uploaded notes",
+  true,
+  "[mcq] Which of the following properties must a function satisfy to be classi | [mcq] According to the properties discussed in Lecture 7, which statement co | [definition] Define 'linearity' in the context of random variables as presented in  | [explain] Explain why the statement 'variance is not linear in general' matters  | [apply] A student calculates the expected return of a portfolio by summing ind (62s)"
+ ],
+ [
+  "13 Complete examination",
+  true,
+  "5 answers saved"
+ ],
+ [
+  "14 Evaluation",
+  true,
+  "overall 0.23, dimensions {'accuracy': 0.24, 'understanding': 0.333, 'completeness': 0.05, 'application': 0.0, 'reasoning': 0.0}, weaknesses ['Eigenvector Independence', 'Linearity of Expectation', 'Non-Linearity of Variance', 'Application of Linearity vs. Non-Linearity'] (62s)"
+ ],
+ [
+  "15 Weak concepts scheduled for revision (FSRS)",
+  true,
+  "5 cards; next: Eigenvector Independence (2026-11-19), Linearity of Expectation (2026-11-19), Non-Linearity of Variance (2026-11-19), Application of Linearity vs. Non-Linearity (2026-11-19)"
+ ],
+ [
+  "16 Concepts appear in the knowledge graph",
+  true,
+  "53 nodes, 132 edges, 5 assessed concepts"
+ ],
+ [
+  "17 Return later and continue where you left off",
+  true,
+  "continue: Quantum Foundations: From Classical Intuition to Probabilistic Reality → module {'id': 1, 'title': 'The Failure of Classical Determinism: Wave-Particle Duality and Quantization', 'position': 1}; stats 1 assessments, 0.2 h"
+ ]
+]

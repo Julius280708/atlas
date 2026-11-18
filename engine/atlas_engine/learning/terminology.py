@@ -372,7 +372,8 @@ async def validate(db: Database | None, llm, text: str, subject: str = "", progr
             if auth or (cev["dwds_hits"] or 0) >= 20:
                 # replace automatically only if an authoritative termbase ties the candidate to the same concept
                 # and the two terms share a word stem (termbase aliases can name a related but different concept)
-                zero = not attested_any and (ev["dwds_hits"] or 0) == 0    # the original is used nowhere
+                # "used nowhere" is only meaningful for single words: ordinary phrases rarely occur verbatim
+                zero = (not attested_any and (ev["dwds_hits"] or 0) == 0 and len(lookup_form(t["term"]).split()) == 1)
                 truncation = c.lower() in t["term"].lower()                 # 'Einlagen' for 'Einlagengeldbestand' drops meaning
                 confident = (lexical_overlap(t["term"], c) and not truncation and
                              (c in reverse or (auth and (same_concept(t["english"], cev) or zero))))

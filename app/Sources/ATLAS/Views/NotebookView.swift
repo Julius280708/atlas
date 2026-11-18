@@ -285,6 +285,9 @@ struct NoteEditor: View {
         .onReceive(NotificationCenter.default.publisher(for: .atlasNoteChanged)) { obj in
             if (obj.object as? Int) == noteId { Task { await load() } }
         }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("atlasNoteTab"))) { obj in
+            if let t = obj.object as? String { tab = t }
+        }
     }
 
     private func header(_ n: NoteDetail) -> some View {
@@ -322,7 +325,7 @@ struct NoteEditor: View {
             }
             HStack(spacing: 6) {
                 if let s = n.subject { Tag(text: s) }
-                if let p = n.programmeTitle { Tag(text: p, color: Theme.accent) }
+                if let p = n.programmeTitle { Tag(text: p.count > 42 ? String(p.prefix(40)) + "…" : p, color: Theme.accent).help(p) }
                 ForEach(n.tags, id: \.self) { Tag(text: "#" + $0, color: Theme.info) }
                 if !n.pages.isEmpty { Tag(text: "\(n.pages.count) page\(n.pages.count == 1 ? "" : "s")") }
                 statusTag(n)
@@ -526,7 +529,7 @@ struct PagesReview: View {
                         Text("Equations:").font(Theme.caption).foregroundStyle(Theme.ink3)
                         ForEach(Array(checks.enumerated()), id: \.offset) { i, c in
                             let st = c["status"]?.string ?? ""
-                            Tag(text: "\(i + 1) " + (st == "uncertain" ? "uncertain" : st == "consistent" ? "readings agree" : "single reader"),
+                            Tag(text: "Eq. \(i + 1) · " + (st == "uncertain" ? "uncertain" : st == "consistent" ? "readings agree" : "single reader"),
                                 color: st == "uncertain" ? Theme.caution : st == "consistent" ? Theme.good : Theme.ink2)
                                 .help(st == "consistent" ? "The vision model and the independent formula recogniser produced the same expression. In testing on 200 real handwritten expressions, agreeing readings were exactly right 64 % of the time (symbol accuracy 95 %) — compare with the page before relying on it."
                                       : st == "uncertain" ? "The recognisers disagree. Choose the correct reading in the transcription."
