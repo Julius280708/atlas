@@ -25,3 +25,82 @@ New York for reading; hairline separators, no gradients/glows. Academic content 
 is rendered by a bundled offline KaTeX + marked in an auto-sizing WKWebView.
 
 Tests: 10 passed.
+
+## 2026-11-18 — Stage 2: Learning experience
+
+- Curriculum engine: natural-language intent → programme; outline first (~55 s), then
+  module detail progressively (~60–65 s per module at 13 tok/s). First two modules at
+  normal priority, the rest yield to interactive work (priority scheduler in `llm.py`).
+- Live run "I want to understand quantum mechanics": 7 well-sequenced modules with
+  precise, assessable objectives and real exercises. Live German run (EZB-Geldpolitik):
+  fluent but with factual/terminology slips (e.g. "Hauptleitungszinssatz", deposit rate
+  above refinancing rate) → added a grounded review pass (Wikipedia extracts in the
+  programme language; evaluator applies exact-span corrections, recorded per module).
+- Model output mangled LaTeX inside JSON (`\frac` → form feed, `\beta` → backspace,
+  `\theta` → tab, lone UTF-16 surrogates, double-escaped `\\rangle`). Wrote a
+  LaTeX-aware JSON escape repair + cleanup with tests.
+- Discovery: over-generate, verify every topic against Wikipedia, dedupe against
+  history, weighted category rotation; daily discoveries also use science headlines
+  (Quanta, Nature, Max Planck Society).
+- Tutor with context (curriculum, mastery, misconceptions, note retrieval) and quick
+  actions; Feynman evaluation that explicitly ignores unexplained jargon.
+- UI bug: custom `\.api` environment value was not visible inside NavigationStack
+  destinations → spinner forever. Fixed with a live fallback to the running engine.
+
+## 2026-11-18 — Stage 3: Research
+
+- Probed key-free sources. Findings: DuckDuckGo HTML honours `site:` but serves a bot
+  challenge after ~3 rapid queries; Brave HTML works as fallback (429 under load);
+  Bing ignores `site:`; Mojeek → captcha; Qwant API → 403.
+- **TUMonline's CAMPUSonline REST API is publicly readable** but ignores search filters
+  → ATLAS syncs the full catalogue (12,944 courses, 2 semesters, ~7 min, newest
+  semester first) every 14 days and searches it offline (FTS5, phrase-aware). Course
+  detail gives description, objectives, prerequisites, recommended literature, chair,
+  Moodle links. Real result: "Theoretische Physik 3 (Quantenmechanik)", N. Kaiser.
+- **LMU LSF** returns 403 outside the Munich Scientific Network (documented on the
+  403 page itself). LMU coverage via lmu.de site search + LMU's Coursera catalogue.
+- OPEN vhb detail pages parsed structurally (lecturer, university, language, workload,
+  free). Coursera (LMU, TUM) and edX (TUMx) partner pages parsed.
+- Books: model candidates verified against Open Library / Google Books (Griffiths,
+  Shankar, Sakurai, Schwabl, Weinberg, Cohen-Tannoudji all verified); free versions only
+  from OpenStax, Internet Archive public-domain/lending, Gutenberg.
+- YouTube: ytInitialData parsing (new lockupViewModel format) + oEmbed verification.
+- Ranking: transparent signals; first run over-ranked unknown channels → credibility
+  weight raised, academic-channel markers, unknown channels need high relevance.
+- Research reports: plan → retrieve → read → quote-verified extraction → synthesis →
+  citation validation (non-existent citations removed and counted).
+
+## 2026-11-18 — Stage 4: Notebook
+
+- Pipeline: PDF text layer if present; otherwise render page → Apple Vision OCR
+  (`atlas-vision`) + qwen3.5 vision transcription (Markdown + LaTeX).
+- Apple Vision reads handwritten German/English text perfectly but garbles maths and
+  reports confidence 1.00 even then → Vision confidence cannot gate maths. Added a
+  **second reading of every equation** from an enlarged crop (Vision line boxes);
+  disagreements flagged for review with both readings shown.
+- Benchmark on 30 real handwritten expressions (MathWriting test split): 27 % exact,
+  mean CER 0.236, median 0.167.
+- Deterministic Markdown → typed blocks (no content can be invented or lost; coverage
+  check); the model only classifies blocks. Provenance: original / ai / verified.
+- LaTeX: deterministic generation (German/English theorem names, align/gather,
+  booktabs, tcolorbox provenance boxes), Unicode → LaTeX by Unicode name, local
+  latexmk compile, error→block mapping, structural pre-check, bisection for errors
+  without line numbers, model repair, verbatim fallback → output always compiles.
+- Exports: .tex, ZIP (with page images for diagrams), PDF, Open in Overleaf (POST to
+  overleaf.com/docs from a local page, after confirmation).
+
+## 2026-11-18 — Stage 5: Knowledge intelligence
+
+- Chunking that respects pages and sections, definitions/theorems as their own chunks;
+  local embeddings (qwen3-embedding) + FTS5, fused with reciprocal rank fusion.
+- Examinations grounded in note excerpts / module content; questions without a valid
+  source are discarded; answer keys hidden until graded; per-dimension grading only on
+  dimensions the question type measures; misconceptions recorded; confidence →
+  calibration; placement tests skip modules; practice exams for weak concepts.
+
+## 2026-11-18 — Stage 6: Long-term learning
+
+- FSRS-5 (published default weights, day granularity), enrolment on module completion,
+  reviews from recall cards, Feynman and examinations.
+- Knowledge graph from real structure + model-suggested cross-subject bridges
+  (labelled), force-directed SwiftUI Canvas view with inspector.

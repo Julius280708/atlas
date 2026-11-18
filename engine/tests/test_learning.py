@@ -207,3 +207,29 @@ def test_api_programme_flow(fake_engine):
         lines = c.post(f"/tutor/sessions/{s['id']}/ask", json={"text": "Explain demand"}).text.strip().splitlines()
         assert '"done"' in lines[-1]
         assert c.get("/programmes/999").status_code == 404
+
+
+async def test_graph_structure(fake_engine):
+    from atlas_engine.knowledge import graph as KG
+    from atlas_engine.notebook import notes as N
+    from atlas_engine.knowledge.index import index_note
+    db, llm = fake_engine.db, fake_engine.llm
+    p1 = curriculum.create_programme_row(db, "x", "Linear algebra", "foundation", "en", "Mathematics")
+    await curriculum.generate(db, llm, p1, lambda *a: None)
+    p2 = curriculum.create_programme_row(db, "y", "Quantum mechanics", "foundation", "en", "Physics")
+    await curriculum.generate(db, llm, p2, lambda *a: None)
+    nid = N.create_typed(db, title="Eigen", body="Definition (Eigenwert): $Av = \\lambda v$.", programme_id=p1)
+    await index_note(db, llm, nid)
+    g = KG.build(db)
+    types = {n["type"] for n in g["nodes"]}
+    assert {"subject", "programme", "concept", "note"} <= types
+    ids = {n["id"] for n in g["nodes"]}
+    assert all(e["source"] in ids and e["target"] in ids for e in g["edges"])
+    # bridges between programmes use the model's answer with exact concept names
+    ca, cb = "Eigenvalue", "Observable"
+    C.upsert(db, ca, programme_id=p1)
+    C.upsert(db, cb, programme_id=p2)
+    llm.responses["Subject A"] = {"links": [{"a": ca, "b": cb, "relation": "provides the mathematics for"}, {"a": "nonexistent", "b": cb, "relation": "x"}]}
+    res = await KG.find_bridges(db, llm)
+    assert res["links"] == 1
+    assert any(e["type"] == "provides the mathematics for" for e in KG.build(db)["edges"])

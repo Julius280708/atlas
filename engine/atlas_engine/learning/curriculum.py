@@ -167,6 +167,13 @@ async def generate(db: Database, llm, programme_id: int, progress) -> dict:
             db.exec("UPDATE programmes SET status='active', updated_at=? WHERE id=?", (now_iso(), programme_id))
     db.exec("UPDATE programmes SET status='active', updated_at=? WHERE id=?", (now_iso(), programme_id))
     await review_all(db, llm, programme_id, progress)
+    if db.scalar("SELECT count(*) FROM programmes WHERE status != 'archived'") > 1:
+        from ..knowledge.graph import find_bridges
+
+        try:
+            await find_bridges(db, llm)
+        except Exception:  # noqa: BLE001 - bridges are optional enrichment
+            pass
     return {"programme_id": programme_id, "modules": len(module_rows)}
 
 

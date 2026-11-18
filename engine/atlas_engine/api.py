@@ -8,6 +8,8 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 
 from . import library
 from .knowledge import exams as X
+from .knowledge import graph as KG
+from .learning import daily
 from .notebook import notes as N
 from .db import jdumps, jloads, now_iso
 from .knowledge import concepts as C
@@ -580,3 +582,20 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     async def exams_delete(eid: int):
         db.exec("DELETE FROM exams WHERE id=?", (eid,))
         return {"ok": True}
+
+    # ---- Daily discoveries & knowledge graph (Stage 6) --------------------------------
+    @app.post("/discoveries/daily")
+    async def daily_discoveries():
+        running = next((j for j in eng.jobs.active() if j["kind"] == "daily_discoveries"), None)
+        if running:
+            return {"job_id": running["id"]}
+        return {"job_id": jobs.start("daily_discoveries", lambda pr: daily.generate_today(db, llm, pr))}
+
+    @app.get("/graph")
+    async def graph(include: str | None = None):
+        inc = set(include.split(",")) if include else None
+        return KG.build(db, inc)
+
+    @app.post("/graph/bridges")
+    async def graph_bridges():
+        return {"job_id": jobs.start("graph_bridges", lambda pr: KG.find_bridges(db, llm, pr))}

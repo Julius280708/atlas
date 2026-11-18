@@ -47,6 +47,18 @@ def create_app(engine: Engine | None = None) -> FastAPI:
 
             if tumonline.needs_sync(eng.db) and not any(j["kind"] == "catalogue_sync" for j in eng.jobs.active()):
                 eng.jobs.start("catalogue_sync", lambda pr: tumonline.sync(eng.db, pr))
+            from datetime import date as _date
+
+            from .learning import daily
+
+            if not eng.db.scalar("SELECT count(*) FROM discoveries WHERE day=?", (_date.today().isoformat(),)):
+                async def _daily(pr):
+                    await asyncio.sleep(20)          # let the app settle; interactive work goes first anyway
+                    from .research.http import online
+                    if await online():
+                        return await daily.generate_today(eng.db, eng.llm, pr)
+                    return {"skipped": "offline"}
+                eng.jobs.start("daily_discoveries", _daily)
         yield
         for t in list(eng.jobs.tasks.values()):
             t.cancel()

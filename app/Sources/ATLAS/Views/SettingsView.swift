@@ -50,6 +50,13 @@ struct AIStatus: Decodable {
     let activeRequests: [String: Int]?
 }
 
+struct CatalogueStatus: Decodable {
+    let tumCourses: Int
+    let syncedAt: String?
+    let terms: [String]
+    let running: Job?
+}
+
 struct BackupInfo: Decodable {
     struct B: Decodable, Identifiable { var id: String { name }; let name: String; let size: Int; let mtime: Double }
     struct Integrity: Decodable { let ok: Bool; let detail: String; let schemaVersion: Int }
@@ -67,6 +74,7 @@ struct SettingsView: View {
     @State private var pulling: [String: Double] = [:]
     @State private var pullStatus: [String: String] = [:]
     @State private var confirmDelete: String?
+    @State private var catalogue: CatalogueStatus?
 
     private let roleInfo: [(String, String, String)] = [
         ("tutor", "General Tutor", "Explains subjects, answers questions, generates examples."),
@@ -94,6 +102,9 @@ struct SettingsView: View {
             SectionLabel(text: "Download models").padding(.bottom, 8)
             catalogPanel.padding(.bottom, 24)
 
+            SectionLabel(text: "University catalogues").padding(.bottom, 8)
+            cataloguePanel.padding(.bottom, 24)
+
             SectionLabel(text: "Data & privacy").padding(.bottom, 8)
             dataPanel
         }
@@ -102,6 +113,7 @@ struct SettingsView: View {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 4_000_000_000)
                 await loadStatus()
+                await loadCatalogue()
             }
         }
         .confirmationDialog("Delete \(confirmDelete ?? "")?", isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } })) {
@@ -148,7 +160,7 @@ struct SettingsView: View {
                                     HStack {
                                         Text(l.name).font(Theme.body.weight(.medium))
                                         Text("\(gb(Double(l.sizeVram ?? l.size ?? 0))) in GPU memory · context \(l.contextLength ?? 0)").foregroundStyle(Theme.ink2)
-                                        Button("Unload") { Task { try? await api?.post("ai/models/\(l.name)/unload", as: OK.self); await loadStatus() } }
+                                        Button("Unload") { Task { _ = try? await api?.post("ai/models/\(l.name)/unload", as: OK.self); await loadStatus() } }
                                             .controlSize(.small)
                                     }
                                 }
@@ -204,8 +216,8 @@ struct SettingsView: View {
                         Spacer()
                         Text(gb(Double(m.size ?? 0))).font(Theme.body).foregroundStyle(Theme.ink2).monospacedDigit()
                         Menu {
-                            Button("Load into Memory") { Task { try? await api?.post("ai/models/\(m.name)/load", as: OK.self); await loadStatus() } }
-                            Button("Unload") { Task { try? await api?.post("ai/models/\(m.name)/unload", as: OK.self); await loadStatus() } }
+                            Button("Load into Memory") { Task { _ = try? await api?.post("ai/models/\(m.name)/load", as: OK.self); await loadStatus() } }
+                            Button("Unload") { Task { _ = try? await api?.post("ai/models/\(m.name)/unload", as: OK.self); await loadStatus() } }
                             Divider()
                             Button("Delete…", role: .destructive) { confirmDelete = m.name }
                         } label: { Image(systemName: "ellipsis.circle") }
@@ -254,6 +266,37 @@ struct SettingsView: View {
         }
     }
 
+    private var cataloguePanel: some View {
+        Panel {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("TUM course catalogue (TUMonline)").font(Theme.body.weight(.medium))
+                        if let c = catalogue {
+                            Text(c.tumCourses > 0 ? "\(c.tumCourses) courses · \(c.terms.joined(separator: ", ")) · synced \(Fmt.relative(c.syncedAt))"
+                                 : "Not downloaded yet").font(Theme.caption).foregroundStyle(Theme.ink2)
+                        }
+                    }
+                    Spacer()
+                    if let r = catalogue?.running {
+                        ProgressLine(label: r.message ?? "Syncing…", value: r.progress).font(Theme.caption)
+                    } else {
+                        Button("Sync Now") {
+                            Task { _ = try? await api?.post("catalogue/sync", as: JobRef.self); await loadCatalogue() }
+                        }
+                        .controlSize(.small)
+                    }
+                }
+                Text("TUM's public course catalogue is kept on this Mac and refreshed every 14 days, so course search works offline and quickly. LMU's catalogue (LSF) only answers inside the Munich Scientific Network; LMU material is found through LMU websites and LMU's official MOOCs.")
+                    .font(Theme.caption).foregroundStyle(Theme.ink3)
+            }
+        }
+    }
+
+    private func loadCatalogue() async {
+        catalogue = try? await api?.get("catalogue/status")
+    }
+
     private var dataPanel: some View {
         Panel {
             VStack(alignment: .leading, spacing: 10) {
@@ -299,6 +342,7 @@ struct SettingsView: View {
     private func load() async {
         await loadStatus()
         await loadBackups()
+        await loadCatalogue()
     }
 
     private func loadStatus() async {
