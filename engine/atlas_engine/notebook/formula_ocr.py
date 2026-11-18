@@ -117,7 +117,7 @@ async def download(progress) -> dict:
                         fh.write(chunk)
                         got += len(chunk)
                         if size > 5_000_000:
-                            progress(0, f"Downloading {f}", step=got // 1_000_000, steps=max(1, size // 1_000_000))
+                            progress(0, f"Lade {f} herunter", step=got // 1_000_000, steps=max(1, size // 1_000_000))
             tmp.replace(d / f)
             total_done += got
     FormulaRecognizer._instance = None

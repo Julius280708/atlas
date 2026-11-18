@@ -69,8 +69,8 @@ struct GraphView: View {
                             .onChange(of: geo.size) { viewSize = geo.size }
                     }
                 } else if data != nil {
-                    EmptyState(symbol: "point.3.connected.trianglepath.dotted", title: "Your knowledge graph is empty",
-                               message: "It grows as you learn: every programme, concept, note and resource becomes a node, connected to what it relates to.")
+                    EmptyState(symbol: "point.3.connected.trianglepath.dotted", title: "Dein Wissensgraph ist noch leer",
+                               message: "Er wächst mit deinem Lernen: Jedes Lernprogramm, Konzept, jede Notiz und Ressource wird ein Knoten, verbunden mit dem, worauf sie sich bezieht.")
                 } else {
                     ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
@@ -103,31 +103,31 @@ struct GraphView: View {
         HStack(spacing: 10) {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(Theme.ink3)
-                TextField("Find a concept", text: $search).textFieldStyle(.plain).frame(width: 170)
+                TextField("Konzept suchen", text: $search).textFieldStyle(.plain).frame(width: 170)
                     .onSubmit { focusSearch() }
             }
             .padding(.horizontal, 8).padding(.vertical, 5)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 6))
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.separator, lineWidth: 0.5))
             Menu {
-                ForEach([("subject", "Subjects"), ("programme", "Programmes"), ("concept", "Concepts"), ("note", "Notes"),
-                         ("book", "Books"), ("lecture", "Lectures"), ("paper", "Papers"), ("course", "Courses")], id: \.0) { t in
+                ForEach([("subject", "Fächer"), ("programme", "Lernprogramme"), ("concept", "Konzepte"), ("note", "Notizen"),
+                         ("book", "Bücher"), ("lecture", "Vorlesungen"), ("paper", "Publikationen"), ("course", "Kurse")], id: \.0) { t in
                     Toggle(t.1, isOn: Binding(get: { !hidden.contains(t.0) }, set: { on in
                         if on { hidden.remove(t.0) } else { hidden.insert(t.0) }
                         if let d = data { fit(d) }
                     }))
                 }
-            } label: { Label("Show", systemImage: "line.3.horizontal.decrease.circle") }
+            } label: { Label("Anzeigen", systemImage: "line.3.horizontal.decrease.circle") }
                 .menuStyle(.borderlessButton).fixedSize()
             Spacer()
             if let job {
-                JobProgress(job: job, fallback: "Finding connections…").font(Theme.caption)
+                JobProgress(job: job, fallback: "Suche Verbindungen…").font(Theme.caption)
             } else {
-                Button("Find Connections") { findBridges() }.controlSize(.small)
-                    .help("Let the local model look for connections between your subjects")
+                Button("Verbindungen finden") { findBridges() }.controlSize(.small)
+                    .help("Das lokale Modell nach Verbindungen zwischen deinen Fächern suchen lassen")
             }
             Button { if let d = data { fit(d) } } label: { Image(systemName: "arrow.up.left.and.down.right.magnifyingglass") }
-                .buttonStyle(.borderless).help("Fit graph to window")
+                .buttonStyle(.borderless).help("Graph an Fenster anpassen")
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
     }
@@ -219,18 +219,18 @@ struct GraphView: View {
 
     private var legend: some View {
         HStack(spacing: 10) {
-            legendDot(Theme.accent, "Subject / programme")
-            legendDot(Theme.good, "Mastered")
-            legendDot(Theme.caution, "Developing")
-            legendDot(Theme.bad.opacity(0.8), "Introduced")
-            legendDot(Theme.surfaceSunken, "Not assessed")
+            legendDot(Theme.accent, "Fach / Lernprogramm")
+            legendDot(Theme.good, "Beherrscht")
+            legendDot(Theme.caution, "Im Aufbau")
+            legendDot(Theme.bad.opacity(0.8), "Eingeführt")
+            legendDot(Theme.surfaceSunken, "Nicht bewertet")
             HStack(spacing: 3) {
                 Rectangle().fill(Theme.accent).frame(width: 14, height: 1.5)
-                Text("Suggested link").font(.system(size: 10)).foregroundStyle(Theme.ink2).help("Cross-subject connection suggested by the local model")
+                Text("Vorgeschlagene Verbindung").font(.system(size: 10)).foregroundStyle(Theme.ink2).help("Fächerübergreifende Verbindung, vom lokalen Modell vorgeschlagen")
             }
             if let s = data?.stats {
                 Divider().frame(height: 10)
-                Text("\(s.concepts) concepts · \(s.bridges) links").font(.system(size: 10)).foregroundStyle(Theme.ink3)
+                Text("\(s.concepts) Konzepte · \(s.bridges) Verbindungen").font(.system(size: 10)).foregroundStyle(Theme.ink3)
             }
         }
         .fixedSize()
@@ -412,7 +412,7 @@ struct NodeInspector: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text(node.type.uppercased()).font(Theme.eyebrow).foregroundStyle(Theme.accent)
+                    Text(Fmt.de(node.type).uppercased()).font(Theme.eyebrow).foregroundStyle(Theme.accent)
                     Spacer()
                     Button { onClose() } label: { Image(systemName: "xmark") }.buttonStyle(.borderless)
                 }
@@ -433,10 +433,10 @@ struct NodeInspector: View {
 
     private var openLabel: String {
         switch node.type {
-        case "programme": return "Open Programme"
-        case "note": return "Open Note"
-        case "subject": return "Discover More in This Field"
-        default: return "Show in Library"
+        case "programme": return "Lernprogramm öffnen"
+        case "note": return "Notiz öffnen"
+        case "subject": return "Mehr in diesem Fachgebiet entdecken"
+        default: return "In der Bibliothek zeigen"
         }
     }
 
@@ -459,28 +459,28 @@ struct NodeInspector: View {
         HStack {
             MasteryDot(level: c.mastery.level)
             Text(c.mastery.label).font(Theme.body.weight(.medium))
-            if let s = c.mastery.score { Text("· \(Fmt.percent(s)) over \(c.mastery.evidenceCount ?? 0) assessment\((c.mastery.evidenceCount ?? 0) == 1 ? "" : "s")").font(Theme.caption).foregroundStyle(Theme.ink2) }
+            if let s = c.mastery.score { Text("· \(Fmt.percent(s)) aus \(c.mastery.evidenceCount ?? 0) \((c.mastery.evidenceCount ?? 0) == 1 ? "Bewertung" : "Bewertungen")").font(Theme.caption).foregroundStyle(Theme.ink2) }
         }
         if let due = c.srs?["due"]?.string {
-            Text("Next revision \(Fmt.relative(due))").font(Theme.caption).foregroundStyle(Theme.ink2)
+            Text("Nächste Wiederholung \(Fmt.relative(due))").font(Theme.caption).foregroundStyle(Theme.ink2)
         }
         HStack {
-            Button("Explain") { model.open(.professor, .tutor(session: nil, programme: c.programmeId, module: nil, concept: "Explain \(c.name).")) }
+            Button("Erklären") { model.open(.professor, .tutor(session: nil, programme: c.programmeId, module: nil, concept: "Erkläre \(c.name).")) }
             Button("Feynman") { model.open(.professor, .feynman(concept: c.name, programme: c.programmeId)) }
         }
         .controlSize(.small)
         if !c.related.isEmpty {
-            SectionLabel(text: "Connections")
+            SectionLabel(text: "Verbindungen")
             ForEach(c.related, id: \.self) { r in
                 Text("\(r.dir == "out" ? "→" : "←") \(r.name)  ").font(Theme.caption) + Text(r.relation).font(Theme.caption).foregroundColor(Theme.ink3)
             }
         }
         if !c.notes.isEmpty {
-            SectionLabel(text: "In your notes")
+            SectionLabel(text: "In deinen Notizen")
             ForEach(c.notes, id: \.self) { n in Button(n.title) { model.open(.notebook, .note(n.id)) }.buttonStyle(.atlasLink).font(Theme.caption) }
         }
         if !c.resources.isEmpty {
-            SectionLabel(text: "Resources")
+            SectionLabel(text: "Ressourcen")
             ForEach(c.resources, id: \.self) { r in Button(r.title) { model.open(.library, .resource(r.id)) }.buttonStyle(.atlasLink).font(Theme.caption).lineLimit(2) }
         }
         if !c.evidence.isEmpty {
@@ -488,7 +488,7 @@ struct NodeInspector: View {
             ForEach(c.evidence.suffix(8), id: \.self) { e in
                 HStack {
                     Text(Fmt.day(e.at)).font(Theme.caption).foregroundStyle(Theme.ink3)
-                    Text(e.source.capitalized).font(Theme.caption)
+                    Text(Fmt.de(e.source)).font(Theme.caption)
                     Spacer()
                     Text(Fmt.percent(e.score)).font(Theme.caption.monospacedDigit()).foregroundStyle(scoreColor(e.score))
                 }

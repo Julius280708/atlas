@@ -6,10 +6,19 @@ struct ATLASApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @State private var model = AppModel()
 
+    init() {
+        // ATLAS is a German application: system-provided texts (menus, standard dialogs) follow the app's
+        // language. Only set when the user has not chosen a language for ATLAS themselves.
+        if UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?["AppleLanguages"] == nil {
+            UserDefaults.standard.set(["de-DE"], forKey: "AppleLanguages")
+        }
+    }
+
     var body: some Scene {
         Window("ATLAS", id: "main") {
             RootView()
                 .environment(model)
+                .environment(\.locale, Fmt.locale)
                 .frame(minWidth: 980, minHeight: 640)
                 .task {
                     delegate.model = model
@@ -20,28 +29,28 @@ struct ATLASApp: App {
         .windowToolbarStyle(.unified)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("New Note") { model.open(.notebook, .note(-1)) }
+                Button("Neue Notiz") { model.open(.notebook, .note(-1)) }
                     .keyboardShortcut("n")
-                Button("Import Notes…") { model.open(.notebook); NotificationCenter.default.post(name: .atlasImportNotes, object: nil) }
+                Button("Notizen importieren…") { model.open(.notebook); NotificationCenter.default.post(name: .atlasImportNotes, object: nil) }
                     .keyboardShortcut("i", modifiers: [.command, .shift])
-                Button("Ask the Professor") { model.open(.professor, .tutor(session: nil, programme: nil, module: nil, concept: nil)) }
+                Button("Den Professor fragen") { model.open(.professor, .tutor(session: nil, programme: nil, module: nil, concept: nil)) }
                     .keyboardShortcut("k", modifiers: [.command, .shift])
             }
-            CommandMenu("Go") {
+            CommandMenu("Gehe zu") {
                 ForEach(NavSection.allCases) { s in
                     Button(s.title) { model.open(s) }
                         .keyboardShortcut(s.shortcut, modifiers: .command)
                 }
                 Divider()
-                Button("Start Revision") { model.open(.exams, .review) }
+                Button("Wiederholung starten") { model.open(.exams, .review) }
                     .keyboardShortcut("r", modifiers: [.command, .shift])
             }
             CommandGroup(after: .sidebar) {
-                Button("Toggle Inspector") { model.showInspector.toggle() }
+                Button("Inspektor ein-/ausblenden") { model.showInspector.toggle() }
                     .keyboardShortcut("i", modifiers: [.command, .option])
             }
             CommandGroup(replacing: .appSettings) {
-                Button("Settings…") { model.open(.settings) }
+                Button("Einstellungen…") { model.open(.settings) }
                     .keyboardShortcut(",")
             }
         }
@@ -85,11 +94,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let jobs = runningJobs()
         guard !jobs.isEmpty else { return .terminateNow }
         let alert = NSAlert()
-        alert.messageText = "ATLAS is still working"
+        alert.messageText = "ATLAS arbeitet noch"
         alert.informativeText = jobs.prefix(4).map { "• " + $0 }.joined(separator: "\n")
-            + "\n\nIf you quit now, this work stops and continues automatically the next time you open ATLAS."
-        alert.addButton(withTitle: "Quit")
-        alert.addButton(withTitle: "Keep Working")
+            + "\n\nWenn du ATLAS jetzt beendest, wird diese Arbeit unterbrochen und beim nächsten Start automatisch fortgesetzt."
+        alert.addButton(withTitle: "Beenden")
+        alert.addButton(withTitle: "Weiterarbeiten")
         return alert.runModal() == .alertFirstButtonReturn ? .terminateNow : .terminateCancel
     }
 
@@ -104,7 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         URLSession.shared.dataTask(with: req) { data, _, _ in
             if let data, let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
                 out = arr.filter { ($0["kind"] as? String) != "catalogue_sync" && ($0["kind"] as? String) != "daily_discoveries" }
-                    .map { ($0["message"] as? String) ?? (($0["kind"] as? String) ?? "Background task").replacingOccurrences(of: "_", with: " ") }
+                    .map { ($0["message"] as? String) ?? (($0["kind"] as? String) ?? "Hintergrundaufgabe").replacingOccurrences(of: "_", with: " ") }
             }
             sem.signal()
         }.resume()

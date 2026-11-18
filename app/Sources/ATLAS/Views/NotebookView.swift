@@ -77,9 +77,9 @@ struct NotebookView: View {
                 NoteEditor(noteId: id, onChange: { Task { await load() } }, onDelete: { selected = nil; Task { await load() } })
                     .id(id)
             } else {
-                EmptyState(symbol: "note.text", title: "Your academic notebook",
-                           message: "Import handwritten notes (photos, scans, PDFs) or write directly. ATLAS turns them into structured documents and LaTeX.",
-                           action: ("Import Notes…", importFiles))
+                EmptyState(symbol: "note.text", title: "Dein akademisches Notizbuch",
+                           message: "Importiere handschriftliche Notizen (Fotos, Scans, PDFs) oder schreibe direkt. ATLAS macht daraus strukturierte Dokumente und LaTeX.",
+                           action: ("Notizen importieren…", importFiles))
                     .background(dropTargeted ? Theme.accentSoft.opacity(0.4) : Theme.canvas)
                     .onDrop(of: [.fileURL], isTargeted: $dropTargeted, perform: handleDrop)
             }
@@ -87,8 +87,8 @@ struct NotebookView: View {
         .background(Theme.canvas)
         .toolbar {
             ToolbarItemGroup {
-                Button { newNote() } label: { Label("New Note", systemImage: "square.and.pencil") }.help("New note")
-                Button { importFiles() } label: { Label("Import", systemImage: "square.and.arrow.down") }.help("Import handwritten notes, scans or PDFs")
+                Button { newNote() } label: { Label("Neue Notiz", systemImage: "square.and.pencil") }.help("Neue Notiz")
+                Button { importFiles() } label: { Label("Importieren", systemImage: "square.and.arrow.down") }.help("Handschriftliche Notizen, Scans oder PDFs importieren")
             }
         }
         .task {
@@ -103,18 +103,18 @@ struct NotebookView: View {
         VStack(spacing: 0) {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(Theme.ink3)
-                TextField("Search notes", text: $query).textFieldStyle(.plain).onSubmit { Task { await load() } }
+                TextField("Notizen durchsuchen", text: $query).textFieldStyle(.plain).onSubmit { Task { await load() } }
                     .onChange(of: query) { if query.isEmpty { Task { await load() } } }
             }
             .padding(.horizontal, 10).padding(.vertical, 7)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 7))
             .padding(10)
             Picker("", selection: $grouping) {
-                Text("Date").tag("date"); Text("Subject").tag("subject"); Text("Programme").tag("programme")
+                Text("Datum").tag("date"); Text("Fach").tag("subject"); Text("Lernprogramm").tag("programme")
             }
             .pickerStyle(.segmented).labelsHidden().padding(.horizontal, 10).padding(.bottom, 6)
             if let job = importJob {
-                JobProgress(job: job, fallback: "Processing…").font(Theme.caption).padding(10)
+                JobProgress(job: job, fallback: "Wird verarbeitet…").font(Theme.caption).padding(10)
             }
             if let error { ErrorBanner(message: error).padding(8) }
             List {
@@ -139,8 +139,8 @@ struct NotebookView: View {
             }
             HStack(spacing: 4) {
                 Text(Fmt.short(n.updatedAt)).font(Theme.caption).foregroundStyle(Theme.ink3)
-                if n.status == "processing" { Text("· processing").font(Theme.caption).foregroundStyle(Theme.accent) }
-                if n.reviewCount > 0 { Text("· \(n.reviewCount) to review").font(Theme.caption).foregroundStyle(Theme.caution) }
+                if n.status == "processing" { Text("· wird verarbeitet").font(Theme.caption).foregroundStyle(Theme.accent) }
+                if n.reviewCount > 0 { Text("· \(n.reviewCount) zu prüfen").font(Theme.caption).foregroundStyle(Theme.caution) }
                 if n.latexStatus == "ok" { Text("· LaTeX ✓").font(Theme.caption).foregroundStyle(Theme.good) }
             }
             if let p = n.preview, !p.isEmpty {
@@ -154,20 +154,20 @@ struct NotebookView: View {
     private var groups: [(String, [NoteSummary])] {
         switch grouping {
         case "subject":
-            let d = Dictionary(grouping: notes) { $0.subject?.isEmpty == false ? $0.subject! : "No subject" }
+            let d = Dictionary(grouping: notes) { $0.subject?.isEmpty == false ? $0.subject! : "Kein Fach" }
             return d.keys.sorted().map { ($0, d[$0]!) }
         case "programme":
-            let d = Dictionary(grouping: notes) { $0.programmeTitle ?? "Not linked to a programme" }
+            let d = Dictionary(grouping: notes) { $0.programmeTitle ?? "Keinem Lernprogramm zugeordnet" }
             return d.keys.sorted().map { ($0, d[$0]!) }
         default:
             let cal = Calendar.current
             let d = Dictionary(grouping: notes) { n -> String in
-                guard let date = Fmt.date(n.updatedAt) else { return "Earlier" }
-                if cal.isDateInToday(date) { return "Today" }
-                if let w = cal.date(byAdding: .day, value: -7, to: Date()), date > w { return "This week" }
+                guard let date = Fmt.date(n.updatedAt) else { return "Früher" }
+                if cal.isDateInToday(date) { return "Heute" }
+                if let w = cal.date(byAdding: .day, value: -7, to: Date()), date > w { return "Diese Woche" }
                 return date.formatted(.dateTime.month(.wide).year())
             }
-            let order = ["Today", "This week"]
+            let order = ["Heute", "Diese Woche"]
             return d.keys.sorted { a, b in
                 let ia = order.firstIndex(of: a) ?? 99, ib = order.firstIndex(of: b) ?? 99
                 if ia != ib { return ia < ib }
@@ -192,7 +192,7 @@ struct NotebookView: View {
 
     private func newNote() {
         Task {
-            if let n: NoteDetail = try? await api?.post("notes", ["title": "Untitled note", "body": ""]) {
+            if let n: NoteDetail = try? await api?.post("notes", ["title": "Unbenannte Notiz", "body": ""]) {
                 await load()
                 selected = n.id
             }
@@ -203,7 +203,7 @@ struct NotebookView: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.pdf, .png, .jpeg, .heic, .tiff, .image]
         panel.allowsMultipleSelection = true
-        panel.message = "Choose photos, scans or PDFs. Several files become pages of one note, in the order shown."
+        panel.message = "Wähle Fotos, Scans oder PDFs. Mehrere Dateien werden in der gezeigten Reihenfolge zu Seiten einer Notiz."
         guard panel.runModal() == .OK else { return }
         upload(panel.urls.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending })
     }
@@ -223,7 +223,7 @@ struct NotebookView: View {
                 NotificationCenter.default.post(name: .atlasNoteChanged, object: r.noteId)
             } catch {
                 importJob = nil
-                self.error = (error as? APIError)?.isOllamaDown == true ? "The local AI is not running — start Ollama, then use “Process Again”." : error.localizedDescription
+                self.error = (error as? APIError)?.isOllamaDown == true ? "Die lokale KI läuft nicht – starte Ollama und wähle dann „Erneut verarbeiten“." : error.localizedDescription
             }
         }
     }
@@ -293,33 +293,33 @@ struct NoteEditor: View {
     private func header(_ n: NoteDetail) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                TextField("Title", text: $title).textFieldStyle(.plain).font(Theme.title(22))
+                TextField("Titel", text: $title).textFieldStyle(.plain).font(Theme.title(22))
                     .onSubmit { patch(["title": title]) }
                 Spacer()
                 Picker("", selection: $tab) {
-                    Text("Document").tag("document")
-                    if !n.pages.isEmpty { Text("Pages\(n.pages.contains { $0.needsReview != 0 } ? " •" : "")").tag("pages") }
+                    Text("Dokument").tag("document")
+                    if !n.pages.isEmpty { Text("Seiten\(n.pages.contains { $0.needsReview != 0 } ? " •" : "")").tag("pages") }
                     Text("LaTeX").tag("latex")
                 }
                 .pickerStyle(.segmented).labelsHidden().frame(width: 250)
                 Menu {
-                    Button("Ask the Professor About This Note") {
+                    Button("Den Professor zu dieser Notiz fragen") {
                         model.open(.professor, .tutor(session: nil, programme: n.programmeId, module: nil,
-                                                       concept: "I am studying my note “\(n.title)”. Help me understand it better and test my understanding."))
+                                                       concept: "Ich lerne gerade meine Notiz „\(n.title)“. Hilf mir, sie besser zu verstehen, und prüfe mein Verständnis."))
                     }
-                    Button("Generate Questions from This Note") { startExam(n) }
+                    Button("Fragen aus dieser Notiz erzeugen") { startExam(n) }
                     Divider()
-                    Button("Add AI Clarifications") { run("notes/\(n.id)/clarify") }
-                    Button("Check Against Sources") { run("notes/\(n.id)/verify") }
-                    Button("Remove AI Clarifications") {
+                    Button("KI-Erläuterungen hinzufügen") { run("notes/\(n.id)/clarify") }
+                    Button("Mit Quellen abgleichen") { run("notes/\(n.id)/verify") }
+                    Button("KI-Erläuterungen entfernen") {
                         Task { _ = try? await api?.post("notes/\(n.id)/remove-generated", ["origins": ["ai"]], as: JSONValue.self); await load() }
                     }
                     if n.origin == "import" {
                         Divider()
-                        Button("Process Pages Again") { run("notes/\(n.id)/process") }
+                        Button("Seiten erneut verarbeiten") { run("notes/\(n.id)/process") }
                     }
                     Divider()
-                    Button("Delete Note…", role: .destructive) { confirmDelete(n) }
+                    Button("Notiz löschen…", role: .destructive) { confirmDelete(n) }
                 } label: { Image(systemName: "ellipsis.circle") }
                     .menuStyle(.borderlessButton).fixedSize()
             }
@@ -327,12 +327,12 @@ struct NoteEditor: View {
                 if let s = n.subject { Tag(text: s) }
                 if let p = n.programmeTitle { Tag(text: p.count > 42 ? String(p.prefix(40)) + "…" : p, color: Theme.accent).help(p) }
                 ForEach(n.tags, id: \.self) { Tag(text: "#" + $0, color: Theme.info) }
-                if !n.pages.isEmpty { Tag(text: "\(n.pages.count) page\(n.pages.count == 1 ? "" : "s")") }
+                if !n.pages.isEmpty { Tag(text: "\(n.pages.count) \(n.pages.count == 1 ? "Seite" : "Seiten")") }
                 statusTag(n)
                 Spacer()
-                Text("Edited \(Fmt.relative(n.updatedAt))").font(Theme.caption).foregroundStyle(Theme.ink3)
+                Text("Bearbeitet \(Fmt.relative(n.updatedAt))").font(Theme.caption).foregroundStyle(Theme.ink3)
             }
-            if let job { JobProgress(job: job, fallback: "Working…") }
+            if let job { JobProgress(job: job, fallback: "Arbeitet…") }
             if let error { ErrorBanner(message: error) }
         }
         .padding(.horizontal, 24).padding(.vertical, 14)
@@ -341,9 +341,9 @@ struct NoteEditor: View {
     @ViewBuilder
     private func statusTag(_ n: NoteDetail) -> some View {
         switch n.status {
-        case "processing": Tag(text: "Processing", color: Theme.accent)
-        case "needs_review": Tag(text: "\(n.pages.filter { $0.needsReview != 0 }.count) page(s) to review", color: Theme.caution)
-        case "failed": Tag(text: "Failed", color: Theme.bad)
+        case "processing": Tag(text: "In Verarbeitung", color: Theme.accent)
+        case "needs_review": Tag(text: "\(n.pages.filter { $0.needsReview != 0 }.count) Seite(n) zu prüfen", color: Theme.caution)
+        case "failed": Tag(text: "Fehlgeschlagen", color: Theme.bad)
         default: EmptyView()
         }
     }
@@ -352,16 +352,16 @@ struct NoteEditor: View {
         VStack(spacing: 0) {
             HStack {
                 if n.document?["coverage"]?.double.map({ $0 < 0.9 }) == true {
-                    Label("Some text may not have been structured — compare with the Pages tab.", systemImage: "exclamationmark.triangle")
+                    Label("Ein Teil des Textes wurde möglicherweise nicht strukturiert – vergleiche mit dem Reiter „Seiten“.", systemImage: "exclamationmark.triangle")
                         .font(Theme.caption).foregroundStyle(Theme.caution)
                 }
                 provenanceLegend(n)
                 Spacer()
                 if editing {
-                    Button("Cancel") { editing = false; draft = n.body }
-                    Button("Save") { save() }.buttonStyle(.borderedProminent).keyboardShortcut("s")
+                    Button("Abbrechen") { editing = false; draft = n.body }
+                    Button("Sichern") { save() }.buttonStyle(.borderedProminent).keyboardShortcut("s")
                 } else {
-                    Button("Edit") { draft = n.body; editing = true }.keyboardShortcut("e")
+                    Button("Bearbeiten") { draft = n.body; editing = true }.keyboardShortcut("e")
                 }
             }
             .controlSize(.small)
@@ -375,10 +375,10 @@ struct NoteEditor: View {
                     ScrollView { RichText(markdown: draft).padding(24) }.frame(minWidth: 300)
                 }
             } else if n.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                EmptyState(symbol: "square.and.pencil", title: n.status == "processing" ? "Reading your notes…" : "Empty note",
-                           message: n.status == "processing" ? "Each page is transcribed locally, then structured." :
-                            "Write in Markdown. Use $…$ for inline maths and $$…$$ for equations. Start a line with “Definition:”, “Satz:” or “Example:” to create environments.",
-                           action: n.status == "processing" ? nil : ("Start Writing", { draft = ""; editing = true }))
+                EmptyState(symbol: "square.and.pencil", title: n.status == "processing" ? "Deine Notizen werden gelesen…" : "Leere Notiz",
+                           message: n.status == "processing" ? "Jede Seite wird lokal transkribiert und dann strukturiert." :
+                            "Schreibe in Markdown. $…$ für Formeln im Text, $$…$$ für abgesetzte Gleichungen. Beginne eine Zeile mit „Definition:“, „Satz:“ oder „Beispiel:“, um Umgebungen zu erzeugen.",
+                           action: n.status == "processing" ? nil : ("Mit dem Schreiben beginnen", { draft = ""; editing = true }))
             } else {
                 ScrollView {
                     RichText(markdown: n.body)
@@ -397,9 +397,9 @@ struct NoteEditor: View {
         let ver = blocks.filter { $0["origin"]?.string == "verified" }.count
         if ai + ver > 0 {
             HStack(spacing: 10) {
-                Text("Original notes").font(Theme.caption).foregroundStyle(Theme.ink2)
-                if ai > 0 { Label("\(ai) AI clarification\(ai == 1 ? "" : "s")", systemImage: "sparkles").font(Theme.caption).foregroundStyle(Theme.caution) }
-                if ver > 0 { Label("\(ver) verified correction\(ver == 1 ? "" : "s")", systemImage: "checkmark.seal").font(Theme.caption).foregroundStyle(Theme.good) }
+                Text("Originalnotizen").font(Theme.caption).foregroundStyle(Theme.ink2)
+                if ai > 0 { Label("\(ai) \(ai == 1 ? "KI-Erläuterung" : "KI-Erläuterungen")", systemImage: "sparkles").font(Theme.caption).foregroundStyle(Theme.caution) }
+                if ver > 0 { Label("\(ver) \(ver == 1 ? "belegte Korrektur" : "belegte Korrekturen")", systemImage: "checkmark.seal").font(Theme.caption).foregroundStyle(Theme.good) }
             }
         }
     }
@@ -469,9 +469,9 @@ struct NoteEditor: View {
 
     private func confirmDelete(_ n: NoteDetail) {
         let a = NSAlert()
-        a.messageText = "Delete “\(n.title)”?"
-        a.informativeText = "The note, its page images and its LaTeX are removed from this Mac."
-        a.addButton(withTitle: "Delete"); a.addButton(withTitle: "Cancel")
+        a.messageText = "„\(n.title)“ löschen?"
+        a.informativeText = "Die Notiz, ihre Seitenbilder und ihr LaTeX werden von diesem Mac entfernt."
+        a.addButton(withTitle: "Löschen"); a.addButton(withTitle: "Abbrechen")
         guard a.runModal() == .alertFirstButtonReturn else { return }
         Task { try? await api?.delete("notes/\(n.id)"); onDelete() }
     }
@@ -492,7 +492,7 @@ struct PagesReview: View {
     var body: some View {
         let pages = note.pages
         if pages.isEmpty {
-            EmptyState(symbol: "doc", title: "No pages", message: "This note was written in ATLAS.")
+            EmptyState(symbol: "doc", title: "Keine Seiten", message: "Diese Notiz wurde in ATLAS geschrieben.")
         } else {
             let p = pages[min(current, pages.count - 1)]
             VStack(spacing: 0) {
@@ -510,30 +510,30 @@ struct PagesReview: View {
                                     }
                             }
                             .buttonStyle(.plain)
-                            .help(pg.needsReview != 0 ? "Page \(pg.pageNo) needs review" : "Page \(pg.pageNo)")
+                            .help(pg.needsReview != 0 ? "Seite \(pg.pageNo) muss geprüft werden" : "Seite \(pg.pageNo)")
                         }
                     }
                     Button { go(1) } label: { Image(systemName: "chevron.right") }.disabled(current >= pages.count - 1)
-                    if p.needsReview != 0 { Tag(text: "Needs review", color: Theme.caution) }
-                    if let c = p.ocrConfidence { Text("Confidence \(Fmt.percent(c))").font(Theme.caption).foregroundStyle(Theme.ink2) }
+                    if p.needsReview != 0 { Tag(text: "Prüfen", color: Theme.caution) }
+                    if let c = p.ocrConfidence { Text("Konfidenz \(Fmt.percent(c))").font(Theme.caption).foregroundStyle(Theme.ink2) }
                     Text(sourceLabel(p)).font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1)
                     Spacer()
                     Image(systemName: "minus.magnifyingglass").foregroundStyle(Theme.ink3)
                     Slider(value: $zoom, in: 0.5...3).frame(width: 90)
                     Image(systemName: "plus.magnifyingglass").foregroundStyle(Theme.ink3)
-                    Button("Save Correction") { save(p) }.buttonStyle(.borderedProminent).disabled(draft == (p.corrected ?? p.transcription ?? ""))
+                    Button("Korrektur sichern") { save(p) }.buttonStyle(.borderedProminent).disabled(draft == (p.corrected ?? p.transcription ?? ""))
                 }
                 .controlSize(.small)
                 .padding(.horizontal, 16).padding(.vertical, 8)
                 if let checks = p.mathChecks?.array, !checks.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
-                            Text("Equations:").font(Theme.caption).foregroundStyle(Theme.ink3)
+                            Text("Gleichungen:").font(Theme.caption).foregroundStyle(Theme.ink3)
                             ForEach(Array(checks.enumerated()), id: \.offset) { i, c in
                                 let st = EquationStatus(c["status"]?.string)
-                                Button { reviewing = i } label: { Tag(text: "Eq. \(i + 1) · " + st.label, color: st.color) }
+                                Button { reviewing = i } label: { Tag(text: "Gl. \(i + 1) · " + st.label, color: st.color) }
                                     .buttonStyle(.plain)
-                                    .help(st.help + " Click to compare with the original handwriting.")
+                                    .help(st.help + " Klicken, um mit der Handschrift zu vergleichen.")
                             }
                         }
                     }
@@ -553,7 +553,7 @@ struct PagesReview: View {
                 if !p.reviewReasons.isEmpty {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(p.reviewReasons, id: \.self) { Text("• " + $0).font(Theme.caption) }
-                        Text("Click an equation above to compare it with the original handwriting and confirm or correct it. Other readings also appear as [?alt: …?] lines under the equation.")
+                        Text("Klicke oben auf eine Gleichung, um sie mit deiner Handschrift zu vergleichen und zu bestätigen oder zu korrigieren. Weitere Lesarten stehen als [?alt: …?]-Zeilen unter der Gleichung.")
                             .font(Theme.caption).foregroundStyle(Theme.ink2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -588,9 +588,9 @@ struct PagesReview: View {
 
     private func sourceLabel(_ p: NotePage) -> String {
         switch p.transcriptionSource {
-        case "pdf_text": return "From the PDF text layer"
-        case "user": return "Corrected by you"
-        case "vlm": return "Vision model + Apple Vision"
+        case "pdf_text": return "Aus der Textebene des PDFs"
+        case "user": return "Von dir korrigiert"
+        case "vlm": return "Bildmodell + Apple Vision"
         default: return ""
         }
     }
@@ -623,26 +623,26 @@ struct LatexPanel: View {
             HStack(spacing: 8) {
                 status
                 Spacer()
-                Button("Copy LaTeX") {
+                Button("LaTeX kopieren") {
                     NSPasteboard.general.clearContents(); NSPasteboard.general.setString(note.latex ?? "", forType: .string)
-                    model.flash("LaTeX copied")
+                    model.flash("LaTeX kopiert")
                 }
-                Menu("Export") {
-                    Button("Save .tex File…") { save("tex", ext: "tex") }
-                    Button("Save ZIP Project…") { save("zip", ext: "zip") }
-                    Button("Export PDF…") { save("pdf", ext: "pdf") }
+                Menu("Exportieren") {
+                    Button(".tex-Datei sichern…") { save("tex", ext: "tex") }
+                    Button("ZIP-Projekt sichern…") { save("zip", ext: "zip") }
+                    Button("PDF exportieren…") { save("pdf", ext: "pdf") }
                     Divider()
-                    Button("Open in Overleaf") { openOverleaf() }
+                    Button("In Overleaf öffnen") { openOverleaf() }
                 }
                 .fixedSize()
-                Button("Rebuild") { rebuild() }
+                Button("Neu erstellen") { rebuild() }
             }
             .controlSize(.small)
             .padding(.horizontal, 16).padding(.vertical, 8)
             if let reps = note.validation?["repairs"]?.array, !reps.isEmpty {
                 VStack(alignment: .leading, spacing: 3) {
                     ForEach(Array(reps.enumerated()), id: \.offset) { _, r in
-                        Text((r["action"]?.string == "repaired" ? "Repaired: " : "Kept verbatim for review: ") + (r["error"]?.string ?? ""))
+                        Text((r["action"]?.string == "repaired" ? "Repariert: " : "Zur Prüfung unverändert übernommen: ") + (r["error"]?.string ?? ""))
                             .font(Theme.caption).foregroundStyle(r["action"]?.string == "repaired" ? Theme.ink2 : Theme.caution)
                     }
                 }
@@ -650,7 +650,7 @@ struct LatexPanel: View {
             }
             Divider()
             ScrollView([.vertical, .horizontal]) {
-                Text(note.latex ?? "LaTeX has not been generated yet.")
+                Text(note.latex ?? "LaTeX wurde noch nicht erzeugt.")
                     .font(.system(size: 12, design: .monospaced))
                     .textSelection(.enabled)
                     .padding(16)
@@ -664,14 +664,14 @@ struct LatexPanel: View {
     private var status: some View {
         switch note.latexStatus {
         case "ok":
-            Label("Compiles with pdflatex (verified locally)", systemImage: "checkmark.seal.fill").foregroundStyle(Theme.good).font(Theme.caption)
+            Label("Kompiliert mit pdflatex (lokal geprüft)", systemImage: "checkmark.seal.fill").foregroundStyle(Theme.good).font(Theme.caption)
         case "error":
-            Label("Does not compile — see log", systemImage: "xmark.octagon").foregroundStyle(Theme.bad).font(Theme.caption)
+            Label("Kompiliert nicht – siehe Protokoll", systemImage: "xmark.octagon").foregroundStyle(Theme.bad).font(Theme.caption)
                 .help(note.latexLog ?? "")
         case "unavailable":
-            Label("Not verified: no TeX distribution installed", systemImage: "questionmark.circle").foregroundStyle(Theme.caution).font(Theme.caption)
+            Label("Nicht geprüft: keine TeX-Distribution installiert", systemImage: "questionmark.circle").foregroundStyle(Theme.caution).font(Theme.caption)
         default:
-            Label("Not built yet", systemImage: "circle.dashed").foregroundStyle(Theme.ink3).font(Theme.caption)
+            Label("Noch nicht erstellt", systemImage: "circle.dashed").foregroundStyle(Theme.ink3).font(Theme.caption)
         }
     }
 
@@ -684,7 +684,7 @@ struct LatexPanel: View {
             do {
                 let data = try await api.raw("notes/\(note.id)/export/\(fmt)")
                 try data.write(to: url)
-                model.flash("Saved \(url.lastPathComponent)")
+                model.flash("\(url.lastPathComponent) gesichert")
             } catch { model.flash(error.localizedDescription) }
         }
     }
@@ -692,9 +692,9 @@ struct LatexPanel: View {
     private func openOverleaf() {
         guard let api else { return }
         let a = NSAlert()
-        a.messageText = "Open in Overleaf?"
-        a.informativeText = "The LaTeX source of this note will be sent to overleaf.com and opened as a new project in your browser. Images are not included — use “Save ZIP Project” and upload it in Overleaf if the note contains page images."
-        a.addButton(withTitle: "Open in Overleaf"); a.addButton(withTitle: "Cancel")
+        a.messageText = "In Overleaf öffnen?"
+        a.informativeText = "Der LaTeX-Quelltext dieser Notiz wird an overleaf.com gesendet und in deinem Browser als neues Projekt geöffnet. Bilder sind nicht enthalten – nutze „ZIP-Projekt sichern“ und lade es in Overleaf hoch, wenn die Notiz Seitenbilder enthält."
+        a.addButton(withTitle: "In Overleaf öffnen"); a.addButton(withTitle: "Abbrechen")
         guard a.runModal() == .alertFirstButtonReturn else { return }
         Task {
             if let data = try? await api.raw("notes/\(note.id)/export/overleaf") {
@@ -715,11 +715,11 @@ struct EquationStatus {
     init(_ raw: String?) { self.raw = raw ?? "" }
     var label: String {
         switch raw {
-        case "confirmed": return "confirmed by you"
-        case "consistent": return "readers agree"
-        case "consistent_vlm_only": return "single reader"
+        case "confirmed": return "von dir bestätigt"
+        case "consistent": return "Leser stimmen überein"
+        case "consistent_vlm_only": return "nur ein Leser"
         case "uncertain": return "uncertain"
-        case "needs_correction": return "correction required"
+        case "needs_correction": return "Korrektur nötig"
         default: return raw
         }
     }
@@ -734,11 +734,11 @@ struct EquationStatus {
     }
     var help: String {
         switch raw {
-        case "confirmed": return "You checked this equation against your handwriting."
-        case "consistent": return "TexTeller and the vision model read the same expression independently. That is evidence, not proof: on 68 newly written test expressions, equations with this status were exactly right in 3 of 9 cases."
-        case "consistent_vlm_only": return "Only the vision model read this equation (no formula recogniser installed)."
-        case "uncertain": return "The readers disagree. The formula recogniser is confident, but check it against the crop (in testing, 4 of 22 such equations were exactly right)."
-        case "needs_correction": return "Low recogniser confidence, malformed LaTeX, or a matrix / multi-line expression (in testing, none of 37 such equations were read exactly right). Please correct it."
+        case "confirmed": return "Du hast diese Gleichung mit deiner Handschrift abgeglichen."
+        case "consistent": return "TexTeller und das Bildmodell haben unabhängig denselben Ausdruck gelesen. Das ist ein Hinweis, kein Beweis: Bei 68 neu geschriebenen Testausdrücken waren Gleichungen mit diesem Status in 3 von 9 Fällen exakt richtig."
+        case "consistent_vlm_only": return "Nur das Bildmodell hat diese Gleichung gelesen (kein Formelerkenner installiert)."
+        case "uncertain": return "Die Leser sind uneinig. Der Formelerkenner ist sich sicher, aber prüfe es am Ausschnitt (im Test waren 4 von 22 solchen Gleichungen exakt richtig)."
+        case "needs_correction": return "Geringe Erkennungssicherheit, fehlerhaftes LaTeX oder eine Matrix / mehrzeiliger Ausdruck (im Test wurde keine von 37 solchen Gleichungen exakt richtig gelesen). Bitte korrigieren."
         default: return ""
         }
     }
@@ -760,19 +760,19 @@ struct EquationReview: View {
         let st = EquationStatus(check["status"]?.string)
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Equation \(index + 1)").font(Theme.title(18))
+                Text("Gleichung \(index + 1)").font(Theme.title(18))
                 Tag(text: st.label, color: st.color)
                 Spacer()
             }
             Text(st.help).font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Your handwriting").font(Theme.caption.weight(.semibold)).foregroundStyle(Theme.ink3)
+                    Text("Deine Handschrift").font(Theme.caption.weight(.semibold)).foregroundStyle(Theme.ink3)
                     Group {
                         if let crop {
                             Image(nsImage: crop).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
                         } else if cropMissing {
-                            Text("The original crop is not available for this page (recognised before crops were kept). Compare with the page image.")
+                            Text("Der Originalausschnitt ist für diese Seite nicht verfügbar (erkannt, bevor Ausschnitte gespeichert wurden). Vergleiche mit dem Seitenbild.")
                                 .font(Theme.caption).foregroundStyle(Theme.ink3)
                         } else { ProgressView() }
                     }
@@ -783,13 +783,13 @@ struct EquationReview: View {
                 }
                 .frame(width: 330)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("LaTeX (pasteable into Overleaf)").font(Theme.caption.weight(.semibold)).foregroundStyle(Theme.ink3)
+                    Text("LaTeX (direkt in Overleaf einfügbar)").font(Theme.caption.weight(.semibold)).foregroundStyle(Theme.ink3)
                     SourceEditor(text: $latex).frame(height: 70)
                         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.separator, lineWidth: 0.5))
                     RichText(markdown: "$\\displaystyle " + latex + "$", style: .ui).frame(height: 72)
                 }
             }
-            Text("Readings").font(Theme.heading)
+            Text("Lesarten").font(Theme.heading)
             ForEach(readings(), id: \.0) { name, value, extra in
                 HStack(alignment: .center, spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -798,18 +798,18 @@ struct EquationReview: View {
                     }
                     .frame(width: 150, alignment: .leading)
                     RichText(markdown: "$\\displaystyle " + value + "$", style: .ui).frame(maxWidth: .infinity, alignment: .leading).frame(height: 56)
-                    Button("Use") { latex = value }.controlSize(.small)
+                    Button("Übernehmen") { latex = value }.controlSize(.small)
                 }
             }
             if let error { ErrorBanner(message: error) }
             HStack {
-                Button("Cancel") { done(nil) }.keyboardShortcut(.cancelAction)
+                Button("Abbrechen") { done(nil) }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Copy LaTeX") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(latex, forType: .string) }
-                Button(saving ? "Saving…" : "Confirm Equation") { confirm() }
+                Button("LaTeX kopieren") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(latex, forType: .string) }
+                Button(saving ? "Wird gesichert…" : "Gleichung bestätigen") { confirm() }
                     .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
                     .disabled(latex.trimmingCharacters(in: .whitespaces).isEmpty || saving)
-                    .help("Marks this equation as checked by you and updates the document and its LaTeX.")
+                    .help("Markiert die Gleichung als von dir geprüft und aktualisiert Dokument und LaTeX.")
             }
         }
         .padding(20)
@@ -824,11 +824,11 @@ struct EquationReview: View {
         var out: [(String, String, String?)] = []
         if let f = check["formulaOcr"]?.string {
             let reader = check["formulaReader"]?.string == "texteller-3.0" ? "TexTeller 3.0" : "Pix2Text"
-            let conf = check["formulaConfidence"]?.double.map { "confidence \(Int($0 * 100)) %" }
+            let conf = check["formulaConfidence"]?.double.map { "Konfidenz \(Int($0 * 100)) %" }
             out.append((reader, f, conf))
         }
-        if let v = check["secondReading"]?.string { out.append(("Vision model (crop)", v, "qwen3.5, enlarged crop")) }
-        if let p = check["pageReading"]?.string { out.append(("Vision model (page)", p, "read with the whole page")) }
+        if let v = check["secondReading"]?.string { out.append(("Bildmodell (Ausschnitt)", v, "qwen3.5, vergrößerter Ausschnitt")) }
+        if let p = check["pageReading"]?.string { out.append(("Bildmodell (Seite)", p, "mit der ganzen Seite gelesen")) }
         var seen = Set<String>()
         return out.filter { seen.insert($0.1).inserted }
     }

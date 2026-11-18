@@ -46,7 +46,7 @@ def resume_all(eng) -> dict:
                 covered = [c["name"] for m in mods if m["status"] != "pending" for c in jloads(m["concepts"], [])]
                 pending = [m for m in mods if m["status"] == "pending"]
                 for i, m in enumerate(pending):
-                    pr(i / max(1, len(pending)), f"Resuming: writing module {m['position']} of {len(mods)}: {m['title']}",
+                    pr(i / max(1, len(pending)), f"Wird fortgesetzt: Modul {m['position']} von {len(mods)} wird geschrieben: {m['title']}",
                        step=i, steps=len(pending))
                     await curriculum.generate_module(db, llm, p, outline, m, covered, priority="low")
                     covered += [c["name"] for c in jloads(db.scalar("SELECT concepts FROM modules WHERE id=?", (m["id"],)), [])]

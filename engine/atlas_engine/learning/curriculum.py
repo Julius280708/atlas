@@ -106,13 +106,14 @@ SYSTEM = (
 )
 
 
-async def interpret(llm, text: str) -> dict:
-    lang = detect_language(text)
+async def interpret(llm, text: str, db=None) -> dict:
+    from ..textutil import content_language
+    lang = content_language(db)          # German by default, whatever language the request was typed in
     out = await llm.chat_json("tutor", [
         {"role": "system", "content": "Classify a learner's request for a learning application. "
          "intent=learn_subject when they want to learn/understand a subject or topic; intent=discover when they "
          "want suggestions of what to learn; intent=question when it is a specific factual or conceptual question "
-         "best answered directly. subject: the subject in the learner's language, concise (e.g. 'Quantum mechanics'). "
+         "best answered directly. subject: the subject as its standard German name, concise (e.g. 'Quantenmechanik'). "
          "depth: foundation unless they signal prior knowledge or ask for advanced/university level."},
         {"role": "user", "content": text},
     ], INTENT_SCHEMA)
@@ -131,9 +132,9 @@ def create_programme_row(db: Database, goal: str, subject: str, depth: str, lang
 
 async def generate(db: Database, llm, programme_id: int, progress) -> dict:
     p = db.one("SELECT * FROM programmes WHERE id=?", (programme_id,))
-    lang_name = LANG_NAME.get(p["language"], "English")
+    lang_name = LANG_NAME.get(p["language"], "German")
     known = _learner_background(db, exclude=programme_id)
-    progress(0.03, "Designing the programme outline")
+    progress(0.03, "Die Gliederung des Lernprogramms wird entworfen")
     outline = await llm.chat_json("tutor", [
         {"role": "system", "content": SYSTEM},
         {"role": "user", "content":
@@ -159,7 +160,7 @@ async def generate(db: Database, llm, programme_id: int, progress) -> dict:
     db.exec("UPDATE programmes SET current_module_id=? WHERE id=?", (module_rows[0]["id"], programme_id))
     covered: list[str] = []
     for i, m in enumerate(module_rows):
-        progress(0.1 + 0.8 * i / len(module_rows), f"Writing module {i + 1} of {len(module_rows)}: {m['title']}",
+        progress(0.1 + 0.8 * i / len(module_rows), f"Modul {i + 1} von {len(module_rows)} wird geschrieben: {m['title']}",
                  step=i, steps=len(module_rows))
         # The first two modules are what the learner starts with; the rest yields to interactive work.
         await generate_module(db, llm, p, outline, m, covered, priority="normal" if i < 2 else "low")
@@ -184,7 +185,7 @@ async def review_all(db: Database, llm, programme_id: int, progress) -> None:
 
     mods = db.q("SELECT id, position, title FROM modules WHERE programme_id=? AND review IS NULL AND status != 'pending' ORDER BY position", (programme_id,))
     for i, m in enumerate(mods):
-        progress(0.9 + 0.1 * i / max(1, len(mods)), f"Checking module {m['position']} against reference sources",
+        progress(0.9 + 0.1 * i / max(1, len(mods)), f"Modul {m['position']} wird mit Referenzquellen abgeglichen",
                  step=i, steps=len(mods))
         try:
             await review_module(db, llm, m["id"])
@@ -194,7 +195,7 @@ async def review_all(db: Database, llm, programme_id: int, progress) -> None:
 
 async def generate_module(db: Database, llm, p: dict, outline: dict, m: dict, covered: list[str], extra: str = "",
                           priority: str = "normal") -> None:
-    lang_name = LANG_NAME.get(p["language"], "English")
+    lang_name = LANG_NAME.get(p["language"], "German")
     seq = "\n".join(f"{x['position'] if 'position' in x else i + 1}. {x['title']}" for i, x in enumerate(outline["modules"]))
     detail = await llm.chat_json("tutor", [
         {"role": "system", "content": SYSTEM},
@@ -391,7 +392,7 @@ async def add_support(db: Database, llm, module_id: int) -> dict:
             f"Observed misconceptions: {'; '.join(mis) or 'none recorded'}.\n"
             f"Support round {level}: {'start more gently than the main text' if level == 1 else 'try a different angle than before, with more steps'}.\n"
             f"Write: a clear explanation (markdown, 250–450 words) addressing the misconceptions directly; 2–3 fully worked "
-            f"examples with step-by-step solutions; 4–6 graded exercises from easy to medium with hints. Language: {LANG_NAME.get(p['language'], 'English')}."},
+            f"examples with step-by-step solutions; 4–6 graded exercises from easy to medium with hints. Language: {LANG_NAME.get(p['language'], 'German')}."},
     ], SUPPORT_SCHEMA)
     extra = jloads(m["applications"], {})
     if isinstance(extra, list):
@@ -405,8 +406,8 @@ async def extend(db: Database, llm, programme_id: int, depth: str, progress) -> 
     """Deepen an existing programme to a higher level by appending modules."""
     p = db.one("SELECT * FROM programmes WHERE id=?", (programme_id,))
     mods = db.q("SELECT * FROM modules WHERE programme_id=? ORDER BY position", (programme_id,))
-    lang_name = LANG_NAME.get(p["language"], "English")
-    progress(0.05, f"Planning {depth} modules")
+    lang_name = LANG_NAME.get(p["language"], "German")
+    progress(0.05, f"Module der Stufe „{ {'foundation': 'Grundlagen', 'intermediate': 'Mittelstufe', 'advanced': 'Fortgeschritten'}.get(depth, depth) }“ werden geplant")
     schema = {"type": "object", "properties": {"modules": OUTLINE_SCHEMA["properties"]["modules"]}, "required": ["modules"]}
     schema["properties"]["modules"] = {**schema["properties"]["modules"], "minItems": 2, "maxItems": 6}
     out = await llm.chat_json("tutor", [
@@ -426,7 +427,7 @@ async def extend(db: Database, llm, programme_id: int, depth: str, progress) -> 
     covered = [c["name"] for m in all_mods if m["status"] != "pending" for c in jloads(m["concepts"], [])]
     new = [m for m in all_mods if m["status"] == "pending"]
     for i, m in enumerate(new):
-        progress(0.15 + 0.8 * i / len(new), f"Writing module {m['position']}: {m['title']}", step=i, steps=len(new))
+        progress(0.15 + 0.8 * i / len(new), f"Modul {m['position']} wird geschrieben: {m['title']}", step=i, steps=len(new))
         await generate_module(db, llm, p, outline, m, covered)
         covered += [c["name"] for c in jloads(db.scalar("SELECT concepts FROM modules WHERE id=?", (m["id"],)), [])]
     return {"added": len(new)}

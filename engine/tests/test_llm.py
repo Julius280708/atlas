@@ -67,7 +67,7 @@ async def test_stalled_model_is_detected(engine, monkeypatch):
     llm.set_role_config("tutor", model="x")
     import time
     t = time.time()
-    with pytest.raises(L.LLMError, match="stopped responding"):
+    with pytest.raises(L.LLMError, match="nicht mehr geantwortet"):
         await llm.chat("tutor", [{"role": "user", "content": "hi"}])
     assert time.time() - t < 10 and llm.stalls == 2    # one retry, then a clear error
     server.close()

@@ -51,7 +51,7 @@ async def generate_today(db: Database, llm, progress=None, count: int = 4) -> li
     if len(existing) >= count:
         return existing
     if progress:
-        progress(0.1, "Reading today's science headlines")
+        progress(0.1, "Lese die heutigen Wissenschaftsmeldungen")
     news = await headlines()
     studied = [r["title"] for r in db.q("SELECT title FROM programmes WHERE status != 'archived' ORDER BY updated_at DESC LIMIT 6")]
     gaps = [g["name"] for g in M.gaps(db, None, 5)]
@@ -64,8 +64,9 @@ async def generate_today(db: Database, llm, progress=None, count: int = 4) -> li
     if gaps:
         context.append("The learner struggles with: " + ", ".join(gaps) + ". A foundational subject that would help is welcome.")
     if progress:
-        progress(0.3, "Choosing today's subjects")
-    lang = db.get_setting("language", "en")
+        progress(0.3, "Wähle die Themen des Tages")
+    from ..textutil import content_language
+    lang = content_language(db)
     out = await discover.suggest(db, llm, count=count - len(existing), language=lang, day=today, context=" ".join(context))
     # attach a matching headline as evidence when the topic clearly relates to it
     for s in out:

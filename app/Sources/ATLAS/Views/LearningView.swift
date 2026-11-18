@@ -22,23 +22,23 @@ struct LearningView: View {
                     .id(pid)
                     .toolbar {
                         ToolbarItem(placement: .navigation) {
-                            Button { openProgramme = nil; Task { await load() } } label: { Label("All Programmes", systemImage: "chevron.left") }
-                                .help("Back to all programmes")
+                            Button { openProgramme = nil; Task { await load() } } label: { Label("Alle Lernprogramme", systemImage: "chevron.left") }
+                                .help("Zurück zu allen Lernprogrammen")
                                 .keyboardShortcut("[", modifiers: .command)
                         }
                     }
             } else if loaded && programmes.isEmpty {
-                EmptyState(symbol: "graduationcap", title: "No learning programmes yet",
-                           message: "Tell ATLAS what you want to understand and it will design a structured curriculum.",
-                           action: ("New Programme", { showNew = true }))
+                EmptyState(symbol: "graduationcap", title: "Noch keine Lernprogramme",
+                           message: "Sag ATLAS, was du verstehen möchtest, und es entwirft einen strukturierten Lehrplan.",
+                           action: ("Neues Lernprogramm", { showNew = true }))
             } else {
                 list
             }
         }
         .toolbar {
             ToolbarItem {
-                Button { showNew = true } label: { Label("New Programme", systemImage: "plus") }
-                    .help("New learning programme")
+                Button { showNew = true } label: { Label("Neues Lernprogramm", systemImage: "plus") }
+                    .help("Neues Lernprogramm")
             }
         }
         .sheet(isPresented: $showNew) {
@@ -64,20 +64,20 @@ struct LearningView: View {
 
     private var list: some View {
         Page {
-            Text("My Learning").font(Theme.display(28)).padding(.bottom, 4)
-            Text("Your programmes, from first principles to advanced study.").font(Theme.body).foregroundStyle(Theme.ink2)
+            Text("Mein Studium").font(Theme.display(28)).padding(.bottom, 4)
+            Text("Deine Lernprogramme – von den Grundlagen bis zum fortgeschrittenen Studium.").font(Theme.body).foregroundStyle(Theme.ink2)
                 .padding(.bottom, 24)
             let active = programmes.filter { $0.status != "completed" }
             let done = programmes.filter { $0.status == "completed" }
             if !active.isEmpty {
-                SectionLabel(text: "In progress").padding(.bottom, 8)
+                SectionLabel(text: "In Bearbeitung").padding(.bottom, 8)
                 programmeList(active).padding(.bottom, 28)
             }
             if !done.isEmpty {
-                SectionLabel(text: "Completed").padding(.bottom, 8)
+                SectionLabel(text: "Abgeschlossen").padding(.bottom, 8)
                 programmeList(done).padding(.bottom, 28)
             }
-            Toggle("Show archived", isOn: $showArchived).toggleStyle(.checkbox).font(Theme.caption)
+            Toggle("Archivierte zeigen", isOn: $showArchived).toggleStyle(.checkbox).font(Theme.caption)
                 .onChange(of: showArchived) { Task { await load() } }
         }
     }
@@ -90,20 +90,20 @@ struct LearningView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(spacing: 8) {
                                 Text(p.title).font(Theme.title(16)).foregroundStyle(Theme.ink)
-                                Tag(text: p.depth.capitalized, color: difficultyColor(p.depth))
-                                if p.status == "archived" { Tag(text: "Archived") }
+                                Tag(text: Fmt.de(p.depth), color: difficultyColor(p.depth))
+                                if p.status == "archived" { Tag(text: "Archiviert") }
                             }
                             if let s = p.summary { Text(s).font(Theme.caption).foregroundStyle(Theme.ink2).lineLimit(2) }
                             if p.status == "generating" {
-                                ProgressLine(label: "Designing curriculum…")
+                                ProgressLine(label: "Lehrplan wird entworfen…")
                             } else if let m = p.currentModule {
-                                Text("Next: Module \(m.position) — \(m.title)").font(Theme.caption).foregroundStyle(Theme.accent)
+                                Text("Als Nächstes: Modul \(m.position) – \(m.title)").font(Theme.caption).foregroundStyle(Theme.accent)
                             }
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 4) {
                             ProgressView(value: p.progress.fraction).frame(width: 120).tint(Theme.accent)
-                            Text("\(p.progress.modulesDone)/\(p.progress.modulesTotal) modules · \(Fmt.hours(p.progress.hoursLeft)) left")
+                            Text("\(p.progress.modulesDone)/\(p.progress.modulesTotal) Module · noch \(Fmt.hours(p.progress.hoursLeft))")
                                 .font(Theme.caption).foregroundStyle(Theme.ink3).monospacedDigit()
                         }
                     }
@@ -112,14 +112,14 @@ struct LearningView: View {
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
-                    Button(p.status == "archived" ? "Unarchive" : "Archive") {
+                    Button(p.status == "archived" ? "Aus dem Archiv holen" : "Archivieren") {
                         Task {
                             _ = try? await api?.send("PATCH", "programmes/\(p.id)", json: ["status": p.status == "archived" ? "active" : "archived"], as: JSONValue.self)
                             await load()
                         }
                     }
                     Divider()
-                    Button("Delete…", role: .destructive) { confirmDelete(p) }
+                    Button("Löschen…", role: .destructive) { confirmDelete(p) }
                 }
                 if i < items.count - 1 { Divider().padding(.leading, 16) }
             }
@@ -128,9 +128,9 @@ struct LearningView: View {
 
     private func confirmDelete(_ p: ProgrammeSummary) {
         let a = NSAlert()
-        a.messageText = "Delete “\(p.title)”?"
-        a.informativeText = "The curriculum and its module plan are removed. Notes, examination results and concept history are kept."
-        a.addButton(withTitle: "Delete"); a.addButton(withTitle: "Cancel")
+        a.messageText = "„\(p.title)“ löschen?"
+        a.informativeText = "Der Lehrplan und sein Modulplan werden entfernt. Notizen, Prüfungsergebnisse und Konzeptverlauf bleiben erhalten."
+        a.addButton(withTitle: "Löschen"); a.addButton(withTitle: "Abbrechen")
         a.buttons.first?.hasDestructiveAction = true
         guard a.runModal() == .alertFirstButtonReturn else { return }
         Task { try? await api?.delete("programmes/\(p.id)"); await load() }
@@ -163,26 +163,26 @@ struct NewProgrammeSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("New Learning Programme").font(Theme.title(20))
+            Text("Neues Lernprogramm").font(Theme.title(20))
             Form {
-                TextField("Subject", text: $subject, prompt: Text("e.g. Macroeconomics, Linear algebra, The Reformation"))
-                TextField("Goal (optional)", text: $goal, prompt: Text("What do you want to be able to do or understand?"), axis: .vertical)
+                TextField("Fach", text: $subject, prompt: Text("z. B. Makroökonomik, Lineare Algebra, Die Reformation"))
+                TextField("Ziel (optional)", text: $goal, prompt: Text("Was möchtest du können oder verstehen?"), axis: .vertical)
                     .lineLimit(2...4)
-                Picker("Depth", selection: $depth) {
-                    Text("Foundation — build intuition and core ideas").tag("foundation")
-                    Text("Intermediate — a solid university course").tag("intermediate")
-                    Text("Advanced — upper-undergraduate and beyond").tag("advanced")
+                Picker("Tiefe", selection: $depth) {
+                    Text("Grundlagen – Intuition und Kernideen aufbauen").tag("foundation")
+                    Text("Mittelstufe – eine solide Universitätsvorlesung").tag("intermediate")
+                    Text("Fortgeschritten – höheres Bachelor-Niveau und darüber").tag("advanced")
                 }
                 .pickerStyle(.radioGroup)
             }
             .formStyle(.columns)
             if let error { ErrorBanner(message: error) }
             HStack {
-                Text("The curriculum is written by the local model. The outline appears in about a minute; modules fill in as they are ready.")
+                Text("Den Lehrplan schreibt das lokale Modell. Die Gliederung erscheint nach etwa einer Minute; die Module füllen sich nach und nach.")
                     .font(Theme.caption).foregroundStyle(Theme.ink3)
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(working ? "Creating…" : "Create") { create() }
+                Button("Abbrechen") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(working ? "Wird erstellt…" : "Erstellen") { create() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(subject.trimmingCharacters(in: .whitespaces).isEmpty || working)
             }
@@ -198,7 +198,7 @@ struct NewProgrammeSheet: View {
             defer { working = false }
             do {
                 let r: CreatedProgramme = try await api.post("programmes", [
-                    "subject": subject, "goal": goal.isEmpty ? "I want to understand \(subject)." : goal, "depth": depth,
+                    "subject": subject, "goal": goal.isEmpty ? "Ich möchte \(subject) verstehen." : goal, "depth": depth,
                 ])
                 onCreated(r.programmeId)
             } catch { self.error = error.localizedDescription }

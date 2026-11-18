@@ -214,15 +214,14 @@ async def generate(db: Database, llm, exam_id: int, progress) -> dict:
         sources = []
     if not sources:
         db.exec("UPDATE exams SET status='failed' WHERE id=?", (exam_id,))
-        raise RuntimeError("There is no material to base questions on yet (empty note, unwritten module or no due concepts).")
-    lang = "en"
+        raise RuntimeError("Es gibt noch kein Material für Fragen (leere Notiz, ungeschriebenes Modul oder keine fälligen Konzepte).")
+    from ..textutil import content_language
+    lang = content_language(db)               # questions in German by default, also for English notes
     if e["programme_id"]:
-        lang = db.scalar("SELECT language FROM programmes WHERE id=?", (e["programme_id"],)) or "en"
-    elif e["note_id"]:
-        lang = db.scalar("SELECT language FROM notes WHERE id=?", (e["note_id"],)) or detect_language(sources[0]["text"])
+        lang = db.scalar("SELECT language FROM programmes WHERE id=?", (e["programme_id"],)) or lang
     level = db.scalar("SELECT depth FROM programmes WHERE id=?", (e["programme_id"],)) if e["programme_id"] else "foundation"
     mix = list(spec["mix"])[: spec["n"]]
-    progress(0.1, f"Writing {len(mix)} questions")
+    progress(0.1, f"{len(mix)} Fragen werden geschrieben")
     excerpts = "\n\n".join(f"[{i}] ({s['label']})\n{clip(s['text'], 900)}" for i, s in enumerate(sources))
     weak = M.gaps(db, e["programme_id"], 5)
     weak_line = ("The learner is weak in: " + ", ".join(g["name"] for g in weak) + ". Include questions on these where the material allows.\n") if weak else ""
@@ -239,9 +238,9 @@ async def generate(db: Database, llm, exam_id: int, progress) -> dict:
          f"Write exactly {len(mix)} questions with these types in this order: {', '.join(mix)}.\n"
          + "\n".join(f"- {t}: {QTYPE_GUIDE[t]}" for t in dict.fromkeys(mix)) + "\n"
          + weak_line + (f"Known misconceptions to probe: {'; '.join(mis)}\n" if mis else "")
-         + f"Spread the questions over different excerpts. Write in {LANG_NAME.get(lang, 'English')}.\n\nSource excerpts:\n{excerpts}"},
+         + f"Spread the questions over different excerpts. Write in {LANG_NAME.get(lang, 'German')}.\n\nSource excerpts:\n{excerpts}"},
     ], QUESTION_SCHEMA, options={"num_ctx": 16384})
-    progress(0.85, "Checking questions against their sources")
+    progress(0.85, "Fragen werden mit ihren Quellen abgeglichen")
     kept = []
     for q in out.get("questions", []):
         src = q.get("source")
@@ -258,7 +257,7 @@ async def generate(db: Database, llm, exam_id: int, progress) -> dict:
         kept.append((q, sources[src]))
     if not kept:
         db.exec("UPDATE exams SET status='failed' WHERE id=?", (exam_id,))
-        raise RuntimeError("The model could not produce grounded questions from this material.")
+        raise RuntimeError("Das Modell konnte aus diesem Material keine belegbaren Fragen erzeugen.")
     with db.tx() as c:
         for pos, (q, s) in enumerate(kept):
             cname = q.get("concept") or s.get("concept") or ""
@@ -330,7 +329,7 @@ def view(db: Database, exam_id: int, reveal: bool | None = None) -> dict:
 
 def save_answer(db: Database, exam_id: int, question_id: int, response: str, confidence: int | None) -> None:
     if db.scalar("SELECT status FROM exams WHERE id=?", (exam_id,)) not in ("open", "submitted"):
-        raise ValueError("This examination is closed.")
+        raise ValueError("Diese Prüfung ist abgeschlossen.")
     db.exec("INSERT INTO answers(question_id, response, confidence) VALUES(?,?,?) "
             "ON CONFLICT(question_id) DO UPDATE SET response=excluded.response, confidence=excluded.confidence",
             (question_id, response, confidence))
@@ -363,7 +362,7 @@ async def grade_answer(llm, q: dict, response: str, lang: str) -> dict:
          "others 0.0 — they are ignored. Do NOT reward vocabulary that is not explained; a correct plain-language answer "
          "beats an impressive-sounding vague one. For calculations, check the final result and the method; a right method "
          "with an arithmetic slip still earns reasoning credit. overall: your holistic 0–1 judgement. misconceptions: specific "
-         f"wrong beliefs revealed by the answer (empty if none). feedback: 2–4 sentences addressed to the student, in {LANG_NAME.get(lang, 'English')}, "
+         f"wrong beliefs revealed by the answer (empty if none). feedback: 2–4 sentences addressed to the student, in {LANG_NAME.get(lang, 'German')}, "
          "with the correct reasoning where they went wrong. Use $LaTeX$ for maths."},
         {"role": "user", "content": f"Question ({q['qtype']}): {q['prompt']}\nRubric points: {rub.get('points')}\n"
          f"Model answer: {rub.get('model_answer')}\n"
@@ -385,13 +384,13 @@ async def grade(db: Database, llm, exam_id: int, progress) -> dict:
     e = db.one("SELECT * FROM exams WHERE id=?", (exam_id,))
     db.exec("UPDATE exams SET status='submitted', submitted_at=? WHERE id=?", (now_iso(), exam_id))
     lang = (db.scalar("SELECT language FROM programmes WHERE id=?", (e["programme_id"],)) if e["programme_id"] else None) or \
-           (db.scalar("SELECT language FROM notes WHERE id=?", (e["note_id"],)) if e["note_id"] else None) or "en"
+           __import__("atlas_engine.textutil", fromlist=["content_language"]).content_language(db)
     qs = db.q("SELECT * FROM questions WHERE exam_id=? ORDER BY position", (exam_id,))
     per_concept: dict[int, list[float]] = {}
     dims_total: dict[str, list[float]] = {}
     scores = []
     for i, q in enumerate(qs):
-        progress(0.05 + 0.85 * i / len(qs), f"Evaluating answer {i + 1} of {len(qs)}", step=i, steps=len(qs))
+        progress(0.05 + 0.85 * i / len(qs), f"Antwort {i + 1} von {len(qs)} wird bewertet", step=i, steps=len(qs))
         a = db.one("SELECT * FROM answers WHERE question_id=?", (q["id"],))
         response = a["response"] if a else ""
         conf = a["confidence"] if a else None
@@ -409,7 +408,7 @@ async def grade(db: Database, llm, exam_id: int, progress) -> dict:
             per_concept.setdefault(q["concept_id"], []).append(g["overall"])
             source = "placement" if e["kind"] == "placement" else ("review" if e["kind"] == "revision" else "exam")
             M.record_evidence(db, q["concept_id"], source, g["overall"], source_id=q["id"], dimensions=dims, confidence=conf)
-    progress(0.92, "Updating mastery and revision schedule")
+    progress(0.92, "Beherrschung und Wiederholungsplan werden aktualisiert")
     concept_rows = []
     for cid, vals in per_concept.items():
         avg = sum(vals) / len(vals)

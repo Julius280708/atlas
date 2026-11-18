@@ -78,48 +78,48 @@ struct SettingsView: View {
     @State private var catalogue: CatalogueStatus?
 
     private let roleInfo: [(String, String, String)] = [
-        ("tutor", "General Tutor", "Explains subjects, answers questions, generates examples."),
-        ("research", "Research Assistant", "Analyses collected sources and writes research reports."),
-        ("evaluator", "Learning Evaluator", "Writes examinations, grades answers, finds knowledge gaps."),
-        ("document", "Document Assistant", "Structures notes and produces LaTeX."),
-        ("vision", "Handwriting & Vision", "Transcribes handwritten pages and mathematics."),
-        ("embedding", "Embeddings", "Indexes notes for semantic search, locally."),
+        ("tutor", "Allgemeiner Tutor", "Erklärt Fächer, beantwortet Fragen, erzeugt Beispiele."),
+        ("research", "Recherche-Assistent", "Wertet gesammelte Quellen aus und schreibt Rechercheberichte."),
+        ("evaluator", "Lernbewertung", "Schreibt Prüfungen, bewertet Antworten, findet Wissenslücken."),
+        ("document", "Dokument-Assistent", "Strukturiert Notizen und erzeugt LaTeX."),
+        ("vision", "Handschrift & Bild", "Transkribiert handschriftliche Seiten und Mathematik."),
+        ("embedding", "Einbettungen (Embeddings)", "Indiziert Notizen lokal für die semantische Suche."),
     ]
 
     var body: some View {
         Page {
-            Text("Settings").font(Theme.display(28)).padding(.bottom, 20)
+            Text("Einstellungen").font(Theme.display(28)).padding(.bottom, 20)
             if let error { ErrorBanner(message: error) { Task { await load() } }.padding(.bottom, 16) }
 
-            SectionLabel(text: "Appearance").padding(.bottom, 8)
+            SectionLabel(text: "Darstellung").padding(.bottom, 8)
             Panel {
-                Picker("Appearance", selection: Binding(get: { AppearancePreference.current }, set: { AppearancePreference.apply($0) })) {
-                    Text("System").tag("system"); Text("Light").tag("light"); Text("Dark").tag("dark")
+                Picker("Darstellung", selection: Binding(get: { AppearancePreference.current }, set: { AppearancePreference.apply($0) })) {
+                    Text("System").tag("system"); Text("Hell").tag("light"); Text("Dunkel").tag("dark")
                 }
                 .pickerStyle(.segmented).frame(width: 300)
             }
             .padding(.bottom, 24)
 
-            SectionLabel(text: "Local AI").padding(.bottom, 8)
+            SectionLabel(text: "Lokale KI").padding(.bottom, 8)
             aiPanel.padding(.bottom, 24)
 
-            SectionLabel(text: "Model roles").padding(.bottom, 8)
+            SectionLabel(text: "Modellrollen").padding(.bottom, 8)
             rolesPanel.padding(.bottom, 24)
 
-            SectionLabel(text: "Downloaded models").padding(.bottom, 8)
+            SectionLabel(text: "Geladene Modelle").padding(.bottom, 8)
             installedPanel.padding(.bottom, 24)
 
-            SectionLabel(text: "Handwritten formula recognition").padding(.bottom, 8)
+            SectionLabel(text: "Erkennung handschriftlicher Formeln").padding(.bottom, 8)
             TexTellerPanel().padding(.bottom, 10)
             FormulaModelPanel().padding(.bottom, 24)
 
-            SectionLabel(text: "Download models").padding(.bottom, 8)
+            SectionLabel(text: "Modelle herunterladen").padding(.bottom, 8)
             catalogPanel.padding(.bottom, 24)
 
-            SectionLabel(text: "University catalogues").padding(.bottom, 8)
+            SectionLabel(text: "Hochschulkataloge").padding(.bottom, 8)
             cataloguePanel.padding(.bottom, 24)
 
-            SectionLabel(text: "Data & privacy").padding(.bottom, 8)
+            SectionLabel(text: "Daten & Datenschutz").padding(.bottom, 8)
             dataPanel
         }
         .task { await load() }
@@ -131,10 +131,10 @@ struct SettingsView: View {
             }
         }
         .confirmationDialog("Delete \(confirmDelete ?? "")?", isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } })) {
-            Button("Delete Model", role: .destructive) {
+            Button("Modell löschen", role: .destructive) {
                 if let n = confirmDelete { Task { try? await api?.delete("ai/models/\(n)"); await loadStatus() } }
             }
-        } message: { Text("The model files are removed from disk. You can download it again later.") }
+        } message: { Text("Die Modelldateien werden von der Festplatte entfernt. Du kannst das Modell später erneut herunterladen.") }
     }
 
     // MARK: panels
@@ -144,11 +144,11 @@ struct SettingsView: View {
             if let s = status {
                 Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 8) {
                     GridRow {
-                        Text("Runtime").foregroundStyle(Theme.ink2)
+                        Text("Laufzeit").foregroundStyle(Theme.ink2)
                         HStack(spacing: 6) {
                             Circle().fill(s.ollama ? Theme.good : Theme.bad).frame(width: 7, height: 7)
-                            Text(s.ollama ? "Ollama \(s.ollamaVersion ?? "") — running" : "Ollama is not running")
-                            if !s.ollama { Button("Start Ollama") { model.startOllama() }.controlSize(.small) }
+                            Text(s.ollama ? "Ollama \(s.ollamaVersion ?? "") – läuft" : "Ollama läuft nicht")
+                            if !s.ollama { Button("Ollama starten") { model.startOllama() }.controlSize(.small) }
                         }
                     }
                     GridRow {
@@ -156,25 +156,25 @@ struct SettingsView: View {
                         Text("\(s.hardware.chip) · \(s.hardware.cores) cores · Metal acceleration \(s.hardware.metal ? "available" : "unavailable")")
                     }
                     GridRow {
-                        Text("Memory").foregroundStyle(Theme.ink2)
+                        Text("Arbeitsspeicher").foregroundStyle(Theme.ink2)
                         HStack(spacing: 10) {
                             let total = Double(s.hardware.memoryTotal)
                             let avail = Double(s.hardware.memoryAvailable ?? 0)
                             ProgressView(value: max(0, total - avail), total: total).frame(width: 160).tint(Theme.ink2)
-                            Text("\(gb(avail)) available of \(gb(total))")
+                            Text("\(gb(avail)) frei von \(gb(total))")
                         }
                     }
                     GridRow {
-                        Text("Loaded now").foregroundStyle(Theme.ink2)
+                        Text("Aktuell geladen").foregroundStyle(Theme.ink2)
                         if s.loaded.isEmpty {
-                            Text("No model in memory").foregroundStyle(Theme.ink2)
+                            Text("Kein Modell im Speicher").foregroundStyle(Theme.ink2)
                         } else {
                             VStack(alignment: .leading, spacing: 4) {
                                 ForEach(s.loaded) { l in
                                     HStack {
                                         Text(l.name).font(Theme.body.weight(.medium))
-                                        Text("\(gb(Double(l.sizeVram ?? l.size ?? 0))) in GPU memory · context \(l.contextLength ?? 0)").foregroundStyle(Theme.ink2)
-                                        Button("Unload") { Task { _ = try? await api?.post("ai/models/\(l.name)/unload", as: OK.self); await loadStatus() } }
+                                        Text("\(gb(Double(l.sizeVram ?? l.size ?? 0))) im GPU-Speicher · Kontext \(l.contextLength ?? 0)").foregroundStyle(Theme.ink2)
+                                        Button("Entladen") { Task { _ = try? await api?.post("ai/models/\(l.name)/unload", as: OK.self); await loadStatus() } }
                                             .controlSize(.small)
                                     }
                                 }
@@ -182,16 +182,16 @@ struct SettingsView: View {
                         }
                     }
                     GridRow {
-                        Text("Inference").foregroundStyle(Theme.ink2)
+                        Text("Inferenz").foregroundStyle(Theme.ink2)
                         let active = (s.activeRequests ?? [:]).filter { $0.value > 0 }
-                        Text(active.isEmpty ? "Idle" : "Working: " + active.keys.sorted().joined(separator: ", "))
+                        Text(active.isEmpty ? "Leerlauf" : "Arbeitet: " + active.keys.sorted().joined(separator: ", "))
                     }
                 }
                 .font(Theme.body)
-                Text("Inference runs entirely on this Mac. Models stay in memory for 10 minutes after use, then unload to free RAM.")
+                Text("Die Inferenz läuft vollständig auf diesem Mac. Modelle bleiben nach der Nutzung 10 Minuten im Speicher und werden dann entladen, um RAM freizugeben.")
                     .font(Theme.caption).foregroundStyle(Theme.ink3).padding(.top, 10)
             } else {
-                ProgressLine(label: "Checking local AI…")
+                ProgressLine(label: "Lokale KI wird geprüft…")
             }
         }
     }
@@ -218,7 +218,7 @@ struct SettingsView: View {
             VStack(spacing: 0) {
                 let models = status?.models ?? []
                 if models.isEmpty {
-                    Text("No models downloaded yet.").font(Theme.body).foregroundStyle(Theme.ink2).padding(16)
+                    Text("Noch keine Modelle heruntergeladen.").font(Theme.body).foregroundStyle(Theme.ink2).padding(16)
                 }
                 ForEach(models) { m in
                     HStack {
@@ -230,10 +230,10 @@ struct SettingsView: View {
                         Spacer()
                         Text(gb(Double(m.size ?? 0))).font(Theme.body).foregroundStyle(Theme.ink2).monospacedDigit()
                         Menu {
-                            Button("Load into Memory") { Task { _ = try? await api?.post("ai/models/\(m.name)/load", as: OK.self); await loadStatus() } }
-                            Button("Unload") { Task { _ = try? await api?.post("ai/models/\(m.name)/unload", as: OK.self); await loadStatus() } }
+                            Button("In den Speicher laden") { Task { _ = try? await api?.post("ai/models/\(m.name)/load", as: OK.self); await loadStatus() } }
+                            Button("Entladen") { Task { _ = try? await api?.post("ai/models/\(m.name)/unload", as: OK.self); await loadStatus() } }
                             Divider()
-                            Button("Delete…", role: .destructive) { confirmDelete = m.name }
+                            Button("Löschen…", role: .destructive) { confirmDelete = m.name }
                         } label: { Image(systemName: "ellipsis.circle") }
                             .menuStyle(.borderlessButton).fixedSize()
                     }
@@ -257,7 +257,7 @@ struct SettingsView: View {
                                 Tag(text: c.kind)
                             }
                             Text(c.note).font(Theme.caption).foregroundStyle(Theme.ink2)
-                            Text(String(format: "%.1f GB download · needs about %.0f GB of memory", c.sizeGb, c.ramGb))
+                            Text(String(format: "%.1f GB Download · benötigt etwa %.0f GB Arbeitsspeicher", c.sizeGb, c.ramGb))
                                 .font(Theme.caption).foregroundStyle(Theme.ink3)
                             if let p = pulling[c.name] {
                                 HStack {
@@ -268,9 +268,9 @@ struct SettingsView: View {
                         }
                         Spacer()
                         if installed.contains(c.name) {
-                            Text("Installed").font(Theme.caption).foregroundStyle(Theme.good)
+                            Text("Installiert").font(Theme.caption).foregroundStyle(Theme.good)
                         } else if pulling[c.name] == nil {
-                            Button("Download") { pull(c.name) }.controlSize(.small)
+                            Button("Herunterladen") { pull(c.name) }.controlSize(.small)
                         }
                     }
                     .padding(.horizontal, 16).padding(.vertical, 10)
@@ -285,17 +285,17 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("TUM course catalogue (TUMonline)").font(Theme.body.weight(.medium))
+                        Text("TUM-Vorlesungsverzeichnis (TUMonline)").font(Theme.body.weight(.medium))
                         if let c = catalogue {
-                            Text(c.tumCourses > 0 ? "\(c.tumCourses) courses · \(c.terms.joined(separator: ", ")) · synced \(Fmt.relative(c.syncedAt))"
-                                 : "Not downloaded yet").font(Theme.caption).foregroundStyle(Theme.ink2)
+                            Text(c.tumCourses > 0 ? "\(c.tumCourses) Kurse · \(c.terms.joined(separator: ", ")) · abgeglichen \(Fmt.relative(c.syncedAt))"
+                                 : "Noch nicht heruntergeladen").font(Theme.caption).foregroundStyle(Theme.ink2)
                         }
                     }
                     Spacer()
                     if let r = catalogue?.running {
-                        JobProgress(job: r, fallback: "Syncing…").font(Theme.caption)
+                        JobProgress(job: r, fallback: "Wird abgeglichen…").font(Theme.caption)
                     } else {
-                        Button("Sync Now") {
+                        Button("Jetzt abgleichen") {
                             Task { _ = try? await api?.post("catalogue/sync", as: JobRef.self); await loadCatalogue() }
                         }
                         .controlSize(.small)
@@ -304,7 +304,7 @@ struct SettingsView: View {
                 Divider().padding(.vertical, 4)
                 OpenAlexKeyRow()
                 Divider().padding(.vertical, 4)
-                Text("TUM's public course catalogue is kept on this Mac and refreshed every 14 days, so course search works offline and quickly. LMU's catalogue (LSF) only answers inside the Munich Scientific Network; LMU material is found through LMU websites and LMU's official MOOCs.")
+                Text("Das öffentliche Vorlesungsverzeichnis der TUM liegt auf diesem Mac und wird alle 14 Tage aktualisiert – die Kurssuche funktioniert so schnell und offline. Das LSF der LMU antwortet nur im Münchner Wissenschaftsnetz; LMU-Material findet ATLAS über LMU-Webseiten und die offiziellen MOOCs der LMU.")
                     .font(Theme.caption).foregroundStyle(Theme.ink3)
             }
         }
@@ -319,35 +319,35 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 10) {
                 if let b = backups {
                     HStack {
-                        Text("Location").foregroundStyle(Theme.ink2).frame(width: 90, alignment: .leading)
+                        Text("Speicherort").foregroundStyle(Theme.ink2).frame(width: 90, alignment: .leading)
                         Text(b.dataDir).textSelection(.enabled)
-                        Button("Show in Finder") { NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: b.dataDir) }.controlSize(.small)
+                        Button("Im Finder zeigen") { NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: b.dataDir) }.controlSize(.small)
                     }
                     HStack {
-                        Text("Integrity").foregroundStyle(Theme.ink2).frame(width: 90, alignment: .leading)
-                        Text(b.integrity.ok ? "Database verified · schema v\(b.integrity.schemaVersion)" : "Problem: \(b.integrity.detail)")
+                        Text("Integrität").foregroundStyle(Theme.ink2).frame(width: 90, alignment: .leading)
+                        Text(b.integrity.ok ? "Datenbank geprüft · Schema v\(b.integrity.schemaVersion)" : "Problem: \(b.integrity.detail)")
                             .foregroundStyle(b.integrity.ok ? Theme.ink : Theme.bad)
                     }
                     HStack(alignment: .top) {
-                        Text("Backups").foregroundStyle(Theme.ink2).frame(width: 90, alignment: .leading)
+                        Text("Sicherungen").foregroundStyle(Theme.ink2).frame(width: 90, alignment: .leading)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("A backup is made automatically once a day; the newest 14 are kept.").foregroundStyle(Theme.ink2)
+                            Text("Einmal täglich wird automatisch gesichert; die neuesten 14 Sicherungen bleiben erhalten.").foregroundStyle(Theme.ink2)
                             ForEach(b.backups.prefix(6)) { item in
                                 HStack {
                                     Text(item.name).font(Theme.mono)
                                     Text(ByteCountFormatter.string(fromByteCount: Int64(item.size), countStyle: .file)).foregroundStyle(Theme.ink3)
-                                    Button("Restore…") { restore(item.name) }.controlSize(.mini)
+                                    Button("Wiederherstellen…") { restore(item.name) }.controlSize(.mini)
                                 }
                             }
-                            Button("Back Up Now") {
-                                Task { _ = try? await api?.post("data/backups", as: [String: String].self); await loadBackups(); model.flash("Backup created") }
+                            Button("Jetzt sichern") {
+                                Task { _ = try? await api?.post("data/backups", as: [String: String].self); await loadBackups(); model.flash("Sicherung erstellt") }
                             }.controlSize(.small).padding(.top, 4)
                         }
                     }
                 }
                 Divider()
-                Text("Privacy").font(Theme.heading)
-                Text("Notes, learning history, examinations and the knowledge graph are stored only on this Mac. All AI inference runs locally through Ollama; nothing is sent to an AI service. ATLAS uses the internet only when you search for new resources or research — those requests go to public sources (OpenAlex, arXiv, Crossref, Open Library, YouTube, university websites) and contain only your search terms, never your notes.")
+                Text("Datenschutz").font(Theme.heading)
+                Text("Notizen, Lernverlauf, Prüfungen und Wissensgraph werden nur auf diesem Mac gespeichert. Die gesamte KI-Inferenz läuft lokal über Ollama; nichts wird an einen KI-Dienst gesendet. ATLAS nutzt das Internet nur, wenn du nach Ressourcen suchst oder recherchierst – diese Anfragen gehen an öffentliche Quellen (Bibliothekskataloge, OpenAlex, Open Library, YouTube, Hochschulseiten) und enthalten nur deine Suchbegriffe, nie deine Notizen.")
                     .foregroundStyle(Theme.ink2)
             }
             .font(Theme.body)
@@ -377,15 +377,15 @@ struct SettingsView: View {
 
     private func restore(_ name: String) {
         let alert = NSAlert()
-        alert.messageText = "Restore \(name)?"
-        alert.informativeText = "Your current data will be replaced by this backup. A safety backup of the current state is made first."
-        alert.addButton(withTitle: "Restore")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = "\(name) wiederherstellen?"
+        alert.informativeText = "Deine aktuellen Daten werden durch diese Sicherung ersetzt. Vorher wird eine Sicherheitskopie des aktuellen Stands angelegt."
+        alert.addButton(withTitle: "Wiederherstellen")
+        alert.addButton(withTitle: "Abbrechen")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         Task {
             do {
                 _ = try await api?.post("data/restore", ["name": name], as: OK.self)
-                model.flash("Restored \(name)")
+                model.flash("\(name) wiederhergestellt")
                 await loadBackups()
             } catch { self.error = error.localizedDescription }
         }
@@ -400,16 +400,16 @@ struct SettingsView: View {
                     let st = ev["status"] as? String ?? ""
                     if let total = ev["total"] as? Double, let done = ev["completed"] as? Double, total > 0 {
                         pulling[name] = done / total
-                        pullStatus[name] = "\(st) · \(gb(done)) of \(gb(total))"
+                        pullStatus[name] = "\(st) · \(gb(done)) von \(gb(total))"
                     } else {
                         pullStatus[name] = st
                     }
                 }
                 pulling[name] = nil
-                model.flash("\(name) downloaded")
+                model.flash("\(name) heruntergeladen")
             } catch {
                 pulling[name] = nil
-                self.error = "Download failed: \(error.localizedDescription)"
+                self.error = "Download fehlgeschlagen: \(error.localizedDescription)"
             }
             await loadStatus()
         }
@@ -446,27 +446,27 @@ private struct RoleRow: View {
                         Image(systemName: "slider.horizontal.3")
                     }
                     .buttonStyle(.borderless)
-                    .help("Advanced parameters")
+                    .help("Erweiterte Parameter")
                 }
             }
             if expanded, let role, key != "embedding" {
                 VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 20) {
                     HStack {
-                        Text("Temperature").foregroundStyle(Theme.ink2)
+                        Text("Temperatur").foregroundStyle(Theme.ink2)
                         Slider(value: Binding(get: { role.temperature }, set: { onChange(["temperature": ($0 * 20).rounded() / 20]) }), in: 0...1.2)
                             .frame(width: 120)
                         Text(String(format: "%.2f", role.temperature)).monospacedDigit()
                     }
-                    Picker("Context", selection: Binding(get: { role.numCtx }, set: { onChange(["num_ctx": $0]) })) {
-                        ForEach([4096, 8192, 16384, 32768], id: \.self) { Text("\($0 / 1024)k tokens").tag($0) }
+                    Picker("Kontext", selection: Binding(get: { role.numCtx }, set: { onChange(["num_ctx": $0]) })) {
+                        ForEach([4096, 8192, 16384, 32768], id: \.self) { Text("\($0 / 1024)k Tokens").tag($0) }
                     }
                     .frame(width: 170)
-                    Toggle("Extended reasoning", isOn: Binding(get: { role.think }, set: { onChange(["think": $0]) }))
-                        .help("Lets the model think before answering. Better on hard problems, several times slower.")
+                    Toggle("Erweitertes Nachdenken", isOn: Binding(get: { role.think }, set: { onChange(["think": $0]) }))
+                        .help("Lässt das Modell vor der Antwort nachdenken. Besser bei schweren Aufgaben, aber um ein Mehrfaches langsamer.")
                 }
                 if let eff = role.effectiveCtx, eff != role.numCtx {
-                    Text("Runs with \(eff / 1024)k tokens: roles that share a model use one context size, because Ollama reloads the model whenever it changes.")
+                    Text("Läuft mit \(eff / 1024)k Tokens: Rollen mit demselben Modell teilen eine Kontextgröße, weil Ollama das Modell bei jeder Änderung neu lädt.")
                         .font(.system(size: 10.5)).foregroundStyle(Theme.ink3)
                 }
                 }
@@ -492,27 +492,27 @@ struct TexTellerPanel: View {
         Panel {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Handwritten formula recognition — TexTeller 3.0").font(Theme.body.weight(.medium))
-                    Text("Reads every handwritten equation from an enlarged crop; the vision model reads it independently. Agreement is shown as “readers agree”, never as verified — only you can confirm an equation. Runs locally on the CPU, uses about \((info?.memoryMb ?? 1780) / 100 * 100) MB while loaded and is unloaded after \((info?.unloadAfterS ?? 300) / 60) idle minutes.")
+                    Text("Erkennung handschriftlicher Formeln – TexTeller 3.0").font(Theme.body.weight(.medium))
+                    Text("Liest jede handschriftliche Gleichung aus einem vergrößerten Ausschnitt; das Bildmodell liest sie unabhängig davon. Übereinstimmung erscheint als „Leser stimmen überein“, nie als verifiziert – nur du kannst eine Gleichung bestätigen. Läuft lokal auf der CPU, belegt geladen etwa \((info?.memoryMb ?? 1780) / 100 * 100) MB und wird nach \((info?.unloadAfterS ?? 300) / 60) Minuten ohne Nutzung entladen.")
                         .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
                     if let info {
                         Text("\(info.license) · revision \(info.revision.prefix(8)) · \(info.sizeMb) MB")
                             .font(Theme.caption).foregroundStyle(Theme.ink3)
-                        if let u = URL(string: info.source) { AtlasLink(destination: u) { Text("Model source").font(Theme.caption) } }
+                        if let u = URL(string: info.source) { AtlasLink(destination: u) { Text("Modellquelle").font(Theme.caption) } }
                     }
-                    if let job { JobProgress(job: job, fallback: "Downloading…") }
+                    if let job { JobProgress(job: job, fallback: "Wird heruntergeladen…") }
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 6) {
                     if info?.installed == true {
-                        Label(info?.loaded == true ? "Installed · in memory" : "Installed", systemImage: "checkmark.circle.fill")
+                        Label(info?.loaded == true ? "Installiert · im Speicher" : "Installiert", systemImage: "checkmark.circle.fill")
                             .font(Theme.caption).foregroundStyle(Theme.good)
                         if info?.loaded == true {
-                            Button("Free Memory") { Task { _ = try? await api?.post("ai/texteller/unload", as: JSONValue.self); await load() } }
+                            Button("Speicher freigeben") { Task { _ = try? await api?.post("ai/texteller/unload", as: JSONValue.self); await load() } }
                                 .controlSize(.small)
                         }
                     } else if job == nil {
-                        Button("Download (\(info?.sizeMb ?? 1260) MB)") { download() }.controlSize(.small)
+                        Button("Herunterladen (\(info?.sizeMb ?? 1260) MB)") { download() }.controlSize(.small)
                     }
                 }
             }
@@ -545,15 +545,15 @@ struct FormulaModelPanel: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Pix2Text MFR 1.5").font(Theme.body.weight(.medium))
-                    Text("Smaller formula recogniser (\(info?.sizeMb ?? 120) MB, \(info?.license ?? "MIT") licence). Used only when TexTeller is not installed — measured on newly written expressions it added no reliable information next to TexTeller.")
+                    Text("Kleinerer Formelerkenner (\(info?.sizeMb ?? 120) MB, Lizenz \(info?.license ?? "MIT"). Wird nur verwendet, wenn TexTeller nicht installiert ist – gemessen an neu geschriebenen Ausdrücken lieferte er neben TexTeller keine verlässliche Zusatzinformation.")
                         .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
-                    if let job { JobProgress(job: job, fallback: "Downloading…") }
+                    if let job { JobProgress(job: job, fallback: "Wird heruntergeladen…") }
                 }
                 Spacer()
                 if info?.installed == true {
-                    Label("Installed", systemImage: "checkmark.circle.fill").font(Theme.caption).foregroundStyle(Theme.good)
+                    Label("Installiert", systemImage: "checkmark.circle.fill").font(Theme.caption).foregroundStyle(Theme.good)
                 } else if job == nil {
-                    Button("Download (\(info?.sizeMb ?? 120) MB)") { download() }.controlSize(.small)
+                    Button("Herunterladen (\(info?.sizeMb ?? 120) MB)") { download() }.controlSize(.small)
                 }
             }
         }
@@ -582,12 +582,12 @@ struct OpenAlexKeyRow: View {
     @State private var saved = false
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("OpenAlex (scholarly publications)").font(Theme.body.weight(.medium))
-            Text("Without a key, OpenAlex shares a free daily budget among everyone on your network; when it runs out ATLAS uses Crossref until midnight UTC. A free personal key is available at openalex.org (it needs your email address, which ATLAS never sends anywhere itself).")
+            Text("OpenAlex (wissenschaftliche Publikationen)").font(Theme.body.weight(.medium))
+            Text("Ohne Schlüssel teilt OpenAlex ein kostenloses Tageskontingent mit allen in deinem Netzwerk; ist es aufgebraucht, nutzt ATLAS bis Mitternacht UTC Crossref. Einen kostenlosen persönlichen Schlüssel gibt es bei openalex.org (dafür ist deine E-Mail-Adresse nötig, die ATLAS selbst nirgendwohin sendet).")
                 .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
             HStack {
-                SecureField("Optional API key", text: $key).textFieldStyle(.roundedBorder).frame(width: 280)
-                Button(saved ? "Saved" : "Save") {
+                SecureField("Optionaler API-Schlüssel", text: $key).textFieldStyle(.roundedBorder).frame(width: 280)
+                Button(saved ? "Gesichert" : "Sichern") {
                     Task { _ = try? await api?.put("settings", ["openalex.api_key": key], as: JSONValue.self); saved = true }
                 }
                 .controlSize(.small).disabled(saved)

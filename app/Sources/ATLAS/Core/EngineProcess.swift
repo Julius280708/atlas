@@ -46,12 +46,12 @@ final class EngineProcess {
         guard state != .running, state != .starting else { return }
         state = .starting
         guard let dir = Self.engineDirectory() else {
-            state = .failed("The ATLAS engine could not be found. Reinstall ATLAS.")
+            state = .failed("Die ATLAS-Engine wurde nicht gefunden. Bitte ATLAS neu installieren.")
             return
         }
         let python = dir.appendingPathComponent(".venv/bin/python")
         guard FileManager.default.isExecutableFile(atPath: python.path) else {
-            state = .failed("The engine's Python environment is missing at \(python.path). Rebuild the app with scripts/build_app.sh (or create engine/.venv in a development checkout).")
+            state = .failed("Die Python-Umgebung der Engine fehlt unter \(python.path). Baue die App mit scripts/build_app.sh neu (oder lege engine/.venv in einer Entwicklungskopie an).")
             return
         }
         port = Self.freePort()
@@ -81,14 +81,14 @@ final class EngineProcess {
             Task { @MainActor in
                 guard let self else { return }
                 if self.process === proc, self.state == .running || self.state == .starting {
-                    self.state = .failed("The engine stopped unexpectedly (exit \(proc.terminationStatus)). See ~/Library/Application Support/ATLAS/logs.")
+                    self.state = .failed("Die Engine wurde unerwartet beendet (Exit \(proc.terminationStatus)). Siehe ~/Library/Application Support/ATLAS/logs.")
                 }
             }
         }
         do {
             try p.run()
         } catch {
-            state = .failed("Could not start the engine: \(error.localizedDescription)")
+            state = .failed("Die Engine konnte nicht gestartet werden: \(error.localizedDescription)")
             return
         }
         process = p
@@ -102,7 +102,7 @@ final class EngineProcess {
             }
             try? await Task.sleep(nanoseconds: 250_000_000)
         }
-        state = .failed("The engine did not respond within 45 seconds.")
+        state = .failed("Die Engine hat nicht innerhalb von 45 Sekunden geantwortet.")
     }
 
     func stop() {

@@ -60,9 +60,9 @@ struct ExamsView: View {
             VStack(spacing: 0) {
                 List {
                     Section {
-                        Label("Revision", systemImage: "arrow.triangle.2.circlepath").selectableRow(selected: selected == "revision") { selected = "revision" }
+                        Label("Wiederholung", systemImage: "arrow.triangle.2.circlepath").selectableRow(selected: selected == "revision") { selected = "revision" }
                     }
-                    Section("Examinations") {
+                    Section("Prüfungen") {
                         ForEach(list?.exams ?? []) { e in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(e.title).font(Theme.body).lineLimit(2)
@@ -70,16 +70,16 @@ struct ExamsView: View {
                                     Text(Fmt.day(e.createdAt)).font(Theme.caption).foregroundStyle(Theme.ink3)
                                     switch e.status {
                                     case "graded": Text("· \(Fmt.percent(e.overall))").font(Theme.caption).foregroundStyle(scoreColor(e.overall ?? 0))
-                                    case "open": Text("· in progress").font(Theme.caption).foregroundStyle(Theme.accent)
-                                    case "generating": Text("· preparing").font(Theme.caption).foregroundStyle(Theme.ink3)
-                                    case "failed": Text("· failed").font(Theme.caption).foregroundStyle(Theme.bad)
+                                    case "open": Text("· läuft").font(Theme.caption).foregroundStyle(Theme.accent)
+                                    case "generating": Text("· wird vorbereitet").font(Theme.caption).foregroundStyle(Theme.ink3)
+                                    case "failed": Text("· fehlgeschlagen").font(Theme.caption).foregroundStyle(Theme.bad)
                                     default: Text("· \(e.status)").font(Theme.caption).foregroundStyle(Theme.ink3)
                                     }
                                 }
                             }
                             .selectableRow(selected: selected == "exam-\(e.id)") { selected = "exam-\(e.id)" }
                             .contextMenu {
-                                Button("Delete", role: .destructive) { Task { try? await api?.delete("exams/\(e.id)"); await load() } }
+                                Button("Löschen", role: .destructive) { Task { try? await api?.delete("exams/\(e.id)"); await load() } }
                             }
                         }
                     }
@@ -95,14 +95,14 @@ struct ExamsView: View {
                     ExamTaking(examId: id, onChange: { Task { await load() } }, onOpen: { nid in Task { await load(); selected = "exam-\(nid)" } })
                         .id(id)
                 } else {
-                    EmptyState(symbol: "checklist", title: "Examinations", message: "Choose an examination or start a new one.")
+                    EmptyState(symbol: "checklist", title: "Prüfungen", message: "Wähle eine Prüfung oder beginne eine neue.")
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(Theme.canvas)
         .toolbar {
-            ToolbarItem { Button { showNew = true } label: { Label("New Examination", systemImage: "plus") } }
+            ToolbarItem { Button { showNew = true } label: { Label("Neue Prüfung", systemImage: "plus") } }
         }
         .sheet(isPresented: $showNew) {
             NewExamSheet { id in showNew = false; Task { await load(); selected = "exam-\(id)" } }
@@ -143,54 +143,54 @@ struct NewExamSheet: View {
     @State private var working = false
 
     private let kinds: [(String, String, String)] = [
-        ("quick", "Quick test", "5 questions, about 10 minutes"),
-        ("chapter", "Chapter examination", "8 questions on one module"),
-        ("subject", "Complete subject examination", "12 questions across the programme"),
-        ("university", "University-level examination", "derivations, open problems, application"),
-        ("difficult", "Difficult examination", "hard questions, mostly open"),
-        ("revision", "Revision examination", "concepts due for review"),
+        ("quick", "Kurztest", "5 Fragen, etwa 10 Minuten"),
+        ("chapter", "Kapitelprüfung", "8 Fragen zu einem Modul"),
+        ("subject", "Gesamtprüfung des Fachs", "12 Fragen über das ganze Lernprogramm"),
+        ("university", "Prüfung auf Universitätsniveau", "Herleitungen, offene Aufgaben, Anwendung"),
+        ("difficult", "Schwere Prüfung", "schwierige, überwiegend offene Fragen"),
+        ("revision", "Wiederholungsprüfung", "fällige Konzepte"),
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("New Examination").font(Theme.title(20))
-            Picker("Type", selection: $kind) {
+            Text("Neue Prüfung").font(Theme.title(20))
+            Picker("Art", selection: $kind) {
                 ForEach(kinds, id: \.0) { k in Text("\(k.1) — \(k.2)").tag(k.0) }
             }
             if kind != "revision" {
-                Picker("Based on", selection: $scope) {
-                    Text("A learning programme").tag("programme")
-                    Text("A module").tag("module")
-                    Text("A note in my notebook").tag("note")
+                Picker("Grundlage", selection: $scope) {
+                    Text("Ein Lernprogramm").tag("programme")
+                    Text("Ein Modul").tag("module")
+                    Text("Eine Notiz aus meinem Notizbuch").tag("note")
                 }
                 .pickerStyle(.radioGroup)
                 if scope == "programme" || scope == "module" {
-                    Picker("Programme", selection: $programmeId) {
-                        Text("Choose…").tag(Int?.none)
+                    Picker("Lernprogramm", selection: $programmeId) {
+                        Text("Auswählen…").tag(Int?.none)
                         ForEach(programmes) { Text($0.title).tag(Optional($0.id)) }
                     }
                     .onChange(of: programmeId) { Task { await loadModules() } }
                 }
                 if scope == "module" {
-                    Picker("Module", selection: $moduleId) {
-                        Text("Choose…").tag(Int?.none)
+                    Picker("Modul", selection: $moduleId) {
+                        Text("Auswählen…").tag(Int?.none)
                         ForEach(modules.filter { $0.status != "pending" }) { Text("\($0.position). \($0.title)").tag(Optional($0.id)) }
                     }
                 }
                 if scope == "note" {
-                    Picker("Note", selection: $noteId) {
-                        Text("Choose…").tag(Int?.none)
+                    Picker("Notiz", selection: $noteId) {
+                        Text("Auswählen…").tag(Int?.none)
                         ForEach(notes) { Text($0.title).tag(Optional($0.id)) }
                     }
                 }
             }
-            Text("Questions are written by the local model from your material, and each one shows the note page or module it is based on.")
+            Text("Die Fragen schreibt das lokale Modell aus deinem Material; jede Frage zeigt die Notizseite oder das Modul, auf dem sie beruht.")
                 .font(Theme.caption).foregroundStyle(Theme.ink3)
             if let error { ErrorBanner(message: error) }
             HStack {
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(working ? "Preparing…" : "Create") { create() }.keyboardShortcut(.defaultAction).disabled(!valid || working)
+                Button("Abbrechen") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(working ? "Wird vorbereitet…" : "Erstellen") { create() }.keyboardShortcut(.defaultAction).disabled(!valid || working)
             }
         }
         .padding(22).frame(width: 520)
@@ -252,22 +252,22 @@ struct ExamTaking: View {
     var body: some View {
         Page(maxWidth: 780) {
             if let e = exam {
-                Text(e.kind.uppercased()).font(Theme.eyebrow).kerning(0.6).foregroundStyle(Theme.accent).padding(.bottom, 4)
+                Text(Fmt.de(e.kind).uppercased()).font(Theme.eyebrow).kerning(0.6).foregroundStyle(Theme.accent).padding(.bottom, 4)
                 Text(e.title).font(Theme.display(26)).padding(.bottom, 14)
-                if let job { JobProgress(job: job, fallback: "Working…").padding(.bottom, 16) }
+                if let job { JobProgress(job: job, fallback: "Arbeitet…").padding(.bottom, 16) }
                 if let error { ErrorBanner(message: error).padding(.bottom, 12) }
                 if e.status == "graded" {
                     ExamResults(exam: e, onPractice: practice)
                 } else if e.status == "failed" {
-                    ErrorBanner(message: "No grounded questions could be generated from this material.")
+                    ErrorBanner(message: "Aus diesem Material ließen sich keine belegbaren Fragen erzeugen.")
                 } else if e.status == "open" || e.status == "submitted" {
-                    Text("Answer in your own words. Rate how sure you are — ATLAS uses this to check whether your confidence matches your knowledge.")
+                    Text("Antworte in eigenen Worten. Gib an, wie sicher du bist – ATLAS prüft damit, ob deine Einschätzung zu deinem Wissen passt.")
                         .font(Theme.caption).foregroundStyle(Theme.ink2).padding(.bottom, 16)
                     ForEach(e.questions) { q in questionView(q).padding(.bottom, 28) }
                     HStack {
-                        Text("\(answeredCount) of \(e.questions.count) answered").font(Theme.caption).foregroundStyle(Theme.ink2)
+                        Text("\(answeredCount) von \(e.questions.count) beantwortet").font(Theme.caption).foregroundStyle(Theme.ink2)
                         Spacer()
-                        Button("Submit for Evaluation") { submit() }
+                        Button("Zur Bewertung abgeben") { submit() }
                             .buttonStyle(.borderedProminent).disabled(job != nil || e.status != "open")
                     }
                 }
@@ -284,9 +284,9 @@ struct ExamTaking: View {
     private func questionView(_ q: ExamQuestion) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
-                Text("Question \(q.position + 1)").font(Theme.heading)
+                Text("Frage \(q.position + 1)").font(Theme.heading)
                 Tag(text: typeLabel(q.qtype))
-                if let d = q.difficulty { Tag(text: d.capitalized, color: difficultyColor(d == "easy" ? "foundation" : d == "hard" ? "advanced" : "intermediate")) }
+                if let d = q.difficulty { Tag(text: Fmt.de(d), color: difficultyColor(d == "easy" ? "foundation" : d == "hard" ? "advanced" : "intermediate")) }
                 if let c = q.conceptName, !c.isEmpty { Tag(text: c, color: Theme.info) }
                 Spacer()
             }
@@ -317,12 +317,12 @@ struct ExamTaking: View {
                     .background(Theme.surface, in: RoundedRectangle(cornerRadius: 8))
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.separator, lineWidth: 0.5))
                     .onChange(of: responses[q.id]) { debounceSave(q) }
-                Text("Use $…$ for mathematics, e.g. $E = mc^2$.").font(.system(size: 10)).foregroundStyle(Theme.ink3)
+                Text("Mathematik mit $…$ schreiben, z. B. $E = mc^2$.").font(.system(size: 10)).foregroundStyle(Theme.ink3)
             }
             HStack {
-                Text("How sure are you?").font(Theme.caption).foregroundStyle(Theme.ink2)
+                Text("Wie sicher bist du?").font(Theme.caption).foregroundStyle(Theme.ink2)
                 Picker("", selection: Binding(get: { confidence[q.id] ?? 0 }, set: { confidence[q.id] = $0; save(q) })) {
-                    Text("–").tag(0); Text("Guessing").tag(1); Text("Unsure").tag(2); Text("Fairly sure").tag(3); Text("Certain").tag(4)
+                    Text("–").tag(0); Text("Geraten").tag(1); Text("Unsicher").tag(2); Text("Ziemlich sicher").tag(3); Text("Sicher").tag(4)
                 }
                 .pickerStyle(.segmented).labelsHidden().frame(width: 380)
                 Spacer()
@@ -336,17 +336,17 @@ struct ExamTaking: View {
         if let ref = q.sourceRef {
             if let nid = ref["note_id"]?.int {
                 let page = ref["page_no"]?.int.map { ", p. \($0)" } ?? ""
-                Button("Based on: \(ref["note_title"]?.string ?? "your note")\(page)") { model.open(.notebook, .note(nid)) }
+                Button("Grundlage: \(ref["note_title"]?.string ?? "your note")\(page)") { model.open(.notebook, .note(nid)) }
                     .buttonStyle(.atlasLink).font(Theme.caption)
             } else if let m = ref["module_title"]?.string {
-                Text("Based on: module “\(m)”\(ref["concept"]?.string.map { " — \($0)" } ?? "")").font(Theme.caption).foregroundStyle(Theme.ink3)
+                Text("Grundlage: Modul „\(m)“\(ref["concept"]?.string.map { " — \($0)" } ?? "")").font(Theme.caption).foregroundStyle(Theme.ink3)
             }
         }
     }
 
     private func typeLabel(_ t: String) -> String {
-        ["mcq": "Multiple choice", "open": "Open question", "definition": "Definition", "math": "Mathematical exercise",
-         "explain": "Explain in your own words", "compare": "Compare", "apply": "Apply"][t] ?? t
+        ["mcq": "Multiple Choice", "open": "Offene Frage", "definition": "Definition", "math": "Mathematische Aufgabe",
+         "explain": "In eigenen Worten erklären", "compare": "Vergleichen", "apply": "Anwenden"][t] ?? t
     }
 
     private func load() async {
@@ -389,9 +389,9 @@ struct ExamTaking: View {
         let unanswered = e.questions.count - answeredCount
         if unanswered > 0 {
             let a = NSAlert()
-            a.messageText = "\(unanswered) question\(unanswered == 1 ? " is" : "s are") unanswered."
-            a.informativeText = "Unanswered questions count as zero."
-            a.addButton(withTitle: "Submit Anyway"); a.addButton(withTitle: "Keep Working")
+            a.messageText = (unanswered == 1 ? "1 Frage ist" : "\(unanswered) Fragen sind") + " unbeantwortet."
+            a.informativeText = "Unbeantwortete Fragen werden mit null bewertet."
+            a.addButton(withTitle: "Trotzdem abgeben"); a.addButton(withTitle: "Weiterarbeiten")
             guard a.runModal() == .alertFirstButtonReturn else { return }
         }
         Task {
@@ -433,8 +433,8 @@ struct ExamResults: View {
                     HStack(alignment: .firstTextBaseline, spacing: 14) {
                         Text(Fmt.percent(r?["overall"]?.double)).font(.system(size: 40, design: .serif)).foregroundStyle(scoreColor(r?["overall"]?.double ?? 0))
                         VStack(alignment: .leading) {
-                            Text("\(r?["answered"]?.int ?? 0) of \(r?["total"]?.int ?? 0) answered").font(Theme.body)
-                            if let p = r?["placement"]?.string { Text("Placement: \(p)").font(Theme.caption).foregroundStyle(Theme.ink2) }
+                            Text("\(r?["answered"]?.int ?? 0) von \(r?["total"]?.int ?? 0) beantwortet").font(Theme.body)
+                            if let p = r?["placement"]?.string { Text("Einstufung: \(p)").font(Theme.caption).foregroundStyle(Theme.ink2) }
                         }
                         Spacer()
                     }
@@ -443,7 +443,7 @@ struct ExamResults: View {
                             ForEach(["accuracy", "completeness", "reasoning", "understanding", "application"], id: \.self) { d in
                                 if let v = dims[d]?.double {
                                     VStack(alignment: .leading, spacing: 3) {
-                                        Text(d.capitalized).font(Theme.caption).foregroundStyle(Theme.ink2)
+                                        Text(Fmt.de(d)).font(Theme.caption).foregroundStyle(Theme.ink2)
                                         ProgressView(value: v).frame(width: 100).tint(scoreColor(v))
                                         Text(Fmt.percent(v)).font(Theme.caption.monospacedDigit())
                                     }
@@ -452,23 +452,23 @@ struct ExamResults: View {
                         }
                     }
                     if let c = r?["calibration"]?.double {
-                        Text(c > 0.15 ? "You were more confident than your answers justified — slow down on the concepts below."
-                             : c < -0.15 ? "You know more than you think: your answers were better than your confidence."
-                             : "Your confidence matched your performance well.")
+                        Text(c > 0.15 ? "Du warst sicherer, als deine Antworten es rechtfertigen – nimm dir für die Konzepte unten mehr Zeit."
+                             : c < -0.15 ? "Du weißt mehr, als du denkst: Deine Antworten waren besser als deine Selbsteinschätzung."
+                             : "Deine Selbsteinschätzung passte gut zu deinen Leistungen.")
                             .font(Theme.caption).foregroundStyle(Theme.ink2)
                     }
                     HStack {
-                        Button("Practise Weak Areas") { onPractice() }.buttonStyle(.borderedProminent)
+                        Button("Schwächen gezielt üben") { onPractice() }.buttonStyle(.borderedProminent)
                         if r?["struggling"]?.bool == true, let mid = exam.moduleId {
-                            Button("Get Extra Help for This Module") {
+                            Button("Zusätzliche Hilfe zu diesem Modul") {
                                 Task { _ = try? await api?.post("modules/\(mid)/support", as: JobRef.self) }
                                 if let pid = exam.programmeId { model.open(.learning, .programme(pid)) }
                             }
                         }
-                        Button("Discuss with the Professor") {
+                        Button("Mit dem Professor besprechen") {
                             let weak = (r?["weaknesses"]?.strings ?? []).joined(separator: ", ")
                             model.open(.professor, .tutor(session: nil, programme: exam.programmeId, module: exam.moduleId,
-                                                           concept: "I just took “\(exam.title)” and struggled with: \(weak.isEmpty ? "some questions" : weak). Help me understand these better."))
+                                                           concept: "Ich habe gerade „\(exam.title)“ geschrieben und hatte Schwierigkeiten mit: \(weak.isEmpty ? "some questions" : weak). Hilf mir, das besser zu verstehen."))
                         }
                     }
                     .controlSize(.small)
@@ -476,21 +476,21 @@ struct ExamResults: View {
             }
             if let cs = r?["concepts"]?.array, !cs.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("By concept").font(Theme.title(16))
+                    Text("Nach Konzept").font(Theme.title(16))
                     ForEach(Array(cs.enumerated()), id: \.offset) { _, c in
                         HStack {
                             MasteryDot(level: c["mastery"]?["level"]?.string ?? "unassessed")
                             Text(c["name"]?.string ?? "").font(Theme.body)
                             Spacer()
                             Text(Fmt.percent(c["score"]?.double)).font(Theme.body.monospacedDigit()).foregroundStyle(scoreColor(c["score"]?.double ?? 0))
-                            Text(c["mastery"]?["level"]?.string?.capitalized ?? "").font(Theme.caption).foregroundStyle(Theme.ink3).frame(width: 90, alignment: .trailing)
+                            Text(Fmt.de(c["mastery"]?["level"]?.string)).font(Theme.caption).foregroundStyle(Theme.ink3).frame(width: 90, alignment: .trailing)
                         }
                     }
-                    Text("Mastery combines all evidence over time (exams, explanations, revision) — not just this result.")
+                    Text("Die Beherrschung fasst alle Belege über die Zeit zusammen (Prüfungen, Erklärungen, Wiederholung) – nicht nur dieses Ergebnis.")
                         .font(Theme.caption).foregroundStyle(Theme.ink3)
                 }
             }
-            Text("Answers and feedback").font(Theme.title(16))
+            Text("Antworten und Rückmeldung").font(Theme.title(16))
             ForEach(exam.questions) { q in feedback(q) }
         }
     }
@@ -498,7 +498,7 @@ struct ExamResults: View {
     private func feedback(_ q: ExamQuestion) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Question \(q.position + 1)").font(Theme.heading)
+                Text("Frage \(q.position + 1)").font(Theme.heading)
                 if let c = q.conceptName { Tag(text: c, color: Theme.info) }
                 Spacer()
                 Text(Fmt.percent(q.answer?.score)).font(Theme.body.weight(.semibold).monospacedDigit()).foregroundStyle(scoreColor(q.answer?.score ?? 0))
@@ -514,24 +514,24 @@ struct ExamResults: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("YOUR ANSWER").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
-                    RichText(markdown: (q.answer?.response).flatMap { $0.isEmpty ? nil : $0 } ?? "*No answer*", ui: true)
+                    Text("DEINE ANTWORT").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
+                    RichText(markdown: (q.answer?.response).flatMap { $0.isEmpty ? nil : $0 } ?? "*Keine Antwort*", ui: true)
                 }
             }
             if let f = q.answer?.feedback {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("FEEDBACK").font(Theme.eyebrow).foregroundStyle(Theme.accent)
+                    Text("RÜCKMELDUNG").font(Theme.eyebrow).foregroundStyle(Theme.accent)
                     RichText(markdown: f, ui: true)
                 }
             }
             if let m = q.answer?.misconceptions, !m.isEmpty {
-                Text("Misconception: " + m.joined(separator: "; ")).font(Theme.caption).foregroundStyle(Theme.bad)
+                Text("Fehlvorstellung: " + m.joined(separator: "; ")).font(Theme.caption).foregroundStyle(Theme.bad)
             }
             if let miss = q.answer?.scores?["missing"]?.strings, !miss.isEmpty {
-                Text("Missing: " + miss.joined(separator: "; ")).font(Theme.caption).foregroundStyle(Theme.caution)
+                Text("Fehlt: " + miss.joined(separator: "; ")).font(Theme.caption).foregroundStyle(Theme.caution)
             }
             if q.qtype != "mcq", let model_ = q.rubric?["model_answer"]?.string, !model_.isEmpty {
-                DisclosureGroup("Model answer") { RichText(markdown: model_, ui: true).padding(.top, 4) }.font(Theme.caption)
+                DisclosureGroup("Musterlösung") { RichText(markdown: model_, ui: true).padding(.top, 4) }.font(Theme.caption)
             }
         }
         .padding(14)
@@ -556,31 +556,31 @@ struct RevisionView: View {
 
     var body: some View {
         Page(maxWidth: 760) {
-            Text("Revision").font(Theme.display(28)).padding(.bottom, 4)
-            Text("Spaced repetition (FSRS-5) schedules each concept just before you would forget it. Intervals adapt to your actual recall and examination results.")
+            Text("Wiederholung").font(Theme.display(28)).padding(.bottom, 4)
+            Text("Verteilte Wiederholung (FSRS-5) plant jedes Konzept kurz bevor du es vergessen würdest. Die Abstände passen sich an dein tatsächliches Erinnern und deine Prüfungsergebnisse an.")
                 .font(Theme.body).foregroundStyle(Theme.ink2).padding(.bottom, 20)
             if forecast.contains(where: { $0.count > 0 }) { forecastChart.padding(.bottom, 24) }
             if due.isEmpty {
                 Panel {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Nothing is due right now.").font(Theme.body.weight(.medium))
+                        Text("Gerade ist nichts fällig.").font(Theme.body.weight(.medium))
                         if let next = upcoming.first {
-                            Text("Next review: \(next.name), \(Fmt.relative(next.due)).").font(Theme.caption).foregroundStyle(Theme.ink2)
+                            Text("Nächste Wiederholung: \(next.name), \(Fmt.relative(next.due)).").font(Theme.caption).foregroundStyle(Theme.ink2)
                         } else {
-                            Text("Concepts enter revision when you complete a module, explain a concept or answer examination questions.")
+                            Text("Konzepte kommen in die Wiederholung, sobald du ein Modul abschließt, ein Konzept erklärst oder Prüfungsfragen beantwortest.")
                                 .font(Theme.caption).foregroundStyle(Theme.ink2)
                         }
                     }
                 }
             } else {
                 HStack {
-                    Text("\(due.count) concept\(due.count == 1 ? "" : "s") due").font(Theme.title(17))
+                    Text((due.count == 1 ? "1 Konzept fällig" : "\(due.count) Konzepte fällig")).font(Theme.title(17))
                     Spacer()
-                    Button(creating ? "Preparing…" : "Revision Examination") { revisionExam() }.disabled(creating)
+                    Button(creating ? "Wird vorbereitet…" : "Wiederholungsprüfung") { revisionExam() }.disabled(creating)
                 }
                 .padding(.bottom, 10)
                 if index < due.count { card(due[index]) } else {
-                    Panel { Text("Session complete. \(lastResult ?? "")").font(Theme.body) }
+                    Panel { Text("Sitzung abgeschlossen. \(lastResult ?? "")").font(Theme.body) }
                 }
             }
         }
@@ -589,7 +589,7 @@ struct RevisionView: View {
 
     private var forecastChart: some View {
         VStack(alignment: .leading, spacing: 6) {
-            SectionLabel(text: "Next 14 days")
+            SectionLabel(text: "Nächste 14 Tage")
             let days = Array(forecast.prefix(14))
             let maxC = max(1, days.map(\.count).max() ?? 1)
             HStack(alignment: .bottom, spacing: 6) {
@@ -616,18 +616,18 @@ struct RevisionView: View {
                     Text("\(index + 1) / \(due.count)").font(Theme.caption.monospacedDigit()).foregroundStyle(Theme.ink3)
                 }
                 Text(c.name).font(Theme.title(22))
-                Text("Recall what this concept means, why it holds, and one example — before revealing.")
+                Text("Erinnere dich, was dieses Konzept bedeutet, warum es gilt, und an ein Beispiel – bevor du aufdeckst.")
                     .font(Theme.caption).foregroundStyle(Theme.ink2)
                 if revealed {
                     if let d = c.description { RichText(markdown: d) }
                     HStack(spacing: 8) {
-                        rate("Forgot", 1, Theme.bad)
-                        rate("Hard", 2, Theme.caution)
-                        rate("Good", 3, Theme.good)
-                        rate("Easy", 4, Theme.info)
+                        rate("Vergessen", 1, Theme.bad)
+                        rate("Schwer", 2, Theme.caution)
+                        rate("Gut", 3, Theme.good)
+                        rate("Leicht", 4, Theme.info)
                     }
                 } else {
-                    Button("Reveal") { revealed = true }.buttonStyle(.borderedProminent).keyboardShortcut(.space, modifiers: [])
+                    Button("Aufdecken") { revealed = true }.buttonStyle(.borderedProminent).keyboardShortcut(.space, modifiers: [])
                 }
             }
         }
@@ -638,7 +638,7 @@ struct RevisionView: View {
             Task {
                 struct R: Decodable { let intervalDays: Int }
                 if let res: R = try? await api?.post("revision/rate", ["concept_id": due[index].conceptId, "rating": r]) {
-                    lastResult = "Next review of “\(due[index].name)” in \(res.intervalDays) day\(res.intervalDays == 1 ? "" : "s")."
+                    lastResult = "Nächste Wiederholung von „\(due[index].name)“ in \(res.intervalDays) \(res.intervalDays == 1 ? "Tag" : "Tagen")."
                 }
                 revealed = false
                 index += 1

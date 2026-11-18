@@ -56,9 +56,10 @@ def test_ollama_down_gives_clear_503(paths):
     with TestClient(create_app(eng)) as c:
         s = c.post("/tutor/sessions", json={}).json()
         lines = c.post(f"/tutor/sessions/{s['id']}/ask", json={"text": "hi"}).text
-        assert "Ollama is not running" in lines
+        import json as _j
+        assert any("Ollama läuft nicht" in (_j.loads(l).get("error") or "") for l in lines.splitlines() if l.strip())
         st = c.get("/ai/status").json()
-        assert st["ollama"] is False and "not reachable" in st["error"]
+        assert st["ollama"] is False and "nicht erreichbar" in st["error"]
 
 
 async def test_missing_model_reports_how_to_fix(paths):
@@ -78,7 +79,7 @@ async def test_missing_model_reports_how_to_fix(paths):
     llm = LLM(Database(paths), base_url=f"http://127.0.0.1:{port}")
     llm.set_role_config("tutor", model="nope:1b")
     from atlas_engine.llm import LLMError
-    with pytest.raises(LLMError, match="not installed"):
+    with pytest.raises(LLMError, match="nicht installiert"):
         await llm.chat("tutor", [{"role": "user", "content": "x"}])
     server.close()
 

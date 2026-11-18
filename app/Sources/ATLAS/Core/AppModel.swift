@@ -6,15 +6,15 @@ enum NavSection: String, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .home: return "Home"
-        case .discover: return "Discover"
-        case .learning: return "My Learning"
-        case .library: return "Library"
-        case .notebook: return "Notebook"
-        case .professor: return "AI Professor"
-        case .exams: return "Examinations"
-        case .graph: return "Knowledge Graph"
-        case .settings: return "Settings"
+        case .home: return "Start"
+        case .discover: return "Entdecken"
+        case .learning: return "Mein Studium"
+        case .library: return "Bibliothek"
+        case .notebook: return "Notizbuch"
+        case .professor: return "KI-Professor"
+        case .exams: return "Prüfungen"
+        case .graph: return "Wissensgraph"
+        case .settings: return "Einstellungen"
         }
     }
 

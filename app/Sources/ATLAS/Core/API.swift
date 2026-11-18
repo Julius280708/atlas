@@ -86,7 +86,7 @@ final class API: @unchecked Sendable {
 
     private static func report(_ path: String, _ msg: String) -> APIError {
         FileHandle.standardError.write("ATLAS decode error [\(path)]: \(msg)\n".data(using: .utf8)!)
-        return APIError(status: 0, message: "The engine sent data this version of ATLAS could not read (\(path): \(msg)).", code: "decode")
+        return APIError(status: 0, message: "Die Engine hat Daten gesendet, die diese ATLAS-Version nicht lesen konnte (\(path): \(msg)).", code: "decode")
     }
 
     @discardableResult
@@ -171,7 +171,7 @@ final class API: @unchecked Sendable {
             let job: Job = try await get("jobs/\(id)")
             progress?(job)
             if job.status == "done" { return job }
-            if job.status == "failed" { throw APIError(status: 500, message: job.error ?? "The task failed.", code: nil) }
+            if job.status == "failed" { throw APIError(status: 500, message: job.error ?? "Die Aufgabe ist fehlgeschlagen.", code: nil) }
             try await Task.sleep(nanoseconds: 600_000_000)
         }
     }

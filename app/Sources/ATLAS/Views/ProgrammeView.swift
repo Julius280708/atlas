@@ -25,7 +25,7 @@ struct ProgrammeView: View {
                     }
                 }
             } else if let error {
-                EmptyState(symbol: "exclamationmark.triangle", title: "Could not load programme", message: error)
+                EmptyState(symbol: "exclamationmark.triangle", title: "Lernprogramm konnte nicht geladen werden", message: error)
             } else {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -37,19 +37,19 @@ struct ProgrammeView: View {
                 ToolbarItemGroup {
                     Button {
                         model.open(.professor, .tutor(session: nil, programme: p.id, module: selected ?? p.currentModuleId, concept: nil))
-                    } label: { Label("Ask the Professor", systemImage: "bubble.left.and.text.bubble.right") }
-                    .help("Open a tutoring session for this module")
+                    } label: { Label("Den Professor fragen", systemImage: "bubble.left.and.text.bubble.right") }
+                    .help("Tutorium zu diesem Modul öffnen")
                     Menu {
                         if p.depth == "foundation" {
-                            Button("Extend to Intermediate") { extend("intermediate") }
+                            Button("Auf Mittelstufe erweitern") { extend("intermediate") }
                         }
                         if p.depth != "advanced" {
-                            Button("Extend to Advanced") { extend("advanced") }
+                            Button("Auf Fortgeschritten erweitern") { extend("advanced") }
                         }
                         if p.modules.contains(where: { $0.status == "pending" }) && job == nil {
-                            Button("Resume Writing Modules") { resume() }
+                            Button("Module weiter schreiben") { resume() }
                         }
-                    } label: { Label("More", systemImage: "ellipsis.circle") }
+                    } label: { Label("Mehr", systemImage: "ellipsis.circle") }
                 }
             }
         }
@@ -66,10 +66,10 @@ struct ProgrammeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Button { selected = nil } label: {
                     VStack(alignment: .leading, spacing: 6) {
-                        if let c = p.category { Text(c.uppercased()).font(Theme.eyebrow).kerning(0.5).foregroundStyle(Theme.accent) }
+                        if let c = p.category { Text(Fmt.category(c).uppercased()).font(Theme.eyebrow).kerning(0.5).foregroundStyle(Theme.accent) }
                         Text(p.title).font(Theme.title(18)).foregroundStyle(Theme.ink).multilineTextAlignment(.leading)
                         ProgressView(value: p.progress.fraction).tint(Theme.accent)
-                        Text("\(p.progress.modulesDone) of \(p.progress.modulesTotal) modules · \(Fmt.hours(p.progress.hoursTotal)) total")
+                        Text("\(p.progress.modulesDone) von \(p.progress.modulesTotal) Modulen · \(Fmt.hours(p.progress.hoursTotal)) insgesamt")
                             .font(Theme.caption).foregroundStyle(Theme.ink3)
                     }
                     .padding(12)
@@ -81,7 +81,7 @@ struct ProgrammeView: View {
                 .padding(.bottom, 8)
 
                 if let job, job.status == "running" {
-                    JobProgress(job: job, fallback: "Working…")
+                    JobProgress(job: job, fallback: "Arbeitet…")
                         .font(Theme.caption)
                         .padding(.horizontal, 12).padding(.bottom, 8)
                 }
@@ -91,7 +91,7 @@ struct ProgrammeView: View {
                         HStack(alignment: .top, spacing: 10) {
                             statusIcon(m.status).frame(width: 16).padding(.top, 2)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Module \(m.position)").font(Theme.caption).foregroundStyle(Theme.ink3)
+                                Text("Modul \(m.position)").font(Theme.caption).foregroundStyle(Theme.ink3)
                                 Text(m.title).font(Theme.body.weight(m.id == p.currentModuleId ? .semibold : .regular))
                                     .foregroundStyle(m.status == "pending" ? Theme.ink3 : Theme.ink)
                                     .multilineTextAlignment(.leading)
@@ -125,39 +125,39 @@ struct ProgrammeView: View {
 
     private func overview(_ p: Programme) -> some View {
         Page(maxWidth: 760) {
-            if let c = p.category { Text(c.uppercased()).font(Theme.eyebrow).kerning(0.6).foregroundStyle(Theme.accent).padding(.bottom, 6) }
+            if let c = p.category { Text(Fmt.category(c).uppercased()).font(Theme.eyebrow).kerning(0.6).foregroundStyle(Theme.accent).padding(.bottom, 6) }
             Text(p.title).font(Theme.display(30)).padding(.bottom, 10)
             HStack(spacing: 6) {
-                Tag(text: p.depth.capitalized, color: difficultyColor(p.depth))
-                Tag(text: "\(p.modules.count) modules")
-                Tag(text: Fmt.hours(p.progress.hoursTotal) + " of study")
+                Tag(text: Fmt.de(p.depth), color: difficultyColor(p.depth))
+                Tag(text: "\(p.modules.count) Module")
+                Tag(text: Fmt.hours(p.progress.hoursTotal) + " Lernzeit")
                 Tag(text: p.language == "de" ? "Deutsch" : "English")
             }
             .padding(.bottom, 16)
             if let s = p.summary { Text(s).font(Theme.reading).foregroundStyle(Theme.ink).lineSpacing(4).padding(.bottom, 8) }
             if let g = p.goal, g != p.subject {
-                Text("Your request: “\(g)”").font(Theme.caption).foregroundStyle(Theme.ink3).padding(.bottom, 20)
+                Text("Deine Anfrage: „\(g)“").font(Theme.caption).foregroundStyle(Theme.ink3).padding(.bottom, 20)
             }
             if p.status == "generating" && p.modules.isEmpty {
-                (job.map { AnyView(JobProgress(job: $0)) } ?? AnyView(ProgressLine(label: "Designing the programme outline…"))).padding(.vertical, 20)
+                (job.map { AnyView(JobProgress(job: $0)) } ?? AnyView(ProgressLine(label: "Die Gliederung des Lernprogramms wird entworfen…"))).padding(.vertical, 20)
             }
             if let next = p.modules.first(where: { $0.id == p.currentModuleId }) ?? p.modules.first(where: { $0.status != "completed" && $0.status != "skipped" }) {
                 Panel {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(next.status == "in_progress" ? "Continue where you left off" : "Up next").font(Theme.caption).foregroundStyle(Theme.ink3)
-                            Text("Module \(next.position): \(next.title)").font(Theme.title(16))
+                            Text(next.status == "in_progress" ? "Dort weitermachen, wo du aufgehört hast" : "Als Nächstes").font(Theme.caption).foregroundStyle(Theme.ink3)
+                            Text("Modul \(next.position): \(next.title)").font(Theme.title(16))
                             if let s = next.summary { Text(s).font(Theme.caption).foregroundStyle(Theme.ink2) }
                         }
                         Spacer()
-                        Button(next.status == "in_progress" ? "Continue" : "Begin") { selected = next.id }
+                        Button(next.status == "in_progress" ? "Weiter" : "Beginnen") { selected = next.id }
                             .buttonStyle(.borderedProminent)
                             .disabled(next.status == "pending")
                     }
                 }
                 .padding(.bottom, 24)
             }
-            SectionLabel(text: "Curriculum").padding(.bottom, 8)
+            SectionLabel(text: "Lehrplan").padding(.bottom, 8)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(p.modules) { m in
                     Button { selected = m.id } label: {
@@ -167,7 +167,7 @@ struct ProgrammeView: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 HStack {
                                     Text(m.title).font(Theme.body.weight(.semibold)).foregroundStyle(Theme.ink)
-                                    if let d = m.depth { Tag(text: d.capitalized, color: difficultyColor(d)) }
+                                    if let d = m.depth { Tag(text: Fmt.de(d), color: difficultyColor(d)) }
                                 }
                                 if let s = m.summary { Text(s).font(Theme.caption).foregroundStyle(Theme.ink2).multilineTextAlignment(.leading) }
                                 if !m.concepts.isEmpty {
@@ -236,11 +236,11 @@ struct ModuleDetail: View {
 
     var body: some View {
         Page(maxWidth: 760) {
-            Text("MODULE \(module.position)").font(Theme.eyebrow).kerning(0.6).foregroundStyle(Theme.accent).padding(.bottom, 6)
+            Text("MODUL \(module.position)").font(Theme.eyebrow).kerning(0.6).foregroundStyle(Theme.accent).padding(.bottom, 6)
             Text(module.title).font(Theme.display(28)).padding(.bottom, 8)
             if let s = module.summary { Text(s).font(Theme.reading).foregroundStyle(Theme.ink2).padding(.bottom, 14) }
             HStack(spacing: 8) {
-                if let d = module.depth { Tag(text: d.capitalized, color: difficultyColor(d)) }
+                if let d = module.depth { Tag(text: Fmt.de(d), color: difficultyColor(d)) }
                 if let h = module.estimatedHours { Tag(text: "≈ " + Fmt.hours(h)) }
                 Spacer()
                 statusControls
@@ -248,7 +248,7 @@ struct ModuleDetail: View {
             .padding(.bottom, 24)
 
             if module.status == "pending" {
-                ProgressLine(label: "This module is still being written…").padding(.vertical, 20)
+                ProgressLine(label: "Dieses Modul wird noch geschrieben…").padding(.vertical, 20)
             } else {
                 content
             }
@@ -259,34 +259,34 @@ struct ModuleDetail: View {
     private var statusControls: some View {
         switch module.status {
         case "completed":
-            Label("Completed", systemImage: "checkmark.circle.fill").foregroundStyle(Theme.good).font(Theme.body)
-            Button("Reopen") { setStatus("in_progress") }.controlSize(.small)
+            Label("Abgeschlossen", systemImage: "checkmark.circle.fill").foregroundStyle(Theme.good).font(Theme.body)
+            Button("Wieder öffnen") { setStatus("in_progress") }.controlSize(.small)
         case "skipped":
-            Label("Skipped after placement", systemImage: "arrow.uturn.forward").foregroundStyle(Theme.ink2).font(Theme.body)
-            Button("Reopen") { setStatus("in_progress") }.controlSize(.small)
+            Label("Nach Einstufung übersprungen", systemImage: "arrow.uturn.forward").foregroundStyle(Theme.ink2).font(Theme.body)
+            Button("Wieder öffnen") { setStatus("in_progress") }.controlSize(.small)
         case "pending":
             EmptyView()
         default:
-            Button("Already Know This? Take Placement Test") { startExam(kind: "placement") }
+            Button("Schon bekannt? Einstufungstest machen") { startExam(kind: "placement") }
                 .controlSize(.small)
-                .help("Pass the placement test to skip this module")
+                .help("Bestehe den Einstufungstest, um dieses Modul zu überspringen")
             if module.status == "available" {
-                Button("Start Module") { setStatus("in_progress") }.buttonStyle(.borderedProminent).controlSize(.small)
+                Button("Modul beginnen") { setStatus("in_progress") }.buttonStyle(.borderedProminent).controlSize(.small)
             } else {
-                Button("Mark Complete") { setStatus("completed") }.buttonStyle(.borderedProminent).controlSize(.small)
+                Button("Als abgeschlossen markieren") { setStatus("completed") }.buttonStyle(.borderedProminent).controlSize(.small)
             }
         }
     }
 
     @ViewBuilder
     private var content: some View {
-        block("Learning objectives") {
+        block("Lernziele") {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(module.objectives, id: \.self) { o in bullet(o) }
             }
         }
         if !module.prerequisites.isEmpty {
-            block("Prerequisite knowledge") {
+            block("Vorkenntnisse") {
                 if module.prerequisites.contains(where: { $0.count > 40 }) {
                     VStack(alignment: .leading, spacing: 6) { ForEach(module.prerequisites, id: \.self) { bullet($0) } }
                 } else {
@@ -294,7 +294,7 @@ struct ModuleDetail: View {
                 }
             }
         }
-        block("Key concepts") {
+        block("Zentrale Konzepte") {
             VStack(spacing: 0) {
                 ForEach(module.concepts) { c in
                     ConceptRow(concept: c, programmeId: programme.id, moduleId: module.id)
@@ -302,7 +302,7 @@ struct ModuleDetail: View {
                 }
             }
         }
-        block("Reading assignments") {
+        block("Lektüre") {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(module.readings, id: \.self) { r in
                     VStack(alignment: .leading, spacing: 2) {
@@ -310,13 +310,13 @@ struct ModuleDetail: View {
                         Text(r.focus).font(Theme.caption).foregroundStyle(Theme.ink2)
                     }
                 }
-                Text("Matching chapters in verified books and lecture notes are listed under Resources below.")
+                Text("Passende Kapitel in verifizierten Büchern und Skripten stehen unten unter „Ressourcen“.")
                     .font(Theme.caption).foregroundStyle(Theme.ink3)
             }
         }
         ResourcesSection(programmeId: programme.id, moduleId: module.id, subject: "\(programme.subject): \(module.title)")
             .padding(.bottom, 26)
-        block("Exercises") {
+        block("Übungen") {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(Array(module.exercises.enumerated()), id: \.offset) { i, e in
                     HStack(alignment: .top, spacing: 10) {
@@ -324,12 +324,12 @@ struct ModuleDetail: View {
                         VStack(alignment: .leading, spacing: 4) {
                             RichText(markdown: e.prompt, ui: true)
                             HStack(spacing: 6) {
-                                if let k = e.kind { Tag(text: k.capitalized) }
-                                if let d = e.difficulty { Tag(text: d.capitalized, color: difficultyColor(d)) }
+                                if let k = e.kind { Tag(text: Fmt.de(k)) }
+                                if let d = e.difficulty { Tag(text: Fmt.de(d), color: difficultyColor(d)) }
                                 Spacer()
-                                Button("Work Through with Professor") {
+                                Button("Mit dem Professor durcharbeiten") {
                                     model.open(.professor, .tutor(session: nil, programme: programme.id, module: module.id,
-                                                                  concept: "Help me work through this exercise without giving away the answer immediately:\n\n\(e.prompt)"))
+                                                                  concept: "Hilf mir, diese Aufgabe durchzuarbeiten, ohne die Lösung sofort zu verraten:\n\n\(e.prompt)"))
                                 }
                                 .buttonStyle(.atlasLink).font(Theme.caption)
                             }
@@ -339,16 +339,16 @@ struct ModuleDetail: View {
             }
         }
         if !module.applications.isEmpty {
-            block("Practical applications") {
+            block("Praktische Anwendungen") {
                 VStack(alignment: .leading, spacing: 6) { ForEach(module.applications, id: \.self) { bullet($0) } }
             }
         }
-        block("Comprehension check") {
+        block("Verständnisprüfung") {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(module.checkQuestions, id: \.self) { q in bullet(q) }
                 HStack {
-                    Button("Take Module Test") { startExam(kind: "chapter") }.buttonStyle(.borderedProminent).controlSize(.small)
-                    Button("Explain a Concept (Feynman)") {
+                    Button("Modultest schreiben") { startExam(kind: "chapter") }.buttonStyle(.borderedProminent).controlSize(.small)
+                    Button("Ein Konzept erklären (Feynman)") {
                         model.open(.professor, .feynman(concept: module.concepts.first?.name ?? module.title, programme: programme.id))
                     }
                     .controlSize(.small)
@@ -356,24 +356,24 @@ struct ModuleDetail: View {
                 .padding(.top, 4)
             }
         }
-        block("Revision schedule") {
+        block("Wiederholungsplan") {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(module.revisionPlan, id: \.offsetDays) { r in
                     HStack {
-                        Text(r.date.map { Fmt.day($0) } ?? "+\(r.offsetDays) day\(r.offsetDays == 1 ? "" : "s")")
+                        Text(r.date.map { Fmt.day($0) } ?? "+\(r.offsetDays) \(r.offsetDays == 1 ? "Tag" : "Tage")")
                             .font(Theme.caption.monospacedDigit()).foregroundStyle(Theme.ink2).frame(width: 110, alignment: .leading)
                         Text(r.label).font(Theme.body)
                     }
                 }
-                Text(module.completedAt == nil ? "Revision begins once you complete the module. Intervals adapt to your results (FSRS)." :
-                        "Dates are the planned schedule; actual reviews adapt to your recall (FSRS).")
+                Text(module.completedAt == nil ? "Die Wiederholung beginnt, sobald du das Modul abschließt. Die Abstände passen sich an deine Ergebnisse an (FSRS)." :
+                        "Die Daten sind der Plan; tatsächliche Wiederholungen passen sich an dein Erinnern an (FSRS).")
                     .font(Theme.caption).foregroundStyle(Theme.ink3)
             }
         }
         if let review = module.review, !review.isNull {
             ReviewSection(review: review, moduleId: module.id, reload: reload).padding(.bottom, 26).id("review")
         }
-        block("Need more help?") {
+        block("Mehr Hilfe nötig?") {
             VStack(alignment: .leading, spacing: 10) {
                 if let sup = module.supplementary {
                     ForEach(sup, id: \.round) { s in
@@ -384,7 +384,7 @@ struct ModuleDetail: View {
                             ForEach(s.exercises, id: \.self) { ex in
                                 VStack(alignment: .leading, spacing: 2) {
                                     RichText(markdown: ex.prompt, ui: true)
-                                    DisclosureGroup("Hint") { Text(ex.hint).font(Theme.caption).foregroundStyle(Theme.ink2) }.font(Theme.caption)
+                                    DisclosureGroup("Hinweis") { Text(ex.hint).font(Theme.caption).foregroundStyle(Theme.ink2) }.font(Theme.caption)
                                 }
                             }
                         }
@@ -392,11 +392,11 @@ struct ModuleDetail: View {
                     }
                 }
                 HStack {
-                    Text(module.supportLevel == 0 ? "If this module feels difficult, ATLAS writes extra explanations and graded exercises aimed at your weakest concepts."
-                         : "Still difficult? Ask for another explanation from a different angle.")
+                    Text(module.supportLevel == 0 ? "Wenn dir dieses Modul schwerfällt, schreibt ATLAS zusätzliche Erklärungen und gestufte Übungen zu deinen schwächsten Konzepten."
+                         : "Immer noch schwierig? Bitte um eine Erklärung aus einem anderen Blickwinkel.")
                         .font(Theme.caption).foregroundStyle(Theme.ink2)
                     Spacer()
-                    Button(supportJob ? "Writing…" : (module.supportLevel == 0 ? "I'm Struggling" : "Explain Differently")) { requestSupport() }
+                    Button(supportJob ? "Wird geschrieben…" : (module.supportLevel == 0 ? "Ich komme nicht weiter" : "Anders erklären")) { requestSupport() }
                         .disabled(supportJob).controlSize(.small)
                 }
             }
@@ -463,12 +463,12 @@ struct ConceptRow: View {
                 }
             }
             Spacer()
-            Text(concept.mastery?.label ?? "Not assessed").font(Theme.caption).foregroundStyle(Theme.ink3)
+            Text(concept.mastery?.label ?? "Nicht bewertet").font(Theme.caption).foregroundStyle(Theme.ink3)
             Menu {
-                Button("Explain This") { model.open(.professor, .tutor(session: nil, programme: programmeId, module: moduleId, concept: "Explain \(concept.name).")) }
-                Button("Explain It Myself (Feynman)") { model.open(.professor, .feynman(concept: concept.name, programme: programmeId)) }
+                Button("Erkläre das") { model.open(.professor, .tutor(session: nil, programme: programmeId, module: moduleId, concept: "Erkläre \(concept.name).")) }
+                Button("Selbst erklären (Feynman)") { model.open(.professor, .feynman(concept: concept.name, programme: programmeId)) }
                 if let id = concept.conceptId {
-                    Button("Show in Knowledge Graph") { model.open(.graph, .concept(id)) }
+                    Button("Im Wissensgraph zeigen") { model.open(.graph, .concept(id)) }
                 }
             } label: { Image(systemName: "ellipsis") }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
@@ -484,7 +484,7 @@ struct MasteryDot: View {
             .fill(color)
             .overlay(Circle().strokeBorder(Theme.ink3.opacity(level == "unassessed" ? 0.8 : 0), lineWidth: 1))
             .frame(width: 8, height: 8)
-            .help(level.capitalized)
+            .help(Fmt.de(level))
     }
     var color: Color {
         switch level {
@@ -570,10 +570,10 @@ struct ReviewSection: View {
         let corrections = review["corrections"]?.array ?? []
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Checked against sources").font(Theme.title(16))
+                Text("Mit Quellen abgeglichen").font(Theme.title(16))
                 Spacer()
                 if let at = review["at"]?.string { Text(Fmt.relative(at)).font(Theme.caption).foregroundStyle(Theme.ink3) }
-                Button(rechecking ? "Checking…" : "Check Again") { recheck() }.controlSize(.small).disabled(rechecking)
+                Button(rechecking ? "Wird geprüft…" : "Erneut prüfen") { recheck() }.controlSize(.small).disabled(rechecking)
             }
             Text(summary(terms: terms, corrections: corrections.count))
                 .font(Theme.caption).foregroundStyle(Theme.ink2)
@@ -584,7 +584,7 @@ struct ReviewSection: View {
             }
             if !corrections.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    SectionLabel(text: "Content corrections")
+                    SectionLabel(text: "Inhaltliche Korrekturen")
                     ForEach(Array(corrections.enumerated()), id: \.offset) { _, c in
                         VStack(alignment: .leading, spacing: 2) {
                             (Text(c["original"]?.string ?? "").strikethrough().foregroundColor(Theme.ink3) + Text("  →  ") + Text(c["corrected"]?.string ?? "").foregroundColor(Theme.ink))
@@ -600,8 +600,8 @@ struct ReviewSection: View {
             let suggestions = review["suggestions"]?.array ?? []
             if !suggestions.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    SectionLabel(text: "Suggested, not applied")
-                    Text("The reviewer proposed these changes, but no reference article contains the new wording, so the text was left as it is. Check them yourself.")
+                    SectionLabel(text: "Vorgeschlagen, nicht übernommen")
+                    Text("Die Prüfung hat diese Änderungen vorgeschlagen, aber kein Referenzartikel enthält die neue Formulierung – der Text blieb daher unverändert. Prüfe sie selbst.")
                         .font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
                     ForEach(Array(suggestions.enumerated()), id: \.offset) { _, c in
                         VStack(alignment: .leading, spacing: 2) {
@@ -616,13 +616,13 @@ struct ReviewSection: View {
                 DisclosureGroup(isExpanded: $showValid) {
                     VStack(alignment: .leading, spacing: 6) { ForEach(Array(fine.enumerated()), id: \.offset) { _, t in termRow(t) } }.padding(.top, 4)
                 } label: {
-                    Text("\(fine.count) term\(fine.count == 1 ? "" : "s") confirmed").font(Theme.caption).foregroundStyle(Theme.ink2)
+                    Text("\(fine.count) \(fine.count == 1 ? "Begriff" : "Begriffe") bestätigt").font(Theme.caption).foregroundStyle(Theme.ink2)
                 }
             }
             let srcs = review["sources"]?.array ?? []
             if !srcs.isEmpty {
                 HStack(spacing: 6) {
-                    Text("Reference articles:").font(Theme.caption).foregroundStyle(Theme.ink3)
+                    Text("Referenzartikel:").font(Theme.caption).foregroundStyle(Theme.ink3)
                     ForEach(Array(srcs.prefix(5).enumerated()), id: \.offset) { _, s in
                         if let u = s["url"]?.string, let url = URL(string: u) { AtlasLink(s["title"]?.string ?? "", destination: url).font(Theme.caption) }
                     }
@@ -636,11 +636,11 @@ struct ReviewSection: View {
 
     private func summary(terms: [JSONValue], corrections: Int) -> String {
         if terms.isEmpty {
-            return corrections == 0 ? "No problems found against the reference articles." : "\(corrections) correction\(corrections == 1 ? "" : "s") applied."
+            return corrections == 0 ? "Keine Abweichungen von den Referenzartikeln gefunden." : "\(corrections) \(corrections == 1 ? "Korrektur" : "Korrekturen") übernommen."
         }
         let fixed = terms.filter { $0["status"]?.string == "incorrect" && $0["suggestion"]?.string != nil }.count
-        return "\(terms.count) technical terms checked against IATE, Wikidata, the TUM catalogue, the DWDS corpus and German academic literature"
-            + (fixed > 0 ? " · \(fixed) corrected" : "") + (corrections > 0 ? " · \(corrections) content correction\(corrections == 1 ? "" : "s")" : "") + "."
+        return "\(terms.count) Fachbegriffe geprüft an IATE, Wikidata, dem TUM-Katalog, dem DWDS-Korpus und deutscher Fachliteratur"
+            + (fixed > 0 ? " · \(fixed) korrigiert" : "") + (corrections > 0 ? " · \(corrections) inhaltliche \(corrections == 1 ? "Korrektur" : "Korrekturen")" : "") + "."
     }
 
     @ViewBuilder
@@ -669,9 +669,9 @@ struct ReviewSection: View {
     }
 
     private func label(_ s: String, reason: String) -> String {
-        if s == "unusual" { return reason.contains("compound") ? "Uncommon compound" : "Rare but attested" }
-        return ["valid": "Valid", "incorrect": "Corrected", "uncertain_translation": "Uncertain translation",
-                "unverified": "Unverified"][s] ?? s
+        if s == "unusual" { return reason.contains("compound") ? "Ungewöhnliche Zusammensetzung" : "Selten, aber belegt" }
+        return ["valid": "Gültig", "incorrect": "Korrigiert", "uncertain_translation": "Unsichere Übersetzung",
+                "unverified": "Nicht verifiziert"][s] ?? s
     }
 
     private func color(_ s: String) -> Color {
@@ -698,8 +698,8 @@ struct WorkedExampleView: View {
     @State private var open = false
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            RichText(markdown: "**Worked example.** " + example.problem, ui: true)
-            Button(open ? "Hide solution" : "Show solution") { withAnimation(.easeOut(duration: 0.15)) { open.toggle() } }
+            RichText(markdown: "**Durchgerechnetes Beispiel.** " + example.problem, ui: true)
+            Button(open ? "Lösung verbergen" : "Lösung zeigen") { withAnimation(.easeOut(duration: 0.15)) { open.toggle() } }
                 .buttonStyle(.atlasLink).font(Theme.caption)
             if open { RichText(markdown: example.solution, ui: true) }
         }

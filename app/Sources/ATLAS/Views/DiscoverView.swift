@@ -24,19 +24,19 @@ struct DiscoverView: View {
 
     var body: some View {
         Page(maxWidth: 940) {
-            Text("Discover").font(Theme.display(28)).padding(.bottom, 4)
-            Text("Subjects worth your time, across every field — each one checked against a real source before it is suggested.")
+            Text("Entdecken").font(Theme.display(28)).padding(.bottom, 4)
+            Text("Fachgebiete, die sich lohnen – jede Empfehlung wird vor der Anzeige an einer echten akademischen Quelle geprüft.")
                 .font(Theme.body).foregroundStyle(Theme.ink2).padding(.bottom, 20)
 
             HStack(spacing: 10) {
                 HStack {
                     Image(systemName: "magnifyingglass").foregroundStyle(Theme.ink3)
-                    TextField("Find subjects related to…", text: $query).textFieldStyle(.plain).onSubmit { run(query: query, category: nil) }
+                    TextField("Themen finden zu …", text: $query).textFieldStyle(.plain).onSubmit { run(query: query, category: nil) }
                 }
                 .padding(.horizontal, 12).padding(.vertical, 9)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.separator, lineWidth: 0.5))
-                Button("Surprise Me") { run(query: nil, category: nil) }
+                Button("Überrasche mich") { run(query: nil, category: nil) }
                     .disabled(job != nil)
             }
             .padding(.bottom, 16)
@@ -58,7 +58,7 @@ struct DiscoverView: View {
             .padding(.bottom, 26)
 
             if let job {
-                JobProgress(job: job, fallback: "Finding subjects — the local model proposes candidates, then each is verified on Wikipedia")
+                JobProgress(job: job, fallback: "Suche Themen – das lokale Modell schlägt Kandidaten vor, jeder wird an akademischen Quellen geprüft und nach Relevanz bewertet")
                     .padding(.bottom, 20)
             }
             if let error { ErrorBanner(message: error).padding(.bottom, 16) }
@@ -68,12 +68,12 @@ struct DiscoverView: View {
                 grid(results).padding(.bottom, 30)
             }
             if !history.isEmpty {
-                SectionLabel(text: "Earlier suggestions").padding(.bottom, 10)
+                SectionLabel(text: "Frühere Vorschläge").padding(.bottom, 10)
                 grid(Array(history.filter { h in !results.contains { $0.id == h.id } }.prefix(12)))
             }
             if results.isEmpty && history.isEmpty && job == nil {
-                EmptyState(symbol: "safari", title: "Where to begin?",
-                           message: "Choose a field, search for something you are curious about, or let ATLAS surprise you with subjects you have not explored.")
+                EmptyState(symbol: "safari", title: "Womit beginnen?",
+                           message: "Wähle ein Fachgebiet, suche nach etwas, das dich interessiert, oder lass dich von ATLAS mit Themen überraschen, die du noch nicht kennst.")
                     .frame(height: 260)
             }
         }
@@ -103,7 +103,7 @@ struct DiscoverView: View {
         guard let api, job == nil else { return }
         selectedCategory = category
         error = nil
-        lastLabel = category.map { "Suggestions in \($0)" } ?? query.map { "Related to “\($0)”" } ?? "A diverse selection"
+        lastLabel = category.map { "Vorschläge in \(Fmt.category($0))" } ?? query.map { "Passend zu „\($0)“" } ?? "Eine vielfältige Auswahl"
         Task {
             do {
                 var body: [String: Any] = ["count": 6]
@@ -115,7 +115,7 @@ struct DiscoverView: View {
                 results = done.result?["suggestions"]?.array.compactMap { v in
                     (try? JSONEncoder().encode(v)).flatMap { try? API.decoder.decode(Discovery.self, from: $0) }
                 } ?? []
-                if results.isEmpty { error = "No new subjects could be verified this time. Try another field or search." }
+                if results.isEmpty { error = "Diesmal konnten keine neuen Themen verifiziert werden. Versuche ein anderes Fachgebiet oder eine andere Suche." }
                 history = (try? await api.get("discover/history")) ?? []
             } catch {
                 job = nil

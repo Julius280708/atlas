@@ -35,12 +35,12 @@ struct RootView: View {
         case .stopped, .starting:
             VStack(spacing: 12) {
                 ProgressView().controlSize(.small)
-                Text("Starting ATLAS…").font(Theme.body).foregroundStyle(Theme.ink2)
+                Text("ATLAS startet…").font(Theme.body).foregroundStyle(Theme.ink2)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed(let msg):
-            EmptyState(symbol: "exclamationmark.triangle", title: "ATLAS could not start", message: msg,
-                       action: ("Try Again", { Task { await model.boot() } }))
+            EmptyState(symbol: "exclamationmark.triangle", title: "ATLAS konnte nicht starten", message: msg,
+                       action: ("Erneut versuchen", { Task { await model.boot() } }))
         case .running:
             if let api = model.api {
                 SectionView(section: model.section, route: model.route)
@@ -60,11 +60,11 @@ extension RootView {
         HStack(spacing: 10) {
             Image(systemName: "bolt.horizontal.circle").foregroundStyle(Theme.caution)
             // (no fixedSize here: on the first layout pass it can request an unbounded height and push the window content up)
-            Text("The local AI (Ollama) is not running. Your programmes, notes, LaTeX and revision work as usual; the professor, examinations, new curricula and research need it.")
+            Text("Die lokale KI (Ollama) läuft nicht. Lernprogramme, Notizen, LaTeX und Wiederholung funktionieren wie gewohnt; Professor, Prüfungen, neue Lehrpläne und Recherche benötigen sie.")
                 .font(Theme.caption).foregroundStyle(Theme.ink).lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button("Start Ollama") { model.startOllama() }.controlSize(.small)
-            Button("Check Again") { Task { await model.refreshOllama() } }.controlSize(.small)
+            Button("Ollama starten") { model.startOllama() }.controlSize(.small)
+            Button("Erneut prüfen") { Task { await model.refreshOllama() } }.controlSize(.small)
         }
         .padding(.horizontal, 16).padding(.vertical, 8)
         .frame(maxHeight: 64)
@@ -104,12 +104,12 @@ struct Sidebar: View {
                 row(.home)
                 row(.discover)
             }
-            Section("Study") {
+            Section("Studium") {
                 row(.learning)
                 row(.professor)
                 row(.exams)
             }
-            Section("Knowledge") {
+            Section("Wissen") {
                 row(.library)
                 row(.notebook)
                 row(.graph)
@@ -122,7 +122,7 @@ struct Sidebar: View {
                     Button {
                         model.startOllama()
                     } label: {
-                        Label("Local AI offline — Start", systemImage: "bolt.horizontal.circle")
+                        Label("Lokale KI offline – starten", systemImage: "bolt.horizontal.circle")
                             .font(Theme.caption)
                             .foregroundStyle(Theme.caution)
                     }
@@ -133,7 +133,7 @@ struct Sidebar: View {
                 Button {
                     model.open(.settings)
                 } label: {
-                    Label("Settings", systemImage: NavSection.settings.symbol)
+                    Label("Einstellungen", systemImage: NavSection.settings.symbol)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 10).padding(.vertical, 6)
                         .background(model.section == .settings ? Color.primary.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 6))

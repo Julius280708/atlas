@@ -40,7 +40,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         text = (body.get("text") or "").strip()
         if not text:
             raise HTTPException(400, "empty request")
-        it = await curriculum.interpret(llm, text)
+        it = await curriculum.interpret(llm, text, db)
         if it["intent"] == "learn_subject":
             depth = body.get("depth") or it.get("depth") or "foundation"
             pid = curriculum.create_programme_row(db, text, it["subject"], depth, it["language"], it.get("category"))
@@ -64,7 +64,8 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
             raise HTTPException(400, "depth must be foundation, intermediate or advanced")
         goal = body.get("goal") or subject
         from .textutil import detect_language
-        lang = body.get("language") or detect_language(goal)
+        from .textutil import content_language
+        lang = body.get("language") or content_language(db)
         pid = curriculum.create_programme_row(db, goal, subject, depth, lang, body.get("category"))
         if body.get("discovery_id"):
             db.exec("UPDATE discoveries SET status='started' WHERE id=?", (body["discovery_id"],))
@@ -111,7 +112,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
             covered = [c["name"] for m in mods if m["status"] != "pending" for c in jloads(m["concepts"], [])]
             pending = [m for m in mods if m["status"] == "pending"]
             for i, m in enumerate(pending):
-                pr(i / max(1, len(pending)), f"Writing module {m['position']}: {m['title']}")
+                pr(i / max(1, len(pending)), f"Modul {m['position']} wird geschrieben: {m['title']}")
                 await curriculum.generate_module(db, llm, p, outline, m, covered)
             db.exec("UPDATE programmes SET status='active' WHERE id=?", (pid,))
             return {"resumed": len(pending)}
@@ -138,13 +139,14 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
 
     @app.post("/discover/suggest")
     async def suggest(body: dict[str, Any]):
-        lang = body.get("language", db.get_setting("language", "en"))
+        from .textutil import content_language
+        lang = body.get("language") or content_language(db)
 
         async def run(pr):
             from .research.http import online
             if not await online():
-                raise RuntimeError("Discovery needs an internet connection to verify suggestions against real sources.")
-            pr(0.1, "Finding subjects")
+                raise RuntimeError("Entdecken braucht eine Internetverbindung, um Vorschläge an echten Quellen zu prüfen.")
+            pr(0.1, "Themen werden gesucht")
             out = await discover.suggest(db, llm, count=int(body.get("count", 5)), category=body.get("category"),
                                          query=body.get("query"), language=lang)
             return {"suggestions": out}
@@ -273,7 +275,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     async def start_research(body: dict[str, Any]):
         q = (body.get("query") or "").strip()
         if len(q) < 3:
-            raise HTTPException(400, "Please enter a topic or research question.")
+            raise HTTPException(400, "Bitte gib ein Thema oder eine Forschungsfrage ein.")
         rid = research_report.create(db, q, body.get("programme_id"))
         return {"report_id": rid, "job_id": _start_research_job(rid)}
 
@@ -288,7 +290,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     async def retry_research(rid: int):
         r = research_report.get(db, rid)
         if r["status"] not in ("failed", "interrupted"):
-            raise HTTPException(409, "Only failed or interrupted reports can be retried.")
+            raise HTTPException(409, "Nur fehlgeschlagene oder unterbrochene Berichte können erneut gestartet werden.")
         research_report.reset_for_retry(db, rid)
         return {"report_id": rid, "job_id": _start_research_job(rid)}
 
@@ -423,10 +425,10 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
                              tags=body.get("tags"))
         if body.get("body"):
             async def finish(pr):
-                pr(0.2, "Indexing")
+                pr(0.2, "Wird indiziert")
                 from .knowledge.index import index_note
                 await index_note(db, llm, nid)
-                pr(0.6, "Generating LaTeX")
+                pr(0.6, "LaTeX wird erzeugt")
                 return await N.build_latex(db, llm, nid)
             jobs.start("note_build", finish, "note", nid)
         return N.get(db, nid)
@@ -496,12 +498,12 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
 
     def _rebuild_note(nid: int) -> int:
         async def rebuild(pr):
-            pr(0.1, "Restructuring")
+            pr(0.1, "Wird neu strukturiert")
             await N.restructure(db, llm, nid)
             from .knowledge.index import index_note
-            pr(0.4, "Indexing")
+            pr(0.4, "Wird indiziert")
             await index_note(db, llm, nid)
-            pr(0.6, "Rebuilding LaTeX")
+            pr(0.6, "LaTeX wird neu erstellt")
             await N.build_latex(db, llm, nid)
             left = db.scalar("SELECT count(*) FROM note_pages WHERE note_id=? AND needs_review=1", (nid,))
             db.exec("UPDATE notes SET status=? WHERE id=?", ("needs_review" if left else "ready", nid))
@@ -558,7 +560,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         if fmt == "pdf":
             p = eng.paths.notebook_files / str(nid) / "document.pdf"
             if not p.exists():
-                raise HTTPException(409, "The PDF has not been compiled yet.")
+                raise HTTPException(409, "Das PDF wurde noch nicht kompiliert.")
             return Response(p.read_bytes(), media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{slug}.pdf"'})
         if fmt == "overleaf":
             return Response(N.overleaf_html(db, nid), media_type="text/html")
@@ -598,7 +600,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     @app.post("/exams/{eid}/submit")
     async def exams_submit(eid: int):
         if db.scalar("SELECT status FROM exams WHERE id=?", (eid,)) != "open":
-            raise HTTPException(409, "This examination is not open.")
+            raise HTTPException(409, "Diese Prüfung ist nicht offen.")
         return {"job_id": jobs.start("exam_grade", lambda pr: X.grade(db, llm, eid, pr), "exam", eid)}
 
     @app.post("/exams/{eid}/practice")
@@ -608,7 +610,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         weak = [c["concept_id"] for c in res.get("concepts", []) if c["score"] < 0.7] or \
                [c["concept_id"] for c in res.get("concepts", [])][:4]
         if not weak:
-            raise HTTPException(400, "No assessed concepts to practise.")
+            raise HTTPException(400, "Es gibt noch keine bewerteten Konzepte zum Üben.")
         nid = X.create(db, "practice", programme_id=e["programme_id"], module_id=e["module_id"], concept_ids=weak,
                        title="Targeted practice: " + ", ".join(c["name"] for c in res.get("concepts", []) if c["concept_id"] in weak)[:120])
         return {"exam_id": nid, "job_id": jobs.start("exam_generate", lambda pr: X.generate(db, llm, nid, pr), "exam", nid)}

@@ -186,9 +186,9 @@ def create_import(db: Database, paths, files: list[Path], *, title: str | None =
             db.exec("INSERT INTO note_pages(note_id, page_no, source_file, image_path, kind) VALUES(?,?,?,?,?)",
                     (nid, page_no, f.name, str(img), "image"))
         else:
-            raise ValueError(f"Unsupported file type: {f.name}")
+            raise ValueError(f"Nicht unterstützter Dateityp: {f.name}")
     if page_no == 0:
-        raise ValueError("No pages found in the imported files.")
+        raise ValueError("In den importierten Dateien wurden keine Seiten gefunden.")
     return nid
 
 
@@ -206,7 +206,7 @@ async def process(db: Database, llm, note_id: int, progress) -> dict:
     pages = db.q("SELECT * FROM note_pages WHERE note_id=? ORDER BY page_no", (note_id,))
     lang_hint = ""
     for i, p in enumerate(pages):
-        progress(0.05 + 0.65 * i / len(pages), f"Reading page {p['page_no']} of {len(pages)}", step=i, steps=len(pages))
+        progress(0.05 + 0.65 * i / len(pages), f"Seite {p['page_no']} von {len(pages)} wird gelesen", step=i, steps=len(pages))
         if p["corrected"]:
             continue
         if p["kind"] == "pdf_text":
@@ -221,11 +221,11 @@ async def process(db: Database, llm, note_id: int, progress) -> dict:
                 "review_reasons=?, math_checks=? WHERE id=?",
                 (res["transcription"], res["source"], jdumps(res["ocr"]) if res["ocr"] else None, res["confidence"],
                  1 if res["needs_review"] else 0, jdumps(res["reasons"]), jdumps(res.get("math_checks") or []), p["id"]))
-    progress(0.72, "Structuring the document")
+    progress(0.72, "Das Dokument wird strukturiert")
     result = await restructure(db, llm, note_id)
-    progress(0.82, "Indexing for search and questions")
+    progress(0.82, "Wird für Suche und Fragen indiziert")
     await index_note(db, llm, note_id, result.get("concepts"))
-    progress(0.88, "Generating and compiling LaTeX")
+    progress(0.88, "LaTeX wird erzeugt und kompiliert")
     await build_latex(db, llm, note_id)
     review = db.scalar("SELECT count(*) FROM note_pages WHERE note_id=? AND needs_review=1", (note_id,))
     db.exec("UPDATE notes SET status=?, updated_at=? WHERE id=?", ("needs_review" if review else "ready", now_iso(), note_id))

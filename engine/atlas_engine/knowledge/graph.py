@@ -95,7 +95,7 @@ async def find_bridges(db: Database, llm, progress=None) -> dict:
     pairs = [(a, b) for i, a in enumerate(progs) for b in progs[i + 1:]]
     for k, (a, b) in enumerate(pairs[:10]):
         if progress:
-            progress(k / max(1, len(pairs)), f"Connecting {a['title']} and {b['title']}")
+            progress(k / max(1, len(pairs)), f"Verbinde {a['title']} und {b['title']}")
         ca = [r["name"] for r in db.q("SELECT name FROM concepts WHERE programme_id=? LIMIT 40", (a["id"],))]
         cb = [r["name"] for r in db.q("SELECT name FROM concepts WHERE programme_id=? LIMIT 40", (b["id"],))]
         if not ca or not cb:

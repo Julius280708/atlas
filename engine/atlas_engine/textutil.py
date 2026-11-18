@@ -15,6 +15,19 @@ _EN_WORDS = {
 }
 
 
+def content_language(db=None) -> str:
+    """Language of everything ATLAS generates (programmes, reports, tutor, exams, discoveries): German by default.
+    Searches still run in German *and* English; only the output language is fixed."""
+    if db is not None:
+        try:
+            v = db.get_setting("content_language", "de")
+            if v in ("de", "en"):
+                return v
+        except Exception:  # noqa: BLE001
+            pass
+    return "de"
+
+
 def detect_language(text: str) -> str:
     words = re.findall(r"[a-zäöüß]+", text.lower())
     if not words:

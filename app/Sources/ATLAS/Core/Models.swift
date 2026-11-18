@@ -37,11 +37,11 @@ struct Mastery: Decodable, Hashable {
 
     var label: String {
         switch level {
-        case "mastered": return "Mastered"
-        case "proficient": return "Proficient"
-        case "developing": return "Developing"
-        case "introduced": return "Introduced"
-        default: return "Not assessed"
+        case "mastered": return "Beherrscht"
+        case "proficient": return "Sicher"
+        case "developing": return "Im Aufbau"
+        case "introduced": return "Eingeführt"
+        default: return "Nicht bewertet"
         }
     }
 }
@@ -224,6 +224,49 @@ struct CreatedProgramme: Decodable { let programmeId: Int; let jobId: Int }
 // MARK: - Formatting helpers
 
 enum Fmt {
+    /// Subject fields are stored in English (engine values, existing data); shown in German.
+    static let categoryDE: [String: String] = [
+        "Physics": "Physik", "Mathematics": "Mathematik", "Computer Science": "Informatik",
+        "Artificial Intelligence": "Künstliche Intelligenz", "Economics": "Wirtschaft", "Politics": "Politik",
+        "History": "Geschichte", "Philosophy": "Philosophie", "Psychology": "Psychologie", "Biology": "Biologie",
+        "Chemistry": "Chemie", "Engineering": "Ingenieurwissenschaften", "Geography": "Geografie",
+        "Astronomy": "Astronomie", "Law": "Rechtswissenschaft", "Technology": "Technik", "Literature": "Literatur",
+    ]
+    /// ATLAS speaks German regardless of the system language.
+    static let locale = Locale(identifier: "de_DE")
+    static func category(_ c: String?) -> String { c.map { categoryDE[$0] ?? $0 } ?? "" }
+    /// German labels for engine enum values (stored in English).
+    static let termDE: [String: String] = [
+        "foundation": "Grundlagen", "intermediate": "Mittelstufe", "advanced": "Fortgeschritten",
+        "easy": "Leicht", "medium": "Mittel", "hard": "Schwer",
+        "reading": "Lese ich", "planned": "Geplant", "finished": "Gelesen", "none": "Keiner",
+        "quick": "Kurztest", "chapter": "Kapitelprüfung", "subject": "Fach", "university": "Universitätsniveau",
+        "difficult": "Schwere Prüfung", "revision": "Wiederholung", "placement": "Einstufungstest",
+        "programme": "Lernprogramm", "concept": "Konzept", "note": "Notiz", "resource": "Ressource", "module": "Modul",
+        "book": "Buch", "paper": "Publikation", "video": "Video", "playlist": "Vorlesungsreihe", "course": "Kurs",
+        "lecture": "Vorlesung", "website": "Webseite", "interactive": "Interaktiv", "pdf": "PDF",
+        "conceptual": "Verständnis", "computational": "Rechnung", "proof": "Beweis", "application": "Anwendung",
+        "relevance": "Relevanz", "credibility": "Glaubwürdigkeit", "depth_fit": "Passendes Niveau",
+        "accessibility": "Zugänglichkeit", "impact": "Wirkung", "recency": "Aktualität",
+        "accuracy": "Genauigkeit", "understanding": "Verständnis", "completeness": "Vollständigkeit",
+        "reasoning": "Begründung", "logic": "Logik",
+        "mastered": "Beherrscht", "proficient": "Sicher", "developing": "Im Aufbau", "introduced": "Eingeführt",
+        "model": "Modell", "user": "Du", "content": "Inhalt", "curriculum": "Lehrplan", "exam": "Prüfung",
+        "queued": "In Warteschlange", "running": "Läuft", "done": "Fertig", "failed": "Fehlgeschlagen",
+    ]
+    static func de(_ s: String?) -> String {
+        guard let s else { return "" }
+        return termDE[s] ?? termDE[s.lowercased()] ?? s.capitalized
+    }
+    static func depth(_ d: String?) -> String {
+        switch d {
+        case "foundation": return "Grundlagen"
+        case "intermediate": return "Mittelstufe"
+        case "advanced": return "Fortgeschritten"
+        default: return d ?? ""
+        }
+    }
+
     static let iso: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime]
@@ -240,29 +283,30 @@ enum Fmt {
     static func relative(_ s: String?) -> String {
         guard let d = date(s) else { return "" }
         let f = RelativeDateTimeFormatter()
+        f.locale = Fmt.locale
         f.unitsStyle = .full
         return f.localizedString(for: d, relativeTo: Date())
     }
 
     static func day(_ s: String?) -> String {
         guard let d = date(s) else { return s ?? "" }
-        return d.formatted(.dateTime.day().month(.abbreviated).year())
+        return d.formatted(.dateTime.day().month(.abbreviated).year().locale(Fmt.locale))
     }
 
     /// Time for today, weekday within a week, otherwise a date.
     static func short(_ s: String?) -> String {
         guard let d = date(s) else { return "" }
         let cal = Calendar.current
-        if cal.isDateInToday(d) { return d.formatted(date: .omitted, time: .shortened) }
-        if cal.isDateInYesterday(d) { return "Yesterday" }
-        if let w = cal.date(byAdding: .day, value: -6, to: Date()), d > w { return d.formatted(.dateTime.weekday(.wide)) }
-        return d.formatted(.dateTime.day().month(.abbreviated).year())
+        if cal.isDateInToday(d) { return d.formatted(.dateTime.hour().minute().locale(Fmt.locale)) }
+        if cal.isDateInYesterday(d) { return "Gestern" }
+        if let w = cal.date(byAdding: .day, value: -6, to: Date()), d > w { return d.formatted(.dateTime.weekday(.wide).locale(Fmt.locale)) }
+        return d.formatted(.dateTime.day().month(.abbreviated).year().locale(Fmt.locale))
     }
 
     static func hours(_ h: Double?) -> String {
         guard let h, h > 0 else { return "" }
         if h < 1 { return "\(Int(h * 60)) min" }
-        return h == h.rounded() ? "\(Int(h)) h" : String(format: "%.1f h", h)
+        return h == h.rounded() ? "\(Int(h)) Std." : String(format: "%.1f Std.", h).replacingOccurrences(of: ".", with: ",", options: [], range: nil).replacingOccurrences(of: "Std,", with: "Std.")
     }
 
     static func percent(_ v: Double?) -> String {

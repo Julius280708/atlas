@@ -69,7 +69,7 @@ async def _get(client: httpx.AsyncClient, path: str, params: dict | None = None)
             raise RuntimeError(f"TUMonline HTTP {r.status_code}")
         except (httpx.TransportError, httpx.TimeoutException):
             await asyncio.sleep(2 * (attempt + 1))
-    raise RuntimeError("TUMonline not reachable")
+    raise RuntimeError("TUMonline ist nicht erreichbar")
 
 
 def _client() -> httpx.AsyncClient:
@@ -124,7 +124,7 @@ async def sync(db: Database, progress=None, terms: int = 2, delay: float = 0.25)
                     db.exec("INSERT INTO catalogue_fts(catalogue_fts) VALUES('rebuild')")   # searchable after the first term
                     db.set_setting("catalogue.tum.partial", term["name"])
                 if progress and p % 10 == 0:
-                    progress((ti + p / max(1, pages)) / len(ts), f"Downloading the TUM course catalogue — {term['name']}",
+                    progress((ti + p / max(1, pages)) / len(ts), f"TUM-Vorlesungsverzeichnis wird geladen – {term['name']}",
                              step=p * PAGE, steps=count)
     db.exec("INSERT INTO catalogue_fts(catalogue_fts) VALUES('rebuild')")
     db.set_setting("catalogue.tum.synced_at", now_iso())

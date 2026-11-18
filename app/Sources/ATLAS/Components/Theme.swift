@@ -132,7 +132,7 @@ struct ErrorBanner: View {
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.caution)
             Text(message).font(Theme.body).foregroundStyle(Theme.ink).textSelection(.enabled)
             Spacer()
-            if let retry { Button("Try Again", action: retry).controlSize(.small) }
+            if let retry { Button("Erneut versuchen", action: retry).controlSize(.small) }
         }
         .padding(10)
         .background(Theme.caution.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
@@ -272,7 +272,7 @@ extension AtlasLink where L == Text {
 /// real counts (page 3 of 12), otherwise an activity indicator; always the current step and its elapsed time.
 struct JobProgress: View {
     let job: Job
-    var fallback: String = "Working…"
+    var fallback: String = "Arbeitet…"
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -291,7 +291,7 @@ struct JobProgress: View {
     }
 
     private func countLabel(_ step: Int, _ steps: Int) -> String {
-        steps > 50 ? "\(step.formatted()) / \(steps.formatted())" : "\(min(step + 1, steps)) of \(steps)"
+        steps > 50 ? "\(step.formatted()) / \(steps.formatted())" : "\(min(step + 1, steps)) von \(steps)"
     }
 
     private func elapsed(at now: Date) -> String? {

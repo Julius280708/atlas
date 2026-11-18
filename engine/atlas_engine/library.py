@@ -85,12 +85,12 @@ async def add_url(db: Database, url: str, kind: str | None = None) -> dict:
         if re.match(r"10\.\d{4,}/", url):
             url = "https://doi.org/" + url
         else:
-            raise ValueError("Enter a full web address (https://…) or a DOI.")
+            raise ValueError("Gib eine vollständige Webadresse (https://…) oder eine DOI ein.")
     rec: dict
     if "youtube.com" in url or "youtu.be" in url:
         o = await youtube.oembed(url)
         if not o:
-            raise ValueError("YouTube did not confirm this video or playlist.")
+            raise ValueError("YouTube hat dieses Video bzw. diese Playlist nicht bestätigt.")
         rec = {"kind": "playlist" if "list=" in url and "watch" not in url else "video", "title": o["title"], "url": url,
                "source": "youtube", "access": "free_online", "metadata": {"channel": o.get("author_name")},
                "verification": {"method": "YouTube oEmbed", "source": "youtube.com"}}
@@ -108,13 +108,13 @@ async def add_url(db: Database, url: str, kind: str | None = None) -> dict:
             except Exception:  # noqa: BLE001
                 found = []
         if not found:
-            raise ValueError("This DOI could not be found in OpenAlex.")
+            raise ValueError("Diese DOI wurde in OpenAlex nicht gefunden.")
         rec = found[0]
         rec["url"] = url
     else:
         page = await fetch_page(url, limit=4000)
         if not page.get("ok"):
-            raise ValueError(f"The page could not be loaded (HTTP {page.get('status') or 'error'}).")
+            raise ValueError(f"Die Seite konnte nicht geladen werden (HTTP {page.get('status') or 'Fehler'}).")
         rec = {"kind": kind or ("pdf" if page.get("kind") == "pdf" else "website"), "title": page.get("title") or domain_of(url),
                "url": page.get("url") or url, "description": page.get("description"), "source": "user",
                "institution": domain_of(url), "accessed_at": page.get("fetched_at"),

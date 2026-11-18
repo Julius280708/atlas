@@ -37,7 +37,7 @@ async def test_curriculum_generation(fake_engine):
     assert all(c["id"] for c in m1["concepts"])
     assert m1["revision_plan"][0]["offset_days"] == 1
     assert view["current_module_id"] == m1["id"]
-    assert msgs[0][1].startswith("Designing")
+    assert msgs[0][1].startswith("Die Gliederung")
     # no resource fabrication requested from the model
     sys_prompt = llm.calls[0]["messages"][0]["content"]
     assert "Never invent specific book titles" in sys_prompt

@@ -158,7 +158,7 @@ class LLM:
                 tags = (await c.get(f"{self.base_url}/api/tags")).json().get("models", [])
                 ps = (await c.get(f"{self.base_url}/api/ps")).json().get("models", [])
         except Exception as e:
-            out["error"] = f"Ollama is not reachable at {self.base_url} ({type(e).__name__})."
+            out["error"] = f"Ollama ist unter {self.base_url} nicht erreichbar ({type(e).__name__})."
             return out
         out["models"] = [
             {
@@ -272,7 +272,7 @@ class LLM:
                     last_exc = e
                     self.stalls += 1
                     continue
-            raise LLMError(f"The local model stopped responding twice ({last_exc}). Ollama may need a restart "
+            raise LLMError(f"Das lokale Modell hat zweimal nicht mehr geantwortet ({last_exc}). Ollama muss eventuell neu gestartet werden "
                            "(quit and reopen the Ollama app, or restart `ollama serve`).")
         finally:
             self._active[role] -= 1
@@ -286,7 +286,7 @@ class LLM:
                         body = {k: v for k, v in body.items() if k != "think"}
                         return await self._stream_collect(body, timeout)
                     if r.status_code == 404:
-                        raise LLMError(f"Model '{body['model']}' is not installed. Download it in Settings → Models.")
+                        raise LLMError(f"Das Modell '{body['model']}' ist nicht installiert. Lade es unter Einstellungen → Lokale KI herunter.")
                     if r.status_code >= 400:
                         raise LLMError(f"Ollama error {r.status_code}: {(await r.aread())[:300]!r}")
                     it = r.aiter_lines().__aiter__()
@@ -312,7 +312,7 @@ class LLM:
                         if d.get("done"):
                             break
             except httpx.ConnectError as e:
-                raise OllamaUnavailable("Ollama is not running. Start it with `ollama serve` or open the Ollama app.") from e
+                raise OllamaUnavailable("Ollama läuft nicht. Starte es mit `ollama serve` oder öffne die Ollama-App.") from e
             except httpx.ReadTimeout as e:
                 raise ModelStalled("no response") from e
         return "".join(parts)
@@ -331,7 +331,7 @@ class LLM:
                     {"role": "user", "content": f"That was not valid JSON for the schema ({e}). Reply with only the corrected "
                                                 "JSON object."},
                 ]
-        raise LLMError(f"The local model did not return the expected structured answer after {retries + 1} attempts ({last_err})")
+        raise LLMError(f"Das lokale Modell hat nach {retries + 1} Versuchen keine Antwort im erwarteten Format geliefert ({last_err})")
 
     async def stream(self, role: str, messages: list[dict], *, options=None) -> AsyncIterator[str]:
         cfg = self.role_config(role)
@@ -350,7 +350,7 @@ class LLM:
                 try:
                     async with c.stream("POST", f"{self.base_url}/api/chat", json=body) as r:
                         if r.status_code == 404:
-                            raise LLMError(f"Model '{cfg.model}' is not installed. Download it in Settings → Models.")
+                            raise LLMError(f"Das Modell '{cfg.model}' ist nicht installiert. Lade es unter Einstellungen → Lokale KI herunter.")
                         if r.status_code >= 400:
                             raise LLMError(f"Ollama error {r.status_code}: {(await r.aread())[:300]!r}")
                         it = r.aiter_lines().__aiter__()
@@ -362,7 +362,7 @@ class LLM:
                                 break
                             except asyncio.TimeoutError as e:
                                 self.stalls += 1
-                                raise LLMError("The local model stopped responding. Ollama may need a restart.") from e
+                                raise LLMError("Das lokale Modell antwortet nicht mehr. Ollama muss eventuell neu gestartet werden.") from e
                             if not line.strip():
                                 continue
                             d = json.loads(line)
@@ -377,7 +377,7 @@ class LLM:
                             if d.get("done"):
                                 break
                 except httpx.ConnectError as e:
-                    raise OllamaUnavailable("Ollama is not running. Start it with `ollama serve` or open the Ollama app.") from e
+                    raise OllamaUnavailable("Ollama läuft nicht. Starte es mit `ollama serve` oder öffne die Ollama-App.") from e
         finally:
             self._active[role] -= 1
             self._leave_interactive()
@@ -394,9 +394,9 @@ class LLM:
                               "truncate": True},
                     )
                 except httpx.ConnectError as e:
-                    raise OllamaUnavailable("Ollama is not running.") from e
+                    raise OllamaUnavailable("Ollama läuft nicht.") from e
                 if r.status_code == 404:
-                    raise LLMError(f"Embedding model '{cfg.model}' is not installed.")
+                    raise LLMError(f"Das Embedding-Modell '{cfg.model}' ist nicht installiert.")
                 r.raise_for_status()
                 out.extend(r.json()["embeddings"])
         return out, cfg.model

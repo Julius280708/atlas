@@ -79,12 +79,12 @@ def choose_categories(db: Database, n: int, rng: random.Random | None = None) ->
 
 
 async def suggest(db: Database, llm, *, count: int = 5, category: str | None = None, query: str | None = None,
-                  language: str = "en", day: str | None = None, store: bool = True, context: str = "") -> list[dict]:
+                  language: str = "de", day: str | None = None, store: bool = True, context: str = "") -> list[dict]:
     seen = _seen_keys(db)
     cats = [category] * count if category else choose_categories(db, count)
     studied = [r["title"] for r in db.q("SELECT title FROM programmes ORDER BY updated_at DESC LIMIT 10")]
     avoid = sorted(seen)[:80]
-    lang_name = LANG_NAME.get(language, "English")
+    lang_name = LANG_NAME.get(language, "German")
     ask = count + 4  # over-generate: some will fail verification or be duplicates
     prompt = (
         f"Suggest {ask} specific, intellectually substantial subjects worth learning"

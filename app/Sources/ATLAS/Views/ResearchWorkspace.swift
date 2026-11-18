@@ -28,13 +28,13 @@ struct ReportDetail: Decodable {
 enum ResearchStage {
     static func label(_ s: String) -> String {
         switch s {
-        case "queued": return "Queued"
-        case "searching", "running": return "Searching"
-        case "reading": return "Reading documents"
-        case "analysing": return "Analysing"
-        case "completed", "done": return "Completed"
-        case "failed": return "Failed"
-        default: return s.capitalized
+        case "queued": return "In Warteschlange"
+        case "searching", "running": return "Suche läuft"
+        case "reading": return "Dokumente werden gelesen"
+        case "analysing": return "Analyse"
+        case "completed", "done": return "Abgeschlossen"
+        case "failed": return "Fehlgeschlagen"
+        default: return Fmt.de(s)
         }
     }
     static func active(_ s: String) -> Bool { ["queued", "searching", "running", "reading", "analysing"].contains(s) }
@@ -60,26 +60,26 @@ struct ResearchWorkspace: View {
                 .background(Theme.surfaceSunken.opacity(0.5))
             Divider()
             Page(maxWidth: 780) {
-                Text("Research").font(Theme.display(26)).padding(.bottom, 4)
-                Text("Searches only the LMU University Library and the Bayerische Staatsbibliothek (including its digital collections). ATLAS reads the full texts that are openly accessible and writes a report that cites only what it actually read. Needs an internet connection; all analysis runs locally.")
+                Text("Recherche").font(Theme.display(26)).padding(.bottom, 4)
+                Text("Wissenschaftliche Literatur kommt ausschließlich aus der Universitätsbibliothek der LMU und der Bayerischen Staatsbibliothek (einschließlich ihrer digitalen Sammlungen). Dazu sucht ATLAS Universitätsvorlesungen, Online-Kurse, Lehrvideos und weitere Lernmaterialien auf Deutsch und Englisch, liest die frei zugänglichen Volltexte und zitiert nur, was es tatsächlich gelesen hat. Benötigt eine Internetverbindung; die Auswertung läuft lokal.")
                     .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true).padding(.bottom, 14)
                 HStack {
-                    TextField("e.g. Find academic literature about the history of monetary policy", text: $query, axis: .vertical)
+                    TextField("z. B. Elektromagnetische Felder · Geschichte der Geldpolitik", text: $query, axis: .vertical)
                         .textFieldStyle(.plain).lineLimit(1...3).onSubmit(start)
                         .padding(10)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 8))
                         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.separator, lineWidth: 0.5))
-                    Button("Research") { start() }.buttonStyle(.borderedProminent).disabled(query.trimmingCharacters(in: .whitespaces).count < 3 || job != nil)
+                    Button("Recherche") { start() }.buttonStyle(.borderedProminent).disabled(query.trimmingCharacters(in: .whitespaces).count < 3 || job != nil)
                 }
                 .padding(.bottom, 16)
                 if let error { ErrorBanner(message: error).padding(.bottom, 16) }
                 if let d = detail {
                     report(d)
                 } else if let job {
-                    JobProgress(job: job, fallback: "Working…").padding(.bottom, 16)
+                    JobProgress(job: job, fallback: "Arbeitet…").padding(.bottom, 16)
                 } else if reports.isEmpty {
-                    EmptyState(symbol: "books.vertical", title: "Search two Munich libraries",
-                               message: "Enter a topic. ATLAS searches the LMU University Library and the Bayerische Staatsbibliothek, reads the accessible documents and writes a sourced report. This takes a few minutes.")
+                    EmptyState(symbol: "books.vertical", title: "Thema recherchieren",
+                               message: "Gib ein Thema ein. ATLAS durchsucht die beiden Münchner Bibliotheken, Universitätskurse und Lehrvideos, bewertet die besten Ressourcen und schreibt einen belegten Bericht mit Lernempfehlung. Das dauert einige Minuten.")
                         .frame(height: 260)
                 }
             }
@@ -95,7 +95,7 @@ struct ResearchWorkspace: View {
 
     private var reportList: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Reports").font(Theme.heading).padding(12)
+            Text("Berichte").font(Theme.heading).padding(12)
             Divider()
             List {
                 ForEach(reports) { r in
@@ -110,8 +110,8 @@ struct ResearchWorkspace: View {
                     }
                     .selectableRow(selected: selected == r.id) { selected = r.id }
                     .contextMenu {
-                        if r.status == "failed" { Button("Retry") { retry(r.id) } }
-                        Button("Delete", role: .destructive) {
+                        if r.status == "failed" { Button("Erneut versuchen") { retry(r.id) } }
+                        Button("Löschen", role: .destructive) {
                             Task { try? await api?.delete("research/\(r.id)"); if selected == r.id { selected = nil; detail = nil }; await load() }
                         }
                     }
@@ -122,8 +122,8 @@ struct ResearchWorkspace: View {
     }
 
     private func statusLine(_ r: ReportSummary) -> String {
-        if r.status == "completed" || r.status == "done" { return "Completed · " + Fmt.relative(r.finishedAt) }
-        if r.status == "failed" { return r.failureCode == "interrupted" ? "Failed · interrupted" : "Failed" }
+        if r.status == "completed" || r.status == "done" { return "Abgeschlossen · " + Fmt.relative(r.finishedAt) }
+        if r.status == "failed" { return r.failureCode == "interrupted" ? "Fehlgeschlagen · unterbrochen" : "Fehlgeschlagen" }
         return ResearchStage.label(r.status)
     }
 
@@ -140,15 +140,15 @@ struct ResearchWorkspace: View {
         } else if let r = d.report {
             institutionPanel(d).padding(.bottom, 12)
             if d.sources.count < 3 {
-                Label(d.sources.count == 1 ? "Based on a single document that was read — treat the conclusions as tentative."
-                      : "Based on only \(d.sources.count) documents that were read — treat the conclusions as tentative.",
+                Label(d.sources.count == 1 ? "Beruht auf einem einzigen gelesenen Dokument – die Schlussfolgerungen sind vorläufig."
+                      : "Beruht auf nur \(d.sources.count) gelesenen Dokumenten – die Schlussfolgerungen sind vorläufig.",
                       systemImage: "exclamationmark.triangle")
                     .font(Theme.caption).foregroundStyle(Theme.caution).padding(.bottom, 12)
             }
             HStack {
-                Button("Save to Notebook") { saveToNotebook(d) }.controlSize(.small)
-                Button("Copy Markdown") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(r, forType: .string) }.controlSize(.small)
-                Toggle("Show sources and evidence", isOn: $showEvidence).toggleStyle(.checkbox).font(Theme.caption)
+                Button("Im Notizbuch sichern") { saveToNotebook(d) }.controlSize(.small)
+                Button("Markdown kopieren") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(r, forType: .string) }.controlSize(.small)
+                Toggle("Quellen und Belege zeigen", isOn: $showEvidence).toggleStyle(.checkbox).font(Theme.caption)
             }
             .padding(.bottom, 12)
             if showEvidence { sourcesPanel(d).padding(.bottom, 14) }
@@ -163,13 +163,13 @@ struct ResearchWorkspace: View {
         let counts = d.meta?["counts"]
         return Panel(padding: 12) {
             VStack(alignment: .leading, spacing: 8) {
-                institutionRow("LMU University Library", inst?["lmu"], count: counts?["lmu"]?.int, running: ResearchStage.active(d.status))
+                institutionRow("Universitätsbibliothek der LMU", inst?["lmu"], count: counts?["lmu"]?.int, running: ResearchStage.active(d.status))
                 institutionRow("Bayerische Staatsbibliothek", inst?["bsb"], count: counts?["bsb"]?.int, running: ResearchStage.active(d.status))
                 if let c = counts, !c.object.isEmpty {
                     Divider()
                     HStack(spacing: 18) {
-                        stat("relevant entries", c["unique"]?.int)
-                        stat("open full texts", c["accessible"]?.int)
+                        stat("relevante Einträge", c["unique"]?.int)
+                        stat("freie Volltexte", c["accessible"]?.int)
                         stat("retrieved", c["retrieved"]?.int)
                         stat("read", c["read"]?.int)
                         stat("used", c["used"]?.int)
@@ -183,11 +183,11 @@ struct ResearchWorkspace: View {
         let status = v?["status"]?.string
         let (text, color): (String, Color) = {
             switch status {
-            case "ok": return ("\(count ?? v?["results"]?.int ?? 0) relevant · \(v?["results"]?.int ?? 0) results", Theme.good)
-            case "partial": return ("partly available · \(v?["results"]?.int ?? 0) results", Theme.caution)
-            case "no_results": return ("no results", Theme.ink3)
-            case "unavailable": return ("not reachable", Theme.bad)
-            default: return (running ? "searching…" : "not searched", Theme.ink3)
+            case "ok": return ("\(count ?? v?["results"]?.int ?? 0) relevant · \(v?["results"]?.int ?? 0) Treffer", Theme.good)
+            case "partial": return ("teilweise erreichbar · \(v?["results"]?.int ?? 0) Treffer", Theme.caution)
+            case "no_results": return ("keine Treffer", Theme.ink3)
+            case "unavailable": return ("nicht erreichbar", Theme.bad)
+            default: return (running ? "suche…" : "nicht durchsucht", Theme.ink3)
             }
         }()
         return HStack(spacing: 8) {
@@ -211,15 +211,15 @@ struct ResearchWorkspace: View {
     private func failure(_ d: ReportDetail) -> some View {
         let f = d.meta?["failure"]
         VStack(alignment: .leading, spacing: 10) {
-            ErrorBanner(message: d.error ?? "The research failed.", retry: { retry(d.id) })
+            ErrorBanner(message: d.error ?? "Die Recherche ist fehlgeschlagen.", retry: { retry(d.id) })
             HStack(spacing: 6) {
-                if let stage = f?["stage"]?.string { Tag(text: "Failed while: \(ResearchStage.label(stage).lowercased())", color: Theme.bad) }
+                if let stage = f?["stage"]?.string { Tag(text: "Fehlgeschlagen bei: \(ResearchStage.label(stage))", color: Theme.bad) }
                 if let code = f?["code"]?.string { Tag(text: failureKind(code), color: Theme.ink2) }
                 Spacer()
             }
             if d.meta?["institutions"] != nil { institutionPanel(d) }
             if let detail = f?["detail"]?.string, !detail.isEmpty {
-                DisclosureGroup("Diagnostic details", isExpanded: $showDiagnostics) {
+                DisclosureGroup("Diagnosedetails", isExpanded: $showDiagnostics) {
                     Text(detail).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.ink2)
                         .textSelection(.enabled).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
                 }
@@ -227,7 +227,7 @@ struct ResearchWorkspace: View {
             }
             let found = d.meta?["catalogue"]?.array ?? []
             if !found.isEmpty {
-                Text("Found before the failure (\(found.count))").font(Theme.heading).padding(.top, 6)
+                Text("Vor dem Fehler gefunden (\(found.count))").font(Theme.heading).padding(.top, 6)
                 ForEach(Array(found.prefix(20).enumerated()), id: \.offset) { _, e in entryRow(e) }
             }
         }
@@ -236,23 +236,23 @@ struct ResearchWorkspace: View {
 
     private func failureKind(_ code: String) -> String {
         switch code {
-        case "offline": return "No internet connection"
-        case "both_unavailable": return "Both libraries unreachable"
-        case "no_results": return "No relevant results"
-        case "no_fulltext": return "Full texts not accessible"
-        case "fulltext_failed": return "Full-text retrieval failed"
-        case "no_findings": return "Nothing verifiable in the documents"
-        case "model_unavailable": return "Local AI model not running"
-        case "model_error": return "Local AI model error"
-        case "interrupted": return "Interrupted"
-        default: return "Unexpected error"
+        case "offline": return "Keine Internetverbindung"
+        case "both_unavailable": return "Beide Bibliotheken nicht erreichbar"
+        case "no_results": return "Keine relevanten Treffer"
+        case "no_fulltext": return "Volltexte nicht zugänglich"
+        case "fulltext_failed": return "Volltextabruf fehlgeschlagen"
+        case "no_findings": return "Nichts Belegbares in den Dokumenten"
+        case "model_unavailable": return "Lokales KI-Modell läuft nicht"
+        case "model_error": return "Fehler des lokalen KI-Modells"
+        case "interrupted": return "Unterbrochen"
+        default: return "Unerwarteter Fehler"
         }
     }
 
     private func sourcesPanel(_ d: ReportDetail) -> some View {
         Panel {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Documents read").font(Theme.heading)
+                Text("Gelesene Dokumente").font(Theme.heading)
                 ForEach(Array(d.sources.enumerated()), id: \.offset) { _, s in
                     VStack(alignment: .leading, spacing: 4) {
                         entryRow(s, number: s["n"]?.int)
@@ -265,7 +265,7 @@ struct ResearchWorkspace: View {
                 let cat = d.meta?["catalogue"]?.array ?? []
                 if !cat.isEmpty {
                     Divider()
-                    Text("Catalogue entries not read (\(cat.count))").font(Theme.heading)
+                    Text("Nicht gelesene Katalogeinträge (\(cat.count))").font(Theme.heading)
                     ForEach(Array(cat.prefix(25).enumerated()), id: \.offset) { _, e in entryRow(e) }
                 }
             }
@@ -274,7 +274,7 @@ struct ResearchWorkspace: View {
 
     private func pageText(_ f: JSONValue) -> String {
         guard let p = f["page"]?.int else { return "" }
-        return f["pageKind"]?.string == "scan" ? " (scan \(p))" : " (p. \(p))"
+        return f["pageKind"]?.string == "scan" ? " (Scan \(p))" : " (p. \(p))"
     }
 
     private func entryRow(_ e: JSONValue, number: Int? = nil) -> some View {
@@ -295,11 +295,11 @@ struct ResearchWorkspace: View {
                 }
                 ForEach(Array((e["catalogueLinks"]?.array ?? []).enumerated()), id: \.offset) { _, c in
                     if let s = c["url"]?.string, let u = URL(string: s) {
-                        AtlasLink(destination: u) { Text(c["label"]?.string ?? "Catalogue").font(Theme.caption) }
+                        AtlasLink(destination: u) { Text(c["label"]?.string ?? "Katalog").font(Theme.caption) }
                     }
                 }
                 if let s = e["documentUrl"]?.string ?? e["url"]?.string, let u = URL(string: s) {
-                    AtlasLink(destination: u) { Text("Document").font(Theme.caption) }
+                    AtlasLink(destination: u) { Text("Dokument").font(Theme.caption) }
                 }
             }
             if let err = e["error"]?.string { Text(err).font(Theme.caption).foregroundStyle(Theme.ink3) }
@@ -378,8 +378,8 @@ struct ResearchWorkspace: View {
 
     private func saveToNotebook(_ d: ReportDetail) {
         Task {
-            if (try? await api?.post("notes", ["title": "Research: \(d.query)", "body": d.report ?? ""], as: JSONValue.self)) != nil {
-                model.flash("Saved to Notebook")
+            if (try? await api?.post("notes", ["title": "Recherche: \(d.query)", "body": d.report ?? ""], as: JSONValue.self)) != nil {
+                model.flash("Im Notizbuch gesichert")
             }
         }
     }

@@ -67,17 +67,17 @@ struct LibraryView: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("", selection: $tab) {
-                    Text("Library").tag("library")
-                    Text("Research").tag("research")
+                    Text("Bibliothek").tag("library")
+                    Text("Recherche").tag("research")
                 }
                 .pickerStyle(.segmented).frame(width: 220)
             }
             if tab == "library" {
                 ToolbarItem {
                     Menu {
-                        Button("Add Link or DOI…") { showAddLink = true }
-                        Button("Import PDF…") { importPDF() }
-                    } label: { Label("Add", systemImage: "plus") }
+                        Button("Link oder DOI hinzufügen…") { showAddLink = true }
+                        Button("PDF importieren…") { importPDF() }
+                    } label: { Label("Hinzufügen", systemImage: "plus") }
                 }
             }
         }
@@ -96,7 +96,7 @@ struct LibraryView: View {
             VStack(spacing: 0) {
                 HStack {
                     Image(systemName: "magnifyingglass").foregroundStyle(Theme.ink3)
-                    TextField("Search the library", text: $query).textFieldStyle(.plain).onSubmit { Task { await load() } }
+                    TextField("Bibliothek durchsuchen", text: $query).textFieldStyle(.plain).onSubmit { Task { await load() } }
                 }
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 7))
@@ -121,37 +121,37 @@ struct LibraryView: View {
     private var filters: some View {
         List {
             Section {
-                Label("All Resources", systemImage: "tray.full").selectableRow(selected: filter == LibraryFilter.all) { filter = LibraryFilter.all; Task { await load() } }
-                Label("Favourites", systemImage: "star").selectableRow(selected: filter == LibraryFilter.favourites) { filter = LibraryFilter.favourites; Task { await load() } }
+                Label("Alle Ressourcen", systemImage: "tray.full").selectableRow(selected: filter == LibraryFilter.all) { filter = LibraryFilter.all; Task { await load() } }
+                Label("Favoriten", systemImage: "star").selectableRow(selected: filter == LibraryFilter.favourites) { filter = LibraryFilter.favourites; Task { await load() } }
             }
-            Section("Type") {
-                Label("Books", systemImage: "book.closed").selectableRow(selected: filter == LibraryFilter.kind("book")) { filter = LibraryFilter.kind("book"); Task { await load() } }
-                Label("Lectures & Videos", systemImage: "play.rectangle").selectableRow(selected: filter == LibraryFilter.kind("video")) { filter = LibraryFilter.kind("video"); Task { await load() } }
-                Label("University Courses", systemImage: "building.columns").selectableRow(selected: filter == LibraryFilter.kind("course")) { filter = LibraryFilter.kind("course"); Task { await load() } }
-                Label("Publications", systemImage: "doc.text").selectableRow(selected: filter == LibraryFilter.kind("paper")) { filter = LibraryFilter.kind("paper"); Task { await load() } }
-                Label("Interactive", systemImage: "slider.horizontal.below.square.and.square.filled").selectableRow(selected: filter == LibraryFilter.kind("interactive")) { filter = LibraryFilter.kind("interactive"); Task { await load() } }
+            Section("Art") {
+                Label("Bücher", systemImage: "book.closed").selectableRow(selected: filter == LibraryFilter.kind("book")) { filter = LibraryFilter.kind("book"); Task { await load() } }
+                Label("Vorlesungen & Videos", systemImage: "play.rectangle").selectableRow(selected: filter == LibraryFilter.kind("video")) { filter = LibraryFilter.kind("video"); Task { await load() } }
+                Label("Universitätskurse", systemImage: "building.columns").selectableRow(selected: filter == LibraryFilter.kind("course")) { filter = LibraryFilter.kind("course"); Task { await load() } }
+                Label("Publikationen", systemImage: "doc.text").selectableRow(selected: filter == LibraryFilter.kind("paper")) { filter = LibraryFilter.kind("paper"); Task { await load() } }
+                Label("Interaktiv", systemImage: "slider.horizontal.below.square.and.square.filled").selectableRow(selected: filter == LibraryFilter.kind("interactive")) { filter = LibraryFilter.kind("interactive"); Task { await load() } }
                 Label("PDFs", systemImage: "doc").selectableRow(selected: filter == LibraryFilter.kind("pdf")) { filter = LibraryFilter.kind("pdf"); Task { await load() } }
-                Label("Websites", systemImage: "globe").selectableRow(selected: filter == LibraryFilter.kind("website")) { filter = LibraryFilter.kind("website"); Task { await load() } }
+                Label("Webseiten", systemImage: "globe").selectableRow(selected: filter == LibraryFilter.kind("website")) { filter = LibraryFilter.kind("website"); Task { await load() } }
             }
-            Section("Reading") {
-                Label("Planned", systemImage: "bookmark").selectableRow(selected: filter == LibraryFilter.status("planned")) { filter = LibraryFilter.status("planned"); Task { await load() } }
-                Label("Reading", systemImage: "book").selectableRow(selected: filter == LibraryFilter.status("reading")) { filter = LibraryFilter.status("reading"); Task { await load() } }
-                Label("Finished", systemImage: "checkmark.circle").selectableRow(selected: filter == LibraryFilter.status("finished")) { filter = LibraryFilter.status("finished"); Task { await load() } }
+            Section("Lese ich") {
+                Label("Geplant", systemImage: "bookmark").selectableRow(selected: filter == LibraryFilter.status("planned")) { filter = LibraryFilter.status("planned"); Task { await load() } }
+                Label("Lese ich", systemImage: "book").selectableRow(selected: filter == LibraryFilter.status("reading")) { filter = LibraryFilter.status("reading"); Task { await load() } }
+                Label("Gelesen", systemImage: "checkmark.circle").selectableRow(selected: filter == LibraryFilter.status("finished")) { filter = LibraryFilter.status("finished"); Task { await load() } }
             }
-            Section("Collections") {
+            Section("Sammlungen") {
                 ForEach(data?.collections ?? []) { c in
                     Label(c.name, systemImage: "folder").badge(c.count).selectableRow(selected: filter == LibraryFilter.collection(c.id)) { filter = LibraryFilter.collection(c.id); Task { await load() } }
                         .contextMenu {
-                            Button("Delete Collection", role: .destructive) {
+                            Button("Sammlung löschen", role: .destructive) {
                                 Task { try? await api?.delete("collections/\(c.id)"); filter = .all; await load() }
                             }
                         }
                 }
-                Button { newCollection() } label: { Label("New Collection…", systemImage: "plus") }
+                Button { newCollection() } label: { Label("Neue Sammlung…", systemImage: "plus") }
                     .buttonStyle(.plain).foregroundStyle(Theme.ink2)
             }
             if let tags = data?.tags, !tags.isEmpty {
-                Section("Tags") {
+                Section("Schlagwörter") {
                     ForEach(tags, id: \.name) { t in Label(t.name, systemImage: "tag").badge(t.count).selectableRow(selected: filter == LibraryFilter.tag(t.name)) { filter = LibraryFilter.tag(t.name); Task { await load() } } }
                 }
             }
@@ -164,8 +164,8 @@ struct LibraryView: View {
     private var list: some View {
         let items = data?.resources ?? []
         if data != nil && items.isEmpty {
-            EmptyState(symbol: "books.vertical", title: "Nothing here yet",
-                       message: "Resources ATLAS finds for your programmes appear here. You can also add links, DOIs and PDFs — or drop them onto this window.")
+            EmptyState(symbol: "books.vertical", title: "Hier ist noch nichts",
+                       message: "Hier erscheinen die Ressourcen, die ATLAS für deine Lernprogramme findet. Du kannst auch Links, DOIs und PDFs hinzufügen – oder sie auf dieses Fenster ziehen.")
         } else {
             List {
                 ForEach(items) { r in
@@ -181,18 +181,18 @@ struct LibraryView: View {
                             HStack(spacing: 4) {
                                 Tag(text: r.asResource.kindLabel)
                                 if let a = r.asResource.accessLabel { Tag(text: a.0, color: a.1) }
-                                if r.readingStatus != "none" { Tag(text: r.readingStatus.capitalized, color: Theme.info) }
+                                if r.readingStatus != "none" { Tag(text: Fmt.de(r.readingStatus), color: Theme.info) }
                                 ForEach(r.tags.prefix(3), id: \.self) { Tag(text: "#" + $0, color: Theme.accent) }
-                                if r.annotationCount > 0 { Tag(text: "\(r.annotationCount) note\(r.annotationCount == 1 ? "" : "s")") }
+                                if r.annotationCount > 0 { Tag(text: "\(r.annotationCount) \(r.annotationCount == 1 ? "Anmerkung" : "Anmerkungen")") }
                             }
                         }
                     }
                     .padding(.vertical, 4)
                     .selectableRow(selected: selected == r.id) { selected = r.id }
                     .contextMenu {
-                        if let u = r.url, let url = URL(string: u) { Button("Open") { NSWorkspace.shared.open(url) } }
-                        if let p = r.localPath { Button("Open PDF") { NSWorkspace.shared.open(URL(fileURLWithPath: p)) } }
-                        Menu("Add to Collection") {
+                        if let u = r.url, let url = URL(string: u) { Button("Öffnen") { NSWorkspace.shared.open(url) } }
+                        if let p = r.localPath { Button("PDF öffnen") { NSWorkspace.shared.open(URL(fileURLWithPath: p)) } }
+                        Menu("Zur Sammlung hinzufügen") {
                             ForEach(data?.collections ?? []) { c in
                                 Button(c.name) { Task { _ = try? await api?.post("collections/\(c.id)/items", ["resource_id": r.id], as: OK.self); await load() } }
                             }
@@ -229,10 +229,10 @@ struct LibraryView: View {
 
     private func newCollection() {
         let a = NSAlert()
-        a.messageText = "New Collection"
+        a.messageText = "Neue Sammlung"
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
         a.accessoryView = field
-        a.addButton(withTitle: "Create"); a.addButton(withTitle: "Cancel")
+        a.addButton(withTitle: "Erstellen"); a.addButton(withTitle: "Abbrechen")
         a.window.initialFirstResponder = field
         guard a.runModal() == .alertFirstButtonReturn, !field.stringValue.isEmpty else { return }
         Task { _ = try? await api?.post("collections", ["name": field.stringValue], as: JSONValue.self); await load() }
@@ -251,7 +251,7 @@ struct LibraryView: View {
         Task {
             do {
                 let _: [LibraryResource] = try await api.upload("library/files", files: urls)
-                model.flash("Added \(urls.count) file\(urls.count == 1 ? "" : "s")")
+                model.flash("\(urls.count) \(urls.count == 1 ? "Datei" : "Dateien") hinzugefügt")
                 await load()
             } catch { self.error = error.localizedDescription }
         }
@@ -290,15 +290,15 @@ struct AddLinkSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Add to Library").font(Theme.title(18))
-            Text("A web page, YouTube video or playlist, PDF link, or a DOI. ATLAS checks that it exists and reads its title.")
+            Text("Zur Bibliothek hinzufügen").font(Theme.title(18))
+            Text("Eine Webseite, ein YouTube-Video oder eine Playlist, ein PDF-Link oder eine DOI. ATLAS prüft, ob es existiert, und liest den Titel.")
                 .font(Theme.caption).foregroundStyle(Theme.ink2)
             TextField("https://… or 10.xxxx/…", text: $url).textFieldStyle(.roundedBorder).onSubmit(add)
             if let error { ErrorBanner(message: error) }
             HStack {
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(working ? "Checking…" : "Add") { add() }.keyboardShortcut(.defaultAction).disabled(url.isEmpty || working)
+                Button("Abbrechen") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(working ? "Wird geprüft…" : "Hinzufügen") { add() }.keyboardShortcut(.defaultAction).disabled(url.isEmpty || working)
             }
         }
         .padding(20).frame(width: 460)
@@ -337,10 +337,10 @@ struct ResourceInspector: View {
                     Text(r.title).font(Theme.title(18)).textSelection(.enabled)
                     if let a = r.authors, !a.isEmpty { Text(a).font(Theme.body).foregroundStyle(Theme.ink2) }
                     HStack {
-                        if let u = r.url, let url = URL(string: u) { Button("Open") { NSWorkspace.shared.open(url) } }
-                        if let p = r.localPath { Button("Open PDF") { NSWorkspace.shared.open(URL(fileURLWithPath: p)) } }
+                        if let u = r.url, let url = URL(string: u) { Button("Öffnen") { NSWorkspace.shared.open(url) } }
+                        if let p = r.localPath { Button("PDF öffnen") { NSWorkspace.shared.open(URL(fileURLWithPath: p)) } }
                         Picker("", selection: Binding(get: { r.readingStatus }, set: { s in patch(["reading_status": s]) })) {
-                            Text("Not started").tag("none"); Text("Planned").tag("planned"); Text("Reading").tag("reading"); Text("Finished").tag("finished")
+                            Text("Nicht begonnen").tag("none"); Text("Geplant").tag("planned"); Text("Lese ich").tag("reading"); Text("Gelesen").tag("finished")
                         }
                         .labelsHidden().frame(width: 120)
                         Button { patch(["favourite": r.favourite == 0 ? 1 : 0]) } label: {
@@ -351,16 +351,16 @@ struct ResourceInspector: View {
                     .controlSize(.small)
                     HStack(spacing: 5) {
                         Tag(text: r.asResource.kindLabel)
-                        if let d = r.difficulty { Tag(text: d.capitalized, color: difficultyColor(d)) }
+                        if let d = r.difficulty { Tag(text: Fmt.de(d), color: difficultyColor(d)) }
                         if let a = r.asResource.accessLabel { Tag(text: a.0, color: a.1) }
-                        if r.metadata?["peer_reviewed"]?.bool == true { Tag(text: "Peer-reviewed", color: Theme.good) }
+                        if r.metadata?["peer_reviewed"]?.bool == true { Tag(text: "Begutachtet (Peer Review)", color: Theme.good) }
                         if r.metadata?["preprint"]?.bool == true { Tag(text: "Preprint", color: Theme.caution) }
                     }
                     if let i = r.institution ?? r.publisher { Text([i, r.year.map(String.init)].compactMap { $0 }.joined(separator: " · ")).font(Theme.caption).foregroundStyle(Theme.ink2) }
                     ResourceDetailsView(resource: r.asResource).id(r.hashValue)
                     if !r.programmes.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
-                            SectionLabel(text: "Used in")
+                            SectionLabel(text: "Verwendet in")
                             ForEach(r.programmes, id: \.id) { p in
                                 Button(p.title) { model.open(.learning, .programme(p.id)) }.buttonStyle(.atlasLink).font(Theme.caption)
                             }
@@ -368,7 +368,7 @@ struct ResourceInspector: View {
                     }
                     if !r.concepts.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
-                            SectionLabel(text: "Concepts")
+                            SectionLabel(text: "Konzepte")
                             FlowLayout(spacing: 4) {
                                 ForEach(r.concepts, id: \.id) { c in
                                     Button { model.open(.graph, .concept(c.id)) } label: { Tag(text: c.name) }.buttonStyle(.plain)
@@ -377,12 +377,12 @@ struct ResourceInspector: View {
                         }
                     }
                     VStack(alignment: .leading, spacing: 6) {
-                        SectionLabel(text: "Tags")
-                        TextField("Comma-separated tags", text: $tagText).textFieldStyle(.roundedBorder).font(Theme.caption)
+                        SectionLabel(text: "Schlagwörter")
+                        TextField("Schlagwörter, durch Komma getrennt", text: $tagText).textFieldStyle(.roundedBorder).font(Theme.caption)
                             .onSubmit { saveTags() }
                     }
                     VStack(alignment: .leading, spacing: 6) {
-                        SectionLabel(text: "Collections")
+                        SectionLabel(text: "Sammlungen")
                         ForEach(collections) { c in
                             Toggle(c.name, isOn: Binding(get: { r.collections.contains { $0.id == c.id } }, set: { on in
                                 Task {
@@ -393,27 +393,27 @@ struct ResourceInspector: View {
                             }))
                             .toggleStyle(.checkbox).font(Theme.caption)
                         }
-                        if collections.isEmpty { Text("No collections yet.").font(Theme.caption).foregroundStyle(Theme.ink3) }
+                        if collections.isEmpty { Text("Noch keine Sammlungen.").font(Theme.caption).foregroundStyle(Theme.ink3) }
                     }
                     VStack(alignment: .leading, spacing: 8) {
-                        SectionLabel(text: "Annotations")
+                        SectionLabel(text: "Anmerkungen")
                         ForEach(r.annotations ?? []) { a in
                             VStack(alignment: .leading, spacing: 2) {
-                                if let p = a.page { Text("Page \(p)").font(Theme.caption).foregroundStyle(Theme.ink3) }
+                                if let p = a.page { Text("Seite \(p)").font(Theme.caption).foregroundStyle(Theme.ink3) }
                                 Text(a.body).font(Theme.body).textSelection(.enabled)
                             }
-                            .contextMenu { Button("Delete", role: .destructive) { Task { try? await api?.delete("annotations/\(a.id)"); await load() } } }
+                            .contextMenu { Button("Löschen", role: .destructive) { Task { try? await api?.delete("annotations/\(a.id)"); await load() } } }
                         }
-                        TextField("Add a note…", text: $newNote, axis: .vertical).textFieldStyle(.roundedBorder).lineLimit(2...6)
+                        TextField("Anmerkung hinzufügen…", text: $newNote, axis: .vertical).textFieldStyle(.roundedBorder).lineLimit(2...6)
                         HStack {
-                            TextField("Page", text: $notePage).textFieldStyle(.roundedBorder).frame(width: 60)
+                            TextField("Seite", text: $notePage).textFieldStyle(.roundedBorder).frame(width: 60)
                             Spacer()
-                            Button("Add Note") { addNote() }.disabled(newNote.isEmpty)
+                            Button("Anmerkung hinzufügen") { addNote() }.disabled(newNote.isEmpty)
                         }
                         .controlSize(.small)
                     }
                     Divider()
-                    Button("Remove from Library", role: .destructive) {
+                    Button("Aus der Bibliothek entfernen", role: .destructive) {
                         Task { try? await api?.delete("resources/\(r.id)"); onDelete() }
                     }
                     .controlSize(.small)

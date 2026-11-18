@@ -253,7 +253,7 @@ async def tum_catalogue_courses(db, llm, topic: str, terms_de: list[str], terms_
     if not db.scalar("SELECT count(*) FROM catalogue_courses WHERE source='tum'"):
         # The catalogue syncs in the background at startup; nothing to search yet.
         if progress:
-            progress("The TUM course catalogue is still being downloaded — TUM courses will appear on the next search")
+            progress("Das TUM-Vorlesungsverzeichnis wird noch geladen – TUM-Kurse erscheinen bei der nächsten Suche")
         return []
     cands = tumonline.search(db, terms_de + terms_en, limit=25)
     if not cands:
@@ -322,23 +322,23 @@ async def find_courses(llm, topic: str, terms_de: list[str], terms_en: list[str]
     structured: list[dict] = []
     if db is not None:
         if progress:
-            progress("Searching the TUM course catalogue (TUMonline)")
+            progress("Durchsuche das TUM-Vorlesungsverzeichnis (TUMonline)")
         try:
             structured += await tum_catalogue_courses(db, llm, topic, terms_de, terms_en, progress)
         except Exception as e:  # noqa: BLE001
             if progress:
-                progress(f"TUM catalogue search failed: {e}")
+                progress(f"Suche im TUM-Vorlesungsverzeichnis fehlgeschlagen: {e}")
     if progress:
-        progress("Checking official MOOCs of LMU and TUM (Coursera, edX)")
+        progress("Prüfe offizielle MOOCs von LMU und TUM (Coursera, edX)")
     try:
         structured += await mooc_courses(llm, topic)
     except Exception:  # noqa: BLE001
         pass
     if progress:
-        progress("Searching TUM, LMU and other Bavarian university websites")
+        progress("Durchsuche Webseiten von TUM, LMU und weiteren Hochschulen")
     cands = await search_candidates(terms_de, terms_en)
     if progress:
-        progress(f"Checking OPEN vhb catalogue ({len(cands)} university pages found so far)")
+        progress(f"Prüfe den OPEN-vhb-Katalog (bisher {len(cands)} Hochschulseiten gefunden)")
     vhb = await vhb_catalogue()
     words = {w for t in terms_de + terms_en for w in concept_key(t).split() if len(w) > 3}
     vhb_idx = await select_relevant(llm, topic, [f"{c['title']} — {c['field']}" for c in vhb], 3) if vhb else []
@@ -359,7 +359,7 @@ async def find_courses(llm, topic: str, terms_de: list[str], terms_en: list[str]
     results: list[dict] = []
     for i, c in enumerate(cands):
         if progress:
-            progress(f"Reading {domain_of(c['url'])} ({i + 1}/{len(cands)})")
+            progress(f"Lese {domain_of(c['url'])} ({i + 1}/{len(cands)})")
         page = await fetch_page(c["url"], limit=12000)
         if not page.get("ok"):
             continue

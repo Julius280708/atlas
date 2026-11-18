@@ -158,10 +158,11 @@ async def ask(db: Database, llm, sid: int, text: str, action: str | None = None)
     db.exec("INSERT INTO tutor_messages(session_id, role, content, meta, created_at) VALUES(?,?,?,?,?)",
             (sid, "user", user_text, jdumps({"action": action} if action else {}), now_iso()))
     lang = db.scalar("SELECT language FROM programmes WHERE id=?", (session["programme_id"],)) if session["programme_id"] else None
-    lang = detect_language(user_text) if not lang or (text.strip() and detect_language(text) != lang) else lang
+    from ..textutil import content_language
+    lang = lang or content_language(db)          # the professor teaches in German by default
     context = await build_context(db, llm, session, user_text)
     history = [m for m in session["messages"] if m["role"] in ("user", "assistant")][-12:]
-    messages = [{"role": "system", "content": TUTOR_SYSTEM.format(language=LANG_NAME.get(lang, "English"))
+    messages = [{"role": "system", "content": TUTOR_SYSTEM.format(language=LANG_NAME.get(lang, "German"))
                  + ("\n\nContext about the learner:\n" + context if context else "")}]
     messages += [{"role": m["role"], "content": m["content"]} for m in history]
     messages.append({"role": "user", "content": user_text})
@@ -232,7 +233,8 @@ causal should score higher than a jargon-dense one that is not.
 
 async def feynman_evaluate(db: Database, llm, *, concept: str, explanation: str, programme_id: int | None = None,
                            session_id: int | None = None, level: str = "foundation") -> dict:
-    lang = detect_language(explanation)
+    from ..textutil import content_language
+    lang = content_language(db)
     row = C.find(db, concept)
     cid = row["id"] if row else C.upsert(db, concept, programme_id=programme_id)
     description = row["description"] if row else None
@@ -245,7 +247,7 @@ async def feynman_evaluate(db: Database, llm, *, concept: str, explanation: str,
     db.exec("INSERT INTO tutor_messages(session_id, role, content, meta, created_at) VALUES(?,?,?,?,?)",
             (session_id, "user", explanation, jdumps({"feynman": True}), now_iso()))
     res = await llm.chat_json("evaluator", [
-        {"role": "system", "content": FEYNMAN_SYSTEM.format(language=LANG_NAME.get(lang, "English"))},
+        {"role": "system", "content": FEYNMAN_SYSTEM.format(language=LANG_NAME.get(lang, "German"))},
         {"role": "user", "content":
             f"Concept: {concept}\nExpected level: {level}\n"
             + (f"Reference description: {description}\n" if description else "")

@@ -20,11 +20,15 @@ cp $BIN/ATLAS $APP/Contents/MacOS/ATLAS
 cp $BIN/atlas-vision $APP/Contents/MacOS/atlas-vision
 cp -R $BIN/ATLAS_ATLAS.bundle $APP/Contents/Resources/
 cp $ROOT/app/Resources/AppIcon.icns $APP/Contents/Resources/ 2>/dev/null || true
+mkdir -p $APP/Contents/Resources/de.lproj        # German app: system menus and standard dialogs in German too
+printf '"CFBundleName" = "ATLAS";\n' > $APP/Contents/Resources/de.lproj/InfoPlist.strings
 cat > $APP/Contents/Info.plist <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>ATLAS</string>
+  <key>CFBundleDevelopmentRegion</key><string>de</string>
+  <key>CFBundleLocalizations</key><array><string>de</string></array>
   <key>CFBundleDisplayName</key><string>ATLAS</string>
   <key>CFBundleIdentifier</key><string>local.atlas.university</string>
   <key>CFBundleExecutable</key><string>ATLAS</string>

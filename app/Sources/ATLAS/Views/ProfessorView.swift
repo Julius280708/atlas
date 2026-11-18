@@ -25,9 +25,9 @@ struct ProfessorView: View {
                 .id(s.id)
                 .onAppear { pendingQuestion = nil }
             } else {
-                EmptyState(symbol: "person.crop.circle.badge.questionmark", title: "Your professor is ready",
-                           message: "Ask anything — from a first explanation to a full derivation. The professor knows your curriculum, your notes and where you struggle.",
-                           action: ("New Conversation", { Task { await newSession() } }))
+                EmptyState(symbol: "person.crop.circle.badge.questionmark", title: "Dein Professor ist bereit",
+                           message: "Frag alles – von einer ersten Erklärung bis zur vollständigen Herleitung. Der Professor kennt deinen Lehrplan, deine Notizen und deine Schwierigkeiten.",
+                           action: ("Neues Gespräch", { Task { await newSession() } }))
             }
         }
         .background(Theme.canvas)
@@ -42,10 +42,10 @@ struct ProfessorView: View {
     private var sessionList: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Conversations").font(Theme.heading)
+                Text("Gespräche").font(Theme.heading)
                 Spacer()
                 Button { Task { await newSession() } } label: { Image(systemName: "square.and.pencil") }
-                    .buttonStyle(.borderless).help("New conversation")
+                    .buttonStyle(.borderless).help("Neues Gespräch")
             }
             .padding(12)
             Divider()
@@ -54,7 +54,7 @@ struct ProfessorView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 4) {
                             if s.mode == "feynman" { Image(systemName: "lightbulb").font(.system(size: 10)).foregroundStyle(Theme.accent) }
-                            Text(s.title ?? "Conversation").font(Theme.body).lineLimit(1)
+                            Text(s.title ?? "Gespräch").font(Theme.body).lineLimit(1)
                         }
                         Text([s.programmeTitle, Fmt.relative(s.updatedAt)].compactMap { $0 }.joined(separator: " · "))
                             .font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1)
@@ -62,7 +62,7 @@ struct ProfessorView: View {
                     .padding(.vertical, 3)
                     .selectableRow(selected: current?.id == s.id && feynmanConcept == nil) { Task { await open(s.id) } }
                     .contextMenu {
-                        Button("Delete", role: .destructive) {
+                        Button("Löschen", role: .destructive) {
                             Task {
                                 try? await api?.delete("tutor/sessions/\(s.id)")
                                 if current?.id == s.id { current = nil }
@@ -141,8 +141,8 @@ struct ConversationView: View {
     @FocusState private var focused: Bool
 
     private let actions: [(String, String)] = [
-        ("simpler", "Simpler"), ("advanced", "More advanced"), ("derivation", "Derivation"),
-        ("example", "Example"), ("connect", "Connect to what I know"), ("why", "Why it matters"), ("test", "Test me"),
+        ("simpler", "Einfacher"), ("advanced", "Anspruchsvoller"), ("derivation", "Herleitung"),
+        ("example", "Beispiel"), ("connect", "Mit meinem Wissen verbinden"), ("why", "Warum es wichtig ist"), ("test", "Prüf mich"),
     ]
 
     var body: some View {
@@ -155,7 +155,7 @@ struct ConversationView: View {
                         if let u = pendingUser { userBlock(u) }
                         if let s = streaming {
                             if s.isEmpty, let w = waitingFor {
-                                Label("The local model is finishing another task first (\(w)). Your answer starts right after.", systemImage: "hourglass")
+                                Label("Das lokale Modell beendet zuerst eine andere Aufgabe (\(w)). Deine Antwort beginnt direkt danach.", systemImage: "hourglass")
                                     .font(Theme.caption).foregroundStyle(Theme.ink2)
                             }
                             professorBlock(s.isEmpty ? "…" : s, live: true)
@@ -182,7 +182,7 @@ struct ConversationView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(session.title ?? "Conversation").font(Theme.title(22))
+            Text(session.title ?? "Gespräch").font(Theme.title(22))
             if let p = session.programmeTitle { Text(p).font(Theme.caption).foregroundStyle(Theme.ink3) }
         }
     }
@@ -191,14 +191,14 @@ struct ConversationView: View {
     private func messageView(_ m: TutorMessage) -> some View {
         switch m.role {
         case "user": userBlock(m.content)
-        case "evaluation": professorBlock(m.content, live: false, label: "Evaluation")
+        case "evaluation": professorBlock(m.content, live: false, label: "Bewertung")
         default: professorBlock(m.content, live: false)
         }
     }
 
     private func userBlock(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("YOU").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
+            Text("DU").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
             Text(text).font(Theme.body).foregroundStyle(Theme.ink).textSelection(.enabled)
                 .padding(.leading, 10)
                 .overlay(alignment: .leading) { Rectangle().fill(Theme.separator).frame(width: 2) }
@@ -214,8 +214,8 @@ struct ConversationView: View {
             RichText(markdown: text)
         }
         .contextMenu {
-            Button("Copy") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string) }
-            Button("Save to Notebook") { saveToNotebook(text) }
+            Button("Kopieren") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string) }
+            Button("Im Notizbuch sichern") { saveToNotebook(text) }
         }
     }
 
@@ -231,7 +231,7 @@ struct ConversationView: View {
                 }
             }
             HStack(alignment: .bottom, spacing: 8) {
-                TextField("Ask a question, or explain what you think…", text: $draft, axis: .vertical)
+                TextField("Stelle eine Frage oder erkläre, was du denkst…", text: $draft, axis: .vertical)
                     .textFieldStyle(.plain)
                     .lineLimit(1...8)
                     .focused($focused)
@@ -241,13 +241,13 @@ struct ConversationView: View {
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.separator, lineWidth: 0.5))
                 if streaming != nil {
                     Button { task?.cancel(); streaming = nil; pendingUser = nil } label: { Image(systemName: "stop.circle.fill").font(.system(size: 22)) }
-                        .buttonStyle(.plain).help("Stop")
+                        .buttonStyle(.plain).help("Stopp")
                 } else {
                     Button { send(draft, action: nil) } label: { Image(systemName: "arrow.up.circle.fill").font(.system(size: 22)) }
                         .buttonStyle(.plain).foregroundStyle(Theme.accent).disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
-            Text("Runs locally on your Mac. The professor has no internet access — use Research for current sources.")
+            Text("Läuft lokal auf deinem Mac. Der Professor hat keinen Internetzugang – nutze die Recherche für aktuelle Quellen.")
                 .font(.system(size: 10)).foregroundStyle(Theme.ink3)
         }
         .padding(.horizontal, 24).padding(.vertical, 12)
@@ -289,7 +289,7 @@ struct ConversationView: View {
             } catch is CancellationError {
             } catch {
                 self.error = (error as? APIError)?.isOllamaDown == true
-                    ? "The local AI is not running. Start Ollama from the sidebar, then try again." : error.localizedDescription
+                    ? "Die lokale KI läuft nicht. Starte Ollama über die Seitenleiste und versuche es erneut." : error.localizedDescription
             }
             streaming = nil
             pendingUser = nil
@@ -298,9 +298,9 @@ struct ConversationView: View {
 
     private func saveToNotebook(_ text: String) {
         Task {
-            var body: [String: Any] = ["title": session.title ?? "Professor's explanation", "body": text]
+            var body: [String: Any] = ["title": session.title ?? "Erklärung des Professors", "body": text]
             if let p = session.programmeId { body["programme_id"] = p }
-            if (try? await api?.post("notes", body, as: JSONValue.self)) != nil { model.flash("Saved to Notebook") }
+            if (try? await api?.post("notes", body, as: JSONValue.self)) != nil { model.flash("Im Notizbuch gesichert") }
         }
     }
 }
@@ -320,21 +320,21 @@ struct FeynmanView: View {
 
     var body: some View {
         Page(maxWidth: 760) {
-            Text("THE FEYNMAN EXERCISE").font(Theme.eyebrow).kerning(0.6).foregroundStyle(Theme.accent).padding(.bottom, 6)
+            Text("DIE FEYNMAN-ÜBUNG").font(Theme.eyebrow).kerning(0.6).foregroundStyle(Theme.accent).padding(.bottom, 6)
             Text(concept).font(Theme.display(28)).padding(.bottom, 8)
-            Text("Explain the concept in your own words, as if teaching someone intelligent who has never studied it. Say what it is, why it works, and how it connects to other ideas. Plain language beats jargon — technical terms only count if you explain them.")
+            Text("Erkläre das Konzept in eigenen Worten, als würdest du es einem klugen Menschen beibringen, der es nie studiert hat. Sag, was es ist, warum es funktioniert und wie es mit anderen Ideen zusammenhängt. Klare Sprache schlägt Fachjargon – Fachbegriffe zählen nur, wenn du sie erklärst.")
                 .font(Theme.body).foregroundStyle(Theme.ink2).padding(.bottom, 20)
 
             ForEach(Array(rounds.enumerated()), id: \.offset) { i, r in
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("ROUND \(i + 1) · YOUR EXPLANATION").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
+                    Text("RUNDE \(i + 1) · DEINE ERKLÄRUNG").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
                     Text(r.0).font(Theme.body).foregroundStyle(Theme.ink2).textSelection(.enabled)
                     EvaluationCard(result: r.1)
                 }
                 .padding(.bottom, 24)
             }
 
-            Text(rounds.isEmpty ? "Your explanation" : "Answer the follow-up questions, or improve your explanation")
+            Text(rounds.isEmpty ? "Deine Erklärung" : "Beantworte die Nachfragen oder verbessere deine Erklärung")
                 .font(Theme.heading).padding(.bottom, 6)
             TextEditor(text: $explanation)
                 .font(.system(size: 14))
@@ -344,10 +344,10 @@ struct FeynmanView: View {
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.separator, lineWidth: 0.5))
             HStack {
-                Text("\(explanation.split(whereSeparator: \.isWhitespace).count) words").font(Theme.caption).foregroundStyle(Theme.ink3)
+                Text("\(explanation.split(whereSeparator: \.isWhitespace).count) Wörter").font(Theme.caption).foregroundStyle(Theme.ink3)
                 Spacer()
-                if working { ProgressLine(label: "Evaluating your understanding…") }
-                Button("Evaluate") { evaluate() }
+                if working { ProgressLine(label: "Dein Verständnis wird bewertet…") }
+                Button("Bewerten") { evaluate() }
                     .buttonStyle(.borderedProminent)
                     .disabled(working || explanation.split(whereSeparator: \.isWhitespace).count < 5)
                     .keyboardShortcut(.return, modifiers: .command)
@@ -402,21 +402,21 @@ struct EvaluationCard: View {
                     Text(Fmt.percent(result.overall)).font(.system(size: 28, design: .serif)).foregroundStyle(scoreColor(result.overall))
                     Text(result.verdict).font(Theme.body.weight(.medium))
                     Spacer()
-                    Text("Concept: \(result.mastery.label)").font(Theme.caption).foregroundStyle(Theme.ink2)
+                    Text("Konzept: \(result.mastery.label)").font(Theme.caption).foregroundStyle(Theme.ink2)
                 }
                 HStack(spacing: 18) {
-                    dim("Accuracy", result.scores.accuracy)
-                    dim("Understanding", result.scores.understanding)
-                    dim("Completeness", result.scores.completeness)
-                    dim("Logic", result.scores.logic)
+                    dim("Genauigkeit", result.scores.accuracy)
+                    dim("Verständnis", result.scores.understanding)
+                    dim("Vollständigkeit", result.scores.completeness)
+                    dim("Logik", result.scores.logic)
                 }
                 RichText(markdown: result.feedback, ui: true)
-                list("What you got right", result.correctPoints, Theme.good)
-                list("Errors", result.errors, Theme.bad)
-                list("Misconceptions", result.misconceptions, Theme.bad)
-                list("Missing connections", result.missingRelationships, Theme.caution)
-                list("Terms used without explanation", result.jargonWithoutExplanation, Theme.caution)
-                list("Follow-up questions", result.followUpQuestions, Theme.accent)
+                list("Was richtig war", result.correctPoints, Theme.good)
+                list("Fehler", result.errors, Theme.bad)
+                list("Fehlvorstellungen", result.misconceptions, Theme.bad)
+                list("Fehlende Zusammenhänge", result.missingRelationships, Theme.caution)
+                list("Unerklärte Fachbegriffe", result.jargonWithoutExplanation, Theme.caution)
+                list("Nachfragen", result.followUpQuestions, Theme.accent)
             }
         }
     }

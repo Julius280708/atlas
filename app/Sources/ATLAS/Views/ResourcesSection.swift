@@ -26,15 +26,15 @@ struct Resource: Decodable, Identifiable, Hashable {
 
     var kindLabel: String {
         switch kind {
-        case "book": return "Book"
+        case "book": return "Buch"
         case "video": return "Video"
-        case "playlist": return "Lecture series"
-        case "course": return "Course"
-        case "paper": return "Paper"
-        case "interactive": return "Interactive"
-        case "lecture": return "Lecture material"
+        case "playlist": return "Vorlesungsreihe"
+        case "course": return "Kurs"
+        case "paper": return "Publikation"
+        case "interactive": return "Interaktiv"
+        case "lecture": return "Vorlesungsmaterial"
         case "pdf": return "PDF"
-        default: return "Website"
+        default: return "Webseite"
         }
     }
 
@@ -54,13 +54,13 @@ struct Resource: Decodable, Identifiable, Hashable {
 
     var accessLabel: (String, Color)? {
         switch access {
-        case "open": return ("Open access", Theme.good)
-        case "free_online": return ("Free online", Theme.good)
-        case "public_lecture": return ("Public lecture", Theme.good)
+        case "open": return ("Open Access", Theme.good)
+        case "free_online": return ("Kostenlos online", Theme.good)
+        case "public_lecture": return ("Öffentliche Vorlesung", Theme.good)
         case "mooc": return ("MOOC", Theme.info)
-        case "registration": return ("Free registration required", Theme.caution)
-        case "enrolment": return ("University enrolment required", Theme.bad)
-        case "paid": return ("Purchase / library", Theme.ink2)
+        case "registration": return ("Kostenlose Registrierung nötig", Theme.caution)
+        case "enrolment": return ("Immatrikulation erforderlich", Theme.bad)
+        case "paid": return ("Kauf / Bibliothek", Theme.ink2)
         default: return nil
         }
     }
@@ -83,20 +83,20 @@ struct ResourcesSection: View {
     @State private var error: String?
     @State private var filter = "all"
 
-    private let filters: [(String, String)] = [("all", "All"), ("book", "Books"), ("video", "Lectures & videos"),
-                                               ("course", "University courses"), ("paper", "Publications"), ("interactive", "Interactive")]
+    private let filters: [(String, String)] = [("all", "Alle"), ("book", "Bücher"), ("video", "Vorlesungen & Videos"),
+                                               ("course", "Universitätskurse"), ("paper", "Publikationen"), ("interactive", "Interaktiv")]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(moduleId == nil ? "Resources" : "Recommended resources").font(Theme.title(16))
+                Text(moduleId == nil ? "Ressourcen" : "Empfohlene Ressourcen").font(Theme.title(16))
                 Spacer()
-                if let s = list?.searchedAt { Text("Verified \(Fmt.relative(s))").font(Theme.caption).foregroundStyle(Theme.ink3) }
-                Button(list?.resources.isEmpty == false ? "Search Again" : "Find Resources") { find() }
+                if let s = list?.searchedAt { Text("Geprüft \(Fmt.relative(s))").font(Theme.caption).foregroundStyle(Theme.ink3) }
+                Button(list?.resources.isEmpty == false ? "Erneut suchen" : "Ressourcen finden") { find() }
                     .controlSize(.small).disabled(job != nil)
             }
             if let job {
-                JobProgress(job: job, fallback: "Searching…")
+                JobProgress(job: job, fallback: "Suche läuft…")
             }
             if let error { ErrorBanner(message: error) }
             if let l = list, !l.resources.isEmpty {
@@ -106,7 +106,7 @@ struct ResourcesSection: View {
                 .pickerStyle(.segmented).labelsHidden()
                 let items = l.resources.filter { matches($0) }
                 if items.isEmpty {
-                    Text("Nothing in this category yet.").font(Theme.caption).foregroundStyle(Theme.ink3).padding(.vertical, 8)
+                    Text("In dieser Kategorie noch nichts.").font(Theme.caption).foregroundStyle(Theme.ink3).padding(.vertical, 8)
                 }
                 VStack(spacing: 0) {
                     ForEach(items) { r in
@@ -115,7 +115,7 @@ struct ResourcesSection: View {
                     }
                 }
             } else if job == nil && list != nil {
-                Text("ATLAS searches open catalogues (Open Library, OpenAlex, arXiv), YouTube, and official TUM, LMU and other Bavarian university sites, then verifies every link before listing it. Requires an internet connection.")
+                Text("ATLAS durchsucht offene Kataloge (Open Library, OpenAlex, arXiv), YouTube sowie offizielle Seiten der TUM, LMU und weiterer Hochschulen und prüft jeden Link, bevor er erscheint. Benötigt eine Internetverbindung.")
                     .font(Theme.caption).foregroundStyle(Theme.ink2)
             }
         }
@@ -188,10 +188,10 @@ struct ResourceRow: View {
                     Text(byline).font(Theme.caption).foregroundStyle(Theme.ink2).lineLimit(2)
                     HStack(spacing: 5) {
                         Tag(text: resource.kindLabel)
-                        if let d = resource.difficulty { Tag(text: d.capitalized, color: difficultyColor(d)) }
+                        if let d = resource.difficulty { Tag(text: Fmt.de(d), color: difficultyColor(d)) }
                         if let a = resource.accessLabel { Tag(text: a.0, color: a.1) }
-                        if resource.metadata?["peer_reviewed"]?.bool == true { Tag(text: "Peer-reviewed", color: Theme.good) }
-                        if resource.metadata?["preprint"]?.bool == true { Tag(text: "Preprint — not peer-reviewed", color: Theme.caution) }
+                        if resource.metadata?["peer_reviewed"]?.bool == true { Tag(text: "Begutachtet (Peer Review)", color: Theme.good) }
+                        if resource.metadata?["preprint"]?.bool == true { Tag(text: "Preprint – nicht begutachtet", color: Theme.caution) }
                         if let dur = resource.metadata?["duration"]?.string { Tag(text: dur) }
                         if let lang = resource.language { Tag(text: lang.uppercased()) }
                     }
@@ -203,11 +203,11 @@ struct ResourceRow: View {
                 VStack(alignment: .trailing, spacing: 4) {
                     Button { toggleFav() } label: { Image(systemName: fav ? "star.fill" : "star") }
                         .buttonStyle(.borderless).foregroundStyle(fav ? Theme.caution : Theme.ink3)
-                        .help("Add to favourites")
+                        .help("Zu Favoriten hinzufügen")
                     Button { withAnimation(.easeOut(duration: 0.15)) { expanded.toggle() } } label: {
                         Image(systemName: expanded ? "chevron.up" : "info.circle")
                     }
-                    .buttonStyle(.borderless).foregroundStyle(Theme.ink3).help("Details and verification")
+                    .buttonStyle(.borderless).foregroundStyle(Theme.ink3).help("Details und Prüfung")
                 }
             }
             if expanded { details.padding(.leading, 34) }
@@ -216,13 +216,13 @@ struct ResourceRow: View {
         .onAppear { fav = (resource.favourite ?? 0) != 0 }
         .contextMenu {
             if let u = resource.url, let url = URL(string: u) {
-                Button("Open") { NSWorkspace.shared.open(url) }
-                Button("Copy Link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(u, forType: .string) }
+                Button("Öffnen") { NSWorkspace.shared.open(url) }
+                Button("Link kopieren") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(u, forType: .string) }
             }
-            Button("Show in Library") { model.open(.library, .resource(resource.id)) }
-            Menu("Reading Status") {
+            Button("In der Bibliothek zeigen") { model.open(.library, .resource(resource.id)) }
+            Menu("Lesestatus") {
                 ForEach(["planned", "reading", "finished", "none"], id: \.self) { s in
-                    Button(s == "none" ? "None" : s.capitalized) {
+                    Button(Fmt.de(s)) {
                         Task { _ = try? await api?.send("PATCH", "resources/\(resource.id)", json: ["reading_status": s], as: JSONValue.self) }
                     }
                 }
@@ -267,23 +267,23 @@ struct ResourceDetailsView: View {
                     let s = v.string ?? v.strings.joined(separator: ", ")
                     if !s.isEmpty {
                         HStack(alignment: .firstTextBaseline) {
-                            Text(k.replacingOccurrences(of: "_", with: " ").capitalized).font(Theme.caption).foregroundStyle(Theme.ink3).frame(width: 100, alignment: .leading)
+                            Text(Fmt.de(k)).font(Theme.caption).foregroundStyle(Theme.ink3).frame(width: 100, alignment: .leading)
                             Text(s).font(Theme.caption).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
             }
             if let free = meta["free_url"]?.string, let u = URL(string: free) {
-                AtlasLink("Legitimate free version", destination: u).font(Theme.caption)
+                AtlasLink("Legale kostenlose Fassung", destination: u).font(Theme.caption)
             }
             if let v = resource.verification?.object, !v.isEmpty {
-                Text("Verification: " + verificationText(v)).font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+                Text("Prüfung: " + verificationText(v)).font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
             }
             if let sig = resource.signals?.object, !sig.isEmpty {
-                Text("Ranking signals: " + sig.keys.sorted().compactMap { k in sig[k]?.string.map { "\(k.replacingOccurrences(of: "_", with: " ")) \($0)" } }.joined(separator: ", "))
+                Text("Bewertungssignale: " + sig.keys.sorted().compactMap { k in sig[k]?.string.map { "\(k.replacingOccurrences(of: "_", with: " ")) \($0)" } }.joined(separator: ", "))
                     .font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
             }
-            if let a = resource.accessedAt { Text("Accessed \(Fmt.day(a))").font(Theme.caption).foregroundStyle(Theme.ink3) }
+            if let a = resource.accessedAt { Text("Abgerufen \(Fmt.day(a))").font(Theme.caption).foregroundStyle(Theme.ink3) }
         }
     }
 
@@ -291,7 +291,7 @@ struct ResourceDetailsView: View {
         var parts: [String] = []
         if let m = v["method"]?.string { parts.append(m) }
         if let s = v["http_status"]?.int { parts.append("HTTP \(s)") }
-        if let src = v["source"]?.string { parts.append("source: \(src)") }
+        if let src = v["source"]?.string { parts.append("Quelle: \(src)") }
         return parts.joined(separator: " · ")
     }
 

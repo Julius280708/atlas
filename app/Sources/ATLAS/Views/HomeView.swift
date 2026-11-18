@@ -11,18 +11,18 @@ struct HomeView: View {
     @FocusState private var focused: Bool
 
     private let examples = [
-        "I want to understand quantum mechanics.",
-        "Teach me economics from the beginning.",
-        "Find interesting subjects I should learn.",
+        "Ich möchte die Quantenmechanik verstehen.",
+        "Bring mir Volkswirtschaftslehre von Grund auf bei.",
+        "Finde interessante Themen, die ich lernen sollte.",
         "Ich möchte die Geschichte des Römischen Reiches verstehen.",
-        "Teach me how semiconductor manufacturing works.",
+        "Erkläre mir, wie Halbleiterfertigung funktioniert.",
     ]
 
     var body: some View {
         Page {
             VStack(alignment: .leading, spacing: 6) {
                 Text(greeting).font(Theme.display(34)).foregroundStyle(Theme.ink)
-                Text("What would you like to understand?").font(Theme.title(20)).foregroundStyle(Theme.ink2)
+                Text("Was möchtest du verstehen?").font(Theme.title(20)).foregroundStyle(Theme.ink2)
             }
             .padding(.top, 24)
 
@@ -42,32 +42,32 @@ struct HomeView: View {
 
             if let data {
                 if !data.continue.isEmpty {
-                    header("Continue learning").padding(.top, 40)
+                    header("Weiterlernen").padding(.top, 40)
                     continueList(data)
                 }
-                header("Your progress").padding(.top, 36)
+                header("Dein Fortschritt").padding(.top, 36)
                 stats(data.stats)
 
                 HStack(alignment: .firstTextBaseline) {
-                    header("Today's discoveries")
+                    header("Entdeckungen des Tages")
                     Spacer()
-                    Button("More in Discover") { model.open(.discover) }.buttonStyle(.atlasLink).font(Theme.caption)
+                    Button("Mehr unter Entdecken") { model.open(.discover) }.buttonStyle(.atlasLink).font(Theme.caption)
                 }
                 .padding(.top, 36)
                 discoveries(data)
 
                 if !data.revision.isEmpty {
                     HStack(alignment: .firstTextBaseline) {
-                        header("Scheduled revision")
+                        header("Geplante Wiederholung")
                         Spacer()
-                        Button("Start Revision") { model.open(.exams, .review) }
+                        Button("Wiederholung starten") { model.open(.exams, .review) }
                             .buttonStyle(.borderedProminent).controlSize(.small)
                     }
                     .padding(.top, 36)
                     revision(data)
                 }
             } else {
-                ProgressLine(label: "Loading…").padding(.top, 40)
+                ProgressLine(label: "Lädt…").padding(.top, 40)
             }
         }
         .task { await load() }
@@ -76,16 +76,16 @@ struct HomeView: View {
     private var greeting: String {
         let h = Calendar.current.component(.hour, from: Date())
         switch h {
-        case 5..<12: return "Good morning."
-        case 12..<18: return "Good afternoon."
-        default: return "Good evening."
+        case 5..<12: return "Guten Morgen."
+        case 12..<18: return "Guten Tag."
+        default: return "Guten Abend."
         }
     }
 
     private var askField: some View {
         HStack(spacing: 10) {
             Image(systemName: "text.magnifyingglass").foregroundStyle(Theme.ink3).font(.system(size: 15))
-            TextField("A subject, a question, or “surprise me”", text: $query, axis: .vertical)
+            TextField("Ein Thema, eine Frage oder „überrasche mich“", text: $query, axis: .vertical)
                 .textFieldStyle(.plain)
                 .font(.system(size: 16))
                 .lineLimit(1...4)
@@ -119,17 +119,17 @@ struct HomeView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(p.title).font(Theme.body.weight(.semibold)).foregroundStyle(Theme.ink)
                             if p.status == "generating" {
-                                Text("Preparing curriculum…").font(Theme.caption).foregroundStyle(Theme.ink2)
+                                Text("Lehrplan wird vorbereitet…").font(Theme.caption).foregroundStyle(Theme.ink2)
                             } else if let m = p.currentModule {
-                                Text("Module \(m.position) · \(m.title)").font(Theme.caption).foregroundStyle(Theme.ink2)
+                                Text("Modul \(m.position) · \(m.title)").font(Theme.caption).foregroundStyle(Theme.ink2)
                             } else {
-                                Text("Completed").font(Theme.caption).foregroundStyle(Theme.good)
+                                Text("Abgeschlossen").font(Theme.caption).foregroundStyle(Theme.good)
                             }
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 4) {
                             ProgressView(value: p.progress.fraction).frame(width: 110).tint(Theme.accent)
-                            Text("\(p.progress.modulesDone) of \(p.progress.modulesTotal) modules")
+                            Text("\(p.progress.modulesDone) von \(p.progress.modulesTotal) Modulen")
                                 .font(Theme.caption).foregroundStyle(Theme.ink3).monospacedDigit()
                         }
                         Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.ink3)
@@ -145,11 +145,11 @@ struct HomeView: View {
 
     private func stats(_ s: HomeStats) -> some View {
         HStack(spacing: 0) {
-            stat("\(s.subjects)", "Subjects studied")
-            stat(s.learningHours < 10 ? String(format: "%.1f", s.learningHours) : "\(Int(s.learningHours))", "Learning hours")
-            stat("\(s.assessments)", "Assessments")
-            stat("\(s.mastered)", "Concepts mastered")
-            stat("\(s.needsRevision)", "Need revision", highlight: s.needsRevision > 0)
+            stat("\(s.subjects)", "Studierte Fächer")
+            stat(s.learningHours < 10 ? String(format: "%.1f", s.learningHours) : "\(Int(s.learningHours))", "Lernstunden")
+            stat("\(s.assessments)", "Bewertungen")
+            stat("\(s.mastered)", "Beherrschte Konzepte")
+            stat("\(s.needsRevision)", "Zu wiederholen", highlight: s.needsRevision > 0)
         }
         .padding(.vertical, 14)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.radius))
@@ -171,15 +171,15 @@ struct HomeView: View {
             Panel {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("No discoveries yet today.").font(Theme.body.weight(.medium))
-                        Text("ATLAS picks a few subjects across fields you haven't explored, each checked against a real source.")
+                        Text("Heute noch keine Entdeckungen.").font(Theme.body.weight(.medium))
+                        Text("ATLAS wählt einige Themen aus Fachgebieten, die du noch nicht kennst – jedes an einer echten Quelle geprüft.")
                             .font(Theme.caption).foregroundStyle(Theme.ink2)
                     }
                     Spacer()
                     if loadingDiscoveries {
                         ProgressView().controlSize(.small)
                     } else {
-                        Button("Find Discoveries") { Task { await generateDiscoveries() } }
+                        Button("Entdeckungen finden") { Task { await generateDiscoveries() } }
                     }
                 }
             }
@@ -202,9 +202,9 @@ struct HomeView: View {
                     }
                     Spacer()
                     if let r = c.retrievability {
-                        Text("Recall ≈ \(Fmt.percent(r))").font(Theme.caption).foregroundStyle(r < 0.8 ? Theme.caution : Theme.ink2)
+                        Text("Erinnerung ≈ \(Fmt.percent(r))").font(Theme.caption).foregroundStyle(r < 0.8 ? Theme.caution : Theme.ink2)
                     }
-                    Text((c.overdueDays ?? 0) > 0 ? "Due" : Fmt.relative(c.due)).font(Theme.caption).foregroundStyle(Theme.ink3)
+                    Text((c.overdueDays ?? 0) > 0 ? "Fällig" : Fmt.relative(c.due)).font(Theme.caption).foregroundStyle(Theme.ink3)
                 }
                 .padding(.horizontal, 16).padding(.vertical, 9)
                 if i < min(d.revision.count, 6) - 1 { Divider().padding(.leading, 16) }
@@ -233,7 +233,7 @@ struct HomeView: View {
     private func submit() {
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, let api, working == nil else { return }
-        working = "Understanding your request…"
+        working = "Deine Anfrage wird verstanden…"
         error = nil
         Task {
             defer { working = nil }
@@ -266,9 +266,9 @@ struct DiscoveryCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                if let c = item.category { Text(c.uppercased()).font(Theme.eyebrow).kerning(0.5).foregroundStyle(Theme.accent) }
+                if let c = item.category { Text(Fmt.category(c).uppercased()).font(Theme.eyebrow).kerning(0.5).foregroundStyle(Theme.accent) }
                 Spacer()
-                if let d = item.difficulty { Tag(text: d.capitalized, color: difficultyColor(d)) }
+                if let d = item.difficulty { Tag(text: Fmt.de(d), color: difficultyColor(d)) }
                 if let h = item.estimatedHours { Tag(text: "≈ " + Fmt.hours(h)) }
             }
             Text(item.topic).font(Theme.title(17)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
@@ -277,25 +277,25 @@ struct DiscoveryCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !compact || expanded {
-                if let why = item.whyInteresting { labelled("Why it matters", why) }
-                if let learn = item.whatYouLearn { labelled("What you would learn", learn) }
-                if let apps = item.applications { labelled("Applications", apps) }
+                if let why = item.whyInteresting { labelled("Warum es wichtig ist", why) }
+                if let learn = item.whatYouLearn { labelled("Was du lernen würdest", learn) }
+                if let apps = item.applications { labelled("Anwendungen", apps) }
             }
             Spacer(minLength: 0)
             HStack {
                 if let res = item.startingResource, let url = res["url"]?.string, let u = URL(string: url) {
                     AtlasLink(destination: u) {
-                        Label(res["title"]?.string ?? "Starting resource", systemImage: "arrow.up.right.square")
+                        Label(res["title"]?.string ?? "Einstiegsquelle", systemImage: "arrow.up.right.square")
                             .font(Theme.caption).lineLimit(1)
                     }
-                    .help("Verified starting resource")
+                    .help("Verifizierte Einstiegsquelle")
                 }
                 Spacer()
                 if compact {
-                    Button(expanded ? "Less" : "More") { withAnimation(.easeOut(duration: 0.15)) { expanded.toggle() } }
+                    Button(expanded ? "Weniger" : "Mehr") { withAnimation(.easeOut(duration: 0.15)) { expanded.toggle() } }
                         .buttonStyle(.atlasLink).font(Theme.caption)
                 }
-                Button(starting ? "Starting…" : "Start Learning") { start() }
+                Button(starting ? "Startet…" : "Lernen beginnen") { start() }
                     .controlSize(.small).disabled(starting)
             }
         }
@@ -304,13 +304,13 @@ struct DiscoveryCard: View {
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.radius))
         .overlay(RoundedRectangle(cornerRadius: Theme.radius).strokeBorder(Theme.separator, lineWidth: 0.5))
         .contextMenu {
-            Button("Start Learning") { start() }
-            Button("Ask the Professor About This") {
-                model.open(.professor, .tutor(session: nil, programme: nil, module: nil, concept: "Give me an overview of \(item.topic)."))
+            Button("Lernen beginnen") { start() }
+            Button("Den Professor dazu fragen") {
+                model.open(.professor, .tutor(session: nil, programme: nil, module: nil, concept: "Gib mir einen Überblick über \(item.topic)."))
             }
             if let id = item.id {
                 Divider()
-                Button("Not Interested") { Task { try? await api?.post("discoveries/\(id)/dismiss", as: OK.self) } }
+                Button("Kein Interesse") { Task { try? await api?.post("discoveries/\(id)/dismiss", as: OK.self) } }
             }
         }
     }
@@ -327,7 +327,7 @@ struct DiscoveryCard: View {
         starting = true
         Task {
             defer { starting = false }
-            var body: [String: Any] = ["subject": item.topic, "goal": "I want to understand \(item.topic).",
+            var body: [String: Any] = ["subject": item.topic, "goal": "Ich möchte \(item.topic) verstehen.",
                                        "depth": item.difficulty == "advanced" ? "intermediate" : "foundation"]
             if let c = item.category { body["category"] = c }
             if let id = item.id { body["discovery_id"] = id }
