@@ -526,9 +526,9 @@ struct PagesReview: View {
                         Text("Equations:").font(Theme.caption).foregroundStyle(Theme.ink3)
                         ForEach(Array(checks.enumerated()), id: \.offset) { i, c in
                             let st = c["status"]?.string ?? ""
-                            Tag(text: "\(i + 1) " + (st == "uncertain" ? "uncertain" : st == "consistent" ? "consistent" : "single reader"),
+                            Tag(text: "\(i + 1) " + (st == "uncertain" ? "uncertain" : st == "consistent" ? "readings agree" : "single reader"),
                                 color: st == "uncertain" ? Theme.caution : st == "consistent" ? Theme.good : Theme.ink2)
-                                .help(st == "consistent" ? "The vision model and the independent formula recogniser produced the same expression. This is strong evidence, not proof — compare with the page."
+                                .help(st == "consistent" ? "The vision model and the independent formula recogniser produced the same expression. In testing on 200 real handwritten expressions, agreeing readings were exactly right 64 % of the time (symbol accuracy 95 %) — compare with the page before relying on it."
                                       : st == "uncertain" ? "The recognisers disagree. Choose the correct reading in the transcription."
                                       : "Only the vision model read this equation (formula recogniser not installed).")
                         }

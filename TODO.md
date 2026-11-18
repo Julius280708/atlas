@@ -1,19 +1,22 @@
 # ATLAS — TODO
 
 ## Done
-- [x] Stage 1 — environment evaluation, model selection, SQLite + migrations + backups + recovery, Ollama roles, SwiftUI shell, design system, Settings/Models
-- [x] Stage 2 — Home, Discover, curriculum engine (3 depths, placement, support, extension, grounded review), My Learning, AI Professor, Feynman
-- [x] Stage 3 — web search rotation, TUMonline catalogue sync, OPEN vhb, Coursera/edX, university sites, books, YouTube, OpenAlex/arXiv, PhET, ranking, research reports, Library
-- [x] Stage 4 — PDF/image/HEIC import, Apple Vision + VLM recognition, second reading of equations, page review, structuring with provenance, validated LaTeX, exports
-- [x] Stage 5 — chunking, local embeddings, hybrid retrieval, grounded question generation, examinations, multi-dimensional grading, mastery, calibration
-- [x] Stage 6 — FSRS-5 revision, daily discoveries, knowledge graph with cross-subject bridges
+- [x] Stages 1–7 (foundation → polish), 17-step workflow
+- [x] Production pass: visual inspection of every screen (light/dark, empty, minimum size, error states) and fixes
+- [x] Non-intrusive UI inspection mode + OCR-asserted visual smoke tests; Swift contract tests per screen
+- [x] Handwritten maths benchmark (200 expressions, 3 readers); Pix2Text MFR as independent third reader
+- [x] German terminology validation (IATE, Wikidata, TUM catalogue, DWDS, German Wikipedia, OpenAlex)
+- [x] Performance benchmark on the M1 Pro; shared context size per model (≈5 s reload avoided per switch)
+- [x] Stall detection for hung Ollama runners; output caps; honest progress (real counts only)
+- [x] Recovery of interrupted work; per-note build lock; atomic PDF writes; window-close/quit handling
+- [x] OpenAlex budget detection, optional free key, Crossref fallback
 
 ## Next
-- [ ] Handwritten maths: evaluate a dedicated formula recogniser (e.g. TexTeller) as a third reader; needs ~1–2 GB (PyTorch) — ask before installing
-- [ ] Evaluate `qwen3-vl:8b` vs `qwen3.5:9b` on the handwriting benchmark (6.2 GB download — ask first)
-- [ ] Papers for foundation learners: query pedagogical journals (Am. J. Phys., Eur. J. Phys.) explicitly
-- [ ] LMU LSF connector for users inside the MWN (cannot be developed/tested from outside the network)
-- [ ] Crop diagrams from page images instead of including the full page
-- [ ] Per-module resource search could run automatically after curriculum generation (currently on demand)
-- [ ] Accessibility audit with VoiceOver; Dynamic Type for reading views
-- [ ] Notarised/signed distribution build
+- [ ] Handwritten matrices: 0 % exact for every reader tested. Evaluate TexTeller (≈1.25 GB ONNX, Apache-2.0) — ask first (disk)
+- [ ] Real handwriting test set from the user's own notes (current text pages use handwriting fonts)
+- [ ] Terminology: factual errors expressed in valid words (e.g. wrong treaty name) are out of reach of term checks
+- [ ] Research reports: more full-text sources when OpenAlex is limited (Crossref abstracts are often missing)
+- [ ] Optional `OLLAMA_NUM_PARALLEL=2` guide (lets the tutor answer during background work at ≈+1 GB memory) — Ollama is the user's own server
+- [ ] LMU LSF connector for use inside the MWN (cannot be developed from outside the network)
+- [ ] VoiceOver audit of icon-only buttons; Dynamic Type for reading views
+- [ ] Signed/notarised distribution build; install to /Applications (deliberately not done yet)

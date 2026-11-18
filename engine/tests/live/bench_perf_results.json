@@ -1,0 +1,123 @@
+{
+ "machine": "Apple M1 Pro, 16 GB",
+ "engine_startup": {
+  "cold_s": 0.59,
+  "cold_rss_mb": 74.5,
+  "warm_s": 0.45,
+  "warm_rss_mb": 74.5
+ },
+ "free_memory_pct_model_unloaded": 77,
+ "model_cold_load": {
+  "wall_s": 3.07,
+  "load_s": 2.62,
+  "prompt_tokens": 15,
+  "prompt_tok_s": 48.8,
+  "gen_tokens": 3,
+  "gen_tok_s": 27.9
+ },
+ "model_warm_short": {
+  "wall_s": 0.5,
+  "load_s": 0.24,
+  "prompt_tokens": 15,
+  "prompt_tok_s": 121.4,
+  "gen_tokens": 3,
+  "gen_tok_s": 29.5
+ },
+ "model_memory_gb": [
+  {
+   "name": "qwen3.5:9b",
+   "vram_gb": 5.98,
+   "ctx": 8192
+  }
+ ],
+ "free_memory_pct_model_loaded": 32,
+ "inference_short_prompt": {
+  "wall_s": 13.9,
+  "load_s": 0.23,
+  "prompt_tokens": 23,
+  "prompt_tok_s": 75.6,
+  "gen_tokens": 207,
+  "gen_tok_s": 15.6
+ },
+ "inference_2k_prompt": {
+  "wall_s": 9.77,
+  "load_s": 0.24,
+  "prompt_tokens": 343,
+  "prompt_tok_s": 172.7,
+  "gen_tokens": 123,
+  "gen_tok_s": 16.4
+ },
+ "inference_6k_prompt": {
+  "wall_s": 13.68,
+  "load_s": 0.24,
+  "prompt_tokens": 983,
+  "prompt_tok_s": 159.9,
+  "gen_tokens": 119,
+  "gen_tok_s": 16.4
+ },
+ "context_switch": {
+  "alternating": [
+   {
+    "num_ctx": 8192,
+    "wall_s": 0.54,
+    "load_s": 0.24
+   },
+   {
+    "num_ctx": 16384,
+    "wall_s": 5.42,
+    "load_s": 4.99
+   },
+   {
+    "num_ctx": 8192,
+    "wall_s": 5.22,
+    "load_s": 4.81
+   },
+   {
+    "num_ctx": 16384,
+    "wall_s": 4.91,
+    "load_s": 4.48
+   }
+  ],
+  "same_ctx_wall_s": [
+   0.49,
+   0.47
+  ]
+ },
+ "curriculum": {
+  "outline_s": 26.9,
+  "first_module_ready_s": 81.1,
+  "modules_planned": 5
+ },
+ "research_retrieval_network": {
+  "openlibrary_verify_s": 0.73,
+  "openalex_search_s": 6.74,
+  "arxiv_search_s": 0.5,
+  "youtube_search_s": 0.69,
+  "wikipedia_summary_s": 0.16
+ },
+ "pdf_12_pages": {
+  "import_render_s": 0.42,
+  "process_s": 42.2
+ },
+ "handwriting_page": {
+  "seconds": 52.8,
+  "equations": 3,
+  "statuses": [
+   "uncertain",
+   "uncertain",
+   "uncertain"
+  ]
+ },
+ "latex_compile_s": [
+  2.74,
+  2.49,
+  2.54
+ ],
+ "concurrency": {
+  "tutor_first_token_idle_s": 0.7,
+  "tutor_first_token_during_curriculum_s": 11.4,
+  "ollama_parallel_slots": "1 (runner started with -np 1)",
+  "engine_rss_mb": 38.4,
+  "free_memory_pct": 10
+ }
+}

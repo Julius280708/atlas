@@ -107,7 +107,27 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
     for q in plan["scholarly_queries"][:2]:
         sources += await papers.openalex(q, kind="review", limit=4)
         sources += await papers.openalex(q, kind="article", limit=4, since=2010)
+    if papers.STATUS["openalex_limited"] or not sources:
+        for q in plan["scholarly_queries"][:2]:
+            sources += await papers.crossref(q, 5)
     sources += await papers.arxiv(plan["scholarly_queries"][0], 3)
+    # encyclopaedic background for each sub-question (verified pages, used as context sources)
+    from .http import FetchError
+
+    for sq in subs[:3]:
+        try:
+            hits = (await wikipedia.search(sq, "en", 1))[:1]
+        except FetchError:
+            hits = []
+        for hit in hits:
+            try:
+                page = await wikipedia.summary(hit["title"], "en")
+            except FetchError:
+                page = None
+            if page and page.get("extract"):
+                sources.append({"kind": "website", "title": f"Wikipedia: {page['title']}", "url": page["url"],
+                                "description": page["extract"], "source": "wikipedia", "text": page["extract"],
+                                "accessed_at": page["accessed_at"]})
     progress(0.20, "Searching the web")
     for q in plan["web_queries"][:2]:
         for r in await web_search(q, 8, region="us-en" if lang == "en" else "de-de"):
@@ -185,7 +205,12 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
             read.append(s)
 
     if not read:
-        raise RuntimeError("No accessible sources addressed the question. Try rephrasing, or check the internet connection.")
+        why = []
+        if papers.STATUS["openalex_limited"]:
+            why.append("OpenAlex's free daily budget for this network is used up (resets at midnight UTC; a free API key "
+                       "can be added in Settings)")
+        why.append(f"{len(candidates)} documents were read but none contained verifiable findings for the question")
+        raise RuntimeError("No usable sources: " + "; ".join(why) + ". Try rephrasing the question.")
 
     progress(0.80, "Comparing sources and writing the report")
     numbered = []
@@ -231,7 +256,7 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
     srcs = [{"n": s["n"], "title": s["title"], "url": s.get("url"), "type": s["type"], "year": s.get("year"),
              "authors": s.get("authors"), "accessed_at": s.get("accessed_at"), "abstract_only": s.get("abstract_only", False),
              "findings": s["findings"], "limitations": s.get("limitations")} for s in read]
-    meta = {"candidates_found": len(uniq), "documents_read": len(candidates), "sources_used": len(read),
+    meta = {"openalex_unavailable": papers.STATUS["openalex_limited"], "candidates_found": len(uniq), "documents_read": len(candidates), "sources_used": len(read),
             "rejected_findings": sum(s.get("rejected_findings", 0) for s in candidates), "removed_citations": len(invalid),
             "peer_reviewed": sum(1 for s in read if s["type"] == "peer-reviewed"), "preprints": sum(1 for s in read if s["type"] == "preprint")}
     db.exec("UPDATE research_reports SET status='done', report=?, sources=?, meta=?, finished_at=? WHERE id=?",

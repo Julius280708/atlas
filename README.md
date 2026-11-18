@@ -117,8 +117,9 @@ Alternatives offered in Settings: `gemma4:12b` (excellent explanations, tight on
   assignments, verified resources, exercises, applications, comprehension checks and a
   revision schedule. Take a **placement test** to skip what you know; press
   **I'm struggling** for extra explanations and graded exercises; extend a programme
-  to a deeper level. Modules are checked against reference sources after writing (see
-  Limitations).
+  to a deeper level. Modules are checked against reference sources after writing; German
+  programmes also get a terminology check (IATE, Wikidata, TUM catalogue, DWDS, German Wikipedia,
+  OpenAlex), shown per module with sources (see Limitations).
 - **Resources** — books (verified in Open Library / Google Books; free versions only
   from legitimate sources), YouTube lecture series and explanations (verified via
   oEmbed), TUM courses (official TUMonline catalogue: lecturer, chair, semester,
@@ -136,7 +137,8 @@ Alternatives offered in Settings: `gemma4:12b` (excellent explanations, tight on
   asks follow-up questions.
 - **Notebook** — import photos, scans and PDFs (drag and drop, multi-page), or write in
   Markdown with `$…$` maths. Pages are read by Apple Vision and the local vision model;
-  every handwritten equation gets a second, enlarged reading; disagreements and
+  every handwritten equation gets a second, enlarged reading and a third by the Pix2Text
+  formula recogniser (120 MB, Settings → Handwritten formula recognition); disagreements and
   uncertain words are flagged for correction in the page review (original image beside
   the editable transcription). The structured document keeps **original notes**,
   **AI clarifications** (opt-in) and **verified corrections** (cited, opt-in) visibly
@@ -166,50 +168,59 @@ Keyboard: ⌘1–⌘9 sections, ⌘N new note, ⇧⌘I import notes, ⇧⌘K ask
 ## Testing
 
 ```sh
-cd engine && .venv/bin/python -m pytest          # unit/integration tests (offline, fake model)
-.venv/bin/python -u tests/live/e2e_workflow.py   # full 17-step workflow with the real model + internet
-.venv/bin/python -u tests/live/run_handwriting.py expr   # handwritten-maths benchmark
-.venv/bin/python tests/data/make_testdocs.py     # regenerate realistic test documents
+cd engine && .venv/bin/python -m pytest                    # 55 unit/integration tests (offline, fake model)
+cd app && env -u TOOLCHAINS xcrun swift test                  # 10 contract tests: every screen decodes real engine JSON
+scripts/ui_smoke.sh light && scripts/ui_smoke.sh dark       # renders Notebook, Examinations, Revision, Graph, Library,
+                                                            # Research and the offline state; asserts on-screen text by OCR
+cd engine
+.venv/bin/python -u tests/live/e2e_workflow.py              # the 17-step workflow with the real model + internet
+.venv/bin/python -u tests/live/bench_math.py                # handwritten maths benchmark (200 expressions)
+.venv/bin/python -u tests/live/bench_perf.py                # performance on this machine
+.venv/bin/python -u tests/live/offline_check.py             # internet blocked, local AI available
+.venv/bin/python -u tests/live/reliability_live.py <data>   # engine killed mid-curriculum; window closed mid-work
 ```
 
-Test documents: notebook pages in German and English built from real human handwriting
-(Google's MathWriting dataset, test split, CC BY-NC-SA 4.0, used for evaluation only),
-a scanned PDF without a text layer, and a 12-page typed PDF.
+UI inspection never takes focus: `scripts/ui_inspect.sh` runs ATLAS in the background
+(`ATLAS_INSPECT=1`), navigates it by notification and captures the window by ID.
 
-See **Testing results** below and `DEVELOPMENT_LOG.md` for details.
+## Testing results (2026-11-18, MacBook Pro M1 Pro 16 GB, qwen3.5:9b)
 
-## Testing results (2026-11-18, M1 Pro, qwen3.5:9b)
+See `DEVELOPMENT_LOG.md` for full tables.
 
-- End-to-end workflow (17 steps, real model + internet): **17/17 passed** — details in `DEVELOPMENT_LOG.md`.
-- Offline operation: passed. Model switching: passed. Unit/integration tests: 39 passed.
-- Handwritten maths: 27 % exact, mean CER 0.24 on 30 real handwritten expressions.
-- Typical timings: roadmap usable in ~2 min (full curriculum 8–14 min in background),
-  resource search 4–10 min, 2-page handwritten import ~2 min, tutor answer 10–70 s.
+- 17-step workflow: see the final run at the end of `DEVELOPMENT_LOG.md`.
+- Visual inspection: all ten screens inspected in the running app, light and dark, empty and populated,
+  minimum window size, offline and engine-failure states; defects found are listed in the log and fixed.
+- Handwritten maths (200 real expressions): qwen3.5:9b 26 % exact, symbol accuracy 0.78, structure 0.68;
+  Pix2Text MFR 12 % / 0.70 / 0.61; gemma3:4b 6.5 % / 0.56 / 0.38. Matrices: 0 % exact for every reader.
+  When qwen3.5 and Pix2Text agree (12.5 % of expressions) the reading is exactly right 64 % of the time.
+- Performance: generation 16 tok/s, prompt 160–170 tok/s, model 6.0 GB GPU memory, cold load 3 s;
+  curriculum outline 27 s, first module 81 s; handwritten page 53 s; 12-page PDF 42 s; LaTeX 2.5 s;
+  tutor first token 0.7 s idle, 11 s while background generation runs.
 
 ## Limitations (measured, not assumed)
 
-- **Handwritten mathematics.** On 30 real handwritten expressions (MathWriting test set)
-  the local vision model reproduces 27 % exactly; mean character error 0.24, median 0.17.
-  Errors are typically ambiguous symbols (`\epsilon`/`\in`, `B`/`\beta`, subscripts).
-  ATLAS therefore re-reads every equation from an enlarged crop and flags
-  disagreements; review flagged pages before relying on them. Ordinary handwritten
-  text (German and English) is read essentially perfectly.
-- **Generated content quality.** A 9B local model writes fluent but occasionally wrong
-  specialised content (observed: German central-banking terminology). Every module is
-  checked against Wikipedia extracts after generation and corrections are applied and
-  shown; residual errors remain possible. Treat module text as a study plan, and
-  verified resources as the authority.
-- **Speed.** ~13 tokens/s: a full curriculum takes 8–14 minutes (the first module is
-  ready after ~2 minutes; the rest is written in the background); a resource search
-  takes 4–5 minutes; a two-page handwritten import ~2 minutes.
-- **LMU course catalogue.** LMU's LSF is reachable only from the Munich Scientific
-  Network (MWN, eduroam, VPN); from elsewhere it returns 403. LMU material is found
-  through LMU websites, LMU's official MOOCs and web search instead.
-- **Web search.** Key-free search engines throttle automated use. ATLAS rotates engines,
-  caches for a week and backs off; when throttled, site-specific university results
-  are thinner (structured sources — TUMonline, OPEN vhb, MOOC catalogues — are
-  unaffected).
-- **Publications for beginners.** Keyword search returns research-level papers; for
-  foundation modules the assessor often (correctly) drops them, so few papers appear.
-- **Overleaf.** "Open in Overleaf" sends the LaTeX source only; notes with page images
-  should be uploaded as the ZIP project.
+- **Handwritten mathematics is the weakest part.** Even the best local reader gets about one expression in
+  four exactly right; matrices are not recognised correctly at all. Every handwritten equation is read by
+  two models (vision model on the page and on an enlarged crop, plus the Pix2Text formula recogniser);
+  equations are marked "readings agree" or "uncertain", never "verified", and pages with uncertain
+  equations go to review. Expect to correct most handwritten equations.
+- **Handwritten text** is read well (≈87–97 % of words in German and English test pages), but the test pages
+  use handwriting fonts, so real handwriting will do worse.
+- **German content quality.** The 9B model writes fluent German with occasional wrong technical terms.
+  Terminology is checked against IATE, Wikidata, the TUM catalogue, the DWDS corpus, German Wikipedia and
+  German academic titles; only well-supported corrections are applied, the rest are shown. The check
+  cannot catch factual errors expressed in correct words (e.g. a wrong treaty name built from valid words).
+- **Single model, one request at a time.** Background generation and interactive questions share the model;
+  a question asked during background work waits for the request in flight (≈11 s measured).
+- **Memory.** qwen3.5:9b uses 6 GB; with other apps open, free memory dropped to 10 % during tests.
+  Models unload after 10 minutes idle.
+- **Ollama runner hangs** were observed once; ATLAS now detects stalls and retries, but cannot restart
+  Ollama for you if it keeps hanging (quit and reopen Ollama).
+- **LMU course catalogue (LSF)** answers only inside the Munich Scientific Network; LMU coverage comes from
+  LMU websites and LMU's official MOOCs.
+- **Web search** engines throttle automated use; university web results can be thin when throttled
+  (structured sources — TUMonline, OPEN vhb, MOOC catalogues — are unaffected).
+- **Research reports** stand on what can be read: the first live report used a single source after quote
+  verification rejected most findings; quote matching has since been made robust to PDF hyphenation and
+  punctuation, and thin reports carry a visible caution.
+- **Overleaf** export sends the LaTeX source only; use the ZIP project when a note contains page images.

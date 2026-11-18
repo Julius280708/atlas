@@ -86,7 +86,7 @@ async def test_missing_model_reports_how_to_fix(paths):
 async def test_research_offline_fails_cleanly(fake_engine):
     from atlas_engine.research import report
     rid = report.create(fake_engine.db, "How do batteries store energy?")
-    with pytest.raises(RuntimeError, match="No accessible sources"):
+    with pytest.raises(RuntimeError, match="No usable sources"):
         await report.run(fake_engine.db, fake_engine.llm, rid, lambda *a, **k: None)
 
 

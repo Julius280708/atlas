@@ -300,6 +300,9 @@ struct SettingsView: View {
                         .controlSize(.small)
                     }
                 }
+                Divider().padding(.vertical, 4)
+                OpenAlexKeyRow()
+                Divider().padding(.vertical, 4)
                 Text("TUM's public course catalogue is kept on this Mac and refreshed every 14 days, so course search works offline and quickly. LMU's catalogue (LSF) only answers inside the Munich Scientific Network; LMU material is found through LMU websites and LMU's official MOOCs.")
                     .font(Theme.caption).foregroundStyle(Theme.ink3)
             }
@@ -512,5 +515,31 @@ struct FormulaModelPanel: View {
                 await load()
             }
         }
+    }
+}
+
+
+/// OpenAlex: keyless requests share a small free daily budget per network; a free personal key lifts it.
+struct OpenAlexKeyRow: View {
+    @Environment(\.api) private var api
+    @State private var key = ""
+    @State private var saved = false
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("OpenAlex (scholarly publications)").font(Theme.body.weight(.medium))
+            Text("Without a key, OpenAlex shares a free daily budget among everyone on your network; when it runs out ATLAS uses Crossref until midnight UTC. A free personal key is available at openalex.org (it needs your email address, which ATLAS never sends anywhere itself).")
+                .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+            HStack {
+                SecureField("Optional API key", text: $key).textFieldStyle(.roundedBorder).frame(width: 280)
+                Button(saved ? "Saved" : "Save") {
+                    Task { _ = try? await api?.put("settings", ["openalex.api_key": key], as: JSONValue.self); saved = true }
+                }
+                .controlSize(.small).disabled(saved)
+            }
+        }
+        .task {
+            if let s: [String: JSONValue] = try? await api?.get("settings") { key = s["openalex.api_key"]?.string ?? "" }
+        }
+        .onChange(of: key) { saved = false }
     }
 }

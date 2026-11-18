@@ -36,8 +36,22 @@ def classify(work: dict) -> dict:
             "venue_type": stype, "work_type": wtype}
 
 
+STATUS = {"openalex_limited": False}
+
+
+def _openalex_key() -> str | None:
+    try:
+        from ..config import get_paths
+        from ..db import Database
+        return Database(get_paths()).get_setting("openalex.api_key") or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 async def openalex(query: str, *, kind: str = "any", limit: int = 10, since: int | None = None, language: str | None = None,
                    sort: str | None = None) -> list[dict]:
+    """OpenAlex works. Without an API key requests share a free daily budget per IP; when it is used up
+    OpenAlex answers 429 — then STATUS['openalex_limited'] is set and callers fall back to Crossref."""
     filters = ["has_abstract:true"]
     if kind == "review":
         filters.append("type:review")
@@ -55,8 +69,13 @@ async def openalex(query: str, *, kind: str = "any", limit: int = 10, since: int
         }
         if sort:
             params["sort"] = sort
+        key = _openalex_key()
+        if key:
+            params["api_key"] = key
         d = await fetch_json("https://api.openalex.org/works", params, ttl=7 * 86400)
-    except FetchError:
+    except FetchError as e:
+        if e.status == 429:
+            STATUS["openalex_limited"] = True
         return []
     out = []
     for w in d.get("results", []):
@@ -115,5 +134,38 @@ async def arxiv(query: str, limit: int = 8) -> list[dict]:
             "metadata": {"preprint": journal is None, "peer_reviewed": False, "journal_ref": journal, "doi": doi,
                          "venue": "arXiv", "note": "Published version: " + journal if journal else "arXiv preprint — not peer-reviewed"},
             "verification": {"method": "arXiv API record", "source": "export.arxiv.org"},
+        })
+    return out
+
+
+async def crossref(query: str, limit: int = 8) -> list[dict]:
+    """Crossref (the DOI registry; no key). Records are journal articles, but Crossref does not record peer
+    review, so they are never labelled peer-reviewed."""
+    import html as htmllib
+
+    try:
+        d = await fetch_json("https://api.crossref.org/works", {
+            "query": query, "rows": limit, "filter": "type:journal-article",
+            "select": "DOI,title,container-title,published,author,abstract,is-referenced-by-count,type",
+        }, ttl=7 * 86400)
+    except FetchError:
+        return []
+    out = []
+    for w in d.get("message", {}).get("items", []):
+        title = (w.get("title") or [""])[0]
+        if not title:
+            continue
+        authors = [" ".join(x for x in (a.get("given"), a.get("family")) if x) for a in (w.get("author") or [])][:6]
+        year = ((w.get("published") or {}).get("date-parts") or [[None]])[0][0]
+        abstract = re.sub(r"<[^>]+>", " ", htmllib.unescape(w.get("abstract") or ""))
+        out.append({
+            "kind": "paper", "title": title, "authors": ", ".join(authors), "year": year,
+            "url": f"https://doi.org/{w['DOI']}", "publisher": (w.get("container-title") or [None])[0],
+            "description": re.sub(r"\s+", " ", abstract).strip()[:1200], "access": "unknown", "source": "crossref",
+            "language": w.get("language"),
+            "metadata": {"peer_reviewed": None, "preprint": False, "venue": (w.get("container-title") or [None])[0],
+                         "work_type": "journal article", "citations": w.get("is-referenced-by-count"),
+                         "doi": w["DOI"], "note": "Journal article (Crossref record; peer-review status not recorded)"},
+            "verification": {"method": "Crossref DOI record", "source": "api.crossref.org"},
         })
     return out

@@ -130,6 +130,9 @@ async def find_for(db: Database, llm, programme_id: int, module_id: int | None, 
     # pedagogical literature (American/European Journal of Physics, tutorial reviews) suits learners best
     paper_items += await papers.openalex(f"{pl['terms_en'][0]} tutorial introduction", kind="article", limit=5)
     paper_items += await papers.openalex(pl["terms_en"][0], kind="any", limit=5, sort="cited_by_count:desc")
+    if papers.STATUS["openalex_limited"] or not paper_items:
+        for q in pl["paper_queries"][:2]:
+            paper_items += await papers.crossref(q, 5)
     if pl.get("quantitative"):
         paper_items += await papers.arxiv(pl["terms_en"][0], 4)
     seen_t = set()

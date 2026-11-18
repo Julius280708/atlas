@@ -1,0 +1,4630 @@
+{
+ "n": 200,
+ "readers": {
+  "pix2text-mfr-1.5": {
+   "exact": 0.12,
+   "symbol": 0.696,
+   "structure": 0.61,
+   "categories": {
+    "fraction": {
+     "n": 58,
+     "exact": 0.155,
+     "symbol": 0.747
+    },
+    "superscript": {
+     "n": 75,
+     "exact": 0.093,
+     "symbol": 0.764
+    },
+    "subscript": {
+     "n": 102,
+     "exact": 0.108,
+     "symbol": 0.698
+    },
+    "greek": {
+     "n": 64,
+     "exact": 0.078,
+     "symbol": 0.705
+    },
+    "integral": {
+     "n": 12,
+     "exact": 0.417,
+     "symbol": 0.818
+    },
+    "sum/product": {
+     "n": 7,
+     "exact": 0.571,
+     "symbol": 0.896
+    },
+    "matrix": {
+     "n": 17,
+     "exact": 0.0,
+     "symbol": 0.509
+    },
+    "derivative": {
+     "n": 35,
+     "exact": 0.086,
+     "symbol": 0.687
+    },
+    "confusable": {
+     "n": 195,
+     "exact": 0.113,
+     "symbol": 0.696
+    }
+   }
+  },
+  "qwen3.5:9b": {
+   "exact": 0.26,
+   "symbol": 0.776,
+   "structure": 0.675,
+   "categories": {
+    "fraction": {
+     "n": 58,
+     "exact": 0.276,
+     "symbol": 0.811
+    },
+    "superscript": {
+     "n": 75,
+     "exact": 0.32,
+     "symbol": 0.846
+    },
+    "subscript": {
+     "n": 102,
+     "exact": 0.225,
+     "symbol": 0.801
+    },
+    "greek": {
+     "n": 64,
+     "exact": 0.188,
+     "symbol": 0.787
+    },
+    "integral": {
+     "n": 12,
+     "exact": 0.5,
+     "symbol": 0.92
+    },
+    "sum/product": {
+     "n": 7,
+     "exact": 0.429,
+     "symbol": 0.911
+    },
+    "matrix": {
+     "n": 17,
+     "exact": 0.0,
+     "symbol": 0.484
+    },
+    "derivative": {
+     "n": 35,
+     "exact": 0.2,
+     "symbol": 0.805
+    },
+    "confusable": {
+     "n": 195,
+     "exact": 0.251,
+     "symbol": 0.774
+    }
+   }
+  },
+  "gemma3:4b": {
+   "exact": 0.065,
+   "symbol": 0.562,
+   "structure": 0.375,
+   "categories": {
+    "fraction": {
+     "n": 58,
+     "exact": 0.034,
+     "symbol": 0.53
+    },
+    "superscript": {
+     "n": 75,
+     "exact": 0.067,
+     "symbol": 0.612
+    },
+    "subscript": {
+     "n": 102,
+     "exact": 0.059,
+     "symbol": 0.546
+    },
+    "greek": {
+     "n": 64,
+     "exact": 0.047,
+     "symbol": 0.548
+    },
+    "integral": {
+     "n": 12,
+     "exact": 0.25,
+     "symbol": 0.699
+    },
+    "sum/product": {
+     "n": 7,
+     "exact": 0.143,
+     "symbol": 0.518
+    },
+    "matrix": {
+     "n": 17,
+     "exact": 0.0,
+     "symbol": 0.412
+    },
+    "derivative": {
+     "n": 35,
+     "exact": 0.029,
+     "symbol": 0.534
+    },
+    "confusable": {
+     "n": 195,
+     "exact": 0.056,
+     "symbol": 0.559
+    }
+   }
+  }
+ },
+ "agreement": {
+  "pix2text-mfr-1.5 + qwen3.5:9b": {
+   "agree": 25,
+   "agree_rate": 0.125,
+   "agree_and_correct": 16,
+   "precision_when_agree": 0.64,
+   "symbol_when_agree": 0.947,
+   "symbol_when_disagree": 0.66
+  },
+  "pix2text-mfr-1.5 + gemma3:4b": {
+   "agree": 10,
+   "agree_rate": 0.05,
+   "agree_and_correct": 6,
+   "precision_when_agree": 0.6,
+   "symbol_when_agree": 0.933,
+   "symbol_when_disagree": 0.683
+  },
+  "qwen3.5:9b + gemma3:4b": {
+   "agree": 14,
+   "agree_rate": 0.07,
+   "agree_and_correct": 8,
+   "precision_when_agree": 0.571,
+   "symbol_when_agree": 0.907,
+   "symbol_when_disagree": 0.766
+  }
+ },
+ "categories": {
+  "fraction": 58,
+  "superscript": 75,
+  "subscript": 102,
+  "greek": 64,
+  "integral": 12,
+  "sum/product": 7,
+  "matrix": 17,
+  "derivative": 35,
+  "confusable": 195
+ },
+ "handwriting_text": {
+  "notes_de_p1.jpg": {
+   "lang": "de",
+   "apple_vision": 0.929,
+   "qwen3.5": 0.905
+  },
+  "notes_de_p2.jpg": {
+   "lang": "de",
+   "apple_vision": 0.935,
+   "qwen3.5": 0.968
+  },
+  "notes_en_p1.jpg": {
+   "lang": "en",
+   "apple_vision": 0.967,
+   "qwen3.5": 0.867
+  },
+  "notes_en_p2.jpg": {
+   "lang": "en",
+   "apple_vision": 0.889,
+   "qwen3.5": 0.944
+  }
+ },
+ "per_expression": {
+  "pix2text-mfr-1.5": {
+   "000a4e8ca49c5a1c": {
+    "pred": "x - y / \\smallint r ^ { t } ( z )",
+    "exact": false,
+    "symbol": 0.30000000000000004,
+    "structure": false,
+    "dist": 0.6363636363636364
+   },
+   "001083e26028da36": {
+    "pred": "\\lor I = ( \\pm x \\pm )",
+    "exact": false,
+    "symbol": 0.41666666666666663,
+    "structure": false,
+    "dist": 0.5833333333333334
+   },
+   "0017bb5822bcba69": {
+    "pred": "P = P ( c ( z ) )",
+    "exact": false,
+    "symbol": 0.7777777777777778,
+    "structure": true,
+    "dist": 0.2222222222222222
+   },
+   "002ae6d5dd4173e4": {
+    "pred": "x _ { 1 } - x _ { 2 } + x _ { 0 } = 0",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00386113d577085b": {
+    "pred": "\\langle a _ { o } , a _ { 1 } , \\ldots \\rangle \\in R ^ { ( \\mu ) }",
+    "exact": false,
+    "symbol": 0.47058823529411764,
+    "structure": false,
+    "dist": 0.47368421052631576
+   },
+   "003ca9082c7047d3": {
+    "pred": "\\gamma _ { i } i = \\frac { \\partial i } { \\partial 3 ^ { 2 } } = \\frac { 2 I } { \\partial 3 ^ { 2 } }",
+    "exact": false,
+    "symbol": 0.6333333333333333,
+    "structure": true,
+    "dist": 0.36666666666666664
+   },
+   "004c9413be3ff1be": {
+    "pred": "\\langle A \\rangle _ { 4 } = \\left| \\left| A \\psi \\right| \\right| ^ { 2 }",
+    "exact": false,
+    "symbol": 0.9285714285714286,
+    "structure": true,
+    "dist": 0.07142857142857142
+   },
+   "004fc8d3f626f1d9": {
+    "pred": "\\delta i , j \\pm \\delta m , m _ { \\underline { { 1 } } }",
+    "exact": false,
+    "symbol": 0.33333333333333337,
+    "structure": false,
+    "dist": 0.6666666666666666
+   },
+   "0052b8e13b5f4a36": {
+    "pred": "w ( - \\theta ) = F _ { \\pi } ( w ( \\theta ) )",
+    "exact": false,
+    "symbol": 0.8666666666666667,
+    "structure": true,
+    "dist": 0.13333333333333333
+   },
+   "00692074bbc0f678": {
+    "pred": "+ \\geqslant f ( t + \\alpha x )",
+    "exact": false,
+    "symbol": 0.33333333333333337,
+    "structure": false,
+    "dist": 0.6666666666666666
+   },
+   "006badbfc63bbd21": {
+    "pred": "P = \\left( P _ { x } , p _ { y } , p _ { z } \\right)",
+    "exact": false,
+    "symbol": 0.8666666666666667,
+    "structure": true,
+    "dist": 0.13333333333333333
+   },
+   "0082d4aa943b9f8c": {
+    "pred": "\\left| \\begin{matrix} \\alpha ^ { 2 } y \\end{matrix} \\right| \\approx \\frac { 1 } { R }",
+    "exact": false,
+    "symbol": 0.4736842105263158,
+    "structure": false,
+    "dist": 0.5263157894736842
+   },
+   "0083f66ddd05c46c": {
+    "pred": "m _ { i j } = x ^ { i } \\cdot x ^ { j }",
+    "exact": false,
+    "symbol": 0.9333333333333333,
+    "structure": true,
+    "dist": 0.06666666666666667
+   },
+   "0090db2a639b5c98": {
+    "pred": "S _ { i j } i \\rightarrow S _ { i j } ( w _ { k } )",
+    "exact": false,
+    "symbol": 0.8421052631578947,
+    "structure": true,
+    "dist": 0.15789473684210525
+   },
+   "00915f0ffe17930e": {
+    "pred": "\\left( g ^ { a } m o d g \\cdot g . p \\right)",
+    "exact": false,
+    "symbol": 0.7692307692307692,
+    "structure": true,
+    "dist": 0.23076923076923078
+   },
+   "009d124a50399bba": {
+    "pred": "{ \\cal J } _ { i } = \\sum _ { j } L _ { i j } \\frac { \\partial F _ { j } } { \\partial r _ { j } }",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": false,
+    "dist": 0.13793103448275862
+   },
+   "009fb93aab47d6f5": {
+    "pred": "\\{ \\epsilon _ { x } ( \\cdot ; \\theta ) | \\theta \\in \\theta \\}",
+    "exact": false,
+    "symbol": 0.7857142857142857,
+    "structure": true,
+    "dist": 0.21428571428571427
+   },
+   "00ad7566b9f1d872": {
+    "pred": "\\bar { x } ( t ) = f ( x ( t ) )",
+    "exact": false,
+    "symbol": 0.9230769230769231,
+    "structure": true,
+    "dist": 0.07692307692307693
+   },
+   "00ba90fe7f71d8c6": {
+    "pred": "\\Omega \\left( ( \\log n ) n ^ { 2 } \\right)",
+    "exact": false,
+    "symbol": 0.6923076923076923,
+    "structure": true,
+    "dist": 0.3076923076923077
+   },
+   "00c46c9b07b39bb7": {
+    "pred": "\\mathcal { J } _ { h } = \\mathcal { K } \\mathcal { N } _ { a } \\cdot \\frac { b _ { a } } { b _ { a } } \\cdot \\frac { \\mathcal { S } _ { b } } { \\mathcal { S } _ { a } }",
+    "exact": false,
+    "symbol": 0.5625,
+    "structure": true,
+    "dist": 0.3783783783783784
+   },
+   "00d4fc6636cbf2d9": {
+    "pred": "g _ { n } = [ \\frac { g _ { n } } { g _ { n } } ]",
+    "exact": false,
+    "symbol": 0.4666666666666667,
+    "structure": false,
+    "dist": 0.47058823529411764
+   },
+   "00db5331b85f4d47": {
+    "pred": "u = | V |",
+    "exact": false,
+    "symbol": 0.8,
+    "structure": true,
+    "dist": 0.2
+   },
+   "00eaf4f2d3d20bb1": {
+    "pred": "\\beta = \\ln ( - b )",
+    "exact": false,
+    "symbol": 0.8571428571428572,
+    "structure": true,
+    "dist": 0.14285714285714285
+   },
+   "00fcddfee1ebfee6": {
+    "pred": "2 \\sin \\left( x / 2 \\right)",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00fee560e6c9af79": {
+    "pred": "\\sqrt { 1 - \\left( \\right) ^ { 2 } r _ { 8 } ^ { 2 } }",
+    "exact": false,
+    "symbol": 0.7692307692307692,
+    "structure": true,
+    "dist": 0.21428571428571427
+   },
+   "010d0f9e951a7a44": {
+    "pred": "x _ { i } = \\frac { 1 } { e ^ { - \\frac { y _ { i } - y } { e ^ { i } } } }",
+    "exact": false,
+    "symbol": 0.65625,
+    "structure": false,
+    "dist": 0.34375
+   },
+   "010d4fea2361f01f": {
+    "pred": "\\mid _ { n j } ( M _ { i } ) ^ { j } \\in ( n )",
+    "exact": false,
+    "symbol": 0.46153846153846156,
+    "structure": false,
+    "dist": 0.4117647058823529
+   },
+   "0111fa141bb73b48": {
+    "pred": "\\pi a ^ { n } u [ - n - 1 ]",
+    "exact": false,
+    "symbol": 0.9090909090909091,
+    "structure": true,
+    "dist": 0.09090909090909091
+   },
+   "0114e881d8b22bbb": {
+    "pred": "\\left( A ( A ) \\cdot A \\in B _ { b } ( 8 ) \\right)",
+    "exact": false,
+    "symbol": 0.8,
+    "structure": true,
+    "dist": 0.2
+   },
+   "011f1f41eb55b661": {
+    "pred": "\\left( \\frac { \\ln N } { N } \\right) \\rightarrow 0",
+    "exact": false,
+    "symbol": 0.8181818181818181,
+    "structure": true,
+    "dist": 0.18181818181818182
+   },
+   "0121d7fdad59c8ab": {
+    "pred": "\\Longleftrightarrow | P A | ^ { 2 } = 9 | P B | ^ { 2 }",
+    "exact": false,
+    "symbol": 0.9333333333333333,
+    "structure": true,
+    "dist": 0.06666666666666667
+   },
+   "01292cf19c2c9c7c": {
+    "pred": "u = 1 + 1 ^ { 2 } + m ^ { 2 }",
+    "exact": false,
+    "symbol": 0.9090909090909091,
+    "structure": true,
+    "dist": 0.09090909090909091
+   },
+   "013a32b84ce6252f": {
+    "pred": "\\lbrace \\angle ( u , v ) : u _ { v } \\in X \\rbrace",
+    "exact": false,
+    "symbol": 0.8571428571428572,
+    "structure": false,
+    "dist": 0.14285714285714285
+   },
+   "01453872d3d2afe5": {
+    "pred": "= J - z _ { 0 } \\frac { \\partial E } { \\partial t }",
+    "exact": false,
+    "symbol": 0.8666666666666667,
+    "structure": true,
+    "dist": 0.13333333333333333
+   },
+   "014f7412fa06f5c0": {
+    "pred": "\\left\\| \\left( x \\right\\| \\left( \\left( p \\right) \\right) ^ { k } = \\left\\| x \\right\\| _ { q } \\right.",
+    "exact": false,
+    "symbol": 0.28,
+    "structure": false,
+    "dist": 0.72
+   },
+   "015e012d8baa97f3": {
+    "pred": "\\in \\alpha K > 0",
+    "exact": false,
+    "symbol": 0.4285714285714286,
+    "structure": true,
+    "dist": 0.5714285714285714
+   },
+   "016a39f81ff20b8d": {
+    "pred": "\\frac { \\partial } { \\partial z } \\omega ( z ) = 0",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": true,
+    "dist": 0.15384615384615385
+   },
+   "01752f0f5fba0225": {
+    "pred": "L = \\left( \\begin{matrix} \\begin{matrix} \\end{matrix} \\right) \\left( \\begin{matrix} \\end{matrix} \\right) = \\left( \\begin{matrix} \\end{matrix} \\right)",
+    "exact": false,
+    "symbol": 0.33333333333333337,
+    "structure": false,
+    "dist": 0.6666666666666666
+   },
+   "0175c1fb5814dc11": {
+    "pred": "\\Omega = \\sqrt { \\left| x _ { 5 / c } \\right| ^ { 2 } + \\left\\{ 2 \\right. }",
+    "exact": false,
+    "symbol": 0.65,
+    "structure": false,
+    "dist": 0.35
+   },
+   "0180366e774d93be": {
+    "pred": "\\Omega ( e g ) = \\sqrt { g } \\Omega ( e ) g",
+    "exact": false,
+    "symbol": 0.6470588235294117,
+    "structure": false,
+    "dist": 0.35294117647058826
+   },
+   "01859fc130dc9008": {
+    "pred": "( + + + + )",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01917677eaf160bb": {
+    "pred": "\\rho _ { 1 } ( \\sinh \\alpha ^ { \\prime } / \\zeta",
+    "exact": false,
+    "symbol": 0.09090909090909094,
+    "structure": false,
+    "dist": 0.9090909090909091
+   },
+   "0199f657babdf636": {
+    "pred": "\\prod _ { p } p / ( p - 1 )",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01a2f3186b7e33e1": {
+    "pred": "( 2 n , n , 2 1 )",
+    "exact": false,
+    "symbol": 0.8,
+    "structure": true,
+    "dist": 0.2
+   },
+   "01a53ae1e3a9b918": {
+    "pred": "\\zeta : R ^ { n } \\rightarrow T _ { \\beta } M",
+    "exact": false,
+    "symbol": 0.8,
+    "structure": true,
+    "dist": 0.2
+   },
+   "01ab618a2350036f": {
+    "pred": "\\smallint _ { n } \\rightarrow X [ 1 , 2 )",
+    "exact": false,
+    "symbol": 0.6153846153846154,
+    "structure": false,
+    "dist": 0.38461538461538464
+   },
+   "01b552b8a037ab13": {
+    "pred": "T _ { \\gamma \\gamma } ( e _ { p } \\otimes e _ { g } )",
+    "exact": false,
+    "symbol": 0.8,
+    "structure": true,
+    "dist": 0.2
+   },
+   "01b74db41e479782": {
+    "pred": "\\vec { x } \\in S",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01c37bbe7ea55c56": {
+    "pred": "T + A T T = 1 + E",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01cdd808862eab64": {
+    "pred": "T ^ { t } : = 5 ^ { 1 } x \\cdots x 5 ^ { 1 }",
+    "exact": false,
+    "symbol": 0.5625,
+    "structure": true,
+    "dist": 0.4375
+   },
+   "01cf085d26abe325": {
+    "pred": "G ^ { p ^ { k } } = \\{ g ^ { p ^ { k } } \\mid g \\in G _ { g } ^ { 7 }",
+    "exact": false,
+    "symbol": 0.8095238095238095,
+    "structure": false,
+    "dist": 0.16666666666666666
+   },
+   "01d12458811a5a38": {
+    "pred": "\\Omega = \\alpha \\cdot g ( - z , z _ { 1 } )",
+    "exact": false,
+    "symbol": 0.6153846153846154,
+    "structure": false,
+    "dist": 0.38461538461538464
+   },
+   "01d2b56291c7ffdd": {
+    "pred": "\\searrow _ { i } \\overline { { \\gamma _ { i } } }",
+    "exact": false,
+    "symbol": 0.5555555555555556,
+    "structure": false,
+    "dist": 0.36363636363636365
+   },
+   "01d2f97f90ed79e6": {
+    "pred": "m = \\frac { R F _ { 1 R } } { F }",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": true,
+    "dist": 0.15384615384615385
+   },
+   "01d4d9a9dc145333": {
+    "pred": "K _ { m } = \\frac { 1 } { 2 } ( k _ { 1 } + k _ { 2 } )",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01d54b93c127e89c": {
+    "pred": "F ^ { o } [ f ] = f",
+    "exact": false,
+    "symbol": 0.875,
+    "structure": true,
+    "dist": 0.125
+   },
+   "01d90fce29b20f64": {
+    "pred": "A F _ { x } ^ { + } R t _ { 1 } \\cdots t _ { n }",
+    "exact": false,
+    "symbol": 0.6875,
+    "structure": true,
+    "dist": 0.3125
+   },
+   "01e4c8973307a964": {
+    "pred": "\\left| \\begin{matrix} g , h \\end{matrix} \\right> \\rightarrow \\left| \\begin{matrix} e , h - D \\end{matrix} \\right>",
+    "exact": false,
+    "symbol": 0.3076923076923077,
+    "structure": false,
+    "dist": 0.5294117647058824
+   },
+   "01e6c79f4d27bc54": {
+    "pred": "N ( t ) = N _ { o } z ^ { t _ { t _ { 2 } } }",
+    "exact": false,
+    "symbol": 0.6818181818181819,
+    "structure": false,
+    "dist": 0.3181818181818182
+   },
+   "01f3445177808c3d": {
+    "pred": "x _ { 2 i } \\in B Q",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": false,
+    "dist": 0.4
+   },
+   "0204f1101b3f4033": {
+    "pred": "( x , y , \\theta , K , K ^ { ' } )",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": true,
+    "dist": 0.15384615384615385
+   },
+   "02248037ee4a5528": {
+    "pred": "( h , h / E , h ( i ) )",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": true,
+    "dist": 0.4
+   },
+   "022b4cfb5a5a3856": {
+    "pred": "d ^ { \\prime } = v _ { u d } d + v _ { u s } S",
+    "exact": false,
+    "symbol": 0.8421052631578947,
+    "structure": true,
+    "dist": 0.15789473684210525
+   },
+   "022be26e0a8ab535": {
+    "pred": "\\mid \\psi \\rangle = \\sum _ { n = 0 } ^ { \\infty } a _ { n } \\mid \\psi _ { n } \\rangle",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0235a447c15a24d7": {
+    "pred": "n \\log _ { 2 } n - \\frac n { \\ln 2 }",
+    "exact": false,
+    "symbol": 0.7857142857142857,
+    "structure": true,
+    "dist": 0.21428571428571427
+   },
+   "023a443f36a838ff": {
+    "pred": "\\partial _ { \\theta } = \\partial _ { \\theta } i",
+    "exact": false,
+    "symbol": 0.36363636363636365,
+    "structure": false,
+    "dist": 0.6363636363636364
+   },
+   "024279a4b8037bae": {
+    "pred": "f ( y ) = 2 + 2 y + y ^ { 2 }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0247a5d7e1002d66": {
+    "pred": "\\mid v _ { 0 } \\mid > > E _ { f }",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": true,
+    "dist": 0.3
+   },
+   "0255dc5b14261907": {
+    "pred": "1 + x + \\frac { x ^ { 2 } } { 2 }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "025f51bee0e59494": {
+    "pred": "g = g _ { 1 } \\oplus g _ { 0 } \\oplus g _ { 1 }",
+    "exact": false,
+    "symbol": 0.8125,
+    "structure": false,
+    "dist": 0.1875
+   },
+   "02657f6bba1d2004": {
+    "pred": "f _ { a } ( b x ) = f _ { f _ { a } ( b ) } | y |",
+    "exact": false,
+    "symbol": 0.8571428571428572,
+    "structure": true,
+    "dist": 0.14285714285714285
+   },
+   "026fd85034106735": {
+    "pred": "\\tau ^ { - 1 } = ( \\tau _ { k } ^ { a } ) ^ { - 1 }",
+    "exact": false,
+    "symbol": 0.8421052631578947,
+    "structure": true,
+    "dist": 0.15789473684210525
+   },
+   "02720f6a67e8bc09": {
+    "pred": "\\angle _ { 1 o } = ( c / p ) ^ { p }",
+    "exact": false,
+    "symbol": 0.7142857142857143,
+    "structure": true,
+    "dist": 0.2857142857142857
+   },
+   "0272a794109d5d2d": {
+    "pred": "P _ { F } = \\sqrt { P _ { p } \\cdot P _ { L } }",
+    "exact": false,
+    "symbol": 0.9285714285714286,
+    "structure": true,
+    "dist": 0.07142857142857142
+   },
+   "0276c02c9b9222e9": {
+    "pred": "F ^ { - 1 } ( y ) = \\sqrt { y }",
+    "exact": false,
+    "symbol": 0.9166666666666666,
+    "structure": true,
+    "dist": 0.08333333333333333
+   },
+   "028414d36ea98262": {
+    "pred": "\\Delta 6 / b ^ { 2 } \\approx \\Delta f / f ^ { 2 }",
+    "exact": false,
+    "symbol": 0.9230769230769231,
+    "structure": true,
+    "dist": 0.07692307692307693
+   },
+   "02894b4ff1ee6c7b": {
+    "pred": "0 / x = 0 , \\times / x = 1",
+    "exact": false,
+    "symbol": 0.9090909090909091,
+    "structure": true,
+    "dist": 0.09090909090909091
+   },
+   "028cf1f0507df703": {
+    "pred": "U _ { i } ( I ) = I L _ { i }",
+    "exact": false,
+    "symbol": 0.7857142857142857,
+    "structure": false,
+    "dist": 0.21428571428571427
+   },
+   "029b5da0999d4903": {
+    "pred": "^ w \\{ ( k , i ) , ( i , i ) , ( k _ { i } ^ { \\prime \\prime } , i ) \\}",
+    "exact": false,
+    "symbol": 0.5675675675675675,
+    "structure": false,
+    "dist": 0.43243243243243246
+   },
+   "029decc2d74fd082": {
+    "pred": "a b c \\pi ^ { - 1 } b ^ { - 1 } d \\pi ?",
+    "exact": false,
+    "symbol": 0.8888888888888888,
+    "structure": true,
+    "dist": 0.1111111111111111
+   },
+   "02ace78dfc726867": {
+    "pred": "2 \\sin \\left( \\theta / 2 \\right) r",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "02aced0c052805c6": {
+    "pred": "\\mid 1 / x \\approx 1 - x",
+    "exact": false,
+    "symbol": 0.8571428571428572,
+    "structure": true,
+    "dist": 0.125
+   },
+   "02b1dc6d4efd493a": {
+    "pred": "\\Omega ( R ) = \\angle P ( R )",
+    "exact": false,
+    "symbol": 0.9,
+    "structure": true,
+    "dist": 0.1
+   },
+   "02b7060b95d998eb": {
+    "pred": "\\left| \\left[ \\right. \\right| > \\left[ \\right. \\right.",
+    "exact": false,
+    "symbol": 0.25,
+    "structure": false,
+    "dist": 0.75
+   },
+   "02c39c1be9d660b7": {
+    "pred": "1 - 1 1 \\pi r ^ { 7 } / 3 V",
+    "exact": false,
+    "symbol": 0.7,
+    "structure": true,
+    "dist": 0.2727272727272727
+   },
+   "02c6f6dea91a2a06": {
+    "pred": "\\left( R v ^ { 2 } D ^ { - 1 } B D ^ { - 1 } \\right)",
+    "exact": false,
+    "symbol": 0.9473684210526316,
+    "structure": true,
+    "dist": 0.05263157894736842
+   },
+   "02c9daf282f5a1e3": {
+    "pred": "\\sum _ { x \\in \\{ 0 , 1 \\} ^ { T } } \\left| x \\right\\rangle \\left| f \\left( x \\right) \\right\\rangle",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "02d5b5f98ac5fbd2": {
+    "pred": "f _ { z } ( x ) = e ^ { i x t z x / z }",
+    "exact": false,
+    "symbol": 0.8421052631578947,
+    "structure": false,
+    "dist": 0.15789473684210525
+   },
+   "02da6f52e30f674d": {
+    "pred": "2 ^ { k } \\in _ { 0 }",
+    "exact": false,
+    "symbol": 0.8333333333333334,
+    "structure": true,
+    "dist": 0.16666666666666666
+   },
+   "02dcdb815d18cdf1": {
+    "pred": "f ( x _ { E } , t ) = x _ { E } e ^ { \\theta E }",
+    "exact": false,
+    "symbol": 0.8333333333333334,
+    "structure": true,
+    "dist": 0.16666666666666666
+   },
+   "02de91b624143438": {
+    "pred": "y ^ { 2 } = x ^ { 3 } \\cdot n ^ { 7 } \\times",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": true,
+    "dist": 0.25
+   },
+   "030373f9d3edac3b": {
+    "pred": "\\frac { R _ { \\omega } } { r _ { e } } \\approx \\frac { r _ { \\mathrm { H } } } { r _ { e } } \\approx \\vert { \\cal O } ^ { 4 2 }",
+    "exact": false,
+    "symbol": 0.7419354838709677,
+    "structure": false,
+    "dist": 0.2222222222222222
+   },
+   "030a0f18b6fcb87b": {
+    "pred": "\\pi \\left( x \\right) - \\pi \\left( \\frac { x } { 2 } \\right) \\geq 1",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "030ea5646116a251": {
+    "pred": "M _ { z } = P _ { z } ^ { \\prime } / P _ { z } / \\ldots",
+    "exact": false,
+    "symbol": 0.5294117647058824,
+    "structure": true,
+    "dist": 0.47058823529411764
+   },
+   "0316d949cd776194": {
+    "pred": "X _ { n } = p \\left( e ^ { i \\pi \\cdot \\frac { k } { 2 } } \\right)",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": false,
+    "dist": 0.3333333333333333
+   },
+   "032278982233fefa": {
+    "pred": "\\angle _ { r , 2 } L _ { L } , L _ { L } / 1 0",
+    "exact": false,
+    "symbol": 0.6428571428571428,
+    "structure": false,
+    "dist": 0.29411764705882354
+   },
+   "032360b882783120": {
+    "pred": "K _ { 2 } = \\mu _ { 2 } ^ { 1 } - \\mu _ { 1 } ^ { 1 2 }",
+    "exact": false,
+    "symbol": 0.631578947368421,
+    "structure": false,
+    "dist": 0.3684210526315789
+   },
+   "0325d90612c71772": {
+    "pred": "\\stackrel { \\wedge } { \\Sigma } _ { j , / j }",
+    "exact": false,
+    "symbol": 0.7777777777777778,
+    "structure": true,
+    "dist": 0.2
+   },
+   "03277de2f80a8aaf": {
+    "pred": "\\left\\{ \\begin{matrix} \\\\ _ { h + 1 } = 2 - x \\end{matrix} \\right\\} _ { 4 }",
+    "exact": false,
+    "symbol": 0.3571428571428571,
+    "structure": false,
+    "dist": 0.5294117647058824
+   },
+   "0333d9584ff7c0d0": {
+    "pred": "f ^ { \\cdot } \\left( x \\right) = \\frac { 1 } { f \\left( x \\right) }",
+    "exact": false,
+    "symbol": 0.7777777777777778,
+    "structure": false,
+    "dist": 0.2222222222222222
+   },
+   "00000b332dcd6fe5": {
+    "pred": "\\left( \\begin{matrix} j \\\\ m ^ { - 1 } i \\end{matrix} \\right)",
+    "exact": false,
+    "symbol": 0.125,
+    "structure": false,
+    "dist": 0.5384615384615384
+   },
+   "000453d57c3d334d": {
+    "pred": "\\int _ { E } f \\left( x \\right) \\mu \\left( d x \\right)",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0005d0be8e507b24": {
+    "pred": "z = 1 - i \\sqrt { v }",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": true,
+    "dist": 0.25
+   },
+   "0005ea8e21185d36": {
+    "pred": "S = \\int _ { M } B F",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00061be0501a1fa8": {
+    "pred": "Q = \\cup \\frac { Q _ { \\sigma } } { \\sigma \\in \\sigma \\left( T _ { \\circ } \\right) }",
+    "exact": false,
+    "symbol": 0.38888888888888884,
+    "structure": false,
+    "dist": 0.5789473684210527
+   },
+   "0013be3abc070fb7": {
+    "pred": "\\frac { 1 } { \\sqrt { \\partial u } }",
+    "exact": false,
+    "symbol": 0.625,
+    "structure": false,
+    "dist": 0.3333333333333333
+   },
+   "00146a32fdab9e8e": {
+    "pred": "\\frac { d ^ { 1 \\times } } { d ^ { 1 \\cdot 2 } }",
+    "exact": false,
+    "symbol": 0.3076923076923077,
+    "structure": false,
+    "dist": 0.5
+   },
+   "00184588166a4dac": {
+    "pred": "\\frac { d \\varGamma } { d \\ 7 }",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": true,
+    "dist": 0.3
+   },
+   "0019bb8e97507f8e": {
+    "pred": "\\int x \\cdot d x",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "001f0c3d8940f546": {
+    "pred": "\\frac { d c v } { d c w }",
+    "exact": false,
+    "symbol": 0.5384615384615384,
+    "structure": false,
+    "dist": 0.46153846153846156
+   },
+   "001f0f96215e2d84": {
+    "pred": "\\bar { C } _ { \\xi }",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": true,
+    "dist": 0.5
+   },
+   "00235ec3dee919dd": {
+    "pred": "\\int _ { 0 } ^ { \\infty } \\frac { \\sin \\left( x \\right) } { x } d x",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0023e88388577dc1": {
+    "pred": "V = \\left( \\begin{matrix} 0 , \\\\ { i } & { 0 } \\\\ \\end{matrix} \\right)",
+    "exact": false,
+    "symbol": 0.6923076923076923,
+    "structure": false,
+    "dist": 0.3076923076923077
+   },
+   "00245713d08b4f1a": {
+    "pred": "R = \\int _ { 0 } ^ { \\tau } X ( \\varsigma ) d s",
+    "exact": false,
+    "symbol": 0.9230769230769231,
+    "structure": true,
+    "dist": 0.07692307692307693
+   },
+   "00253e181f0200ab": {
+    "pred": "T = \\left( \\begin{matrix} 1 0 \\\\ 1 0 \\\\ \\end{matrix} \\right)",
+    "exact": false,
+    "symbol": 0.7692307692307692,
+    "structure": false,
+    "dist": 0.23076923076923078
+   },
+   "0025484cf71c8ab7": {
+    "pred": "F",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "002651244bc93554": {
+    "pred": "\\int _ { A } P _ { A } d A = \\underline { { 1 } }",
+    "exact": false,
+    "symbol": 0.7,
+    "structure": false,
+    "dist": 0.23076923076923078
+   },
+   "002b6a98000765fb": {
+    "pred": "\\frac { \\partial \\varphi } { \\partial t } ( x , t ) : f ( \\varphi ) _ { \\mathrm { . } }",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": false,
+    "dist": 0.21739130434782608
+   },
+   "002c168eb422aab9": {
+    "pred": "\\mid O ^ { - 2 } W / \\sqrt { H _ { 2 } }",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": false,
+    "dist": 0.3333333333333333
+   },
+   "003169384315282b": {
+    "pred": "\\int \\! x ^ { 5 } \\phi \\left( x \\right) \\delta x",
+    "exact": false,
+    "symbol": 0.8,
+    "structure": true,
+    "dist": 0.2
+   },
+   "003921302c543b2c": {
+    "pred": "\\frac { d ^ { 2 } v } { d x ^ { 2 } } - v = 0",
+    "exact": false,
+    "symbol": 0.8823529411764706,
+    "structure": true,
+    "dist": 0.11764705882352941
+   },
+   "0040a950663bd899": {
+    "pred": "\\pi \\overline { { t } } - g \\pi + \\overline { { g z } } \\\\ = \\bar { q }",
+    "exact": false,
+    "symbol": 0.2666666666666667,
+    "structure": false,
+    "dist": 0.55
+   },
+   "004466873ec97648": {
+    "pred": "g _ { n } ( \\bar { \\kappa } )",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": true,
+    "dist": 0.42857142857142855
+   },
+   "0047f70eafca2534": {
+    "pred": "[ \\frac a c ]",
+    "exact": false,
+    "symbol": 0.375,
+    "structure": false,
+    "dist": 0.625
+   },
+   "00622d73c8739bd8": {
+    "pred": "[ \\frac { A u } { v } ]",
+    "exact": false,
+    "symbol": 0.19999999999999996,
+    "structure": false,
+    "dist": 0.8
+   },
+   "006631d6baa51d31": {
+    "pred": "\\vee = \\left| a \\cdot \\left( b \\times c \\right) \\right|",
+    "exact": false,
+    "symbol": 0.9090909090909091,
+    "structure": true,
+    "dist": 0.09090909090909091
+   },
+   "0067440924b60b2b": {
+    "pred": "[ g ^ { i j } ] = \\frac 1 g \\frac { 2 g } { 2 g i j }",
+    "exact": false,
+    "symbol": 0.8076923076923077,
+    "structure": false,
+    "dist": 0.19230769230769232
+   },
+   "0068bc1f523b42d8": {
+    "pred": "P ( e ) = \\{ a _ { 1 } , b _ { 3 } \\}",
+    "exact": false,
+    "symbol": 0.8125,
+    "structure": false,
+    "dist": 0.1875
+   },
+   "006b9bfab1127fac": {
+    "pred": "\\times \\frac { d } { d X }",
+    "exact": false,
+    "symbol": 0.8571428571428572,
+    "structure": true,
+    "dist": 0.14285714285714285
+   },
+   "006fb32b84a99137": {
+    "pred": "\\left[ \\begin{matrix} { \\i } \\\\ { 0 } \\\\ \\end{matrix} \\right]",
+    "exact": false,
+    "symbol": 0.5454545454545454,
+    "structure": false,
+    "dist": 0.45454545454545453
+   },
+   "0075591d8b2ba4d2": {
+    "pred": "F _ { x } [ f ( x ) ]",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "007a46e2dd19428e": {
+    "pred": "\\frac { 1 } { 5 } ^ { N } ( 2 N ) = \\frac 1 { \\sqrt { 1 1 N } }",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": false,
+    "dist": 0.5
+   },
+   "007a639f47c479d0": {
+    "pred": "3 \\sqrt { z }",
+    "exact": false,
+    "symbol": 0.4,
+    "structure": true,
+    "dist": 0.6
+   },
+   "008004981b5b3ee1": {
+    "pred": "E = E \\times \\geq n",
+    "exact": false,
+    "symbol": 0.5555555555555556,
+    "structure": false,
+    "dist": 0.4444444444444444
+   },
+   "008d3f60da3e972b": {
+    "pred": "\\left( \\begin{matrix} n + 1 \\right) + 1",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": false,
+    "dist": 0.5
+   },
+   "008f588f1c25ce16": {
+    "pred": "v _ { 3 } \\sqrt { r _ { 2 1 } ^ { 2 } + v _ { g } ^ { 2 } }",
+    "exact": false,
+    "symbol": 0.5882352941176471,
+    "structure": false,
+    "dist": 0.35
+   },
+   "009183c575123315": {
+    "pred": "\\prod _ { i = 1 } ^ { n }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00997a3afd226540": {
+    "pred": "r = a - \\ln / ( \\frac { a } { \\mid n \\mid } )",
+    "exact": false,
+    "symbol": 0.6875,
+    "structure": true,
+    "dist": 0.3125
+   },
+   "009f7b727b467490": {
+    "pred": "\\frac { x } { 2 } ( i - 1 ) \\leq v _ { i } < \\frac { x } { 2 } i",
+    "exact": false,
+    "symbol": 0.8823529411764706,
+    "structure": true,
+    "dist": 0.11764705882352941
+   },
+   "009fc6849e2b7909": {
+    "pred": "\\left| w ; \\right| = q ^ { 1 / 2 }",
+    "exact": false,
+    "symbol": 0.7692307692307692,
+    "structure": false,
+    "dist": 0.23076923076923078
+   },
+   "00a32b900a4aa32f": {
+    "pred": "\\left( \\begin{matrix} { 0 } \\\\ { 1 } \\\\ \\end{matrix} \\right)",
+    "exact": false,
+    "symbol": 0.8571428571428572,
+    "structure": false,
+    "dist": 0.125
+   },
+   "00a58f479a9d95b9": {
+    "pred": "\\int _ { U } { ^ { \\dagger } h v _ { \\phi } } \\rightarrow S ,",
+    "exact": false,
+    "symbol": 0.2666666666666667,
+    "structure": false,
+    "dist": 0.7333333333333333
+   },
+   "00ac5cd85e462376": {
+    "pred": "\\forall u ( w R _ { i } u \\Rightarrow u 1 + A )",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": true,
+    "dist": 0.14285714285714285
+   },
+   "00b2a1efdeae0ced": {
+    "pred": "H _ { h } ( 0 , x )",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": true,
+    "dist": 0.4
+   },
+   "00b2ce18a5aa30a6": {
+    "pred": "\\sum _ { i \\geq i } ^ { k } \\sum _ { i \\neq i \\neq j } f _ { i } ( s _ { i } , \\omega )",
+    "exact": false,
+    "symbol": 0.6923076923076923,
+    "structure": true,
+    "dist": 0.2857142857142857
+   },
+   "00b45d3bd1d56ead": {
+    "pred": "\\int _ { V _ { n } } d m",
+    "exact": false,
+    "symbol": 0.16666666666666663,
+    "structure": false,
+    "dist": 0.5555555555555556
+   },
+   "00c22b6f5407cf2d": {
+    "pred": "K _ { \\scriptscriptstyle h _ { \\lambda } } ( X _ { \\scriptscriptstyle 0 _ { \\lambda } } X )",
+    "exact": false,
+    "symbol": 0.5714285714285714,
+    "structure": false,
+    "dist": 0.3157894736842105
+   },
+   "00c4f34b460c7933": {
+    "pred": "\\stackrel { \\wedge } { f } ( k )",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": true,
+    "dist": 0.3333333333333333
+   },
+   "00c94cb75d8df0bf": {
+    "pred": "\\int ^ { \\varrho E C } F ( c , c )",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": true,
+    "dist": 0.15384615384615385
+   },
+   "00d3c94d3fc0dd27": {
+    "pred": "a c \\tan \\sqrt { 2 } = 5 4 7 ^ { \\circ }",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": true,
+    "dist": 0.3333333333333333
+   },
+   "00e00364101abad0": {
+    "pred": "\\left[ \\begin{matrix} { a } & { b } \\\\ { c } & { d } \\\\ \\end{matrix} \\right]",
+    "exact": false,
+    "symbol": 0.8181818181818181,
+    "structure": false,
+    "dist": 0.16666666666666666
+   },
+   "00e6d1340b0b48b7": {
+    "pred": "\\left( \\begin{matrix} { k - 1 } \\\\ { D - 1 } \\\\ \\end{matrix} \\right)",
+    "exact": false,
+    "symbol": 0.30000000000000004,
+    "structure": false,
+    "dist": 0.4375
+   },
+   "00e8bf4cde24f874": {
+    "pred": "j \\vee",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": true,
+    "dist": 1.0
+   },
+   "00ed2238753c9850": {
+    "pred": "G , G , \\overline { { G } }",
+    "exact": false,
+    "symbol": 0.4285714285714286,
+    "structure": false,
+    "dist": 0.5
+   },
+   "00ee5698f103452f": {
+    "pred": "F = M g = m \\Delta v",
+    "exact": false,
+    "symbol": 0.8888888888888888,
+    "structure": true,
+    "dist": 0.1111111111111111
+   },
+   "00f3fa64f4c2235f": {
+    "pred": "( x , Y , z , a z ^ { 4 } )",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": true,
+    "dist": 0.25
+   },
+   "00f546829c405447": {
+    "pred": "[ K ^ { j } ] P ^ { k } ] = i 8 ^ { j k } H",
+    "exact": false,
+    "symbol": 0.8888888888888888,
+    "structure": true,
+    "dist": 0.1111111111111111
+   },
+   "0101e1e2b84d7837": {
+    "pred": "H _ { i } = \\langle h _ { i j } c ^ { ' } \\rangle",
+    "exact": false,
+    "symbol": 0.6923076923076923,
+    "structure": false,
+    "dist": 0.26666666666666666
+   },
+   "01054bf06792066a": {
+    "pred": "\\sum _ { \\gamma \\leq k \\leq n } ( n ) = 2 ^ { n }",
+    "exact": false,
+    "symbol": 0.736842105263158,
+    "structure": false,
+    "dist": 0.2631578947368421
+   },
+   "01058e873802b3d2": {
+    "pred": "\\zeta _ { \\left[ t \\right] } = \\left( \\xi _ { 1 } , \\ldots , \\xi _ { t } \\right)",
+    "exact": false,
+    "symbol": 0.8095238095238095,
+    "structure": true,
+    "dist": 0.19047619047619047
+   },
+   "010963a06d1d5a79": {
+    "pred": "\\bar { \\gamma ( 0 ) } = P",
+    "exact": false,
+    "symbol": 0.4285714285714286,
+    "structure": false,
+    "dist": 0.4444444444444444
+   },
+   "0114d751a72fd56b": {
+    "pred": "y = c , e ^ { x } + x e ^ { x }",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": false,
+    "dist": 0.15384615384615385
+   },
+   "0115ad5ee12ad7d4": {
+    "pred": "\\left( \\begin{array} { c } { \\textsc { e - 1 } } \\\\ { \\textsc { i } } \\\\ \\end{array} \\right)",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 0.7368421052631579
+   },
+   "011a66ef71133c7d": {
+    "pred": "c \\neq A",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": true,
+    "dist": 0.3333333333333333
+   },
+   "011bc2c4d3e15714": {
+    "pred": "T _ { o } = 2 \\pi \\sqrt { \\frac { \\rho } { g } }",
+    "exact": false,
+    "symbol": 0.8333333333333334,
+    "structure": true,
+    "dist": 0.16666666666666666
+   },
+   "011f633d896bd07b": {
+    "pred": "P \\in z \\left( g ^ { x } \\right)",
+    "exact": false,
+    "symbol": 0.625,
+    "structure": true,
+    "dist": 0.375
+   },
+   "012c517a05e2c2d4": {
+    "pred": "\\int \\! x ^ { k } d \\mu ( x ) = m _ { k }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "012cebd6f0be97bb": {
+    "pred": "x ; = ( 4 \\vert \\psi > k )",
+    "exact": false,
+    "symbol": 0.4545454545454546,
+    "structure": false,
+    "dist": 0.5454545454545454
+   },
+   "012f1f23d40a2995": {
+    "pred": "\\int _ { y } \\! f \\left( z \\right) \\lambda t",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": true,
+    "dist": 0.3333333333333333
+   },
+   "013b7229b727f967": {
+    "pred": "a \\notin \\varDelta",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": true,
+    "dist": 0.3333333333333333
+   },
+   "013f565c7a547d0b": {
+    "pred": "M _ { G } ( 1 ) , l i ) = ( - l ) ^ { k } p ^ { ( k ) }",
+    "exact": false,
+    "symbol": 0.5862068965517242,
+    "structure": false,
+    "dist": 0.41379310344827586
+   },
+   "01468b08b993df97": {
+    "pred": "\\lim _ { \\lambda \\in } \\left\\| a e _ { \\lambda } - a \\right\\| \\rightarrow 0",
+    "exact": false,
+    "symbol": 0.736842105263158,
+    "structure": true,
+    "dist": 0.2631578947368421
+   },
+   "01470b33b8c78f3f": {
+    "pred": "x : = \\cup _ { k = 1 } ^ { m } 3 B _ { j k }",
+    "exact": false,
+    "symbol": 0.85,
+    "structure": false,
+    "dist": 0.15
+   },
+   "014be054e72e64fd": {
+    "pred": "\\int _ { i } ^ { 0 } \\frac { d k } { k } = \\infty",
+    "exact": false,
+    "symbol": 0.7142857142857143,
+    "structure": true,
+    "dist": 0.2857142857142857
+   },
+   "014d90d483380e66": {
+    "pred": "\\langle \\psi ^ { i k } \\vert \\psi _ { i \\rightarrow } \\rangle = \\delta _ { \\mathrm { m a } }",
+    "exact": false,
+    "symbol": 0.6071428571428572,
+    "structure": false,
+    "dist": 0.39285714285714285
+   },
+   "01529aa0572f4897": {
+    "pred": "R _ { x } = \\left( k _ { 2 } , k _ { 3 } \\right) R _ { 3 }",
+    "exact": false,
+    "symbol": 0.7058823529411764,
+    "structure": true,
+    "dist": 0.29411764705882354
+   },
+   "0154666b7b559c17": {
+    "pred": "a \\cdot ( p b ) \\neq p a \\cdot b",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0155c0fe01231b04": {
+    "pred": "\\overline { { x e } } T e E",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 0.8
+   },
+   "016af79ba8f2cca8": {
+    "pred": "\\log 3 \\frac a d \\sqrt { n }",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": true,
+    "dist": 0.25
+   },
+   "016e9b0a2882071d": {
+    "pred": "x = \\sqrt { u } + \\sqrt { v }",
+    "exact": false,
+    "symbol": 0.5384615384615384,
+    "structure": true,
+    "dist": 0.46153846153846156
+   },
+   "0178bf7cceb64473": {
+    "pred": "L > > ( x + a / 2 )",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "017a79eea7fa5f63": {
+    "pred": "( t _ { 1 } + t _ { 2 } ) ^ { \\theta } = t _ { 1 } ^ { \\theta } + t _ { 2 } ^ { \\theta }",
+    "exact": false,
+    "symbol": 0.8260869565217391,
+    "structure": true,
+    "dist": 0.17391304347826086
+   },
+   "017b290258802288": {
+    "pred": "A _ { \\mu } \\rightarrow A _ { \\mu } + O _ { \\mu } \\phi _ { \\mu }",
+    "exact": false,
+    "symbol": 0.7333333333333334,
+    "structure": false,
+    "dist": 0.26666666666666666
+   },
+   "017c4e5970880570": {
+    "pred": "2 \\sqrt { 5 } , \\sqrt { 6 } , 3",
+    "exact": false,
+    "symbol": 0.8888888888888888,
+    "structure": true,
+    "dist": 0.1111111111111111
+   },
+   "01844e9baa82698c": {
+    "pred": "p ( r ) \\sim e ^ { - z z _ { \\alpha } r }",
+    "exact": false,
+    "symbol": 0.8,
+    "structure": true,
+    "dist": 0.2
+   },
+   "018b8fb309ce7af2": {
+    "pred": "\\sqrt { v } = - \\frac { e \\overline { { E } } } { m } d \\bar { E }",
+    "exact": false,
+    "symbol": 0.5333333333333333,
+    "structure": false,
+    "dist": 0.4375
+   },
+   "018f456e217f1301": {
+    "pred": "\\log \\lambda \\approx 2 \\sqrt { 4 / D }",
+    "exact": false,
+    "symbol": 0.8181818181818181,
+    "structure": true,
+    "dist": 0.18181818181818182
+   },
+   "018f48ac8fe4bd53": {
+    "pred": "\\log \\vert < \\vert \\vert 1 + \\vert - 2 \\vert",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": true,
+    "dist": 0.3333333333333333
+   },
+   "018f8eb18419d5bb": {
+    "pred": "\\overbrace { \\eta }",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": true,
+    "dist": 1.0
+   },
+   "018fb881d2eef21d": {
+    "pred": "F _ { r } = \\frac { V } { \\sqrt { g \\frac { A } { B } } }",
+    "exact": false,
+    "symbol": 0.9333333333333333,
+    "structure": true,
+    "dist": 0.06666666666666667
+   },
+   "01927fe0f1d3c23d": {
+    "pred": "\\left( \\begin{matrix} { 0 } & { 1 } \\\\ { - 1 } & { 0 } \\\\ \\end{matrix} \\right)",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": false,
+    "dist": 0.13333333333333333
+   },
+   "0198a68035125b5a": {
+    "pred": "\\Leftrightarrow",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": true,
+    "dist": 1.0
+   },
+   "01992bb808919d17": {
+    "pred": "1 ^ { \\prime } =",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": true,
+    "dist": 0.25
+   },
+   "01998b624db95830": {
+    "pred": "\\widehat { \\beta } \\cdot \\overline { { \\left( y / x \\right) } }",
+    "exact": false,
+    "symbol": 0.4545454545454546,
+    "structure": false,
+    "dist": 0.46153846153846156
+   },
+   "019d0ab8b91ae217": {
+    "pred": "\\angle x ^ { d z } = \\tan _ { z } \\frac { 1 } { 2 } \\ln _ { z }",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 0.7058823529411765
+   },
+   "01a0415f932322d3": {
+    "pred": "p ( \\nu ) d \\nu = \\frac { u ( \\nu ) d \\nu } { V }",
+    "exact": false,
+    "symbol": 0.9411764705882353,
+    "structure": true,
+    "dist": 0.058823529411764705
+   },
+   "01a0b54b759ab60d": {
+    "pred": "3 k + 1 = 2 ^ { a } k ^ { 1 }",
+    "exact": false,
+    "symbol": 0.9090909090909091,
+    "structure": true,
+    "dist": 0.09090909090909091
+   },
+   "01a33dcbdaf5d858": {
+    "pred": "\\ell",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": true,
+    "dist": 1.0
+   },
+   "01a595d8d764a7b7": {
+    "pred": "f _ { c } : \\frac { i } { 2 \\pi c \\left( x + 5 \\right) }",
+    "exact": false,
+    "symbol": 0.6875,
+    "structure": true,
+    "dist": 0.3125
+   },
+   "01ab63ab784befeb": {
+    "pred": "C [ x , y ] / ( x , y ) \\cong C",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   }
+  },
+  "qwen3.5:9b": {
+   "000a4e8ca49c5a1c": {
+    "pred": "x - y / \\sin + ( 2 )",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": false,
+    "dist": 0.4
+   },
+   "001083e26028da36": {
+    "pred": "\\nabla I = ( \\frac { 1 } { r } , \\frac { 1 } { r ^ { 2 } } )",
+    "exact": false,
+    "symbol": 0.16666666666666663,
+    "structure": false,
+    "dist": 0.625
+   },
+   "0017bb5822bcba69": {
+    "pred": "P = P ( c ( z ) )",
+    "exact": false,
+    "symbol": 0.7777777777777778,
+    "structure": true,
+    "dist": 0.2222222222222222
+   },
+   "002ae6d5dd4173e4": {
+    "pred": "x _ { 1 } - x _ { 2 } + x _ { 0 } = 0",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00386113d577085b": {
+    "pred": "< d _ { 0 } , a _ { 1 } , \\ldots > \\in R ^ { w }",
+    "exact": false,
+    "symbol": 0.5882352941176471,
+    "structure": true,
+    "dist": 0.4117647058823529
+   },
+   "003ca9082c7047d3": {
+    "pred": "2 _ { 1 } ^ { 1 } = \\frac { O I } { O Z } = \\frac { 2 r } { 3 r }",
+    "exact": false,
+    "symbol": 0.4,
+    "structure": false,
+    "dist": 0.6
+   },
+   "004c9413be3ff1be": {
+    "pred": "< A > _ { \\psi } = | | A \\psi | | ^ { 2 }",
+    "exact": false,
+    "symbol": 0.8571428571428572,
+    "structure": true,
+    "dist": 0.14285714285714285
+   },
+   "004fc8d3f626f1d9": {
+    "pred": "\\delta _ { j , j _ { 1 } } \\delta _ { m , m _ { 1 } }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0052b8e13b5f4a36": {
+    "pred": "w ( - \\theta ) = F _ { - 1 } ( w ( \\theta ) )",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": false,
+    "dist": 0.2777777777777778
+   },
+   "00692074bbc0f678": {
+    "pred": "t \\rightarrow H ( t , t _ { 0 } , x )",
+    "exact": false,
+    "symbol": 0.9166666666666666,
+    "structure": true,
+    "dist": 0.08333333333333333
+   },
+   "006badbfc63bbd21": {
+    "pred": "P = ( p _ { x } , p _ { y } , p _ { z } )",
+    "exact": false,
+    "symbol": 0.9333333333333333,
+    "structure": true,
+    "dist": 0.06666666666666667
+   },
+   "0082d4aa943b9f8c": {
+    "pred": "\\left| \\frac { d ^ { 2 } y } { d x ^ { 2 } } \\right| \\approx \\frac { 1 } { R }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0083f66ddd05c46c": {
+    "pred": "m _ { i j } = x ^ { i } \\cdot x ^ { j }",
+    "exact": false,
+    "symbol": 0.9333333333333333,
+    "structure": true,
+    "dist": 0.06666666666666667
+   },
+   "0090db2a639b5c98": {
+    "pred": "S _ { i j k } \\rightarrow S _ { i j } ( w _ { k } )",
+    "exact": false,
+    "symbol": 0.9473684210526316,
+    "structure": true,
+    "dist": 0.05263157894736842
+   },
+   "00915f0ffe17930e": {
+    "pred": "(g^{a}modp,g,p)",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "009d124a50399bba": {
+    "pred": "J _ { i } = \\sum _ { j } L _ { i , j } { \\frac { \\partial F _ { j } } { \\partial x _ { i } } } .",
+    "exact": false,
+    "symbol": 0.8076923076923077,
+    "structure": false,
+    "dist": 0.16666666666666666
+   },
+   "009fb93aab47d6f5": {
+    "pred": "\\{ f _ { X } ( \\cdot ; \\theta ) | \\theta \\in \\Theta \\}",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00ad7566b9f1d872": {
+    "pred": "\\ddot { x } \\left( t \\right) = f \\left( x \\left( t \\right) \\right)",
+    "exact": false,
+    "symbol": 0.9230769230769231,
+    "structure": true,
+    "dist": 0.07692307692307693
+   },
+   "00ba90fe7f71d8c6": {
+    "pred": "\\sum { \\left( { \\log _ { n } } { n ^ { 2 } } \\right) }",
+    "exact": false,
+    "symbol": 0.3076923076923077,
+    "structure": false,
+    "dist": 0.6
+   },
+   "00c46c9b07b39bb7": {
+    "pred": "l _ { n } = k l _ { 0 } \\frac { b _ { n } } { p _ { \\alpha } } \\cdot \\frac { s _ { n } } { s _ { q } }",
+    "exact": false,
+    "symbol": 0.84375,
+    "structure": true,
+    "dist": 0.15625
+   },
+   "00d4fc6636cbf2d9": {
+    "pred": "\\widetilde { g } _ { n } = [ \\frac { g _ { n } } { \\delta _ { n } } ]",
+    "exact": false,
+    "symbol": 0.4666666666666667,
+    "structure": false,
+    "dist": 0.4444444444444444
+   },
+   "00db5331b85f4d47": {
+    "pred": "N = | V |",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00eaf4f2d3d20bb1": {
+    "pred": "\\beta = \\ln ( - b )",
+    "exact": false,
+    "symbol": 0.8571428571428572,
+    "structure": true,
+    "dist": 0.14285714285714285
+   },
+   "00fcddfee1ebfee6": {
+    "pred": "2\\sin(x/2)",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00fee560e6c9af79": {
+    "pred": "\\sqrt { 1 - \\omega ^ { 2 } r _ { o } ^ { 2 } }",
+    "exact": false,
+    "symbol": 0.9230769230769231,
+    "structure": true,
+    "dist": 0.07692307692307693
+   },
+   "010d0f9e951a7a44": {
+    "pred": "x _ { i } = \\frac 1 { 1 + e ^ { - \\frac { y _ { i } - u . } { k _ { i } } } }",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": false,
+    "dist": 0.25
+   },
+   "010d4fea2361f01f": {
+    "pred": "\\ln _ { j } \\left( M _ { i } \\right) \\leq E ( n )",
+    "exact": false,
+    "symbol": 0.6923076923076923,
+    "structure": false,
+    "dist": 0.3076923076923077
+   },
+   "0111fa141bb73b48": {
+    "pred": "- \\alpha ^ { n } u [ - n - 1 ]",
+    "exact": false,
+    "symbol": 0.9090909090909091,
+    "structure": true,
+    "dist": 0.09090909090909091
+   },
+   "0114e881d8b22bbb": {
+    "pred": "( \\bigwedge ( A ) : A \\in B _ { b } ( Q ) )",
+    "exact": false,
+    "symbol": 0.8666666666666667,
+    "structure": true,
+    "dist": 0.13333333333333333
+   },
+   "011f1f41eb55b661": {
+    "pred": "\\left( \\frac { l n N } { N } \\right) \\rightarrow 0",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0121d7fdad59c8ab": {
+    "pred": "\\Leftrightarrow | P A | ^ { 2 } = 9 / \\rho B ^ { 2 }",
+    "exact": false,
+    "symbol": 0.8,
+    "structure": true,
+    "dist": 0.2
+   },
+   "01292cf19c2c9c7c": {
+    "pred": "u = 1 + 1 ^ { 2 } + n ^ { 2 }",
+    "exact": false,
+    "symbol": 0.8181818181818181,
+    "structure": true,
+    "dist": 0.18181818181818182
+   },
+   "013a32b84ce6252f": {
+    "pred": "\\sum \\{ L ( u , v ) : u , v \\in X ^ { 3 }",
+    "exact": false,
+    "symbol": 0.7857142857142857,
+    "structure": false,
+    "dist": 0.1875
+   },
+   "01453872d3d2afe5": {
+    "pred": "= J + \\varepsilon _ { 0 } ^ { 2 } \\frac { \\partial E } { \\partial t }",
+    "exact": false,
+    "symbol": 0.8666666666666667,
+    "structure": false,
+    "dist": 0.11764705882352941
+   },
+   "014f7412fa06f5c0": {
+    "pred": "\\| L x \\| _ { ( l ^ { 2 } ) * } = | | \\beta x | | _ { q } .",
+    "exact": false,
+    "symbol": 0.64,
+    "structure": false,
+    "dist": 0.36
+   },
+   "015e012d8baa97f3": {
+    "pred": "\\epsilon , \\delta , k > 0",
+    "exact": false,
+    "symbol": 0.8571428571428572,
+    "structure": true,
+    "dist": 0.14285714285714285
+   },
+   "016a39f81ff20b8d": {
+    "pred": "\\frac { \\partial } { \\partial z ^ { * } } w ( z ) = 0",
+    "exact": false,
+    "symbol": 0.7692307692307692,
+    "structure": false,
+    "dist": 0.21428571428571427
+   },
+   "01752f0f5fba0225": {
+    "pred": "L = \\left( \\begin{array} { c c } { 1 } & { 0 } \\\\ { - \\frac { 1 } { f } } & { 1 } \\end{array} \\right)",
+    "exact": false,
+    "symbol": 0.5555555555555556,
+    "structure": false,
+    "dist": 0.36363636363636365
+   },
+   "0175c1fb5814dc11": {
+    "pred": "\\Omega = \\sqrt { | X _ { g r e } | ^ { 2 } + f ^ { 2 } }",
+    "exact": false,
+    "symbol": 0.85,
+    "structure": true,
+    "dist": 0.15
+   },
+   "0180366e774d93be": {
+    "pred": "\\Omega \\left( e g \\right) = g ^ { - 1 } \\Omega \\left( e \\right) g",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01859fc130dc9008": {
+    "pred": "(++++)",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01917677eaf160bb": {
+    "pred": "P _ { 1 } ( s | t ) \\propto ^ { 1 / s }",
+    "exact": false,
+    "symbol": 0.4545454545454546,
+    "structure": false,
+    "dist": 0.4
+   },
+   "0199f657babdf636": {
+    "pred": "\\prod _ { p } p / \\left( p - 1 \\right)",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01a2f3186b7e33e1": {
+    "pred": "(2,n,\\lambda ,1)",
+    "exact": false,
+    "symbol": 0.9,
+    "structure": true,
+    "dist": 0.1
+   },
+   "01a53ae1e3a9b918": {
+    "pred": "E : \\mathbb { R } ^ { n } \\to T _ { p } M",
+    "exact": false,
+    "symbol": 0.9,
+    "structure": true,
+    "dist": 0.09090909090909091
+   },
+   "01ab618a2350036f": {
+    "pred": "f _ { n } \\rightarrow X [ 1 , 2 )",
+    "exact": false,
+    "symbol": 0.6923076923076923,
+    "structure": false,
+    "dist": 0.3076923076923077
+   },
+   "01b552b8a037ab13": {
+    "pred": "T _ { g g } ( e _ { p } \\otimes e _ { q } )",
+    "exact": false,
+    "symbol": 0.8666666666666667,
+    "structure": true,
+    "dist": 0.13333333333333333
+   },
+   "01b74db41e479782": {
+    "pred": "\\vec { x } \\in S",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01c37bbe7ea55c56": {
+    "pred": "T + A T T = 1 + E",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01cdd808862eab64": {
+    "pred": "T ^ { t } = S ^ { 1 } \\times \\ldots \\times S ^ { 1 }",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": true,
+    "dist": 0.25
+   },
+   "01cf085d26abe325": {
+    "pred": "G ^ { p ^ { k } } = \\left\\{ g ^ { p ^ { k } } | g \\in G \\right\\}",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01d12458811a5a38": {
+    "pred": "\\Omega = G ( - z _ { 1 } , z _ { 1 } )",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": true,
+    "dist": 0.15384615384615385
+   },
+   "01d2b56291c7ffdd": {
+    "pred": "N _ { i } r _ { i }",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": false,
+    "dist": 0.3333333333333333
+   },
+   "01d2f97f90ed79e6": {
+    "pred": "m = \\frac { R F _ { 1 } R } { F }",
+    "exact": false,
+    "symbol": 0.6923076923076923,
+    "structure": false,
+    "dist": 0.3076923076923077
+   },
+   "01d4d9a9dc145333": {
+    "pred": "k _ { m } = \\frac { 1 } { 2 } ( k _ { 1 } + k _ { 2 } )",
+    "exact": false,
+    "symbol": 0.9375,
+    "structure": true,
+    "dist": 0.0625
+   },
+   "01d54b93c127e89c": {
+    "pred": "F ^ { o } [ f ] = f",
+    "exact": false,
+    "symbol": 0.875,
+    "structure": true,
+    "dist": 0.125
+   },
+   "01d90fce29b20f64": {
+    "pred": "A F = \\frac { 1 } { x } R t _ { 1 } . . . t _ { n }",
+    "exact": false,
+    "symbol": 0.6875,
+    "structure": false,
+    "dist": 0.3125
+   },
+   "01e4c8973307a964": {
+    "pred": "\\vert g , n \\rangle \\rightarrow \\vert e , n - 1 \\rangle",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01e6c79f4d27bc54": {
+    "pred": "N ( t ) = N _ { 0 } 2 ^ { - t / t _ { 1 / 2 } }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01f3445177808c3d": {
+    "pred": "x _ { 2 i } \\in B ^ { Q }",
+    "exact": false,
+    "symbol": 0.7,
+    "structure": true,
+    "dist": 0.3
+   },
+   "0204f1101b3f4033": {
+    "pred": "( x , y , \\theta , k , k ^ { \\prime } )",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": true,
+    "dist": 0.15384615384615385
+   },
+   "02248037ee4a5528": {
+    "pred": "( h , h / k , h ( 1 ) !",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": true,
+    "dist": 0.4
+   },
+   "022b4cfb5a5a3856": {
+    "pred": "d ^ { \\prime } = V _ { u d } d + V _ { u s } s",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "022be26e0a8ab535": {
+    "pred": "| v \\rangle = \\sum _ { n = 0 } ^ { \\infty } a _ { n } | \\psi _ { n } \\rangle",
+    "exact": false,
+    "symbol": 0.9523809523809523,
+    "structure": true,
+    "dist": 0.047619047619047616
+   },
+   "0235a447c15a24d7": {
+    "pred": "n \\log _ { 2 } n - \\frac { n } { l n 2 }",
+    "exact": false,
+    "symbol": 0.6428571428571428,
+    "structure": true,
+    "dist": 0.35714285714285715
+   },
+   "023a443f36a838ff": {
+    "pred": "\\nabla _ { \\theta } = D d V",
+    "exact": false,
+    "symbol": 0.5454545454545454,
+    "structure": false,
+    "dist": 0.45454545454545453
+   },
+   "024279a4b8037bae": {
+    "pred": "f ( y ) = 2 + 2 y + y ^ { 2 } - \\ldots",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": true,
+    "dist": 0.13333333333333333
+   },
+   "0247a5d7e1002d66": {
+    "pred": "\\left| V _ { o } \\right| > > E _ { r }",
+    "exact": false,
+    "symbol": 0.5555555555555556,
+    "structure": true,
+    "dist": 0.4
+   },
+   "0255dc5b14261907": {
+    "pred": "1 + x + \\frac { x ^ { 2 } } { 2 }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "025f51bee0e59494": {
+    "pred": "g = g _ { - 1 } \\oplus g _ { 0 } \\oplus g _ { 1 }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "02657f6bba1d2004": {
+    "pred": "f _ { \\alpha } ( b x ) = f ^ { f _ { \\alpha } ( h ) / r }",
+    "exact": false,
+    "symbol": 0.6190476190476191,
+    "structure": false,
+    "dist": 0.38095238095238093
+   },
+   "026fd85034106735": {
+    "pred": "T ^ { - 1 } = ( T _ { b } ^ { a } ) ^ { - 1 }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "02720f6a67e8bc09": {
+    "pred": "L _ { 1 o } = ( c / p ) ^ { P }",
+    "exact": false,
+    "symbol": 0.7142857142857143,
+    "structure": true,
+    "dist": 0.2857142857142857
+   },
+   "0272a794109d5d2d": {
+    "pred": "P _ { F } = \\sqrt { P _ { R } P _ { L } }",
+    "exact": false,
+    "symbol": 0.8571428571428572,
+    "structure": true,
+    "dist": 0.14285714285714285
+   },
+   "0276c02c9b9222e9": {
+    "pred": "f ^ { - 1 } ( y ) = \\sqrt { y }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "028414d36ea98262": {
+    "pred": "\\Delta 6 / b ^ { 2 } \\approx \\Delta f / f ^ { 2 }",
+    "exact": false,
+    "symbol": 0.9230769230769231,
+    "structure": true,
+    "dist": 0.07692307692307693
+   },
+   "02894b4ff1ee6c7b": {
+    "pred": "0 / x = 0 , x / x = 1",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "028cf1f0507df703": {
+    "pred": "U _ { i } ( I ) = I L _ { i }",
+    "exact": false,
+    "symbol": 0.7857142857142857,
+    "structure": false,
+    "dist": 0.21428571428571427
+   },
+   "029b5da0999d4903": {
+    "pred": "w \\{ ( k , i ) , ( k ^ { ' } , i ^ { ' } ) ; ( k \" , i \" ) \\}",
+    "exact": false,
+    "symbol": 0.5945945945945945,
+    "structure": false,
+    "dist": 0.40540540540540543
+   },
+   "029decc2d74fd082": {
+    "pred": "a b c \\alpha ^ { - 1 } k ^ { - 1 } d z ?",
+    "exact": false,
+    "symbol": 0.8333333333333334,
+    "structure": true,
+    "dist": 0.16666666666666666
+   },
+   "02ace78dfc726867": {
+    "pred": "2\\sin(\\theta/2)r",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "02aced0c052805c6": {
+    "pred": "1 / x \\approx 1 - x",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "02b1dc6d4efd493a": {
+    "pred": "S _ { 2 } ( R ) = c P ( \\alpha )",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": false,
+    "dist": 0.3333333333333333
+   },
+   "02b7060b95d998eb": {
+    "pred": "\\left| \\pm \\right\\rangle > I _ { 0 }",
+    "exact": false,
+    "symbol": 0.625,
+    "structure": true,
+    "dist": 0.375
+   },
+   "02c39c1be9d660b7": {
+    "pred": "( - 4 \\pi r ^ { 3 } / 3 V",
+    "exact": false,
+    "symbol": 0.9,
+    "structure": true,
+    "dist": 0.1
+   },
+   "02c6f6dea91a2a06": {
+    "pred": "( R U ^ { 2 } D ^ { - 1 } B D ^ { - 1 } )",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "02c9daf282f5a1e3": {
+    "pred": "\\sum _ { x \\in \\{ 0 , 1 \\} ^ { n } } | f ( x ) >",
+    "exact": false,
+    "symbol": 0.7727272727272727,
+    "structure": true,
+    "dist": 0.22727272727272727
+   },
+   "02d5b5f98ac5fbd2": {
+    "pred": "f _ { 2 } ( x ) = e ^ { i x ^ { 4 } } z \\times 1 2",
+    "exact": false,
+    "symbol": 0.631578947368421,
+    "structure": true,
+    "dist": 0.3684210526315789
+   },
+   "02da6f52e30f674d": {
+    "pred": "2 ^ { k } t _ { 0 }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "02dcdb815d18cdf1": {
+    "pred": "f ( x _ { t } , t ) = x _ { t } e ^ { \\theta t }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "02de91b624143438": {
+    "pred": "y ^ { 2 } = x ^ { 3 } - n ^ { 2 } x",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "030373f9d3edac3b": {
+    "pred": "\\frac { R _ { U } } { r e } \\approx \\frac { r _ { H } } { r e } \\approx 1 0 ^ { 4 2 }",
+    "exact": false,
+    "symbol": 0.935483870967742,
+    "structure": false,
+    "dist": 0.06451612903225806
+   },
+   "030a0f18b6fcb87b": {
+    "pred": "\\pi ( x ) - \\pi ( { \\frac { x } { 2 } } ) \\geq 1",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": false,
+    "dist": 0.13333333333333333
+   },
+   "030ea5646116a251": {
+    "pred": "M _ { 2 } = P _ { 1 } ^ { \\prime } / ( P _ { 2 } ) .",
+    "exact": false,
+    "symbol": 0.7058823529411764,
+    "structure": true,
+    "dist": 0.29411764705882354
+   },
+   "0316d949cd776194": {
+    "pred": "X _ { 1 } = p ( e ^ { i \\pi - \\frac { k } { 2 } } )",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": false,
+    "dist": 0.3333333333333333
+   },
+   "032278982233fefa": {
+    "pred": "L _ { r } , L _ { t } , L _ { c } / 1 0",
+    "exact": false,
+    "symbol": 0.9285714285714286,
+    "structure": true,
+    "dist": 0.07142857142857142
+   },
+   "032360b882783120": {
+    "pred": "k _ { 2 } = \\mu _ { 2 } ^ { 1 } - \\mu _ { 1 } ^ { 2 }",
+    "exact": false,
+    "symbol": 0.6842105263157895,
+    "structure": false,
+    "dist": 0.3157894736842105
+   },
+   "0325d90612c71772": {
+    "pred": "\\hat { \\sum } _ { j , i , j }",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": false,
+    "dist": 0.3
+   },
+   "03277de2f80a8aaf": {
+    "pred": "Y _ { n + 1 } = 2 - X Y _ { n }",
+    "exact": false,
+    "symbol": 0.9285714285714286,
+    "structure": true,
+    "dist": 0.07142857142857142
+   },
+   "0333d9584ff7c0d0": {
+    "pred": "f ^ { - 1 } ( x ) = \\frac { 1 } { f ( x ) }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00000b332dcd6fe5": {
+    "pred": "\\left( m ^ { j } + 1 \\right)",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": false,
+    "dist": 0.5
+   },
+   "000453d57c3d334d": {
+    "pred": "\\int _ { E } f ( x ) \\mu ( d x )",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0005d0be8e507b24": {
+    "pred": "z = 1 - i \\sqrt { v }",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": true,
+    "dist": 0.25
+   },
+   "0005ea8e21185d36": {
+    "pred": "S = \\int _ { M } B F",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00061be0501a1fa8": {
+    "pred": "Q = \\bigcup _ { \\sigma \\leq \\sigma ( T _ { 0 } ) } Q _ { \\sigma }",
+    "exact": false,
+    "symbol": 0.8888888888888888,
+    "structure": true,
+    "dist": 0.1111111111111111
+   },
+   "0013be3abc070fb7": {
+    "pred": "\\frac { 1 } { \\sqrt { g _ { i j } } }",
+    "exact": false,
+    "symbol": 0.125,
+    "structure": false,
+    "dist": 0.5384615384615384
+   },
+   "00146a32fdab9e8e": {
+    "pred": "\\frac { d ^ { 2 } x } { d t ^ { 2 } }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00184588166a4dac": {
+    "pred": "\\frac { d r } { d t }",
+    "exact": false,
+    "symbol": 0.7777777777777778,
+    "structure": true,
+    "dist": 0.2222222222222222
+   },
+   "0019bb8e97507f8e": {
+    "pred": "\\int x \\; d x",
+    "exact": false,
+    "symbol": 0.8,
+    "structure": true,
+    "dist": 0.2
+   },
+   "001f0c3d8940f546": {
+    "pred": "\\frac { A C _ { U } } { A C _ { W } }",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": true,
+    "dist": 0.15384615384615385
+   },
+   "001f0f96215e2d84": {
+    "pred": "\\overline { C } _ { 6 }",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": true,
+    "dist": 0.5
+   },
+   "00235ec3dee919dd": {
+    "pred": "\\int _ { 0 } ^ { \\infty } \\frac { \\sin ( x ) } { x } d x",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0023e88388577dc1": {
+    "pred": "V = \\left( { 0 \\atop 1 } { 1 \\atop 0 } \\right)",
+    "exact": false,
+    "symbol": 0.5384615384615384,
+    "structure": false,
+    "dist": 0.42857142857142855
+   },
+   "00245713d08b4f1a": {
+    "pred": "R = \\int _ { 0 } ^ { T } X ( s ) d s",
+    "exact": false,
+    "symbol": 0.9230769230769231,
+    "structure": true,
+    "dist": 0.07692307692307693
+   },
+   "00253e181f0200ab": {
+    "pred": "T = \\left( 1 _ { } ^ { 0 } \\right)",
+    "exact": false,
+    "symbol": 0.46153846153846156,
+    "structure": false,
+    "dist": 0.5384615384615384
+   },
+   "0025484cf71c8ab7": {
+    "pred": "F",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "002651244bc93554": {
+    "pred": "\\int _ { A } P _ { A } d A = 1",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "002b6a98000765fb": {
+    "pred": "\\frac { \\partial \\varphi } { \\partial t } ( x , t ) = F ( \\varphi ) .",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "002c168eb422aab9": {
+    "pred": "1 0 ^ { - 1 2 } W / \\sqrt H z",
+    "exact": false,
+    "symbol": 0.8666666666666667,
+    "structure": false,
+    "dist": 0.13333333333333333
+   },
+   "003169384315282b": {
+    "pred": "\\int x ^ { 5 } \\phi ( x ) d x",
+    "exact": false,
+    "symbol": 0.9,
+    "structure": true,
+    "dist": 0.1
+   },
+   "003921302c543b2c": {
+    "pred": "\\frac { d ^ { 2 } v } { d x ^ { 2 } } - v = 0",
+    "exact": false,
+    "symbol": 0.8823529411764706,
+    "structure": true,
+    "dist": 0.11764705882352941
+   },
+   "0040a950663bd899": {
+    "pred": "7 x ^ { 2 } - 9 x + \\frac { 1 } { g x ^ { 2 } } = q",
+    "exact": false,
+    "symbol": 0.19999999999999996,
+    "structure": false,
+    "dist": 0.6666666666666666
+   },
+   "004466873ec97648": {
+    "pred": "\\theta _ { n } ( R )",
+    "exact": false,
+    "symbol": 0.8333333333333334,
+    "structure": true,
+    "dist": 0.16666666666666666
+   },
+   "0047f70eafca2534": {
+    "pred": "\\begin{bmatrix}a\\\\b\\\\c\\end{bmatrix}",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": true,
+    "dist": 0.25
+   },
+   "00622d73c8739bd8": {
+    "pred": "\\left[ \\begin{array} { c } { { A U } } \\\\ { { V C } } \\end{array} \\right]",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 0.6666666666666666
+   },
+   "006631d6baa51d31": {
+    "pred": "V = \\{ a , b ) x c \\}",
+    "exact": false,
+    "symbol": 0.36363636363636365,
+    "structure": true,
+    "dist": 0.6363636363636364
+   },
+   "0067440924b60b2b": {
+    "pred": "[ g ^ { i j } ] = \\frac 1 g \\frac { \\partial g _ { . } } { \\partial y _ { i , r } }",
+    "exact": false,
+    "symbol": 0.8076923076923077,
+    "structure": false,
+    "dist": 0.1724137931034483
+   },
+   "0068bc1f523b42d8": {
+    "pred": "P \\left( c ^ { i } \\right) = \\{ d _ { 1 } , b _ { 2 } \\}",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": true,
+    "dist": 0.25
+   },
+   "006b9bfab1127fac": {
+    "pred": "x \\frac { d } { d x }",
+    "exact": false,
+    "symbol": 0.7142857142857143,
+    "structure": true,
+    "dist": 0.2857142857142857
+   },
+   "006fb32b84a99137": {
+    "pred": "[01]",
+    "exact": false,
+    "symbol": 0.36363636363636365,
+    "structure": false,
+    "dist": 0.6363636363636364
+   },
+   "0075591d8b2ba4d2": {
+    "pred": "F _ { x } [ f ( x ) ]",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "007a46e2dd19428e": {
+    "pred": "4 ^ { - N } \\left( 2 N \\\\ N \\right) = \\frac { 1 } { \\sqrt { I _ { 1 } N } }",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": false,
+    "dist": 0.25
+   },
+   "007a639f47c479d0": {
+    "pred": "\\sqrt [ 3 ] { z }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "008004981b5b3ee1": {
+    "pred": "\\widetilde E = E \\times Z _ { n }",
+    "exact": false,
+    "symbol": 0.7777777777777778,
+    "structure": true,
+    "dist": 0.2222222222222222
+   },
+   "008d3f60da3e972b": {
+    "pred": "\\frac { ( n + 1 ) } { 3 } + 1",
+    "exact": false,
+    "symbol": 0.30000000000000004,
+    "structure": false,
+    "dist": 0.6363636363636364
+   },
+   "008f588f1c25ce16": {
+    "pred": "v _ { 0 } \\sqrt { v _ { x c } ^ { 2 } + v _ { y } ^ { 2 } }",
+    "exact": false,
+    "symbol": 0.7647058823529411,
+    "structure": false,
+    "dist": 0.2
+   },
+   "009183c575123315": {
+    "pred": "\\prod _ { i = 1 } ^ { n }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00997a3afd226540": {
+    "pred": "r = a - \\ln | [ \\frac { a } { l n 1 } ] |",
+    "exact": false,
+    "symbol": 0.5625,
+    "structure": true,
+    "dist": 0.4375
+   },
+   "009f7b727b467490": {
+    "pred": "\\frac { \\pi } { n } ( i - 1 ) \\leq v _ { i } < \\frac { \\pi } { 2 }",
+    "exact": false,
+    "symbol": 0.8823529411764706,
+    "structure": true,
+    "dist": 0.11764705882352941
+   },
+   "009fc6849e2b7909": {
+    "pred": "| w | = q ^ { 1 / 2 }",
+    "exact": false,
+    "symbol": 0.7692307692307692,
+    "structure": false,
+    "dist": 0.23076923076923078
+   },
+   "00a32b900a4aa32f": {
+    "pred": "\\binom{0}{1}",
+    "exact": false,
+    "symbol": 0.2857142857142857,
+    "structure": false,
+    "dist": 0.7142857142857143
+   },
+   "00a58f479a9d95b9": {
+    "pred": "S u ^ { t h } V _ { e \\tau } \\rightarrow S ,",
+    "exact": false,
+    "symbol": 0.4,
+    "structure": false,
+    "dist": 0.5625
+   },
+   "00ac5cd85e462376": {
+    "pred": "\\forall u ( w R , u \\Rightarrow u 1 - A )",
+    "exact": false,
+    "symbol": 0.6923076923076923,
+    "structure": false,
+    "dist": 0.3076923076923077
+   },
+   "00b2a1efdeae0ced": {
+    "pred": "H _ { n } ( g , X )",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": true,
+    "dist": 0.4
+   },
+   "00b2ce18a5aa30a6": {
+    "pred": "\\sum _ { i = 1 } ^ { k } \\sum _ { w \\in V } f _ { i } ( s _ { i } , w )",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00b45d3bd1d56ead": {
+    "pred": "\\int v _ { n } d m",
+    "exact": false,
+    "symbol": 0.8333333333333334,
+    "structure": true,
+    "dist": 0.16666666666666666
+   },
+   "00c22b6f5407cf2d": {
+    "pred": "K _ { n } ( X _ { 0 } , X )",
+    "exact": false,
+    "symbol": 0.6428571428571428,
+    "structure": false,
+    "dist": 0.35714285714285715
+   },
+   "00c4f34b460c7933": {
+    "pred": "\\hat { f } ^ { \\wedge } ( k )",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": false,
+    "dist": 0.2857142857142857
+   },
+   "00c94cb75d8df0bf": {
+    "pred": "\\int _ { C \\in C } F ( t , t )",
+    "exact": false,
+    "symbol": 0.6923076923076923,
+    "structure": false,
+    "dist": 0.3076923076923077
+   },
+   "00d3c94d3fc0dd27": {
+    "pred": "\\arctan \\sqrt { 2 } = 5 4 . 7 ^ { \\circ }",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": true,
+    "dist": 0.4
+   },
+   "00e00364101abad0": {
+    "pred": "\\left[ { \\begin{array} { l l } { a } & { b } \\\\ { c } & { d } \\end{array} } \\right]",
+    "exact": false,
+    "symbol": 0.18181818181818177,
+    "structure": false,
+    "dist": 0.5294117647058824
+   },
+   "00e6d1340b0b48b7": {
+    "pred": "\\binom { k - 1 } { D - 1 }",
+    "exact": false,
+    "symbol": 0.30000000000000004,
+    "structure": false,
+    "dist": 0.6363636363636364
+   },
+   "00e8bf4cde24f874": {
+    "pred": "j\\mu",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": true,
+    "dist": 1.0
+   },
+   "00ed2238753c9850": {
+    "pred": "G , { \\overline { { G } } } , { \\widetilde { G } }",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 0.5384615384615384
+   },
+   "00ee5698f103452f": {
+    "pred": "F = M g = m \\Delta v",
+    "exact": false,
+    "symbol": 0.8888888888888888,
+    "structure": true,
+    "dist": 0.1111111111111111
+   },
+   "00f3fa64f4c2235f": {
+    "pred": "( X , Y , Z , \\alpha z ^ { 4 } )",
+    "exact": false,
+    "symbol": 0.8333333333333334,
+    "structure": true,
+    "dist": 0.16666666666666666
+   },
+   "00f546829c405447": {
+    "pred": "[ K ^ { j } , P ^ { k } ] = i \\delta ^ { j k } H",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0101e1e2b84d7837": {
+    "pred": "H _ { i } = < h _ { i } , G ^ { ' } >",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": true,
+    "dist": 0.15384615384615385
+   },
+   "01054bf06792066a": {
+    "pred": "\\sum _ { 0 \\leq k \\leq n } \\left( \\begin{array} { c } { n } \\\\ { k } \\end{array} \\right) = 2 ^ { n }",
+    "exact": false,
+    "symbol": 0.8421052631578947,
+    "structure": false,
+    "dist": 0.14285714285714285
+   },
+   "01058e873802b3d2": {
+    "pred": "\\zeta [ t ] = \\left( \\xi _ { 1 } , . . . , \\xi _ { t } \\right)",
+    "exact": false,
+    "symbol": 0.8095238095238095,
+    "structure": false,
+    "dist": 0.19047619047619047
+   },
+   "010963a06d1d5a79": {
+    "pred": "\\gamma ( 0 ) = P",
+    "exact": false,
+    "symbol": 0.7142857142857143,
+    "structure": true,
+    "dist": 0.2857142857142857
+   },
+   "0114d751a72fd56b": {
+    "pred": "y = c _ { 1 } e ^ { x } + x e ^ { x }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0115ad5ee12ad7d4": {
+    "pred": "\\binom { [ n ] } { 1 }",
+    "exact": false,
+    "symbol": 0.4444444444444444,
+    "structure": false,
+    "dist": 0.5555555555555556
+   },
+   "011a66ef71133c7d": {
+    "pred": "c\\notin A",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "011bc2c4d3e15714": {
+    "pred": "T _ { 0 } = 2 \\pi \\sqrt { \\frac { l } { g } }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "011f633d896bd07b": {
+    "pred": "p \\in Z ( g ^ { * } )",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "012c517a05e2c2d4": {
+    "pred": "\\int x ^ { k } d \\mu ( x ) = m _ { k }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "012cebd6f0be97bb": {
+    "pred": "X _ { i } = \\left( Y | Y > k \\right)",
+    "exact": false,
+    "symbol": 0.9090909090909091,
+    "structure": true,
+    "dist": 0.09090909090909091
+   },
+   "012f1f23d40a2995": {
+    "pred": "\\int _ { y } f ( z ) d z",
+    "exact": false,
+    "symbol": 0.8888888888888888,
+    "structure": true,
+    "dist": 0.1111111111111111
+   },
+   "013b7229b727f967": {
+    "pred": "a \\notin A",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "013f565c7a547d0b": {
+    "pred": "M _ { G } ( H _ { 1 } , H _ { 2 } ) = ( - 1 ) ^ { k } p ^ { \\binom { 1 + k } { 2 } }",
+    "exact": false,
+    "symbol": 0.7241379310344828,
+    "structure": false,
+    "dist": 0.26666666666666666
+   },
+   "01468b08b993df97": {
+    "pred": "\\operatorname* { l i m } _ { \\varepsilon \\to 1 } | | a e _ { 2 } - a | | \\to 0",
+    "exact": false,
+    "symbol": 0.4736842105263158,
+    "structure": false,
+    "dist": 0.4166666666666667
+   },
+   "01470b33b8c78f3f": {
+    "pred": "X : = \\bigcup _ { k = 1 } ^ { m } B _ { j , k } ^ { 3 }",
+    "exact": false,
+    "symbol": 0.8,
+    "structure": false,
+    "dist": 0.19047619047619047
+   },
+   "014be054e72e64fd": {
+    "pred": "\\int _ { 1 } ^ { 0 } \\frac { d t } { t } = - \\infty",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "014d90d483380e66": {
+    "pred": "\\langle \\psi ^ { i k } | \\phi _ { 1 n } \\rangle = \\delta _ { n , a }",
+    "exact": false,
+    "symbol": 0.5714285714285714,
+    "structure": false,
+    "dist": 0.42857142857142855
+   },
+   "01529aa0572f4897": {
+    "pred": "R _ { x } = \\left( R _ { 2 } / / R _ { 1 } \\right) R _ { 3 }",
+    "exact": false,
+    "symbol": 0.8823529411764706,
+    "structure": true,
+    "dist": 0.11764705882352941
+   },
+   "0154666b7b559c17": {
+    "pred": "a \\left( p b \\right) \\neq p a b",
+    "exact": false,
+    "symbol": 0.8181818181818181,
+    "structure": true,
+    "dist": 0.18181818181818182
+   },
+   "0155c0fe01231b04": {
+    "pred": "\\overline { { x } } \\in T e E",
+    "exact": false,
+    "symbol": 0.2857142857142857,
+    "structure": false,
+    "dist": 0.625
+   },
+   "016af79ba8f2cca8": {
+    "pred": "1 3 \\frac { a } { d } \\sqrt { n }",
+    "exact": false,
+    "symbol": 0.875,
+    "structure": true,
+    "dist": 0.125
+   },
+   "016e9b0a2882071d": {
+    "pred": "x = \\sqrt [ 3 ] { u } + \\sqrt [ 3 ] { v }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0178bf7cceb64473": {
+    "pred": "L \\gg ( x + a / 2 )",
+    "exact": false,
+    "symbol": 0.8,
+    "structure": true,
+    "dist": 0.2
+   },
+   "017a79eea7fa5f63": {
+    "pred": "( l _ { 1 } + l _ { 2 } ) ^ { \\theta } = l _ { 1 } ^ { \\theta } + l _ { 2 } ^ { \\theta }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "017b290258802288": {
+    "pred": "A _ { \\mu } \\rightarrow A _ { \\mu } + \\partial _ { \\mu } f ( x )",
+    "exact": false,
+    "symbol": 0.9333333333333333,
+    "structure": true,
+    "dist": 0.06666666666666667
+   },
+   "017c4e5970880570": {
+    "pred": "2 , \\sqrt { 5 } , \\sqrt { 6 } . 3",
+    "exact": false,
+    "symbol": 0.8888888888888888,
+    "structure": true,
+    "dist": 0.1111111111111111
+   },
+   "01844e9baa82698c": {
+    "pred": "\\rho ( r ) \\sim e ^ { - 2 z _ { \\alpha } r }",
+    "exact": false,
+    "symbol": 0.9333333333333333,
+    "structure": true,
+    "dist": 0.06666666666666667
+   },
+   "018b8fb309ce7af2": {
+    "pred": "d \\overline { { v } } = - \\frac { e E } m d t",
+    "exact": false,
+    "symbol": 0.7333333333333334,
+    "structure": false,
+    "dist": 0.26666666666666666
+   },
+   "018f456e217f1301": {
+    "pred": "\\log \\hat { I } \\approx 2 \\sqrt { 4 / D }",
+    "exact": false,
+    "symbol": 0.8181818181818181,
+    "structure": true,
+    "dist": 0.18181818181818182
+   },
+   "018f48ac8fe4bd53": {
+    "pred": "1 0 1 < 1 1 + 1 - 2 1",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": true,
+    "dist": 0.5
+   },
+   "018f8eb18419d5bb": {
+    "pred": "\\hat { \\boldsymbol { v } }",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 0.8
+   },
+   "018fb881d2eef21d": {
+    "pred": "F _ { r } = \\frac { v } { \\sqrt { g ^ { A } B } }",
+    "exact": false,
+    "symbol": 0.9333333333333333,
+    "structure": false,
+    "dist": 0.06666666666666667
+   },
+   "01927fe0f1d3c23d": {
+    "pred": "\\begin{pmatrix} 0 & 1 \\\\ -1 & 0 \\end{pmatrix}",
+    "exact": false,
+    "symbol": 0.7692307692307692,
+    "structure": false,
+    "dist": 0.23076923076923078
+   },
+   "0198a68035125b5a": {
+    "pred": "G",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01992bb808919d17": {
+    "pred": "i ^ { \\prime } s",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": true,
+    "dist": 0.25
+   },
+   "01998b624db95830": {
+    "pred": "\\hat { \\beta } = ( y / x )",
+    "exact": false,
+    "symbol": 0.7272727272727273,
+    "structure": false,
+    "dist": 0.2727272727272727
+   },
+   "019d0ab8b91ae217": {
+    "pred": "L _ { x } d z = f ( z ) d z",
+    "exact": false,
+    "symbol": 0.9166666666666666,
+    "structure": true,
+    "dist": 0.08333333333333333
+   },
+   "01a0415f932322d3": {
+    "pred": "p(V)dV=\\frac{u(V)\\partial V}{v}",
+    "exact": false,
+    "symbol": 0.5882352941176471,
+    "structure": true,
+    "dist": 0.4117647058823529
+   },
+   "01a0b54b759ab60d": {
+    "pred": "3 k + 1 = 2 ^ { a } / k !",
+    "exact": false,
+    "symbol": 0.7272727272727273,
+    "structure": false,
+    "dist": 0.2727272727272727
+   },
+   "01a33dcbdaf5d858": {
+    "pred": "\\theta",
+    "exact": false,
+    "symbol": 0.19999999999999996,
+    "structure": true,
+    "dist": 0.8
+   },
+   "01a595d8d764a7b7": {
+    "pred": "f _ { c } = \\frac { 1 } { 2 \\pi C ( R + S ) }",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01ab63ab784befeb": {
+    "pred": "( [ x , y ] / ( x , y ) \\cong (",
+    "exact": false,
+    "symbol": 0.8571428571428572,
+    "structure": true,
+    "dist": 0.14285714285714285
+   }
+  },
+  "gemma3:4b": {
+   "000a4e8ca49c5a1c": {
+    "pred": "(x-y)/\\sqrt{t}+(e)",
+    "exact": false,
+    "symbol": 0.7,
+    "structure": true,
+    "dist": 0.25
+   },
+   "001083e26028da36": {
+    "pred": "∇I = (I × I)",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": false,
+    "dist": 0.5
+   },
+   "0017bb5822bcba69": {
+    "pred": "P = P(c(z))",
+    "exact": false,
+    "symbol": 0.7777777777777778,
+    "structure": true,
+    "dist": 0.2222222222222222
+   },
+   "002ae6d5dd4173e4": {
+    "pred": "x_1 - x_2 + x_0 = 0",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00386113d577085b": {
+    "pred": "\\langle a_0, a_1, \\dots \\rangle \\in \\mathbb{R}^\\omega",
+    "exact": false,
+    "symbol": 0.7647058823529411,
+    "structure": true,
+    "dist": 0.23529411764705882
+   },
+   "003ca9082c7047d3": {
+    "pred": "f'(l) = \\frac{d}{dl} \\left( \\frac{1}{3} l^i \\right) = \\frac{d}{dl} \\left( \\frac{1}{3} l^i \\right)",
+    "exact": false,
+    "symbol": 0.16666666666666663,
+    "structure": false,
+    "dist": 0.7142857142857143
+   },
+   "004c9413be3ff1be": {
+    "pred": "⟨A⟩ψ = ||Aψ||2",
+    "exact": false,
+    "symbol": 0.5714285714285714,
+    "structure": false,
+    "dist": 0.42857142857142855
+   },
+   "004fc8d3f626f1d9": {
+    "pred": "\\delta_{ij} = \\delta m,m_1",
+    "exact": false,
+    "symbol": 0.5555555555555556,
+    "structure": false,
+    "dist": 0.4444444444444444
+   },
+   "0052b8e13b5f4a36": {
+    "pred": "\\omega(\\tau\\theta) = \\Gamma_\\tau (\\omega(\\theta))",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": true,
+    "dist": 0.3333333333333333
+   },
+   "00692074bbc0f678": {
+    "pred": "\\uparrow \\to \\mathbb{R} (\\downarrow \\downarrow \\omega \\lambda)",
+    "exact": false,
+    "symbol": 0.16666666666666663,
+    "structure": false,
+    "dist": 0.8333333333333334
+   },
+   "006badbfc63bbd21": {
+    "pred": "\\rho = (p_x, p_y, p_z)",
+    "exact": false,
+    "symbol": 0.9333333333333333,
+    "structure": true,
+    "dist": 0.06666666666666667
+   },
+   "0082d4aa943b9f8c": {
+    "pred": "\\left|\\frac{\\alpha^4}{x^2}\\right| = \\frac{R}{\\pi}",
+    "exact": false,
+    "symbol": 0.631578947368421,
+    "structure": true,
+    "dist": 0.3684210526315789
+   },
+   "0083f66ddd05c46c": {
+    "pred": "m_{ij} = x^i \\cdot x^{-j}",
+    "exact": false,
+    "symbol": 0.7333333333333334,
+    "structure": false,
+    "dist": 0.23529411764705882
+   },
+   "0090db2a639b5c98": {
+    "pred": "S_{ij} \\rightarrow S_{ij}(w_k)",
+    "exact": false,
+    "symbol": 0.8947368421052632,
+    "structure": true,
+    "dist": 0.10526315789473684
+   },
+   "00915f0ffe17930e": {
+    "pred": "(g^mod 7, 8, 1)",
+    "exact": false,
+    "symbol": 0.46153846153846156,
+    "structure": true,
+    "dist": 0.5384615384615384
+   },
+   "009d124a50399bba": {
+    "pred": "J_i = \\sum_{l=1}^L l_i \\frac{\\partial \\bar{F}_i}{\\partial x_i}",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": false,
+    "dist": 0.43333333333333335
+   },
+   "009fb93aab47d6f5": {
+    "pred": "∑_{f x(θ; θ) | 0 ≤ θ}",
+    "exact": false,
+    "symbol": 0.2142857142857143,
+    "structure": false,
+    "dist": 0.7333333333333333
+   },
+   "00ad7566b9f1d872": {
+    "pred": "\\hat{x}(t) = f(x(t))",
+    "exact": false,
+    "symbol": 0.9230769230769231,
+    "structure": true,
+    "dist": 0.07692307692307693
+   },
+   "00ba90fe7f71d8c6": {
+    "pred": "∑_{n=1}^N ((q^n) * n)^2",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 0.75
+   },
+   "00c46c9b07b39bb7": {
+    "pred": "\\eta_h = k \\rho_n \\frac{b_n}{\\nu_\\alpha} \\frac{S_n}{S_q}",
+    "exact": false,
+    "symbol": 0.6875,
+    "structure": true,
+    "dist": 0.3125
+   },
+   "00d4fc6636cbf2d9": {
+    "pred": "\\hat{g}_n = [\\hat{g}_n]",
+    "exact": false,
+    "symbol": 0.5333333333333333,
+    "structure": false,
+    "dist": 0.4666666666666667
+   },
+   "00db5331b85f4d47": {
+    "pred": "N = \\sqrt{V}",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": false,
+    "dist": 0.4
+   },
+   "00eaf4f2d3d20bb1": {
+    "pred": "β = ln(-b)",
+    "exact": false,
+    "symbol": 0.8571428571428572,
+    "structure": true,
+    "dist": 0.14285714285714285
+   },
+   "00fcddfee1ebfee6": {
+    "pred": "2\\sin(\\frac{x}{2})",
+    "exact": false,
+    "symbol": 0.7142857142857143,
+    "structure": false,
+    "dist": 0.2857142857142857
+   },
+   "00fee560e6c9af79": {
+    "pred": "\\sqrt{1 - \\delta^3 + \\sigma^2}",
+    "exact": false,
+    "symbol": 0.6153846153846154,
+    "structure": false,
+    "dist": 0.38461538461538464
+   },
+   "010d0f9e951a7a44": {
+    "pred": "X_l = \\frac{1}{1 + e^{-y/v} - e^{-u}}",
+    "exact": false,
+    "symbol": 0.4375,
+    "structure": false,
+    "dist": 0.5625
+   },
+   "010d4fea2361f01f": {
+    "pred": "(n\\_r(M\\_l)γ∈m)",
+    "exact": false,
+    "symbol": 0.3076923076923077,
+    "structure": false,
+    "dist": 0.6923076923076923
+   },
+   "0111fa141bb73b48": {
+    "pred": "-a^u E_{n-1}",
+    "exact": false,
+    "symbol": 0.5454545454545454,
+    "structure": false,
+    "dist": 0.45454545454545453
+   },
+   "0114e881d8b22bbb": {
+    "pred": "(\\forall A)(A \\in B_l(Q))",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": true,
+    "dist": 0.3333333333333333
+   },
+   "011f1f41eb55b661": {
+    "pred": "\\lim_{N \\to \\infty} \\frac{\\ln N}{N} = 0",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 0.7333333333333333
+   },
+   "0121d7fdad59c8ab": {
+    "pred": "\\left|PA\\right|^2 = 9 \\left|PB\\right|^2",
+    "exact": false,
+    "symbol": 0.9333333333333333,
+    "structure": true,
+    "dist": 0.06666666666666667
+   },
+   "01292cf19c2c9c7c": {
+    "pred": "| + r^2 + m^2 |",
+    "exact": false,
+    "symbol": 0.5454545454545454,
+    "structure": true,
+    "dist": 0.45454545454545453
+   },
+   "013a32b84ce6252f": {
+    "pred": "∑L(u,v) : u ∈ X3",
+    "exact": false,
+    "symbol": 0.6428571428571428,
+    "structure": true,
+    "dist": 0.35714285714285715
+   },
+   "01453872d3d2afe5": {
+    "pred": "= J + ε₀ \\frac{0}{t}",
+    "exact": false,
+    "symbol": 0.33333333333333337,
+    "structure": false,
+    "dist": 0.6666666666666666
+   },
+   "014f7412fa06f5c0": {
+    "pred": "||(x)(x)† = ||x||q",
+    "exact": false,
+    "symbol": 0.48,
+    "structure": false,
+    "dist": 0.52
+   },
+   "015e012d8baa97f3": {
+    "pred": "∃d<k>0",
+    "exact": false,
+    "symbol": 0.2857142857142857,
+    "structure": true,
+    "dist": 0.7142857142857143
+   },
+   "016a39f81ff20b8d": {
+    "pred": "\\frac{\\partial}{\\partial z} \\omega(z) = 0",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": true,
+    "dist": 0.15384615384615385
+   },
+   "01752f0f5fba0225": {
+    "pred": "L = (1/ħ)0",
+    "exact": false,
+    "symbol": 0.2222222222222222,
+    "structure": false,
+    "dist": 0.7777777777777778
+   },
+   "0175c1fb5814dc11": {
+    "pred": "\\Omega = \\sqrt{|X_{g,t}|^2 + F^2}",
+    "exact": false,
+    "symbol": 0.85,
+    "structure": true,
+    "dist": 0.15
+   },
+   "0180366e774d93be": {
+    "pred": "\\Omega(e\\omega) = \\bar{g} \\Omega(e\\omega)",
+    "exact": false,
+    "symbol": 0.47058823529411764,
+    "structure": false,
+    "dist": 0.5294117647058824
+   },
+   "01859fc130dc9008": {
+    "pred": "(+++)",
+    "exact": false,
+    "symbol": 0.8333333333333334,
+    "structure": true,
+    "dist": 0.16666666666666666
+   },
+   "01917677eaf160bb": {
+    "pred": "ρ ⋅ ((S|I) > α)/s",
+    "exact": false,
+    "symbol": 0.36363636363636365,
+    "structure": true,
+    "dist": 0.5384615384615384
+   },
+   "0199f657babdf636": {
+    "pred": "\\sum_{i=0}^{p-1} \\frac{p!}{(p-i)!}",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 0.7307692307692307
+   },
+   "01a2f3186b7e33e1": {
+    "pred": "(2n, n, 2, 1)",
+    "exact": false,
+    "symbol": 0.9,
+    "structure": true,
+    "dist": 0.1
+   },
+   "01a53ae1e3a9b918": {
+    "pred": "\\tau : \\mathbb{R}^n \\rightarrow \\mathbb{T}_p^m",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": false,
+    "dist": 0.38461538461538464
+   },
+   "01ab618a2350036f": {
+    "pred": "f_n \\rightarrow X[1,2]",
+    "exact": false,
+    "symbol": 0.6153846153846154,
+    "structure": false,
+    "dist": 0.38461538461538464
+   },
+   "01b552b8a037ab13": {
+    "pred": "T_{88}(ep \\otimes eg)",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": false,
+    "dist": 0.3333333333333333
+   },
+   "01b74db41e479782": {
+    "pred": "\\overline{x} \\in \\{e, s\\}",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": true,
+    "dist": 0.75
+   },
+   "01c37bbe7ea55c56": {
+    "pred": "T + A T \\Gamma = 1 + \\overline{E}",
+    "exact": false,
+    "symbol": 0.7777777777777778,
+    "structure": true,
+    "dist": 0.2
+   },
+   "01cdd808862eab64": {
+    "pred": "P^t = S' \\times S'",
+    "exact": false,
+    "symbol": 0.375,
+    "structure": false,
+    "dist": 0.625
+   },
+   "01cf085d26abe325": {
+    "pred": "G^{p^k} = \\left\\langle g^{p^k}\\right\\rangle_{c G}",
+    "exact": false,
+    "symbol": 0.7142857142857143,
+    "structure": false,
+    "dist": 0.2727272727272727
+   },
+   "01d12458811a5a38": {
+    "pred": "Ω = σ(g(-x\\_1, z\\_1))",
+    "exact": false,
+    "symbol": 0.3076923076923077,
+    "structure": false,
+    "dist": 0.5625
+   },
+   "01d2b56291c7ffdd": {
+    "pred": "\\sqrt{N}",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 1.0
+   },
+   "01d2f97f90ed79e6": {
+    "pred": "m = \\frac{RF_{R}}{F}",
+    "exact": false,
+    "symbol": 0.6923076923076923,
+    "structure": false,
+    "dist": 0.3076923076923077
+   },
+   "01d4d9a9dc145333": {
+    "pred": "K_n = \\frac{1}{2}(r_1 + r_n)",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": true,
+    "dist": 0.25
+   },
+   "01d54b93c127e89c": {
+    "pred": "F^\\circ [f] = f",
+    "exact": false,
+    "symbol": 0.875,
+    "structure": true,
+    "dist": 0.125
+   },
+   "01d90fce29b20f64": {
+    "pred": "A = \\frac{1}{2}Rt_{c}",
+    "exact": false,
+    "symbol": 0.25,
+    "structure": false,
+    "dist": 0.75
+   },
+   "01e4c8973307a964": {
+    "pred": "lg,5 -> |e, n-1|",
+    "exact": false,
+    "symbol": 0.6153846153846154,
+    "structure": true,
+    "dist": 0.38461538461538464
+   },
+   "01e6c79f4d27bc54": {
+    "pred": "N(t) = N_0 e^{\\frac{t}{ \\alpha y_2}}",
+    "exact": false,
+    "symbol": 0.6363636363636364,
+    "structure": false,
+    "dist": 0.36363636363636365
+   },
+   "01f3445177808c3d": {
+    "pred": "x_i \\in BQ",
+    "exact": false,
+    "symbol": 0.30000000000000004,
+    "structure": false,
+    "dist": 0.7
+   },
+   "0204f1101b3f4033": {
+    "pred": "(x,y,$\\theta$,K,K')",
+    "exact": false,
+    "symbol": 0.7692307692307692,
+    "structure": false,
+    "dist": 0.23076923076923078
+   },
+   "02248037ee4a5528": {
+    "pred": "(h, h(r), h(c^{1}))",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": false,
+    "dist": 0.3333333333333333
+   },
+   "022b4cfb5a5a3856": {
+    "pred": "d' = V_{ud} d + V_{us} S",
+    "exact": false,
+    "symbol": 0.8947368421052632,
+    "structure": false,
+    "dist": 0.10526315789473684
+   },
+   "022be26e0a8ab535": {
+    "pred": "\\mid \\psi \\rangle = \\sum_{n=0}^{\\infty} a_n \\mid \\psi_n \\rangle",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0235a447c15a24d7": {
+    "pred": "n \\log_2 n - \\frac{n}{ln2}",
+    "exact": false,
+    "symbol": 0.7857142857142857,
+    "structure": true,
+    "dist": 0.21428571428571427
+   },
+   "023a443f36a838ff": {
+    "pred": "∇θ = ∂/∂v θ",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 1.0
+   },
+   "024279a4b8037bae": {
+    "pred": "f(y) = 2 + 2y + y^2",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0247a5d7e1002d66": {
+    "pred": "V_0 \\rightarrow E_1",
+    "exact": false,
+    "symbol": 0.5555555555555556,
+    "structure": true,
+    "dist": 0.4444444444444444
+   },
+   "0255dc5b14261907": {
+    "pred": "\\frac{1}{x} + \\frac{1}{2}",
+    "exact": false,
+    "symbol": 0.36363636363636365,
+    "structure": false,
+    "dist": 0.6363636363636364
+   },
+   "025f51bee0e59494": {
+    "pred": "g = g_{-1} \\oplus g_0 \\oplus g",
+    "exact": false,
+    "symbol": 0.875,
+    "structure": false,
+    "dist": 0.125
+   },
+   "02657f6bba1d2004": {
+    "pred": "f_a(b x) = \\frac{f_a(b)}{|y|}",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": false,
+    "dist": 0.3181818181818182
+   },
+   "026fd85034106735": {
+    "pred": "τ̇ = (τ^g)^-1",
+    "exact": false,
+    "symbol": 0.368421052631579,
+    "structure": false,
+    "dist": 0.631578947368421
+   },
+   "02720f6a67e8bc09": {
+    "pred": "L_{10} = \\left(\\frac{c}{p}\\right)^p",
+    "exact": false,
+    "symbol": 0.7857142857142857,
+    "structure": false,
+    "dist": 0.21428571428571427
+   },
+   "0272a794109d5d2d": {
+    "pred": "\\sqrt{P_p P_c}",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": false,
+    "dist": 0.5
+   },
+   "0276c02c9b9222e9": {
+    "pred": "f'(y) = sqrt{y}",
+    "exact": false,
+    "symbol": 0.5833333333333333,
+    "structure": false,
+    "dist": 0.4166666666666667
+   },
+   "028414d36ea98262": {
+    "pred": "\\Delta6/b^2 \\approx \\Delta f/f^2",
+    "exact": false,
+    "symbol": 0.9230769230769231,
+    "structure": true,
+    "dist": 0.07692307692307693
+   },
+   "02894b4ff1ee6c7b": {
+    "pred": "0/x=0, x/x=1",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "028cf1f0507df703": {
+    "pred": "U_{i}(f) = L_{i}",
+    "exact": false,
+    "symbol": 0.6428571428571428,
+    "structure": false,
+    "dist": 0.35714285714285715
+   },
+   "029b5da0999d4903": {
+    "pred": "ω(k",
+    "exact": false,
+    "symbol": 0.05405405405405406,
+    "structure": false,
+    "dist": 0.9459459459459459
+   },
+   "029decc2d74fd082": {
+    "pred": "ab\\Gamma b^{-1}d \\sim ?",
+    "exact": false,
+    "symbol": 0.6111111111111112,
+    "structure": false,
+    "dist": 0.3888888888888889
+   },
+   "02ace78dfc726867": {
+    "pred": "2 \\sin\\left(\\frac{\\theta}{2}\\right) r",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": false,
+    "dist": 0.25
+   },
+   "02aced0c052805c6": {
+    "pred": "\\frac{1}{x} \\approx 1 - x",
+    "exact": false,
+    "symbol": 0.7142857142857143,
+    "structure": false,
+    "dist": 0.2857142857142857
+   },
+   "02b1dc6d4efd493a": {
+    "pred": "Ω(R) = P(e)",
+    "exact": false,
+    "symbol": 0.7,
+    "structure": true,
+    "dist": 0.3
+   },
+   "02b7060b95d998eb": {
+    "pred": "| | > |  | > | σ",
+    "exact": false,
+    "symbol": 0.25,
+    "structure": false,
+    "dist": 0.75
+   },
+   "02c39c1be9d660b7": {
+    "pred": "\\left( -\\frac{4}{3} \\pi r^3 \\right) / 3V",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": false,
+    "dist": 0.3076923076923077
+   },
+   "02c6f6dea91a2a06": {
+    "pred": "(R V^2 D^{-1} B D^{-1})",
+    "exact": false,
+    "symbol": 0.9473684210526316,
+    "structure": true,
+    "dist": 0.05263157894736842
+   },
+   "02c9daf282f5a1e3": {
+    "pred": "∑_{x∈[20,1]} |<x>| f(x)",
+    "exact": false,
+    "symbol": 0.5454545454545454,
+    "structure": false,
+    "dist": 0.45454545454545453
+   },
+   "02d5b5f98ac5fbd2": {
+    "pred": "f_{2}(x) = e^{ix\\frac{z}{2}} x",
+    "exact": false,
+    "symbol": 0.631578947368421,
+    "structure": false,
+    "dist": 0.3684210526315789
+   },
+   "02da6f52e30f674d": {
+    "pred": "2^k-6=0",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": false,
+    "dist": 0.42857142857142855
+   },
+   "02dcdb815d18cdf1": {
+    "pred": "f(x_{t}, t) = x_t e^{\\theta t}",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "02de91b624143438": {
+    "pred": "y^2 = x^3 - y^7",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": true,
+    "dist": 0.25
+   },
+   "030373f9d3edac3b": {
+    "pred": "\\frac{R_u}{r_e} \\approx \\left(\\frac{R_H}{r_e}\\right)^{1/2} \\approx 10^{42}",
+    "exact": false,
+    "symbol": 0.6774193548387097,
+    "structure": false,
+    "dist": 0.2564102564102564
+   },
+   "030a0f18b6fcb87b": {
+    "pred": "\\pi(x) - \\pi(\\frac{x}{2}) > 1",
+    "exact": false,
+    "symbol": 0.9230769230769231,
+    "structure": true,
+    "dist": 0.07692307692307693
+   },
+   "030ea5646116a251": {
+    "pred": "M_2 = P_1'(P_z)",
+    "exact": false,
+    "symbol": 0.5882352941176471,
+    "structure": false,
+    "dist": 0.4117647058823529
+   },
+   "0316d949cd776194": {
+    "pred": "X_{r} = r(e^{i\\frac{\\pi}{r}})",
+    "exact": false,
+    "symbol": 0.5238095238095238,
+    "structure": false,
+    "dist": 0.47619047619047616
+   },
+   "032278982233fefa": {
+    "pred": "L_{r}, L_{t}, L_{c}/10",
+    "exact": false,
+    "symbol": 0.9285714285714286,
+    "structure": true,
+    "dist": 0.07142857142857142
+   },
+   "032360b882783120": {
+    "pred": "K_2 = \\mu'_2 - \\mu'^2",
+    "exact": false,
+    "symbol": 0.5263157894736843,
+    "structure": false,
+    "dist": 0.47368421052631576
+   },
+   "0325d90612c71772": {
+    "pred": "\\nabla$رذ",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 1.0
+   },
+   "03277de2f80a8aaf": {
+    "pred": "y_{4+1} = 2 - x y_6",
+    "exact": false,
+    "symbol": 0.5714285714285714,
+    "structure": true,
+    "dist": 0.42857142857142855
+   },
+   "0333d9584ff7c0d0": {
+    "pred": "f''(x) = \\frac{f'(x)}{f(x)}",
+    "exact": false,
+    "symbol": 0.33333333333333337,
+    "structure": false,
+    "dist": 0.5714285714285714
+   },
+   "00000b332dcd6fe5": {
+    "pred": "(m+1)",
+    "exact": false,
+    "symbol": 0.625,
+    "structure": false,
+    "dist": 0.375
+   },
+   "000453d57c3d334d": {
+    "pred": "∫\\_E f(x) μ(dx)",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": false,
+    "dist": 0.25
+   },
+   "0005d0be8e507b24": {
+    "pred": "z = | -i \\sqrt{V} |",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": true,
+    "dist": 0.5
+   },
+   "0005ea8e21185d36": {
+    "pred": "S = \\int_M BF",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00061be0501a1fa8": {
+    "pred": "Q = \\sum_{\\sigma \\in S_6} Q_\\sigma(T_\\sigma)",
+    "exact": false,
+    "symbol": 0.33333333333333337,
+    "structure": false,
+    "dist": 0.631578947368421
+   },
+   "0013be3abc070fb7": {
+    "pred": "\\int",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 1.0
+   },
+   "00146a32fdab9e8e": {
+    "pred": "\\frac{\\partial^2 u}{\\partial t^2}",
+    "exact": false,
+    "symbol": 0.7692307692307692,
+    "structure": true,
+    "dist": 0.23076923076923078
+   },
+   "00184588166a4dac": {
+    "pred": "\\frac{d\\theta}{dt}",
+    "exact": false,
+    "symbol": 0.7777777777777778,
+    "structure": true,
+    "dist": 0.2222222222222222
+   },
+   "0019bb8e97507f8e": {
+    "pred": "∫ x dx",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": false,
+    "dist": 0.4
+   },
+   "001f0c3d8940f546": {
+    "pred": "\\[ \\frac{A}{C} = \\frac{A}{C} \\]",
+    "exact": false,
+    "symbol": 0.15384615384615385,
+    "structure": false,
+    "dist": 0.8461538461538461
+   },
+   "001f0f96215e2d84": {
+    "pred": "\\overline{C}",
+    "exact": false,
+    "symbol": 0.25,
+    "structure": false,
+    "dist": 0.75
+   },
+   "00235ec3dee919dd": {
+    "pred": "\\int_{0}^{\\infty} \\frac{\\sin(x)}{x} dx",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0023e88388577dc1": {
+    "pred": "V = ((0^1)^0)",
+    "exact": false,
+    "symbol": 0.5384615384615384,
+    "structure": false,
+    "dist": 0.46153846153846156
+   },
+   "00245713d08b4f1a": {
+    "pred": "R = \\int_{0}^{\\pi} X(s) ds",
+    "exact": false,
+    "symbol": 0.9230769230769231,
+    "structure": true,
+    "dist": 0.07692307692307693
+   },
+   "00253e181f0200ab": {
+    "pred": "T = \\left(1 : \\frac{1}{2}\\right)",
+    "exact": false,
+    "symbol": 0.46153846153846156,
+    "structure": false,
+    "dist": 0.5384615384615384
+   },
+   "0025484cf71c8ab7": {
+    "pred": "f\\left\\{ \\frac{1}{x} \\right\\}",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 1.0
+   },
+   "002651244bc93554": {
+    "pred": "∫\\_A p\\_A dA = 1",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": false,
+    "dist": 0.4
+   },
+   "002b6a98000765fb": {
+    "pred": "\\frac{d}{dt} (x,t) \\cdot f(\\psi)",
+    "exact": false,
+    "symbol": 0.55,
+    "structure": false,
+    "dist": 0.45
+   },
+   "002c168eb422aab9": {
+    "pred": "10^{-2} \\frac{W}{\\sqrt{H}}",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": false,
+    "dist": 0.3333333333333333
+   },
+   "003169384315282b": {
+    "pred": "\\int \\phi(x) dx",
+    "exact": false,
+    "symbol": 0.7,
+    "structure": false,
+    "dist": 0.3
+   },
+   "003921302c543b2c": {
+    "pred": "\\frac{d^7 v}{dx^7} - v = 0",
+    "exact": false,
+    "symbol": 0.7647058823529411,
+    "structure": true,
+    "dist": 0.23529411764705882
+   },
+   "0040a950663bd899": {
+    "pred": "\\overline{F}\\overline{g}\\overline{q}*\\overline{F}",
+    "exact": false,
+    "symbol": 0.19999999999999996,
+    "structure": false,
+    "dist": 0.8
+   },
+   "004466873ec97648": {
+    "pred": "\\Theta_n(CR)",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": true,
+    "dist": 0.2857142857142857
+   },
+   "0047f70eafca2534": {
+    "pred": "\\[ \\begin{bmatrix} a \\\\ b \\\\ c \\end{bmatrix} \\]",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": false,
+    "dist": 0.4444444444444444
+   },
+   "00622d73c8739bd8": {
+    "pred": "\\[ A \\cup C \\]",
+    "exact": false,
+    "symbol": 0.09999999999999998,
+    "structure": false,
+    "dist": 0.9
+   },
+   "006631d6baa51d31": {
+    "pred": "V = |a \\times b \\times c|",
+    "exact": false,
+    "symbol": 0.8181818181818181,
+    "structure": true,
+    "dist": 0.18181818181818182
+   },
+   "0067440924b60b2b": {
+    "pred": "\\[e^{i\\frac{\\pi}{2}} = \\frac{2g}{q i} \\]",
+    "exact": false,
+    "symbol": 0.3846153846153846,
+    "structure": false,
+    "dist": 0.6153846153846154
+   },
+   "0068bc1f523b42d8": {
+    "pred": "\\rho(e|a,b_1)",
+    "exact": false,
+    "symbol": 0.375,
+    "structure": false,
+    "dist": 0.625
+   },
+   "006b9bfab1127fac": {
+    "pred": "x \\frac{d}{dx} x",
+    "exact": false,
+    "symbol": 0.5714285714285714,
+    "structure": true,
+    "dist": 0.375
+   },
+   "006fb32b84a99137": {
+    "pred": "[0:17]",
+    "exact": false,
+    "symbol": 0.36363636363636365,
+    "structure": false,
+    "dist": 0.6363636363636364
+   },
+   "0075591d8b2ba4d2": {
+    "pred": "F_s [L f(x)]",
+    "exact": false,
+    "symbol": 0.7777777777777778,
+    "structure": true,
+    "dist": 0.2
+   },
+   "007a46e2dd19428e": {
+    "pred": "\\binom{2N}{N} = \\frac{\\sqrt{N}}{N}",
+    "exact": false,
+    "symbol": 0.375,
+    "structure": false,
+    "dist": 0.625
+   },
+   "007a639f47c479d0": {
+    "pred": "\\sqrt{z}",
+    "exact": false,
+    "symbol": 0.4,
+    "structure": true,
+    "dist": 0.6
+   },
+   "008004981b5b3ee1": {
+    "pred": "\\vec{I} = \\vec{E} \\times \\vec{Z}",
+    "exact": false,
+    "symbol": 0.33333333333333337,
+    "structure": false,
+    "dist": 0.6666666666666666
+   },
+   "008d3f60da3e972b": {
+    "pred": "\\binom{n+1}{3} + 1",
+    "exact": false,
+    "symbol": 0.4,
+    "structure": false,
+    "dist": 0.6
+   },
+   "008f588f1c25ce16": {
+    "pred": "\\sqrt{r_{2l}^2 + v^2}",
+    "exact": false,
+    "symbol": 0.47058823529411764,
+    "structure": false,
+    "dist": 0.5294117647058824
+   },
+   "009183c575123315": {
+    "pred": "\\frac{1}{1+1+1}",
+    "exact": false,
+    "symbol": 0.2222222222222222,
+    "structure": false,
+    "dist": 0.7777777777777778
+   },
+   "00997a3afd226540": {
+    "pred": "r = a - \\ln ||\\frac{a}{n}||",
+    "exact": false,
+    "symbol": 0.5625,
+    "structure": false,
+    "dist": 0.4375
+   },
+   "009f7b727b467490": {
+    "pred": "\\frac{\\Sigma_{i=1}^n \\leq v \\leq \\Sigma_{i=1}^n}",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 0.7083333333333334
+   },
+   "009fc6849e2b7909": {
+    "pred": "w^2 = a'^{1/2}",
+    "exact": false,
+    "symbol": 0.46153846153846156,
+    "structure": false,
+    "dist": 0.5384615384615384
+   },
+   "00a32b900a4aa32f": {
+    "pred": "( )",
+    "exact": false,
+    "symbol": 0.2857142857142857,
+    "structure": false,
+    "dist": 0.7142857142857143
+   },
+   "00a58f479a9d95b9": {
+    "pred": "S_{th}v_{\\tau} \\rightarrow s.",
+    "exact": false,
+    "symbol": 0.2666666666666667,
+    "structure": false,
+    "dist": 0.7333333333333333
+   },
+   "00ac5cd85e462376": {
+    "pred": "∀u(wR u => u1FA)",
+    "exact": false,
+    "symbol": 0.46153846153846156,
+    "structure": false,
+    "dist": 0.5384615384615384
+   },
+   "00b2a1efdeae0ced": {
+    "pred": "H_n(q_1, x)",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": false,
+    "dist": 0.4
+   },
+   "00b2ce18a5aa30a6": {
+    "pred": "\\sum_{i=1}^k \\sum_{\\omega \\in \\mathcal{V}} f_i(s_i, \\omega)",
+    "exact": false,
+    "symbol": 0.8846153846153846,
+    "structure": true,
+    "dist": 0.1111111111111111
+   },
+   "00b45d3bd1d56ead": {
+    "pred": "\\Sigma_{v,d,m}",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 0.7777777777777778
+   },
+   "00c22b6f5407cf2d": {
+    "pred": "K_\\lambda(X_0, X)",
+    "exact": false,
+    "symbol": 0.7142857142857143,
+    "structure": false,
+    "dist": 0.2857142857142857
+   },
+   "00c4f34b460c7933": {
+    "pred": "\\hat{f}(k)",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "00c94cb75d8df0bf": {
+    "pred": "∫_{GC} F(c, c)",
+    "exact": false,
+    "symbol": 0.6923076923076923,
+    "structure": false,
+    "dist": 0.3076923076923077
+   },
+   "00d3c94d3fc0dd27": {
+    "pred": "arctan(sqrt{2})=54^{\\circ}",
+    "exact": false,
+    "symbol": 0.7333333333333334,
+    "structure": true,
+    "dist": 0.26666666666666666
+   },
+   "00e00364101abad0": {
+    "pred": "\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}",
+    "exact": false,
+    "symbol": 0.6363636363636364,
+    "structure": false,
+    "dist": 0.36363636363636365
+   },
+   "00e6d1340b0b48b7": {
+    "pred": "\\binom{k-1}{D-1}",
+    "exact": false,
+    "symbol": 0.30000000000000004,
+    "structure": false,
+    "dist": 0.6363636363636364
+   },
+   "00e8bf4cde24f874": {
+    "pred": "\\int",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 1.0
+   },
+   "00ed2238753c9850": {
+    "pred": "G.̄E.G",
+    "exact": false,
+    "symbol": 0.2857142857142857,
+    "structure": true,
+    "dist": 0.7142857142857143
+   },
+   "00ee5698f103452f": {
+    "pred": "F = Mg = m \\sigma v",
+    "exact": false,
+    "symbol": 0.7777777777777778,
+    "structure": true,
+    "dist": 0.2222222222222222
+   },
+   "00f3fa64f4c2235f": {
+    "pred": "(X,Y,Z,a,Z^4)",
+    "exact": false,
+    "symbol": 0.9166666666666666,
+    "structure": true,
+    "dist": 0.07692307692307693
+   },
+   "00f546829c405447": {
+    "pred": "\\[ [k', p''] = i\\delta^{jk+h} \\]",
+    "exact": false,
+    "symbol": 0.4444444444444444,
+    "structure": false,
+    "dist": 0.5
+   },
+   "0101e1e2b84d7837": {
+    "pred": "H_i = \\langle h_i, g' \\rangle",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": false,
+    "dist": 0.15384615384615385
+   },
+   "01054bf06792066a": {
+    "pred": "\\sum_{v=1}^{n} (n^{v}) = 2^{n}",
+    "exact": false,
+    "symbol": 0.4736842105263158,
+    "structure": false,
+    "dist": 0.5263157894736842
+   },
+   "01058e873802b3d2": {
+    "pred": "\\zeta_{t} = (\\zeta_{1}, \\dots, \\zeta_t)",
+    "exact": false,
+    "symbol": 0.5238095238095238,
+    "structure": false,
+    "dist": 0.47619047619047616
+   },
+   "010963a06d1d5a79": {
+    "pred": "\\bar{P}(0) = P",
+    "exact": false,
+    "symbol": 0.5714285714285714,
+    "structure": true,
+    "dist": 0.42857142857142855
+   },
+   "0114d751a72fd56b": {
+    "pred": "y = ce^x + xe^x",
+    "exact": false,
+    "symbol": 0.8461538461538461,
+    "structure": false,
+    "dist": 0.15384615384615385
+   },
+   "0115ad5ee12ad7d4": {
+    "pred": "\\left( \\binom{n}{1} \\right)",
+    "exact": false,
+    "symbol": 0.4444444444444444,
+    "structure": false,
+    "dist": 0.5555555555555556
+   },
+   "011a66ef71133c7d": {
+    "pred": "C ≠ A",
+    "exact": false,
+    "symbol": 0.33333333333333337,
+    "structure": true,
+    "dist": 0.6666666666666666
+   },
+   "011bc2c4d3e15714": {
+    "pred": "T_6 = 2\\pi \\sqrt{\\frac{l}{9}}",
+    "exact": false,
+    "symbol": 0.8333333333333334,
+    "structure": true,
+    "dist": 0.16666666666666666
+   },
+   "011f633d896bd07b": {
+    "pred": "p \\in \\mathbb{Z}(g*)",
+    "exact": false,
+    "symbol": 0.75,
+    "structure": false,
+    "dist": 0.25
+   },
+   "012c517a05e2c2d4": {
+    "pred": "\\int x^k d\\mu(x) = m_k",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "012cebd6f0be97bb": {
+    "pred": "X = (\\forall | \\forall > k)",
+    "exact": false,
+    "symbol": 0.5454545454545454,
+    "structure": false,
+    "dist": 0.45454545454545453
+   },
+   "012f1f23d40a2995": {
+    "pred": "\\int f(x) dx",
+    "exact": false,
+    "symbol": 0.5555555555555556,
+    "structure": false,
+    "dist": 0.4444444444444444
+   },
+   "013b7229b727f967": {
+    "pred": "a ≠ A",
+    "exact": false,
+    "symbol": 0.6666666666666667,
+    "structure": true,
+    "dist": 0.3333333333333333
+   },
+   "013f565c7a547d0b": {
+    "pred": "M_G( \\mathcal{H}, \\mathcal{H})^k = (-1)^p p^{|2|}",
+    "exact": false,
+    "symbol": 0.5172413793103448,
+    "structure": false,
+    "dist": 0.4827586206896552
+   },
+   "01468b08b993df97": {
+    "pred": "lim_{x->0} ||ae_x - a|| = 0",
+    "exact": false,
+    "symbol": 0.6842105263157895,
+    "structure": true,
+    "dist": 0.3
+   },
+   "01470b33b8c78f3f": {
+    "pred": "X = \\sum_{k=1}^{m} 3\\beta_{jk}",
+    "exact": false,
+    "symbol": 0.8,
+    "structure": false,
+    "dist": 0.2
+   },
+   "014be054e72e64fd": {
+    "pred": "\\int_{0}^{\\infty} \\frac{1}{t} dt = \\infty",
+    "exact": false,
+    "symbol": 0.5714285714285714,
+    "structure": false,
+    "dist": 0.42857142857142855
+   },
+   "014d90d483380e66": {
+    "pred": "⟨ψj(r)⟩ = δ(j,k)a_k",
+    "exact": false,
+    "symbol": 0.1428571428571429,
+    "structure": false,
+    "dist": 0.8571428571428571
+   },
+   "01529aa0572f4897": {
+    "pred": "R\\_x = (R\\_y/R) R\\_3",
+    "exact": false,
+    "symbol": 0.5882352941176471,
+    "structure": false,
+    "dist": 0.4117647058823529
+   },
+   "0154666b7b559c17": {
+    "pred": "a(pb) \\neq pa b",
+    "exact": false,
+    "symbol": 0.8181818181818181,
+    "structure": true,
+    "dist": 0.18181818181818182
+   },
+   "0155c0fe01231b04": {
+    "pred": "\\overline{XETE}",
+    "exact": false,
+    "symbol": 0.1428571428571429,
+    "structure": false,
+    "dist": 0.8571428571428571
+   },
+   "016af79ba8f2cca8": {
+    "pred": "\\frac{13}{a^{2}\\sqrt{n}}",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 0.6666666666666666
+   },
+   "016e9b0a2882071d": {
+    "pred": "x = \\sqrt[3]{u} + \\sqrt[3]{v}",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "0178bf7cceb64473": {
+    "pred": "L \\gg \\gamma(c + a/2)",
+    "exact": false,
+    "symbol": 0.7,
+    "structure": true,
+    "dist": 0.3
+   },
+   "017a79eea7fa5f63": {
+    "pred": "(l+l\\bar{l})^\\theta = l^\\theta + l^\\bar{\\theta}",
+    "exact": false,
+    "symbol": 0.6086956521739131,
+    "structure": false,
+    "dist": 0.391304347826087
+   },
+   "017b290258802288": {
+    "pred": "A_m \\rightarrow A_m + Q_m \\otimes k",
+    "exact": false,
+    "symbol": 0.4666666666666667,
+    "structure": true,
+    "dist": 0.5333333333333333
+   },
+   "017c4e5970880570": {
+    "pred": "2, \\sqrt{5}, \\sqrt{6}, 3",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01844e9baa82698c": {
+    "pred": "\\rho(r) \\sim e^{-z^2 r}",
+    "exact": false,
+    "symbol": 0.7333333333333334,
+    "structure": false,
+    "dist": 0.26666666666666666
+   },
+   "018b8fb309ce7af2": {
+    "pred": "\\frac{d\\overline{v}}{dt} = \\frac{\\tau \\overline{E}}{m}",
+    "exact": false,
+    "symbol": 0.19999999999999996,
+    "structure": false,
+    "dist": 0.6666666666666666
+   },
+   "018f456e217f1301": {
+    "pred": "\\log r \\approx 2\\sqrt{\\frac{4}{D}}",
+    "exact": false,
+    "symbol": 0.5454545454545454,
+    "structure": false,
+    "dist": 0.45454545454545453
+   },
+   "018f48ac8fe4bd53": {
+    "pred": "|0|<||1|+|-2|)",
+    "exact": false,
+    "symbol": 0.8333333333333334,
+    "structure": true,
+    "dist": 0.14285714285714285
+   },
+   "018f8eb18419d5bb": {
+    "pred": "\\tilde{v}",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "018fb881d2eef21d": {
+    "pred": "F_r = \\frac{\\sqrt{A}}{\\sqrt{B}}",
+    "exact": false,
+    "symbol": 0.6,
+    "structure": false,
+    "dist": 0.4
+   },
+   "01927fe0f1d3c23d": {
+    "pred": "\\left(a^2 + 1\\right)",
+    "exact": false,
+    "symbol": 0.23076923076923073,
+    "structure": false,
+    "dist": 0.7692307692307693
+   },
+   "0198a68035125b5a": {
+    "pred": "G",
+    "exact": true,
+    "symbol": 1.0,
+    "structure": true,
+    "dist": 0.0
+   },
+   "01992bb808919d17": {
+    "pred": "i\ns",
+    "exact": false,
+    "symbol": 0.25,
+    "structure": false,
+    "dist": 0.75
+   },
+   "01998b624db95830": {
+    "pred": "β = (y/x)",
+    "exact": false,
+    "symbol": 0.5454545454545454,
+    "structure": false,
+    "dist": 0.45454545454545453
+   },
+   "019d0ab8b91ae217": {
+    "pred": "L × ∂z = f(2|dz)",
+    "exact": false,
+    "symbol": 0.5,
+    "structure": false,
+    "dist": 0.5
+   },
+   "01a0415f932322d3": {
+    "pred": "p(v) d\\nu = \\frac{\\mu(v)}{\\nu} d\\nu",
+    "exact": false,
+    "symbol": 0.5882352941176471,
+    "structure": true,
+    "dist": 0.4117647058823529
+   },
+   "01a0b54b759ab60d": {
+    "pred": "3k+1=2^k",
+    "exact": false,
+    "symbol": 0.7272727272727273,
+    "structure": false,
+    "dist": 0.2727272727272727
+   },
+   "01a33dcbdaf5d858": {
+    "pred": "\\circlearrowright",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": true,
+    "dist": 1.0
+   },
+   "01a595d8d764a7b7": {
+    "pred": "f_c = \\frac{1}{2\\pi C(R+\\Omega)}",
+    "exact": false,
+    "symbol": 0.9375,
+    "structure": true,
+    "dist": 0.0625
+   },
+   "01ab63ab784befeb": {
+    "pred": "\\frac{\\Gamma[x_{y}]/\\Gamma[x_{y}]]}{\\Gamma[x_{y}]}",
+    "exact": false,
+    "symbol": 0.0,
+    "structure": false,
+    "dist": 0.72
+   }
+  }
+ },
+ "ground_truth": {
+  "000a4e8ca49c5a1c": "(x-y)/sqrt(2)",
+  "001083e26028da36": "\\nabla I=(I_{x},I_{y})",
+  "0017bb5822bcba69": "P=P(C(Z))",
+  "002ae6d5dd4173e4": "x_{1}-x_{2}+x_{0}=0",
+  "00386113d577085b": "\\langle a_{0},a_{1},...\\rangle\\in R^{\\omega}",
+  "003ca9082c7047d3": "\\partial_{i}f=\\frac{\\partial f}{\\partial\\xi^{i}}:=\\frac{\\partial\\overline{f}}{\\partial\\xi^{i}}",
+  "004c9413be3ff1be": "\\langle A\\rangle_{\\psi}=||A\\psi||^{2}",
+  "004fc8d3f626f1d9": "\\delta_{j,j_{1}}\\delta_{m,m_{1}}",
+  "0052b8e13b5f4a36": "w(\\neg\\theta)=F_{\\neg}(w(\\theta))",
+  "00692074bbc0f678": "t\\longrightarrow F(t,t_{0},x)",
+  "006badbfc63bbd21": "p=(p_{x},p_{y},p_{z})",
+  "0082d4aa943b9f8c": "|\\frac{d^{2}y}{dx^{2}}|\\approx\\frac{1}{R}",
+  "0083f66ddd05c46c": "m_{i,j}=x^{i}\\cdot x^{j}",
+  "0090db2a639b5c98": "S_{ijk}\\rightarrow S_{ij}(\\omega_{k})",
+  "00915f0ffe17930e": "(g^{a}modp,g,p)",
+  "009d124a50399bba": "J_{i}=\\sum_{j}L_{ij}\\frac{\\partial F_{j}}{\\partial x_{j}}",
+  "009fb93aab47d6f5": "\\{f_{X}(\\cdot;\\theta)|\\theta\\in\\Theta\\}",
+  "00ad7566b9f1d872": "\\dot{x}(t)=f(x(t))",
+  "00ba90fe7f71d8c6": "\\Omega((logn)/n^{2})",
+  "00c46c9b07b39bb7": "l_{n}=kl_{n}\\cdot\\frac{b_{n}}{b_{a}}\\cdot\\frac{s_{n}}{s_{a}}",
+  "00d4fc6636cbf2d9": "\\tilde{g}_{n}=[\\begin{matrix}g_{n}\\\\ \\gamma_{n}\\end{matrix}]",
+  "00db5331b85f4d47": "N=|V|",
+  "00eaf4f2d3d20bb1": "B=ln(-b)",
+  "00fcddfee1ebfee6": "2sin(x/2)",
+  "00fee560e6c9af79": "\\sqrt{1-\\omega^{2}r_{0}^{2}}",
+  "010d0f9e951a7a44": "x_{i}^{\\prime}\\equiv\\frac{1}{1+e^{-\\frac{x_{i}-\\mu_{i}}{\\sigma_{i}}}}",
+  "010d4fea2361f01f": "Inj(M_{i})<\\epsilon(n)",
+  "0111fa141bb73b48": "-a^{n}u[-n-1]",
+  "0114e881d8b22bbb": "(\\Lambda(A):A\\in B_{b}(S))",
+  "011f1f41eb55b661": "(\\frac{lnN}{N})\\rightarrow0",
+  "0121d7fdad59c8ab": "\\Leftrightarrow|PA|^{2}=9|PB|^{2}",
+  "01292cf19c2c9c7c": "u=1+l^{2}+m^{2}",
+  "013a32b84ce6252f": "\\{L(u,v):u,v\\in X\\}",
+  "01453872d3d2afe5": "=J+\\epsilon_{0}\\frac{\\partial E}{\\partial t}",
+  "014f7412fa06f5c0": "||L_{x}||_{(l^{p})^{*}}=||x||_{q}",
+  "015e012d8baa97f3": "\\epsilon,\\delta,K>0",
+  "016a39f81ff20b8d": "\\frac{\\partial}{\\partial\\overline{z}}w(z)=0",
+  "01752f0f5fba0225": "L=(\\begin{matrix}1&0\\\\ \\frac{-1}{f}&1\\end{matrix})",
+  "0175c1fb5814dc11": "\\Omega=\\sqrt{|\\chi_{g,e}|^{2}+\\delta^{2}}",
+  "0180366e774d93be": "\\Omega(eg)=g^{-1}\\Omega(e)g",
+  "01859fc130dc9008": "(++++)",
+  "01917677eaf160bb": "Pr(s|I)\\propto1/s",
+  "0199f657babdf636": "\\prod_{p}p/(p-1)",
+  "01a2f3186b7e33e1": "(2n,n,\\lambda,1)",
+  "01a53ae1e3a9b918": "E:R^{n}\\rightarrow T_{p}M",
+  "01ab618a2350036f": "f_{n}\\rightarrow\\chi_{[1,2)}",
+  "01b552b8a037ab13": "T_{pq}(e_{p}\\otimes e_{q})",
+  "01b74db41e479782": "\\vec{x}\\in S",
+  "01c37bbe7ea55c56": "T+ATT=1+E",
+  "01cdd808862eab64": "T^{t}:=S^{1}\\times\\cdot\\cdot\\cdot\\times S^{1}",
+  "01cf085d26abe325": "G^{p^{k}}=\\{g^{p^{k}}|g\\in G\\}",
+  "01d12458811a5a38": "\\Omega=arg(-z_{2},z_{1})",
+  "01d2b56291c7ffdd": "N_{i}\\overline{r_{i}}",
+  "01d2f97f90ed79e6": "m\\equiv\\frac{RF_{,R}}{F}",
+  "01d4d9a9dc145333": "K_{m}=\\frac{1}{2}(k_{1}+k_{2})",
+  "01d54b93c127e89c": "F^{0}[f]=f",
+  "01d90fce29b20f64": "A\\models_{X}^{+}Rt_{1}...t_{n}",
+  "01e4c8973307a964": "|g,n\\rangle\\rightarrow|e,n-1\\rangle",
+  "01e6c79f4d27bc54": "N(t)=N_{0}2^{-t/t_{1/2}}",
+  "01f3445177808c3d": "X_{2i}\\epsilon R^{Q}",
+  "0204f1101b3f4033": "(x,y,\\theta,\\kappa,\\kappa^{\\prime})",
+  "02248037ee4a5528": "(h,h(\\hat{k}),h(\\hat{l}))",
+  "022b4cfb5a5a3856": "d^{\\prime}=V_{ud}d+V_{us}s",
+  "022be26e0a8ab535": "|\\psi\\rangle=\\sum_{n=0}^{\\infty}a_{n}|\\psi_{n}\\rangle",
+  "0235a447c15a24d7": "nlog_{2}n-\\frac{n}{ln2}",
+  "023a443f36a838ff": "\\nabla_{\\vec{\\theta}}=D_{d}\\nabla",
+  "024279a4b8037bae": "f(y)=2+2y+y^{2}",
+  "0247a5d7e1002d66": "|V_{0}|\\gg E_{f}",
+  "0255dc5b14261907": "1+x+\\frac{x^{2}}{2}",
+  "025f51bee0e59494": "g=g_{-1}\\oplus g_{0}\\oplus g_{1}",
+  "02657f6bba1d2004": "f_{a}(bx)=f_{f_{a}(b)}(x)",
+  "026fd85034106735": "T^{-1}=(T_{b}^{a})^{-1}",
+  "02720f6a67e8bc09": "L_{10}=(C/P)^{p}",
+  "0272a794109d5d2d": "P_{F}=\\sqrt{P_{P}\\cdot P_{L}}",
+  "0276c02c9b9222e9": "f^{-1}(y)=\\sqrt{y}",
+  "028414d36ea98262": "\\Delta b/b^{2}\\approx\\Delta f/f^{2}",
+  "02894b4ff1ee6c7b": "0/x=0,x/x=1",
+  "028cf1f0507df703": "U_{i}(I)=I_{L_{i}}",
+  "029b5da0999d4903": "\\omega_{\\{(k,i),(k^{\\prime},i^{\\prime}),(k^{\\prime\\prime},i^{\\prime\\prime})\\}}",
+  "029decc2d74fd082": "abca^{-1}b^{-1}d\\sim?",
+  "02ace78dfc726867": "2sin(\\theta/2)r",
+  "02aced0c052805c6": "1/x\\approx1-x",
+  "02b1dc6d4efd493a": "\\Omega(R)=cP(R)",
+  "02b7060b95d998eb": "-|I|>I_{0}",
+  "02c39c1be9d660b7": "1-4\\pi r^{3}/3V",
+  "02c6f6dea91a2a06": "(RU^{2}D^{-1}BD^{-1})",
+  "02c9daf282f5a1e3": "\\sum_{x\\in\\{0,1\\}^{T}}|x\\rangle|f(x)\\rangle",
+  "02d5b5f98ac5fbd2": "f_{z}(x)=e^{ix^{t}Zx/2}",
+  "02da6f52e30f674d": "2^{k}t_{0}",
+  "02dcdb815d18cdf1": "f(x_{t},t)=x_{t}e^{\\theta t}",
+  "02de91b624143438": "y^{2}=x^{3}-n^{2}x",
+  "030373f9d3edac3b": "\\frac{R_{U}}{r_{e}}\\approx\\frac{r_{H}}{r_{e}}\\approx10^{42}",
+  "030a0f18b6fcb87b": "\\pi(x)-\\pi(\\frac{x}{2})\\ge1",
+  "030ea5646116a251": "M_{2}=P_{1}^{\\prime}|P_{2}|...",
+  "0316d949cd776194": "X_{k}=p(e^{2\\pi i\\frac{k}{2^{n}}})",
+  "032278982233fefa": "L_{r},L_{t},L_{L}/10",
+  "032360b882783120": "\\kappa_{2}=\\mu_{2}^{\\prime}-{\\mu_{1}^{\\prime}}^{2}",
+  "0325d90612c71772": "\\hat{\\Sigma}_{j,/j}",
+  "03277de2f80a8aaf": "Y_{n+1}=I-XY_{n}",
+  "0333d9584ff7c0d0": "f^{-1}(x)=\\frac{1}{f(x)}",
+  "00000b332dcd6fe5": "(\\begin{matrix}j\\\\ m+1\\end{matrix})",
+  "000453d57c3d334d": "\\int_{E}f(x)\\mu(dx)",
+  "0005d0be8e507b24": "\\overline{z}=1-i\\sqrt{\\nu}",
+  "0005ea8e21185d36": "S=\\int_{M}BF",
+  "00061be0501a1fa8": "Q:=\\bigcup_{\\sigma\\in\\sigma(T_{0})}Q_{\\sigma}",
+  "0013be3abc070fb7": "\\frac{1}{\\sqrt{d}_{u}}",
+  "00146a32fdab9e8e": "\\frac{d^{2}x}{dt^{2}}",
+  "00184588166a4dac": "\\frac{dP}{d\\tau}",
+  "0019bb8e97507f8e": "\\int x\\cdot dx",
+  "001f0c3d8940f546": "\\frac{dC_{U}}{dC_{W}}",
+  "001f0f96215e2d84": "\\tilde{C}_{8}",
+  "00235ec3dee919dd": "\\int_{0}^{\\infty}\\frac{sin(x)}{x}dx",
+  "0023e88388577dc1": "V=(\\begin{matrix}0&1\\\\ 1&0\\end{matrix})",
+  "00245713d08b4f1a": "R=\\int_{0}^{\\tau}X(s)ds",
+  "00253e181f0200ab": "T=(\\begin{matrix}1&0\\\\ 1&0\\end{matrix})",
+  "0025484cf71c8ab7": "F",
+  "002651244bc93554": "\\int_{A}P_{A}dA=1",
+  "002b6a98000765fb": "\\frac{\\partial\\varphi}{\\partial t}(x,t)=F(\\varphi).",
+  "002c168eb422aab9": "10^{-12}W/\\sqrt{Hz}",
+  "003169384315282b": "\\int x^{s}\\phi(x)dx",
+  "003921302c543b2c": "\\frac{d^{2}u}{dx^{2}}-u=0",
+  "0040a950663bd899": "pz\\overline{z}+gz+\\overline{gz}=q",
+  "004466873ec97648": "o_{n}(R)",
+  "0047f70eafca2534": "[\\begin{matrix}a\\\\ b\\\\ c\\end{matrix}]",
+  "00622d73c8739bd8": "[\\begin{matrix}A&U\\\\ V&C\\end{matrix}]",
+  "006631d6baa51d31": "V=|a\\cdot(b\\times c)|",
+  "0067440924b60b2b": "[g^{ij}]=\\frac{1}{g}\\frac{\\partial g}{\\partial g_{ij}}",
+  "0068bc1f523b42d8": "P(e^{\\prime})=\\{a_{1},b_{4}\\}",
+  "006b9bfab1127fac": "X\\frac{d}{dX}",
+  "006fb32b84a99137": "[\\begin{matrix}1&1\\\\ 0&1\\end{matrix}]",
+  "0075591d8b2ba4d2": "F_{x}[f(x)]",
+  "007a46e2dd19428e": "4^{-N}(\\begin{matrix}2N\\\\ N\\end{matrix})\\approx\\frac{1}{\\sqrt{\\pi N}}",
+  "007a639f47c479d0": "\\sqrt[3]{z}",
+  "008004981b5b3ee1": "\\tilde{E}=E\\times\\mathbb{Z}_{n}",
+  "008d3f60da3e972b": "(\\begin{matrix}n+1\\\\ 3\\end{matrix})+1",
+  "008f588f1c25ce16": "v_{y}\\sqrt{v_{x}^{2}+v_{y}^{2}}",
+  "009183c575123315": "\\prod_{i=1}^{n}",
+  "00997a3afd226540": "r=a-|n|\\lfloor\\frac{a}{|n|}\\rfloor",
+  "009f7b727b467490": "\\frac{\\pi}{2}(i-1)\\le v_{i}<\\frac{\\pi}{2}i",
+  "009fc6849e2b7909": "|\\omega_{i}|=q^{1/2}",
+  "00a32b900a4aa32f": "(\\begin{matrix}0\\\\ 1\\end{matrix})",
+  "00a58f479a9d95b9": "S_{0}+h\\nu_{ex}\\rightarrow S_{1}",
+  "00ac5cd85e462376": "\\forall u(wR_{i}u\\Rightarrow u\\Vdash A)",
+  "00b2a1efdeae0ced": "H_{n}(\\underline{q},\\underline{x})",
+  "00b2ce18a5aa30a6": "\\sum_{i=1}^{k}\\sum_{w\\in V}f_{i}(s_{i},w)",
+  "00b45d3bd1d56ead": "\\int v_{i}dm",
+  "00c22b6f5407cf2d": "K_{h_{\\lambda}}(X_{0},X)",
+  "00c4f34b460c7933": "\\hat{f}(k)",
+  "00c94cb75d8df0bf": "\\int^{c\\in C}F(c,c)",
+  "00d3c94d3fc0dd27": "arctan\\sqrt{2}=54.7^{\\circ}",
+  "00e00364101abad0": "[\\begin{matrix}a&b\\\\ c&d\\\\ \\end{matrix}]",
+  "00e6d1340b0b48b7": "(\\begin{matrix}k-1\\\\ D-1\\end{matrix})",
+  "00e8bf4cde24f874": ";u",
+  "00ed2238753c9850": "G,\\overline{G},\\tilde{G}",
+  "00ee5698f103452f": "F=Mg=\\dot{m}\\Delta v",
+  "00f3fa64f4c2235f": "(X,Y,Z,aZ^{4})",
+  "00f546829c405447": "[K^{j},P^{k}]=i\\delta^{jk}H",
+  "0101e1e2b84d7837": "H_{i}=\\langle h_{i},G^{\\prime}\\rangle",
+  "01054bf06792066a": "\\sum_{0\\le k\\le n}(\\begin{matrix}n\\\\ k\\end{matrix})=2^{n}",
+  "01058e873802b3d2": "\\xi_{[t]}=(\\xi_{1},...,\\xi_{t})",
+  "010963a06d1d5a79": "\\tilde{\\gamma}(0)=p",
+  "0114d751a72fd56b": "y=c_{1}e^{x}+xe^{x}",
+  "0115ad5ee12ad7d4": "(\\begin{matrix}[n]\\\\ 1\\end{matrix})",
+  "011a66ef71133c7d": "c\\notin A",
+  "011bc2c4d3e15714": "T_{0}=2\\pi\\sqrt{\\frac{l}{g}}",
+  "011f633d896bd07b": "p\\in Z(g^{*})",
+  "012c517a05e2c2d4": "\\int x^{k}d\\mu(x)=m_{k}",
+  "012cebd6f0be97bb": "X_{i}=(Y|Y>K)",
+  "012f1f23d40a2995": "\\int_{\\gamma}f(z)dz",
+  "013b7229b727f967": "a\\notin A",
+  "013f565c7a547d0b": "\\mu_{G}(H_{1},H_{2})=(-1)^{k}p^{(\\begin{matrix}k\\\\ 2\\end{matrix})}",
+  "01468b08b993df97": "lim_{\\lambda\\in\\Lambda}||ae_{\\lambda}-a||\\rightarrow0",
+  "01470b33b8c78f3f": "X:=\\bigcup_{k=1}^{m}3B_{j_{k}}",
+  "014be054e72e64fd": "\\int_{1}^{0}\\frac{dt}{t}=-\\infty",
+  "014d90d483380e66": "\\langle\\psi^{jk}|\\psi_{lm}\\rangle=\\delta_{jl}\\delta_{km}",
+  "01529aa0572f4897": "R_{x}=(R_{2}/R_{1})\\cdot R_{3}",
+  "0154666b7b559c17": "a\\cdot(pb)\\ne pa\\cdot b",
+  "0155c0fe01231b04": "\\tilde{X}\\in T_{e}E",
+  "016af79ba8f2cca8": "1.3\\frac{a}{d}\\sqrt{n}",
+  "016e9b0a2882071d": "x=\\sqrt[3]{u}+\\sqrt[3]{v}",
+  "0178bf7cceb64473": "L>>(x+a/2)",
+  "017a79eea7fa5f63": "(l_{1}+l_{2})^{\\theta}=l_{1}^{\\theta}+l_{2}^{\\theta}",
+  "017b290258802288": "A_{\\mu}\\rightarrow A_{\\mu}+\\partial_{\\mu}\\phi(x)",
+  "017c4e5970880570": "2,\\sqrt{5},\\sqrt{6},3",
+  "01844e9baa82698c": "\\rho(r)\\sim e^{-2Z_{\\alpha}r}",
+  "018b8fb309ce7af2": "d\\overline{v}=-\\frac{e\\cdot\\overline{E}}{m}dt",
+  "018f456e217f1301": "log\\hat{\\lambda}\\approx Z\\sqrt{4/D}",
+  "018f48ac8fe4bd53": "|0|<|1|+|-2|",
+  "018f8eb18419d5bb": "\\tilde{v}",
+  "018fb881d2eef21d": "F_{r}=\\frac{v}{\\sqrt{g\\frac{A}{B}}}",
+  "01927fe0f1d3c23d": "(\\begin{matrix}0&1\\\\ -1&0\\\\ \\end{matrix})",
+  "0198a68035125b5a": "G",
+  "01992bb808919d17": "1^{\\prime}s",
+  "01998b624db95830": "\\hat{\\beta}=(\\overline{y/x})",
+  "019d0ab8b91ae217": "L_{X}dz=f(z)dz",
+  "01a0415f932322d3": "\\rho(\\nu)d\\nu=\\frac{u(\\nu)d\\nu}{V}",
+  "01a0b54b759ab60d": "3k+1=2^{a}k^{\\prime}",
+  "01a33dcbdaf5d858": "\\hat{\\theta}=\\hat{z}",
+  "01a595d8d764a7b7": "f_{c}=\\frac{1}{2\\pi C(R+S)}",
+  "01ab63ab784befeb": "C[x,y]/(x,y)\\cong C"
+ }
+}

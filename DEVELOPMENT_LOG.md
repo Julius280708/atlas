@@ -172,3 +172,87 @@ Inspection moved to a **non-intrusive mode** when it became clear someone was us
 `ATLAS_INSPECT=1` keeps the app in the background, accepts navigation commands by
 distributed notification and is captured by window ID (`scripts/ui_inspect.sh`,
 `scripts/tools/inspect`). No clicks or focus changes are made.
+
+### Phase 2 — Handwriting and mathematical recognition
+
+Candidates investigated (sizes from Hugging Face/Ollama metadata; nothing multi-gigabyte downloaded):
+TexTeller (Apache-2.0, ≈1.25 GB ONNX actually needed), UniMERNet tiny/small/base (0.43–1.3 GB, needs PyTorch),
+Pix2Text MFR 1.5 (MIT, 120 MB ONNX, trained incl. handwritten formulas), Ollama vision models
+(qwen3.5:9b installed, gemma3:4b installed). Pix2Text MFR was downloaded (120 MB) and integrated with
+onnxruntime (no PyTorch); a plain 384×384 resize beat aspect-preserving padding (mean distance 0.32 vs 0.54).
+
+Benchmark: 200 human-written expressions (MathWriting test + valid splits, CC BY-NC-SA 4.0, evaluation
+only), rendered from pen strokes. Tokenised LaTeX comparison treating notational equivalents as equal.
+
+| Reader | exact | symbol accuracy | structure | s/expr |
+|---|---|---|---|---|
+| qwen3.5:9b (vision, crop prompt) | **26.0 %** | **0.776** | **67.5 %** | 3.37 |
+| Pix2Text MFR 1.5 (ONNX, CPU) | 12.0 % | 0.696 | 61.0 % | 0.32 |
+| gemma3:4b (vision) | 6.5 % | 0.562 | 37.5 % | ≈3 |
+
+qwen3.5:9b by category (n, exact, symbol): fractions 58 / 27.6 % / 0.81 · superscripts 75 / 32 % / 0.85 ·
+subscripts 102 / 22.5 % / 0.80 · Greek 64 / 18.8 % / 0.79 · integrals 12 / 50 % / 0.92 · sums/products
+7 / 42.9 % / 0.91 · **matrices 17 / 0 % / 0.48** (all readers 0 %) · derivatives 35 / 20 % / 0.81 ·
+confusable symbols 195 / 25.1 % / 0.77.
+
+Agreement (two independent readers produce the same expression): qwen3.5 + Pix2Text agree on 12.5 % of
+expressions; when they agree, 64 % are exactly right (symbol accuracy 0.95). → Agreement is shown as
+"readings agree" with that figure, never as "verified"; disagreement is flagged for review with all
+readings. The enlarged-crop second reading is kept; Pix2Text is the third reader.
+
+Handwritten text (word accuracy, generated pages with handwriting fonts + real handwritten maths — an
+optimistic proxy): German 0.93/0.94 (Apple Vision) and 0.91/0.97 (qwen3.5); English 0.97/0.89 and 0.87/0.94.
+
+### Phase 3 — German academic terminology
+
+New `learning/terminology.py`. Evidence per term from IATE (EU termbase, bilingual), Wikidata labels and
+aliases, the TUM course catalogue, the DWDS corpus (BBAW), German Wikipedia phrase search and OpenAlex
+German-language titles. Verdicts: valid · unusual (rare but attested, or uncommon compound of attested
+words) · incorrect (unattested, with a verified alternative) · uncertain translation · unverified.
+Corrections are applied only when the replacement is authoritative, shares a word stem with the original,
+is not a truncation of it, and either an official reverse lookup/same-concept pairing or zero use of the
+original supports it; everything else is shown, not applied.
+
+Live run on the German EZB programme (7 modules, 126 terms): first rules over-corrected
+(“Einlagengeldbestand” → “Einlagen”) and once accepted a noisy Wikidata alias (“geldpolitische Rahmen” →
+“Wirtschafts- und Währungsunion”); it also missed “Hauptleitungszinssatz” because the model's English was a
+slash-separated alternative list. All three are now regression tests; see the re-check below.
+The reference-article content pass also over-reached (style-only rewrites, rewriting correct sentences):
+style-only edits are rejected and content edits are applied only when the cited article contains the new
+wording; others are listed as “suggested, not applied”.
+
+### Phase 4 — Performance (MacBook Pro M1 Pro, 16 GB) — tests/live/bench_perf.py
+
+| | |
+|---|---|
+| App launch → window / engine listening | 1.2–2.6 s / 1.3–3.5 s (bundle) |
+| Engine startup (cold / warm), RSS | 0.59 s / 0.45 s, 75 MB |
+| Model cold load / warm request | 3.1 s / 0.5 s |
+| Generation / prompt processing | 15.6–16.4 tok/s / 160–173 tok/s |
+| qwen3.5:9b GPU memory (8k ctx) | 5.98 GB; free memory 77 % → 32 % (→ 10 % with other apps under load) |
+| **num_ctx switch 8k↔16k** | **≈5 s reload every time** (0.5 s at the same size) → contexts now shared per model |
+| Curriculum: outline / first module usable | 27 s / 81 s (was 55 s / 124 s) |
+| Retrieval, network only | Open Library 0.7 s · OpenAlex 6.7 s · arXiv 0.5 s · YouTube 0.7 s · Wikipedia 0.2 s |
+| 12-page typed PDF | import 0.4 s, processing 42 s (classification, embeddings, LaTeX) |
+| Handwritten page (2 readers + Pix2Text) | 53 s |
+| LaTeX compile (latexmk) | 2.5 s |
+| Tutor first token idle / during curriculum generation | 0.7 s / 11.4 s |
+
+Concurrency: Ollama on this Mac runs one sequence at a time (`-np 1`), so research and curriculum work
+interleave rather than run in parallel; memory stays at one model. Interactive requests are scheduled
+first; a tutor question waits at most for the background request in flight (≈11 s measured) and the
+Professor now says what the model is finishing. Progress shows real counts or an activity indicator with
+the current step and its elapsed time — invented percentages removed (migration v4).
+
+### Phase 5 — Reliability
+
+Found live: Ollama's model runner hung (requests never answered, 0 % CPU); ATLAS would have waited up to
+10 minutes. Requests now stream internally with stall detection (no first token in 240 s / no token for
+90 s → one retry → clear error), and every request has an output-token cap. Restarting only the hung runner
+recovered Ollama without touching the user's `ollama serve`.
+
+Added: startup recovery of interrupted work (curricula resume, note imports reprocess, exams regenerate or
+regrade, research marked "interrupted"), per-note LaTeX build lock + atomic PDF writes, light previews for
+text PDF pages (150-page import < 60 s, < 400 kB/page), window close keeps ATLAS running while work is in
+progress, quitting asks first. Tests: tests/test_reliability.py (9), stall test, terminology tests,
+Swift contract tests (10), OCR-asserted visual smoke test (light/dark + offline state).
