@@ -1,0 +1,163 @@
+{
+ "id": 2,
+ "query": "Geschichte der Steuern",
+ "programme_id": null,
+ "status": "completed",
+ "report": "# Geschichte der Steuern\n\n## Executive summary\n\nText [1, Scan 12].",
+ "sources": [
+  {
+   "n": 1,
+   "title": "Geschichte der Einkommensteuer",
+   "authors": [
+    "Muster, Max"
+   ],
+   "year": "1999",
+   "publisher": null,
+   "bv": "BV012345678",
+   "institutions": [
+    "bsb",
+    "lmu"
+   ],
+   "found_via": [
+    "B3Kat SRU (LMU holdings)",
+    "BSB OPACplus"
+   ],
+   "medium": "digitised",
+   "catalogue_links": [
+    {
+     "institution": "bsb",
+     "label": "BSB OPACplus record",
+     "url": "https://opacplus.bsb-muenchen.de/title/BV012345678"
+    },
+    {
+     "institution": "lmu",
+     "label": "LMU catalogue (search by BV number)",
+     "url": "https://opac.ub.lmu.de/Search/Results?lookfor=BV012345678&type=AllFields"
+    },
+    {
+     "institution": "bvb",
+     "label": "Gateway Bayern record (holdings)",
+     "url": "https://gateway-bayern.de/BV012345678"
+    },
+    {
+     "institution": "bsb",
+     "label": "BSB digital collection (MDZ)",
+     "url": "https://www.digitale-sammlungen.de/en/view/bsb10000001"
+    }
+   ],
+   "access": "read",
+   "access_label": "Full text accessed and read",
+   "document_url": "https://www.digitale-sammlungen.de/en/view/bsb10000001",
+   "licence": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+   "relevance": 0.0,
+   "location": "BSB digital collections (MDZ)",
+   "pages_read": [
+    11,
+    12,
+    13
+   ],
+   "page_kind": "scan",
+   "position": "Reform als Vorbild.",
+   "limitations": "",
+   "findings": [
+    {
+     "claim": "c",
+     "quote": "q",
+     "sub_question": 1,
+     "page": 12,
+     "page_kind": "scan"
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "created_at": "2026-11-18T00:00:00+00:00",
+ "finished_at": "2026-11-18T00:05:00+00:00",
+ "meta": {
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 12,
+    "errors": []
+   },
+   "bsb": {
+    "status": "partial",
+    "results": 20,
+    "errors": [
+     "Bayerische Staatsbibliothek: digital collections unavailable (network error)"
+    ]
+   }
+  },
+  "counts": {
+   "found": 32,
+   "unique": 18,
+   "lmu": 9,
+   "bsb": 12,
+   "accessible": 3,
+   "retrieved": 2,
+   "read": 2,
+   "used": 1
+  },
+  "catalogue": [
+   {
+    "title": "Steuern im Kaiserreich",
+    "authors": [],
+    "year": null,
+    "publisher": null,
+    "bv": "BV000000002",
+    "institutions": [
+     "lmu"
+    ],
+    "found_via": [],
+    "medium": null,
+    "catalogue_links": [
+     {
+      "institution": "lmu",
+      "label": "LMU catalogue (search by BV number)",
+      "url": "https://opac.ub.lmu.de/Search/Results?lookfor=BV000000002&type=AllFields"
+     },
+     {
+      "institution": "bvb",
+      "label": "Gateway Bayern record (holdings)",
+      "url": "https://gateway-bayern.de/BV000000002"
+     }
+    ],
+    "access": "restricted",
+    "access_label": "Full text restricted (licensed / login) — not accessed",
+    "document_url": null,
+    "licence": null,
+    "relevance": 0.0
+   },
+   {
+    "title": "Steuerreform Preußen",
+    "authors": [],
+    "year": null,
+    "publisher": null,
+    "bv": "BV000000003",
+    "institutions": [
+     "bsb"
+    ],
+    "found_via": [],
+    "medium": null,
+    "catalogue_links": [
+     {
+      "institution": "bsb",
+      "label": "BSB OPACplus record",
+      "url": "https://opacplus.bsb-muenchen.de/title/BV000000003"
+     },
+     {
+      "institution": "bvb",
+      "label": "Gateway Bayern record (holdings)",
+      "url": "https://gateway-bayern.de/BV000000003"
+     }
+    ],
+    "access": "catalogue_only",
+    "access_label": "Catalogue entry only — no digital full text",
+    "document_url": null,
+    "licence": null,
+    "relevance": 0.0
+   }
+  ],
+  "search_log": []
+ }
+}

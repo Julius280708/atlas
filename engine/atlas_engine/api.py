@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -271,23 +272,34 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     @app.post("/research")
     async def start_research(body: dict[str, Any]):
         q = (body.get("query") or "").strip()
-        if len(q) < 5:
-            raise HTTPException(400, "Please ask a more specific research question.")
+        if len(q) < 3:
+            raise HTTPException(400, "Please enter a topic or research question.")
         rid = research_report.create(db, q, body.get("programme_id"))
+        return {"report_id": rid, "job_id": _start_research_job(rid)}
 
+    def _start_research_job(rid: int) -> int:
         async def run(pr):
-            try:
-                return await research_report.run(db, llm, rid, pr)
-            except Exception as e:
-                db.exec("UPDATE research_reports SET status='failed', error=?, finished_at=? WHERE id=?", (str(e), now_iso(), rid))
-                raise
+            # report.run records failures itself (stage, cause, everything found so far)
+            return await research_report.run(db, llm, rid, pr)
 
-        job = jobs.start("research", run, "report", rid)
-        return {"report_id": rid, "job_id": job}
+        return jobs.start("research", run, "report", rid)
+
+    @app.post("/research/{rid}/retry")
+    async def retry_research(rid: int):
+        r = research_report.get(db, rid)
+        if r["status"] not in ("failed", "interrupted"):
+            raise HTTPException(409, "Only failed or interrupted reports can be retried.")
+        research_report.reset_for_retry(db, rid)
+        return {"report_id": rid, "job_id": _start_research_job(rid)}
 
     @app.get("/research")
     async def list_research():
-        return db.q("SELECT id, query, status, created_at, finished_at, error FROM research_reports ORDER BY id DESC LIMIT 50")
+        rows = db.q("SELECT id, query, status, created_at, finished_at, error, meta FROM research_reports ORDER BY id DESC LIMIT 50")
+        for r in rows:
+            m = jloads(r.pop("meta"), {}) or {}
+            r["status"] = {"done": "completed", "running": "searching"}.get(r["status"], r["status"])
+            r["failure_code"] = (m.get("failure") or {}).get("code")
+        return rows
 
     @app.get("/research/{rid}")
     async def get_research(rid: int):
@@ -461,8 +473,28 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     @app.put("/notes/pages/{page_id}")
     async def correct_page(page_id: int, body: dict[str, Any]):
         N.correct_page(db, page_id, body["text"])
-        nid = db.scalar("SELECT note_id FROM note_pages WHERE id=?", (page_id,))
+        return {"job_id": _rebuild_note(db.scalar("SELECT note_id FROM note_pages WHERE id=?", (page_id,)))}
 
+    @app.post("/notes/pages/{page_id}/equations/{idx}")
+    async def confirm_equation(page_id: int, idx: int, body: dict[str, Any]):
+        try:
+            res = N.confirm_equation(db, page_id, idx, body.get("latex") or "")
+        except LookupError as e:
+            raise HTTPException(404, str(e)) from e
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
+        nid = db.scalar("SELECT note_id FROM note_pages WHERE id=?", (page_id,))
+        return {"remaining": res["remaining"], "job_id": _rebuild_note(nid)}
+
+    @app.get("/notes/pages/{page_id}/equations/{idx}/crop")
+    async def equation_crop(page_id: int, idx: int):
+        from fastapi.responses import FileResponse
+        checks = jloads(db.scalar("SELECT math_checks FROM note_pages WHERE id=?", (page_id,)), []) or []
+        if not (0 <= idx < len(checks)) or not checks[idx].get("crop") or not Path(checks[idx]["crop"]).exists():
+            raise HTTPException(404, "crop not available")
+        return FileResponse(checks[idx]["crop"], media_type="image/png")
+
+    def _rebuild_note(nid: int) -> int:
         async def rebuild(pr):
             pr(0.1, "Restructuring")
             await N.restructure(db, llm, nid)
@@ -475,7 +507,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
             db.exec("UPDATE notes SET status=? WHERE id=?", ("needs_review" if left else "ready", nid))
             return {"remaining_review": left}
 
-        return {"job_id": jobs.start("note_rebuild", rebuild, "note", nid)}
+        return jobs.start("note_rebuild", rebuild, "note", nid)
 
     @app.get("/notes/pages/{page_id}/image")
     async def page_image(page_id: int):

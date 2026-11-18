@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 
-from .db import jloads, now_iso
+from .db import jdumps, jloads, now_iso
 
 log = logging.getLogger("atlas")
 
@@ -21,7 +21,8 @@ def interrupted(db) -> dict:
             "WHERE p.status='generating' OR m.status='pending'")],
         "notes": [r["id"] for r in db.q("SELECT id FROM notes WHERE status='processing'")],
         "exams": [r["id"] for r in db.q("SELECT id FROM exams WHERE status IN ('generating','submitted')")],
-        "reports": [r["id"] for r in db.q("SELECT id FROM research_reports WHERE status='running'")],
+        "reports": [r["id"] for r in db.q("SELECT id FROM research_reports WHERE status IN "
+                                          "('running','queued','searching','reading','analysing')")],
     }
 
 
@@ -68,8 +69,16 @@ def resume_all(eng) -> dict:
             jobs.start("exam_grade", lambda pr, eid=eid: X.grade(db, llm, eid, pr), "exam", eid)
         done["exams"].append(eid)
     for rid in found["reports"]:
-        db.exec("UPDATE research_reports SET status='failed', error=?, finished_at=? WHERE id=?",
-                ("Interrupted because ATLAS was closed. Run the research again.", now_iso(), rid))
+        # keep what was found; the user can inspect it and press Retry (research depends on the internet,
+        # so it is not restarted silently)
+        meta = jloads(db.scalar("SELECT meta FROM research_reports WHERE id=?", (rid,)), {}) or {}
+        stage = db.scalar("SELECT status FROM research_reports WHERE id=?", (rid,))
+        meta["failure"] = {"code": "interrupted", "stage": stage, "at": now_iso(),
+                           "message": "Interrupted because ATLAS was closed during the research.", "detail": ""}
+        meta.setdefault("attempts", []).append({"at": now_iso(), "code": "interrupted", "stage": stage})
+        db.exec("UPDATE research_reports SET status='failed', error=?, meta=?, finished_at=? WHERE id=?",
+                ("Interrupted because ATLAS was closed during the research. Press Retry to run it again.",
+                 jdumps(meta), now_iso(), rid))
         done["reports"].append(rid)
     if any(done.values()):
         log.info("resumed interrupted work: %s", done)

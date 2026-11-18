@@ -43,6 +43,16 @@ def _cache_path(key: str) -> Path:
     return d / (hashlib.sha256(key.encode()).hexdigest()[:32] + ".json")
 
 
+def blocked(host: str) -> bool:
+    """Test hook for outage simulation: ATLAS_BLOCK_HOSTS="host1,host2" or "*" (never set in normal use)."""
+    import os
+    spec = os.environ.get("ATLAS_BLOCK_HOSTS", "").strip()
+    if not spec:
+        return False
+    hosts = {h.strip() for h in spec.split(",") if h.strip()}
+    return "*" in hosts or host in hosts or host.split(":")[0] in hosts
+
+
 async def _throttle(host: str) -> None:
     lock = _host_locks.setdefault(host, asyncio.Lock())
     async with lock:
@@ -61,6 +71,8 @@ async def fetch(url: str, params: dict | None = None, *, ttl: float = 86400, bro
     if json_body is not None:
         method = "POST"
     key = f"{method} {full} {json.dumps(data or json_body, sort_keys=True) if (data or json_body) else ''}"
+    if blocked(urlparse(full).netloc):
+        raise FetchError(full, None, "network error: simulated outage (ATLAS_BLOCK_HOSTS)")
     cp = _cache_path(key)
     if ttl > 0 and cp.exists() and time.time() - cp.stat().st_mtime < ttl:
         try:

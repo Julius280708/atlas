@@ -353,6 +353,47 @@ def correct_page(db: Database, page_id: int, text: str) -> None:
     db.exec("UPDATE note_pages SET corrected=?, transcription_source='user', needs_review=0, review_reasons='[]' WHERE id=?", (text, page_id))
 
 
+REVIEW_STATES = ("uncertain", "needs_correction")
+
+
+def confirm_equation(db: Database, page_id: int, idx: int, latex: str) -> dict:
+    """The learner confirms (or corrects) one handwritten equation after comparing it with the original crop.
+    This is the only way an equation becomes 'confirmed' — machine agreement never does."""
+    from .recognize import math_segments, tex_distance
+
+    p = db.one("SELECT * FROM note_pages WHERE id=?", (page_id,))
+    if not p:
+        raise LookupError("page not found")
+    checks = jloads(p.get("math_checks"), [])
+    if not (0 <= idx < len(checks)):
+        raise LookupError("equation not found")
+    latex = latex.strip().strip("$").strip()
+    if not latex:
+        raise ValueError("empty LaTeX")
+    c = checks[idx]
+    text = p["corrected"] or p["transcription"] or ""
+    cands = [x for x in (c.get("user_latex"), c.get("chosen"), c.get("page_reading")) if x]
+    segs = math_segments(text)
+    best, bd = None, 9.0
+    for a, b, tex in segs:
+        d = min(tex_distance(tex, x) for x in cands) if cands else 9.0
+        if d < bd:
+            best, bd = (a, b), d
+    if best is not None and bd <= 0.6:
+        a, b = best
+        rest = re.sub(r"^(\s*\n\[\?alt: .*?\?\])+", "", text[b:], flags=re.S)
+        text = text[:a] + f"$$ {latex} $$" + rest
+    else:
+        text = text.rstrip() + f"\n\n$$ {latex} $$\n"          # equation not found in the text: append, never drop it
+    c.update(user_latex=latex, status="confirmed", confirmed_at=now_iso(),
+             machine_status=c.get("machine_status") or c.get("status"))
+    remaining = [x for x in checks if x.get("status") in REVIEW_STATES]
+    reasons = ([f"{len(remaining)} of {len(checks)} equations still need your check."] if remaining else [])
+    db.exec("UPDATE note_pages SET corrected=?, transcription_source='user', math_checks=?, needs_review=?, review_reasons=? "
+            "WHERE id=?", (text, jdumps(checks), 1 if remaining else 0, jdumps(reasons), page_id))
+    return {"remaining": len(remaining), "text": text}
+
+
 # ---------------------------------------------------------------------------
 # AI clarifications and verified corrections (opt-in, always labelled)
 

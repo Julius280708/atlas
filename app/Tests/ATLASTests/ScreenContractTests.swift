@@ -30,6 +30,9 @@ final class ScreenContractTests: XCTestCase {
         let imported = try decode(NoteDetail.self, "note_import")
         XCTAssertEqual(imported.pages.count, 12)
         XCTAssertEqual(imported.pages.first?.transcriptionSource, "pdf_text")
+        let checks = imported.pages.first?.mathChecks?.array ?? []
+        XCTAssertEqual(checks.map { EquationStatus($0["status"]?.string).label }, ["readers agree", "correction required", "confirmed by you"])
+        XCTAssertEqual(checks[1]["formulaReader"]?.string, "texteller-3.0")
     }
 
     // MARK: Examinations
@@ -85,10 +88,19 @@ final class ScreenContractTests: XCTestCase {
 
     func testResearch() throws {
         let list = try decode([ReportSummary].self, "research_list")
-        XCTAssertEqual(list.first?.status, "done")
-        let r = try decode(ReportDetail.self, "research_report")
-        XCTAssertEqual(r.sources.first?.type, "preprint")
-        XCTAssertEqual(r.meta?["documents_read"]?.int, 5)
+        XCTAssertEqual(Set(list.map(\.status)), ["completed", "failed"])          // legacy "done" is reported as completed
+        XCTAssertEqual(list.first(where: { $0.status == "failed" })?.failureCode, "model_unavailable")
+        // a report from before the institutional restriction still decodes
+        let old = try decode(ReportDetail.self, "research_report")
+        XCTAssertEqual(old.sources.first?["type"]?.string, "preprint")
+        let r = try decode(ReportDetail.self, "research_report_new")
+        XCTAssertEqual(r.meta?["institutions"]?["bsb"]?["status"]?.string, "partial")
+        XCTAssertEqual(r.sources.first?["institutions"]?.strings, ["bsb", "lmu"])
+        XCTAssertEqual(r.sources.first?["findings"]?.array.first?["page"]?.int, 12)
+        XCTAssertEqual(r.sources.first?["catalogueLinks"]?.array.count, 4)
+        let f = try decode(ReportDetail.self, "research_report_failed")
+        XCTAssertEqual(f.meta?["failure"]?["stage"]?.string, "analysing")
+        XCTAssertEqual(f.meta?["catalogue"]?.array.count, 2)
     }
 
     // MARK: Other screens used by the workflow

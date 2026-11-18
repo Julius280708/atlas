@@ -323,14 +323,15 @@ class LLM:
         for attempt in range(retries + 1):
             raw = await self.chat(role, messages, schema=schema, images=images, options=options, priority=priority)
             try:
-                return parse_json(raw)
+                return conform(parse_json(raw), schema)
             except ValueError as e:
                 last_err = e
                 messages = messages + [
                     {"role": "assistant", "content": raw[:2000]},
-                    {"role": "user", "content": "That was not valid JSON for the schema. Reply with only the corrected JSON."},
+                    {"role": "user", "content": f"That was not valid JSON for the schema ({e}). Reply with only the corrected "
+                                                "JSON object."},
                 ]
-        raise LLMError(f"Model did not return valid JSON: {last_err}")
+        raise LLMError(f"The local model did not return the expected structured answer after {retries + 1} attempts ({last_err})")
 
     async def stream(self, role: str, messages: list[dict], *, options=None) -> AsyncIterator[str]:
         cfg = self.role_config(role)
@@ -486,6 +487,36 @@ def _clean(obj: Any) -> Any:
         return [_clean(x) for x in obj]
     if isinstance(obj, dict):
         return {k: _clean(v) for k, v in obj.items()}
+    return obj
+
+
+def conform(obj: Any, schema: dict | None) -> Any:
+    """Check the top-level shape of a model answer against the JSON schema (type, required keys, array/object
+    types of required fields). A 1-element list wrapping a valid object is unwrapped. Raises ValueError.
+    (A research plan once came back as a bare list and crashed later with an unreadable TypeError.)"""
+    if not schema:
+        return obj
+    want = schema.get("type")
+    if want == "object":
+        if isinstance(obj, list) and len(obj) == 1 and isinstance(obj[0], dict):
+            obj = obj[0]
+        if not isinstance(obj, dict):
+            raise ValueError(f"expected a JSON object, got {type(obj).__name__}")
+        missing = [k for k in schema.get("required", []) if k not in obj]
+        if missing:
+            raise ValueError(f"missing required field(s): {', '.join(missing)}")
+        for k, sub in (schema.get("properties") or {}).items():
+            if k in obj and isinstance(sub, dict) and obj[k] is not None:
+                t = sub.get("type")
+                if t == "array" and not isinstance(obj[k], list):
+                    if isinstance(obj[k], (str, dict)) and k in schema.get("required", []):
+                        obj[k] = [obj[k]]          # a single value where a list was expected
+                    else:
+                        raise ValueError(f"field '{k}' should be a list")
+                elif t == "object" and not isinstance(obj[k], dict):
+                    raise ValueError(f"field '{k}' should be an object")
+    elif want == "array" and not isinstance(obj, list):
+        raise ValueError(f"expected a JSON list, got {type(obj).__name__}")
     return obj
 
 

@@ -230,8 +230,46 @@ def math_segments(md: str) -> list[tuple[int, int, str]]:
     return sorted(segs)
 
 
+# Measured on 68 newly composed handwritten expressions (tests/live/bench_texteller.py; not in any reader's
+# training labels): TexTeller exact 10 %, symbol 0.76, structure 46 %, 1.0 s; qwen3.5 crop 9 % / 0.61 / 35 %, 4.0 s;
+# Pix2Text 1.5 % / 0.61 / 34 %. TexTeller+qwen agreement was right 4 of 8 times; TexTeller+Pix2Text 1 of 5.
+# TexTeller readings with confidence < 0.9 were never exactly right (n = 11). Matrices / multi-line: 0 % exact.
+CONFIDENT = 0.95
+LOW = 0.90
+
+
+def _structural(tex: str) -> bool:
+    return bool(re.search(r"\\begin\{[pbvBV]?matrix\}|\\begin\{(array|aligned|cases|gathered)\}|\\\\", tex or ""))
+
+
+def _balanced(tex: str) -> bool:
+    depth = 0
+    for ch in re.sub(r"\\[{}]", "", tex or ""):
+        depth += ch == "{"
+        depth -= ch == "}"
+        if depth < 0:
+            return False
+    return depth == 0 and (tex or "").count("\\begin{") == (tex or "").count("\\end{")
+
+
+def formula_reader():
+    """TexTeller when installed (measured best); Pix2Text only as a fallback when it is not."""
+    from .texteller import TexTeller
+    tt = TexTeller.get()
+    if tt is not None:
+        return "texteller-3.0", tt
+    from .formula_ocr import FormulaRecognizer
+    mfr = FormulaRecognizer.get()
+    return ("pix2text-mfr-1.5", mfr) if mfr is not None else (None, None)
+
+
 async def cross_check_math(llm, image: Path, ocr: dict | None, text: str, workdir: Path) -> tuple[str, list[dict]]:
-    """Re-read each handwritten expression from an enlarged crop; mark disagreements for review."""
+    """Read each handwritten expression again from an enlarged crop with two independent readers
+    (the formula recogniser and the vision model), keep the crop for the learner, and classify:
+      consistent        both readers agree (evidence, not proof)
+      uncertain         they disagree, but the formula reader is confident and its LaTeX is well-formed
+      needs_correction  low confidence, malformed LaTeX, or a matrix / multi-line expression
+    Nothing is ever marked verified here — only the learner can confirm an equation."""
     if not ocr or not ocr.get("lines"):
         return text, []
     lines = [l for l in ocr["lines"] if is_math_line(l["text"])]
@@ -239,21 +277,20 @@ async def cross_check_math(llm, image: Path, ocr: dict | None, text: str, workdi
     if not lines or not segs:
         return text, []
     workdir.mkdir(parents=True, exist_ok=True)
-    from .formula_ocr import FormulaRecognizer
-
-    mfr = FormulaRecognizer.get()
-    seconds, thirds = [], []
+    reader_name, reader = formula_reader()
+    crops, seconds, formula = [], [], []
     for i, l in enumerate(lines[:14]):
         crop = crop_box(image, l["box"], workdir / f"{image.stem}-expr-{i}.png")
+        crops.append(crop)
         seconds.append(await read_expression(llm, crop))
-        if mfr is not None:
-            try:
-                thirds.append((await asyncio.to_thread(mfr.recognize, crop))["latex"])
-            except Exception:  # noqa: BLE001
-                thirds.append(None)
-        else:
-            thirds.append(None)
-    # pair each page-level expression with the closest second reading (order-preserving, greedy)
+    for crop in crops:                    # after the vision model's turn: the two never compete for the CPU/GPU at once
+        if reader is None:
+            formula.append(None)
+            continue
+        try:
+            formula.append(await asyncio.to_thread(reader.recognize, crop))
+        except Exception:  # noqa: BLE001
+            formula.append(None)
     checks = []
     used = set()
     for si, (_, _, tex) in enumerate(segs):
@@ -261,35 +298,42 @@ async def cross_check_math(llm, image: Path, ocr: dict | None, text: str, workdi
         for j, alt in enumerate(seconds):
             if j in used:
                 continue
-            d = tex_distance(tex, alt) + 0.02 * abs(j - si)
+            cand = [alt] + ([formula[j]["latex"]] if formula[j] else [])
+            d = min(tex_distance(tex, c) for c in cand) + 0.02 * abs(j - si)
             if d < bd:
                 best, bd = j, d
         if best is None or bd > 0.75:
             continue          # no matching crop (e.g. inline maths inside a text line)
         used.add(best)
-        third = thirds[best]
-        d_ab = tex_distance(tex, seconds[best])
-        d_ac = tex_distance(tex, third) if third else None
-        d_bc = tex_distance(seconds[best], third) if third else None
-        # agreement between the vision model and the independent formula recogniser counts most
-        if third is not None and d_ac is not None and d_ac <= AGREE:
-            status, chosen = "consistent", tex
-        elif third is not None and d_bc is not None and d_bc <= AGREE:
-            status, chosen = "consistent", seconds[best]
-        elif d_ab <= AGREE and third is None:
-            status, chosen = "consistent_vlm_only", tex
+        f = formula[best]
+        vlm = seconds[best]
+        if f is None:
+            status = "consistent_vlm_only" if tex_distance(tex, vlm) <= AGREE else "uncertain"
+            chosen, conf = tex, None
         else:
-            status, chosen = "uncertain", tex
-        checks.append({"segment": si, "page_reading": tex, "second_reading": seconds[best], "formula_ocr": third,
-                       "distance": round(d_ab, 3), "status": status, "chosen": chosen})
+            chosen, conf = f["latex"], f.get("confidence")
+            agree = tex_distance(chosen, vlm) <= AGREE or tex_distance(chosen, tex) <= AGREE
+            hard = _structural(chosen) or _structural(tex) or not _balanced(chosen) or (conf is not None and conf < LOW)
+            if agree and not hard:
+                status = "consistent"
+            elif hard:
+                status = "needs_correction"
+            elif conf is not None and conf >= CONFIDENT:
+                status = "uncertain"
+            else:
+                status = "needs_correction"
+        checks.append({"segment": si, "page_reading": tex, "second_reading": vlm,
+                       "formula_ocr": f["latex"] if f else None, "formula_reader": reader_name,
+                       "formula_confidence": conf, "distance": round(tex_distance(tex, vlm), 3), "status": status,
+                       "machine_status": status, "chosen": chosen, "crop": str(crops[best])})
     out = text
     for c in sorted(checks, key=lambda c: -c["segment"]):
         a, b, _ = segs[c["segment"]]
-        if c["status"] == "consistent" and c["chosen"] != c["page_reading"]:
-            # the crop reading agreed with the independent recogniser: use it, keep the page reading for review
-            out = out[:a] + f"$$ {c['chosen']} $$" + f"\n[?alt: {c['page_reading']}?]" + out[b:]
-        elif c["status"] == "uncertain":
-            alts = [x for x in dict.fromkeys([c["second_reading"], c["formula_ocr"]]) if x and tex_distance(x, c["page_reading"]) > 0]
+        alts = [x for x in dict.fromkeys([c["page_reading"], c["second_reading"]]) if x and tex_distance(x, c["chosen"]) > 0]
+        if c["chosen"] != c["page_reading"]:
+            out = out[:a] + f"$$ {c['chosen']} $$" + out[b:]
+            b = a + len(f"$$ {c['chosen']} $$")
+        if c["status"] in ("uncertain", "needs_correction"):
             out = out[:b] + "".join(f"\n[?alt: {x}?]" for x in alts) + out[b:]
     return out, checks
 
@@ -306,9 +350,14 @@ async def recognize_image(llm, image: Path, language_hint: str = "", workdir: Pa
     agree = agreement(text, stats["text"])
     needs, reasons, conf = assess(text, stats, agree, "vlm")
     uncertain = [c for c in checks if c["status"] == "uncertain"]
+    fix = [c for c in checks if c["status"] == "needs_correction"]
+    if fix:
+        needs = True
+        reasons.append(f"{len(fix)} of {len(checks)} equations need your correction — compare each with its original crop.")
+        conf = min(conf, 0.6)
     if uncertain:
         needs = True
-        reasons.append(f"{len(uncertain)} of {len(checks)} equations: the recognisers disagree — choose the correct reading.")
+        reasons.append(f"{len(uncertain)} of {len(checks)} equations: the readers disagree — check them against the crop.")
         conf = min(conf, 0.7)
     elif checks:
         # readings agree; this is evidence, not proof — the page is still marked as machine-read

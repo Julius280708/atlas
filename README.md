@@ -24,6 +24,9 @@ distribution (MacTeX or BasicTeX) is needed for LaTeX validation and PDF export.
 ollama pull qwen3.5:9b            # tutor, research, examiner, documents, handwriting (text + vision)
 ollama pull qwen3-embedding:0.6b  # semantic search over your notes
 
+# Optional: handwritten formula recognition (TexTeller 3.0, ≈1.26 GB, Apache-2.0)
+#   Settings → Handwritten formula recognition → Download
+
 # 2. Build the app (Swift front end + Python engine with its own environment)
 ./scripts/build_app.sh            # → build/ATLAS.app
 
@@ -136,11 +139,13 @@ Alternatives offered in Settings: `gemma4:12b` (excellent explanations, tight on
   logic, names errors, misconceptions, missing connections and unexplained jargon, and
   asks follow-up questions.
 - **Notebook** — import photos, scans and PDFs (drag and drop, multi-page), or write in
-  Markdown with `$…$` maths. Pages are read by Apple Vision and the local vision model;
-  every handwritten equation gets a second, enlarged reading and a third by the Pix2Text
-  formula recogniser (120 MB, Settings → Handwritten formula recognition); disagreements and
-  uncertain words are flagged for correction in the page review (original image beside
-  the editable transcription). The structured document keeps **original notes**,
+  Markdown with `$…$` maths. Pages are read by Apple Vision and the local vision model.
+  Every handwritten equation is cropped and read again by **TexTeller 3.0** (dedicated
+  formula recogniser, local) and independently by the vision model; the crop is kept.
+  Each equation gets a status — *readers agree*, *uncertain* or *correction required* —
+  and only **you** can mark it *confirmed*: click an equation in the page review to see
+  your handwriting beside editable LaTeX with live rendering and every reading, then
+  confirm or correct it. Nothing is presented as verified by the machine. The structured document keeps **original notes**,
   **AI clarifications** (opt-in) and **verified corrections** (cited, opt-in) visibly
   separate. LaTeX: copy, `.tex`, ZIP project (with images), PDF, or Open in Overleaf.
   Every build is compiled locally; failing blocks are repaired or preserved verbatim
@@ -158,9 +163,28 @@ Alternatives offered in Settings: `gemma4:12b` (excellent explanations, tight on
   resources, with model-suggested cross-subject links (e.g. linear algebra ↔ quantum
   mechanics) drawn separately. Click any node to inspect it.
 - **Library** — everything found plus what you add (links, DOIs, PDFs): collections,
-  tags, favourites, reading status, annotations. **Research** tab: ask a question;
-  ATLAS retrieves and reads sources, extracts quotes, and writes a report that cites
-  only what it read (invalid citations are removed and counted).
+  tags, favourites, reading status, annotations.
+- **Library → Research** — literature research in exactly two institutions, the
+  **LMU University Library** and the **Bayerische Staatsbibliothek**:
+
+  | Institution | Interface used | What it provides |
+  |---|---|---|
+  | UB der LMU München | B3Kat SRU (Bavarian Library Network union catalogue), records held by LMU (holding codes DE-19, DE-19-…) | books, e-books, journals, LMU theses; free full-text links marked "kostenfrei" |
+  | Bayerische Staatsbibliothek | OPACplus (Primo) local catalogue, incl. its Open Access filter, delivery service and BSB link resolver | books, e-books, journals; location of open-access titles |
+  | Bayerische Staatsbibliothek | Münchener DigitalisierungsZentrum (digitale-sammlungen.de) search + IIIF/hOCR | digitised BSB holdings with OCR full text, page by page |
+
+  No OpenAlex, Crossref, arXiv, web search or Wikipedia in this feature. ATLAS reads
+  only full texts that are openly accessible (MDZ scans, open-access documents linked
+  from the catalogue record), checks robots.txt, never logs in or bypasses access
+  controls, and keeps a 3–5 s gap between catalogue requests. The LMU OPAC itself
+  (opac.ub.lmu.de) refuses API access and disallows automated search in robots.txt, so
+  ATLAS uses the union catalogue for LMU and only *links* to the OPAC. Reports contain:
+  research question, executive summary, main findings, thematic analysis, comparison of
+  positions, verified quotations with page or scan numbers, limitations, bibliography
+  (documents read — with institution, catalogue record, document location, pages read
+  — and, separately, catalogue entries that were restricted, print-only or not read)
+  and a search log. Every stage is shown while it runs; failed reports keep everything
+  found, show the cause and stage, and can be retried.
 
 Keyboard: ⌘1–⌘9 sections, ⌘N new note, ⇧⌘I import notes, ⇧⌘K ask the professor,
 ⇧⌘R start revision, ⌘, settings.

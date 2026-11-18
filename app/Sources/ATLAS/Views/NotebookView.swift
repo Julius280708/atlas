@@ -487,6 +487,7 @@ struct PagesReview: View {
     @State private var image: NSImage?
     @State private var draft = ""
     @State private var zoom: CGFloat = 1
+    @State private var reviewing: Int?
 
     var body: some View {
         let pages = note.pages
@@ -525,24 +526,31 @@ struct PagesReview: View {
                 .controlSize(.small)
                 .padding(.horizontal, 16).padding(.vertical, 8)
                 if let checks = p.mathChecks?.array, !checks.isEmpty {
-                    HStack(spacing: 6) {
-                        Text("Equations:").font(Theme.caption).foregroundStyle(Theme.ink3)
-                        ForEach(Array(checks.enumerated()), id: \.offset) { i, c in
-                            let st = c["status"]?.string ?? ""
-                            Tag(text: "Eq. \(i + 1) · " + (st == "uncertain" ? "uncertain" : st == "consistent" ? "readings agree" : "single reader"),
-                                color: st == "uncertain" ? Theme.caution : st == "consistent" ? Theme.good : Theme.ink2)
-                                .help(st == "consistent" ? "The vision model and the independent formula recogniser produced the same expression. In testing on 200 real handwritten expressions, agreeing readings were exactly right 64 % of the time (symbol accuracy 95 %) — compare with the page before relying on it."
-                                      : st == "uncertain" ? "The recognisers disagree. Choose the correct reading in the transcription."
-                                      : "Only the vision model read this equation (formula recogniser not installed).")
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            Text("Equations:").font(Theme.caption).foregroundStyle(Theme.ink3)
+                            ForEach(Array(checks.enumerated()), id: \.offset) { i, c in
+                                let st = EquationStatus(c["status"]?.string)
+                                Button { reviewing = i } label: { Tag(text: "Eq. \(i + 1) · " + st.label, color: st.color) }
+                                    .buttonStyle(.plain)
+                                    .help(st.help + " Click to compare with the original handwriting.")
+                            }
                         }
-                        Spacer()
                     }
                     .padding(.horizontal, 16).padding(.bottom, 6)
+                    .sheet(isPresented: Binding(get: { reviewing != nil }, set: { if !$0 { reviewing = nil } })) {
+                        if let i = reviewing, i < checks.count {
+                            EquationReview(pageId: p.id, index: i, check: checks[i]) { jobId in
+                                reviewing = nil
+                                if let jobId { onRebuild(jobId) }
+                            }
+                        }
+                    }
                 }
                 if !p.reviewReasons.isEmpty {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(p.reviewReasons, id: \.self) { Text("• " + $0).font(Theme.caption) }
-                        Text("Second readings appear as [?alt: …?] lines under the equation — keep the correct version and delete the marker.")
+                        Text("Click an equation above to compare it with the original handwriting and confirm or correct it. Other readings also appear as [?alt: …?] lines under the equation.")
                             .font(Theme.caption).foregroundStyle(Theme.ink2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -691,6 +699,146 @@ struct LatexPanel: View {
                 try? data.write(to: url)
                 NSWorkspace.shared.open(url)
             }
+        }
+    }
+}
+
+
+// MARK: - Equation review
+
+/// Machine statuses never claim correctness; only the learner's confirmation does.
+struct EquationStatus {
+    let raw: String
+    init(_ raw: String?) { self.raw = raw ?? "" }
+    var label: String {
+        switch raw {
+        case "confirmed": return "confirmed by you"
+        case "consistent": return "readers agree"
+        case "consistent_vlm_only": return "single reader"
+        case "uncertain": return "uncertain"
+        case "needs_correction": return "correction required"
+        default: return raw
+        }
+    }
+    var color: Color {
+        switch raw {
+        case "confirmed": return Theme.good
+        case "consistent": return Theme.accent
+        case "uncertain": return Theme.caution
+        case "needs_correction": return Theme.bad
+        default: return Theme.ink2
+        }
+    }
+    var help: String {
+        switch raw {
+        case "confirmed": return "You checked this equation against your handwriting."
+        case "consistent": return "TexTeller and the vision model read the same expression independently. That is evidence, not proof: on 68 newly written test expressions, equations with this status were exactly right in 3 of 9 cases."
+        case "consistent_vlm_only": return "Only the vision model read this equation (no formula recogniser installed)."
+        case "uncertain": return "The readers disagree. The formula recogniser is confident, but check it against the crop (in testing, 4 of 22 such equations were exactly right)."
+        case "needs_correction": return "Low recogniser confidence, malformed LaTeX, or a matrix / multi-line expression (in testing, none of 37 such equations were read exactly right). Please correct it."
+        default: return ""
+        }
+    }
+}
+
+struct EquationReview: View {
+    let pageId: Int
+    let index: Int
+    let check: JSONValue
+    var done: (Int?) -> Void
+    @Environment(\.api) private var api
+    @State private var crop: NSImage?
+    @State private var cropMissing = false
+    @State private var latex = ""
+    @State private var saving = false
+    @State private var error: String?
+
+    var body: some View {
+        let st = EquationStatus(check["status"]?.string)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Equation \(index + 1)").font(Theme.title(18))
+                Tag(text: st.label, color: st.color)
+                Spacer()
+            }
+            Text(st.help).font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .top, spacing: 16) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Your handwriting").font(Theme.caption.weight(.semibold)).foregroundStyle(Theme.ink3)
+                    Group {
+                        if let crop {
+                            Image(nsImage: crop).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                        } else if cropMissing {
+                            Text("The original crop is not available for this page (recognised before crops were kept). Compare with the page image.")
+                                .font(Theme.caption).foregroundStyle(Theme.ink3)
+                        } else { ProgressView() }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 120)
+                    .padding(8)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 6))
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.separator, lineWidth: 0.5))
+                }
+                .frame(width: 330)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("LaTeX (pasteable into Overleaf)").font(Theme.caption.weight(.semibold)).foregroundStyle(Theme.ink3)
+                    SourceEditor(text: $latex).frame(height: 70)
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.separator, lineWidth: 0.5))
+                    RichText(markdown: "$$" + latex + "$$", style: .ui).frame(minHeight: 50)
+                }
+            }
+            Text("Readings").font(Theme.heading)
+            ForEach(readings(), id: \.0) { name, value, extra in
+                HStack(alignment: .center, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(name).font(Theme.caption.weight(.semibold))
+                        if let extra { Text(extra).font(Theme.caption).foregroundStyle(Theme.ink3) }
+                    }
+                    .frame(width: 150, alignment: .leading)
+                    RichText(markdown: "$$" + value + "$$", style: .ui).frame(maxWidth: .infinity, minHeight: 36)
+                    Button("Use") { latex = value }.controlSize(.small)
+                }
+            }
+            if let error { ErrorBanner(message: error) }
+            HStack {
+                Button("Cancel") { done(nil) }.keyboardShortcut(.cancelAction)
+                Spacer()
+                Button("Copy LaTeX") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(latex, forType: .string) }
+                Button(saving ? "Saving…" : "Confirm Equation") { confirm() }
+                    .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+                    .disabled(latex.trimmingCharacters(in: .whitespaces).isEmpty || saving)
+                    .help("Marks this equation as checked by you and updates the document and its LaTeX.")
+            }
+        }
+        .padding(20)
+        .frame(width: 760)
+        .task {
+            latex = check["userLatex"]?.string ?? check["chosen"]?.string ?? check["pageReading"]?.string ?? ""
+            if let d = try? await api?.raw("notes/pages/\(pageId)/equations/\(index)/crop"), let img = NSImage(data: d) { crop = img } else { cropMissing = true }
+        }
+    }
+
+    private func readings() -> [(String, String, String?)] {
+        var out: [(String, String, String?)] = []
+        if let f = check["formulaOcr"]?.string {
+            let reader = check["formulaReader"]?.string == "texteller-3.0" ? "TexTeller 3.0" : "Pix2Text"
+            let conf = check["formulaConfidence"]?.double.map { "confidence \(Int($0 * 100)) %" }
+            out.append((reader, f, conf))
+        }
+        if let v = check["secondReading"]?.string { out.append(("Vision model (crop)", v, "qwen3.5, enlarged crop")) }
+        if let p = check["pageReading"]?.string { out.append(("Vision model (page)", p, "read with the whole page")) }
+        var seen = Set<String>()
+        return out.filter { seen.insert($0.1).inserted }
+    }
+
+    private func confirm() {
+        guard let api else { return }
+        saving = true
+        Task {
+            do {
+                struct R: Decodable { let remaining: Int; let jobId: Int }
+                let r: R = try await api.post("notes/pages/\(pageId)/equations/\(index)", ["latex": latex])
+                done(r.jobId)
+            } catch { self.error = error.localizedDescription; saving = false }
         }
     }
 }

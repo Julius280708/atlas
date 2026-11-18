@@ -291,3 +291,57 @@ in one run, not in the next), so a single check is not exhaustive.
 
 Visual: German module with the terminology review section inspected in the running app (light); the visual
 smoke test passes 8/8 in light and 8/8 in dark. Tests: 60 Python, 10 Swift contract tests.
+
+## TexTeller integration and Library Research overhaul (2026-11-18)
+
+### TexTeller 3.0 — handwritten mathematics
+
+**Installed:** TexTeller 3.0, `OleehyO/TexTeller` on Hugging Face, revision `7b96df06b9d81cdb129c3bef68b7250bc3e2b0ea`,
+ONNX export (`encoder_model.onnx` 344 MB + `decoder_model_merged.onnx` 909 MB + tokenizer), Apache-2.0
+(model card and GitHub repository OleehyO/TexTeller). Stored in `~/Library/Application Support/ATLAS/models/texteller-3.0`
+with `SOURCE.json`. Run with onnxruntime on the CPU (no PyTorch). Preprocessing mirrors `texteller/utils/image.py`;
+greedy decoding like the reference `img2latex(num_beams=1)`.
+
+**Integration bug found and fixed:** the first integration started decoding with token 2 (the decoder sub-config's
+start token). Hugging Face `generate()` uses the BOS token 0 for this model; with 2 the first tokens were garbled
+(`overline{t}}` for `t\in\mathbb{K}`). Found by testing on TexTeller's own training images; regression test added.
+The first benchmark numbers (5.9 % exact) were discarded.
+
+**Benchmark contamination (important):** the authors state that the public 3.0 weights were trained on existing
+handwriting datasets *including their test sets*. Scanning 325,636 of the 834,964 `handwritten_online` training
+labels (label column only, via HTTP range reads) found **160 of our 200 MathWriting benchmark expressions**.
+TexTeller's MathWriting score (57 % exact) is therefore not a fair measure. A new set was built instead:
+
+**New test data** (`tests/data/make_composed_math.py`, clearly separate from the existing MathWriting data): 68
+expressions composed from real human MathWriting strokes into new layouts — 12 matrices (pmatrix/bmatrix/vmatrix,
+2×1 … 3×3), 8 fractions + 4 complex fractions, 12 with Greek letters, 12 super/subscripts, 8 multi-line, 6 mixed
+German/English text + maths, 6 long expressions. Brackets, bars and operators are drawn procedurally with jitter;
+words in the mixed set use a handwriting font. 0 of 68 labels occur in the scanned training labels. Caveat: the
+components are MathWriting inks TexTeller may have seen. Preprocessing variants were tuned on a separate 25-item
+set (seed 7), not on the test set — TexTeller's reference preprocessing was best.
+
+`tests/live/bench_texteller.py`, MacBook Pro M1 Pro 16 GB:
+
+| New set (68) | exact | symbol | structure | compiles | s/expr | memory |
+|---|---|---|---|---|---|---|
+| **TexTeller 3.0** | **10.3 %** | **0.758** | **45.6 %** | 97 % | **1.0** | 1.78 GB RSS (load 2.1 s) |
+| qwen3.5:9b (crop) — old pipeline | 8.8 % | 0.607 | 35.3 % | 100 % | 4.0 | 5.6 GB (Ollama) |
+| Pix2Text MFR 1.5 — old pipeline | 1.5 % | 0.610 | 33.8 % | 90 % | 0.5 | 0.3 GB |
+
+By category (TexTeller / qwen exact, symbol): matrices 0 % / 0 %, symbol **0.63 / 0.08**; fractions 12 % / 0 %,
+0.88 / 0.75; complex fractions 0 / 0, 0.57 / 0.55; Greek 33 % / 25 %, 0.93 / 0.80; scripts 17 % / 25 %, 0.82 / 0.84;
+multi-line 0 / 0, 0.56 / 0.52; mixed text 0 / 0 (all readers drop the words), 0.69 / 0.61; long 0 / 0, 0.85 / 0.77.
+
+MathWriting (200, existing data, contaminated for TexTeller): TexTeller 57 % / 0.894 / 86 %; qwen 26 % / 0.775 / 68 %;
+Pix2Text 12 % / 0.688 / 62 % (qwen/Pix2Text predictions reused from the earlier run, same code).
+
+Status rules evaluated on the new set: *readers agree* 9 expressions, 3 exact (symbol 0.76); *uncertain* 22, 4 exact
+(0.85); *correction required* 37, 0 exact (0.70). TexTeller confidence < 0.9 was never exactly right (n = 11).
+
+**Pipeline now:** TexTeller is the primary reader of every equation crop; the vision model's enlarged-crop reading
+is the independent second reader; Pix2Text is used only if TexTeller is not installed (TexTeller+Pix2Text agreement
+was right 1 of 5 times — no measurable added value). Crops are kept with each equation. Statuses: confirmed by
+you · readers agree · uncertain · correction required (low confidence, malformed LaTeX, matrix or multi-line).
+Nothing is ever marked verified by the machine. Equation review sheet: original crop beside editable LaTeX with live
+rendering, every reading with "Use", "Confirm Equation" (updates the document and LaTeX). TexTeller loads on first
+use and is unloaded after 5 idle minutes; it runs after the vision model's turn for a page.

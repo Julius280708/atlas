@@ -2,7 +2,7 @@
  "id": 1,
  "query": "How does X work?",
  "programme_id": null,
- "status": "done",
+ "status": "completed",
  "report": "## Summary\n\nIt works [1].\n\n## Sources\n\n1. A.",
  "sources": [
   {

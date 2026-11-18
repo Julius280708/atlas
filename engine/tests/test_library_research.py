@@ -1,0 +1,216 @@
+"""Library → Research: only LMU + BSB, honest access states, independent institutions, failures kept and retryable."""
+import pytest
+
+from atlas_engine.research import institutions as I
+from atlas_engine.research import report
+
+PAGE_TEXT = ("Die Einkommensteuer wurde in Preußen 1891 durch die Miquelsche Steuerreform eingeführt und galt als "
+             "Vorbild für das Reich. Die Reform verband eine progressive Einkommensteuer mit kommunaler Entlastung.")
+
+
+class ScriptLLM:
+    """Answers by schema; can be told to fail at a stage."""
+    def __init__(self, fail_on=None, bad_quote=False):
+        self.fail_on, self.bad_quote, self.calls = fail_on, bad_quote, []
+
+    async def chat_json(self, role, messages, schema, **k):
+        self.calls.append(schema)
+        if schema is report.PLAN_SCHEMA:
+            return {"sub_questions": ["Wann wurde die Einkommensteuer eingeführt?", "Wie wirkte die Reform?"],
+                    "keywords_de": ["Einkommensteuer", "Steuerreform"], "keywords_en": ["income tax"],
+                    "subjects_de": ["Einkommensteuer", "Geschichte"], "historical": True}
+        if self.fail_on == "extract":
+            from atlas_engine.llm import OllamaUnavailable
+            raise OllamaUnavailable("Ollama is not running.")
+        quote = "frei erfundenes Zitat das nirgends steht und auch nicht vorkommt" if self.bad_quote else \
+            "Die Einkommensteuer wurde in Preußen 1891 durch die Miquelsche Steuerreform eingeführt"
+        return {"relevant": True, "findings": [{"claim": "Preußen führte 1891 die Einkommensteuer ein.", "quote": quote,
+                                                "sub_question": 1}], "position": "Reform als Vorbild.", "limitations": ""}
+
+    async def chat(self, role, messages, **k):
+        return ("## Executive summary\nPreußen führte 1891 eine Einkommensteuer ein [1, Scan 12]. Unbelegt [7].\n"
+                "## Main findings\n- Reform [1]\n## Thematic analysis\n### Reform\nText [1]\n"
+                "## Comparison of academic positions\nNur eine Quelle [1].\n## Limitations and research gaps\nWenig.")
+
+
+def rec(title, bv, insts, **kw):
+    return I.Record(title=title, bv=bv, institutions=set(insts), found_via={"test"}, subjects=["Einkommensteuer"], **kw)
+
+
+@pytest.fixture
+def libraries(monkeypatch):
+    state = {"lmu": "ok", "bsb": "ok", "mdz": "ok", "forbidden": []}
+
+    async def lmu(queries, n=40):
+        if state["lmu"] != "ok":
+            raise I.InstitutionUnavailable("lmu", "catalogue unavailable", "B3Kat SRU: network error")
+        return [rec("Geschichte der Einkommensteuer", "BV001", {"lmu", "bsb"}),
+                rec("Die Einkommensteuer im Kaiserreich", "BV002", {"lmu"},
+                    links=[{"url": "https://example.org/licensed.pdf", "free": False, "kind": "fulltext", "note": ""}])]
+
+    async def bsb(queries, n=20, open_access=False):
+        if state["bsb"] != "ok":
+            raise I.InstitutionUnavailable("bsb", "catalogue unavailable", "OPACplus: network error")
+        if open_access:
+            return []
+        if False:
+            raise I.InstitutionUnavailable("bsb", "catalogue unavailable", "OPACplus: network error")
+        return [rec("Geschichte der Einkommensteuer", "BV001", {"bsb"}), rec("Steuerreform Preußen", "BV003", {"bsb"})]
+
+    async def mdz(q, n=10):
+        if state["mdz"] != "ok":
+            raise I.InstitutionUnavailable("bsb", "digital collections unavailable", "network error")
+        return [I.Record(title="Die Miquelsche Steuerreform Einkommensteuer", institutions={"bsb"}, found_via={"MDZ"},
+                         medium="digitised", mdz_id="bsb10000001", mdz_pages=[12], subjects=["Einkommensteuer"])]
+
+    async def page(mid, p):
+        return PAGE_TEXT if p == 12 else "Inhaltsverzeichnis Seite " + str(p) + " " * 100
+
+    async def nothing(*a, **k):
+        return None
+
+    async def forbidden(*a, **k):
+        state["forbidden"].append(a)
+        raise AssertionError("a non-institutional source was used")
+
+    monkeypatch.setattr(I, "lmu_search", lmu)
+    monkeypatch.setattr(I, "bsb_search", bsb)
+    monkeypatch.setattr(I, "mdz_search", mdz)
+    monkeypatch.setattr(I, "mdz_page", page)
+    monkeypatch.setattr(I, "bsb_marc", nothing)
+    monkeypatch.setattr(I, "mdz_details", nothing)
+    from atlas_engine.research import papers, search, wikipedia
+    for mod, name in ((papers, "openalex"), (papers, "crossref"), (papers, "arxiv"), (search, "web_search"),
+                      (wikipedia, "search"), (wikipedia, "summary")):
+        monkeypatch.setattr(mod, name, forbidden)
+    return state
+
+
+async def _run(db, llm):
+    rid = report.create(db, "Geschichte der Einkommensteuer in Deutschland")
+    try:
+        await report.run(db, llm, rid, lambda *a, **k: None)
+    except RuntimeError:
+        pass
+    return rid, report.get(db, rid)
+
+
+async def test_completed_report_only_institutions_dedup_and_access(fake_engine, libraries):
+    rid, r = await _run(fake_engine.db, ScriptLLM())
+    assert r["status"] == "completed", r.get("error")
+    assert libraries["forbidden"] == []                                   # no OpenAlex/Crossref/arXiv/web/Wikipedia
+    m = r["meta"]
+    assert m["institutions"]["lmu"]["status"] == "ok" and m["institutions"]["bsb"]["status"] == "ok"
+    # BV001 is held by both and appears once, with both institutions
+    cat = {e["bv"]: e for e in m["catalogue"]}
+    assert cat["BV001"]["institutions"] == ["bsb", "lmu"]
+    assert cat["BV002"]["access"] == "restricted" and cat["BV003"]["access"] == "catalogue_only"
+    # the only document read is the MDZ scan; its quote is located on scan 12
+    assert len(r["sources"]) == 1 and r["sources"][0]["access"] == "read"
+    f = r["sources"][0]["findings"][0]
+    assert f["page"] == 12 and f["page_kind"] == "scan"
+    assert "[7]" not in r["report"]                                       # citation to a non-existent source removed
+    for section in ("## Research question", "## Executive summary", "## Main findings", "## Thematic analysis",
+                    "## Comparison of academic positions", "## Important quotations", "## Limitations and research gaps",
+                    "## Bibliography", "Full text accessed: yes"):
+        assert section in r["report"]
+
+
+async def test_one_institution_down_other_still_works(fake_engine, libraries):
+    libraries["lmu"] = "down"
+    rid, r = await _run(fake_engine.db, ScriptLLM())
+    assert r["status"] == "completed"
+    assert r["meta"]["institutions"]["lmu"]["status"] == "unavailable"
+    assert r["meta"]["institutions"]["bsb"]["status"] == "ok"
+
+
+async def test_both_down_fails_visibly_and_keeps_diagnosis(fake_engine, libraries):
+    libraries.update(lmu="down", bsb="down", mdz="down")
+    rid, r = await _run(fake_engine.db, ScriptLLM())
+    assert r["status"] == "failed"
+    assert r["meta"]["failure"]["code"] in ("both_unavailable", "offline") and r["meta"]["failure"]["stage"] == "searching"
+    assert "LMU" in r["error"] or "internet" in r["error"]
+
+
+async def test_model_down_during_reading_keeps_catalogue_and_retry_works(fake_engine, libraries):
+    db = fake_engine.db
+    rid, r = await _run(db, ScriptLLM(fail_on="extract"))
+    assert r["status"] == "failed" and r["meta"]["failure"]["code"] == "model_unavailable"
+    assert r["meta"]["catalogue"]                                          # results preserved for inspection
+    report.reset_for_retry(db, rid)
+    await report.run(db, ScriptLLM(), rid, lambda *a, **k: None)
+    r2 = report.get(db, rid)
+    assert r2["status"] == "completed" and len(r2["meta"]["attempts"]) == 1
+
+
+async def test_unverifiable_quotes_are_never_cited(fake_engine, libraries):
+    rid, r = await _run(fake_engine.db, ScriptLLM(bad_quote=True))
+    assert r["status"] == "failed" and r["meta"]["failure"]["code"] == "no_findings"
+    assert any(e["access"] == "read_no_findings" for e in r["meta"]["catalogue"])
+
+
+def test_marc_parsing_holdings_links_and_markers():
+    xml = ('<record><controlfield tag="001">BV012345678</controlfield>'
+           '<datafield ind1="1" ind2="0" tag="245"><subfield code="a">˜Dieœ Steuer</subfield><subfield code="b">eine Geschichte</subfield></datafield>'
+           '<datafield tag="100" ind1="1" ind2=" "><subfield code="a">Muster, Max</subfield></datafield>'
+           '<datafield tag="264" ind1=" " ind2="1"><subfield code="c">1999</subfield></datafield>'
+           '<datafield tag="049" ind1=" " ind2=" "><subfield code="a">DE-19</subfield><subfield code="a">DE-12</subfield><subfield code="a">DE-1952</subfield></datafield>'
+           '<datafield tag="856" ind1="4" ind2=" "><subfield code="u">https://x.org/a.pdf</subfield><subfield code="z">kostenfrei</subfield><subfield code="3">Volltext</subfield></datafield>'
+           '<datafield tag="856" ind1="4" ind2=" "><subfield code="u">https://y.org/toc</subfield><subfield code="3">Inhaltsverzeichnis</subfield></datafield>'
+           '</record>')
+    r = I.parse_marc(xml)
+    assert r.title == "Die Steuer : eine Geschichte" and r.bv == "BV012345678" and r.year == "1999"
+    assert r.institutions == {"lmu", "bsb"}
+    assert [l["kind"] for l in r.links] == ["fulltext", "toc"] and r.links[0]["free"] and not r.links[1]["free"]
+    assert I.parse_marc(xml.replace("DE-19<", "DE-1952<").replace("DE-12<", "DE-120<")).institutions == set()
+
+
+def test_recovery_marks_interrupted_research(fake_engine):
+    from atlas_engine import recovery
+    db = fake_engine.db
+    rid = report.create(db, "taxes")
+    db.exec("UPDATE research_reports SET status='reading' WHERE id=?", (rid,))
+    recovery.resume_all(fake_engine)
+    r = report.get(db, rid)
+    assert r["status"] == "failed" and r["meta"]["failure"]["code"] == "interrupted" and r["meta"]["failure"]["stage"] == "reading"
+
+
+async def test_open_access_title_located_via_bsb_resolver_and_read(fake_engine, libraries, monkeypatch):
+    libraries["mdz"] = "down"                     # only the open-access e-book can be read
+
+    async def bsb(queries, n=20, open_access=False):
+        if open_access:
+            return [I.Record(title="Einkommensteuer und Steuerreform", institutions={"bsb"}, found_via={"BSB OPACplus (open-access filter)"},
+                             primo_id="alma99", open_access=True, rank=0, subjects=["Einkommensteuer"])]
+        return []
+
+    async def oa_link(rec):
+        return {"url": "https://library.example.org/handle/1", "free": True, "kind": "fulltext", "note": "open access via BSB link resolver (OAPEN)"}
+
+    async def open_doc(url, terms, max_pages=8, limit=9000, open_hint=False, _depth=0):
+        assert open_hint
+        return {"ok": True, "pages": [(14, PAGE_TEXT)], "total_pages": 120, "url": "https://library.example.org/bitstream/1.pdf", "kind": "pdf"}
+
+    monkeypatch.setattr(I, "bsb_search", bsb)
+    monkeypatch.setattr(I, "bsb_open_access_link", oa_link)
+    monkeypatch.setattr(I, "open_document", open_doc)
+    rid, r = await _run(fake_engine.db, ScriptLLM())
+    assert r["status"] == "completed", r.get("error")
+    s = r["sources"][0]
+    assert s["document_url"].endswith("1.pdf") and s["findings"][0]["page"] == 14 and s["findings"][0]["page_kind"] == "page"
+    assert "library.example.org" in s["location"]
+
+
+async def test_two_scans_of_same_volume_are_one_entry(fake_engine, libraries, monkeypatch):
+    async def mdz(q, n=10):
+        mk = lambda mid, pages: I.Record(title="Französische Wirtschaftsgeschichte. 1", institutions={"bsb"}, found_via={"MDZ"},
+                                         medium="digitised", mdz_id=mid, mdz_pages=pages, subjects=["Einkommensteuer"])
+        return [mk("bsb11022867", [12]), mk("bsb11023090", [12, 13])]
+
+    async def details(rec):
+        rec.bv = "BV003742159"
+    monkeypatch.setattr(I, "mdz_search", mdz)
+    monkeypatch.setattr(I, "mdz_details", details)
+    rid, r = await _run(fake_engine.db, ScriptLLM())
+    bvs = [s.get("bv") for s in r["sources"]] + [e.get("bv") for e in r["meta"]["catalogue"]]
+    assert bvs.count("BV003742159") == 1

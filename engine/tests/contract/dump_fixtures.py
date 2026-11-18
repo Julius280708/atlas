@@ -66,7 +66,43 @@ async def build(eng):
                       "accessed_at": "2026-11-18T00:00:00+00:00", "abstract_only": False,
                       "findings": [{"claim": "c", "quote": "q", "sub_question": 1}], "limitations": None}]),
                    json.dumps({"documents_read": 5, "preprints": 1}), "2026-11-18T00:00:00+00:00", "2026-11-18T00:05:00+00:00"))
+    # institutional reports (shape produced by report._record_dict — the real serializer)
+    from atlas_engine.research import institutions as I
+    from atlas_engine.research import report as RP
+    rec = I.Record(title="Geschichte der Einkommensteuer", authors=["Muster, Max"], year="1999", bv="BV012345678",
+                   institutions={"lmu", "bsb"}, found_via={"B3Kat SRU (LMU holdings)", "BSB OPACplus"}, medium="digitised",
+                   mdz_id="bsb10000001", licence="https://rightsstatements.org/vocab/NoC-NC/1.0/")
+    src = {"n": 1, **RP._record_dict(rec, "read", {"document_url": "https://www.digitale-sammlungen.de/en/view/bsb10000001",
+                                                   "location": "BSB digital collections (MDZ)", "pages_read": [11, 12, 13],
+                                                   "page_kind": "scan", "position": "Reform als Vorbild.", "limitations": "",
+                                                   "findings": [{"claim": "c", "quote": "q", "sub_question": 1, "page": 12, "page_kind": "scan"}]})}
+    cat = [RP._record_dict(I.Record(title="Steuern im Kaiserreich", bv="BV000000002", institutions={"lmu"}), "restricted"),
+           RP._record_dict(I.Record(title="Steuerreform Preußen", bv="BV000000003", institutions={"bsb"}), "catalogue_only")]
+    meta = {"institutions": {"lmu": {"status": "ok", "results": 12, "errors": []}, "bsb": {"status": "partial", "results": 20,
+            "errors": ["Bayerische Staatsbibliothek: digital collections unavailable (network error)"]}},
+            "counts": {"found": 32, "unique": 18, "lmu": 9, "bsb": 12, "accessible": 3, "retrieved": 2, "read": 2, "used": 1},
+            "catalogue": cat, "search_log": []}
+    rid_new = db.exec("INSERT INTO research_reports(query, status, report, sources, meta, created_at, finished_at) VALUES(?,?,?,?,?,?,?)",
+                      ("Geschichte der Steuern", "completed", "# Geschichte der Steuern\n\n## Executive summary\n\nText [1, Scan 12].",
+                       json.dumps([src]), json.dumps(meta), "2026-11-18T00:00:00+00:00", "2026-11-18T00:05:00+00:00"))
+    fmeta = dict(meta, failure={"code": "model_unavailable", "stage": "analysing", "message": "The local AI model (Ollama) is not running.",
+                                "detail": "OllamaUnavailable(...)", "at": "2026-11-18T00:03:00+00:00"},
+                 attempts=[{"at": "2026-11-18T00:03:00+00:00", "code": "model_unavailable", "stage": "analysing"}])
+    rid_failed = db.exec("INSERT INTO research_reports(query, status, sources, meta, error, created_at, finished_at) VALUES(?,?,?,?,?,?,?)",
+                         ("taxes", "failed", "[]", json.dumps(fmeta), "The local AI model (Ollama) is not running.",
+                          "2026-11-18T00:00:00+00:00", "2026-11-18T00:03:00+00:00"))
+    # equation checks with the current statuses on a page of the imported note
+    page = db.scalar("SELECT id FROM note_pages WHERE note_id=? ORDER BY page_no LIMIT 1", (imp,))
+    db.exec("UPDATE note_pages SET math_checks=? WHERE id=?", (json.dumps([
+        {"segment": 0, "page_reading": "x^2", "second_reading": "x^2", "formula_ocr": "x^{2}", "formula_reader": "texteller-3.0",
+         "formula_confidence": 0.97, "distance": 0.0, "status": "consistent", "machine_status": "consistent", "chosen": "x^{2}", "crop": "/nonexistent.png"},
+        {"segment": 1, "page_reading": "\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}", "second_reading": "ab cd", "formula_ocr": "\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}",
+         "formula_reader": "texteller-3.0", "formula_confidence": 0.93, "distance": 0.6, "status": "needs_correction",
+         "machine_status": "needs_correction", "chosen": "\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}", "crop": "/nonexistent.png"},
+        {"segment": 2, "page_reading": "y", "second_reading": "y", "formula_ocr": "y", "formula_reader": "texteller-3.0",
+         "formula_confidence": 0.99, "distance": 0.0, "status": "confirmed", "machine_status": "consistent", "chosen": "y", "user_latex": "y"}]), page))
     return {"pid": pid, "nid": nid, "imp": imp, "open_exam": open_exam, "graded": graded, "rid": rid,
+            "rid_new": rid_new, "rid_failed": rid_failed,
             "resource": db.scalar("SELECT id FROM resources LIMIT 1"),
             "concept": db.scalar("SELECT id FROM concepts LIMIT 1")}
 
@@ -86,6 +122,7 @@ def main():
         "graph": "/graph", "concept": f"/concepts/{ids['concept']}",
         "library": "/library", "resource": f"/resources/{ids['resource']}", "programme_resources": f"/programmes/{ids['pid']}/resources",
         "research_list": "/research", "research_report": f"/research/{ids['rid']}",
+        "research_report_new": f"/research/{ids['rid_new']}", "research_report_failed": f"/research/{ids['rid_failed']}",
         "programme": f"/programmes/{ids['pid']}", "programmes": "/programmes", "home": "/home",
     }
     OUT.mkdir(parents=True, exist_ok=True)

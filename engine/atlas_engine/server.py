@@ -65,7 +65,10 @@ def create_app(engine: Engine | None = None) -> FastAPI:
                         return await daily.generate_today(eng.db, eng.llm, pr)
                     return {"skipped": "offline"}
                 eng.jobs.start("daily_discoveries", _daily)
+        from .notebook import texteller as _tt
+        unloader = asyncio.create_task(_tt.idle_unloader())     # frees TexTeller's ~1.7 GB after 5 idle minutes
         yield
+        unloader.cancel()
         for t in list(eng.jobs.tasks.values()):
             t.cancel()
 
@@ -138,6 +141,24 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         return {"name": F.MODEL_NAME, "installed": F.available(), "size_mb": F.SIZE_MB, "license": "MIT",
                 "source": "https://huggingface.co/breezedeus/pix2text-mfr-1.5",
                 "running": next((j for j in eng.jobs.active() if j["kind"] == "formula_model"), None)}
+
+    @app.get("/ai/texteller")
+    async def texteller_status():
+        from .notebook import texteller as T
+        return {"installed": T.available(), "loaded": T.TexTeller.loaded(), "size_mb": T.SIZE_MB, "name": "TexTeller 3.0",
+                "source": "https://huggingface.co/OleehyO/TexTeller", "revision": T.REVISION, "license": T.LICENSE,
+                "memory_mb": 1780, "unload_after_s": T.UNLOAD_AFTER_S, "path": str(T.model_dir())}
+
+    @app.post("/ai/texteller/download")
+    async def texteller_download():
+        from .notebook import texteller as T
+        return {"job_id": eng.jobs.start("model_download", lambda pr: T.download(pr))}
+
+    @app.post("/ai/texteller/unload")
+    async def texteller_unload():
+        from .notebook import texteller as T
+        T.TexTeller.unload()
+        return {"loaded": False}
 
     @app.post("/ai/formula-model/download")
     async def formula_model_download():

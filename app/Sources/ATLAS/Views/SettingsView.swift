@@ -110,6 +110,7 @@ struct SettingsView: View {
             installedPanel.padding(.bottom, 24)
 
             SectionLabel(text: "Handwritten formula recognition").padding(.bottom, 8)
+            TexTellerPanel().padding(.bottom, 10)
             FormulaModelPanel().padding(.bottom, 24)
 
             SectionLabel(text: "Download models").padding(.bottom, 8)
@@ -478,6 +479,61 @@ private struct RoleRow: View {
 }
 
 
+struct TexTellerPanel: View {
+    struct Info: Decodable {
+        let installed: Bool; let loaded: Bool; let sizeMb: Int; let name: String; let source: String
+        let revision: String; let license: String; let memoryMb: Int; let unloadAfterS: Int
+    }
+    @Environment(\.api) private var api
+    @State private var info: Info?
+    @State private var job: Job?
+
+    var body: some View {
+        Panel {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Handwritten formula recognition — TexTeller 3.0").font(Theme.body.weight(.medium))
+                    Text("Reads every handwritten equation from an enlarged crop; the vision model reads it independently. Agreement is shown as “readers agree”, never as verified — only you can confirm an equation. Runs locally on the CPU, uses about \((info?.memoryMb ?? 1780) / 100 * 100) MB while loaded and is unloaded after \((info?.unloadAfterS ?? 300) / 60) idle minutes.")
+                        .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                    if let info {
+                        Text("\(info.license) · revision \(info.revision.prefix(8)) · \(info.sizeMb) MB")
+                            .font(Theme.caption).foregroundStyle(Theme.ink3)
+                        if let u = URL(string: info.source) { AtlasLink(destination: u) { Text("Model source").font(Theme.caption) } }
+                    }
+                    if let job { JobProgress(job: job, fallback: "Downloading…") }
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 6) {
+                    if info?.installed == true {
+                        Label(info?.loaded == true ? "Installed · in memory" : "Installed", systemImage: "checkmark.circle.fill")
+                            .font(Theme.caption).foregroundStyle(Theme.good)
+                        if info?.loaded == true {
+                            Button("Free Memory") { Task { _ = try? await api?.post("ai/texteller/unload", as: JSONValue.self); await load() } }
+                                .controlSize(.small)
+                        }
+                    } else if job == nil {
+                        Button("Download (\(info?.sizeMb ?? 1260) MB)") { download() }.controlSize(.small)
+                    }
+                }
+            }
+        }
+        .task { await load() }
+    }
+
+    private func load() async { info = try? await api?.get("ai/texteller") }
+
+    private func download() {
+        guard let api else { return }
+        Task {
+            if let r: JobRef = try? await api.post("ai/texteller/download") {
+                _ = try? await api.waitForJob(r.jobId) { job = $0 }
+                job = nil
+                await load()
+            }
+        }
+    }
+}
+
 struct FormulaModelPanel: View {
     struct Info: Decodable { let name: String; let installed: Bool; let sizeMb: Int; let license: String; let source: String; let running: Job? }
     @Environment(\.api) private var api
@@ -489,7 +545,7 @@ struct FormulaModelPanel: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Pix2Text MFR 1.5").font(Theme.body.weight(.medium))
-                    Text("An independent formula recogniser (\(info?.sizeMb ?? 120) MB, \(info?.license ?? "MIT") licence, runs on the CPU). Every handwritten equation is read by it and by the vision model; equations are marked consistent only when the readings agree, and uncertain otherwise.")
+                    Text("Smaller formula recogniser (\(info?.sizeMb ?? 120) MB, \(info?.license ?? "MIT") licence). Used only when TexTeller is not installed — measured on newly written expressions it added no reliable information next to TexTeller.")
                         .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
                     if let job { JobProgress(job: job, fallback: "Downloading…") }
                 }

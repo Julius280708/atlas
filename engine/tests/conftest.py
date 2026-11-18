@@ -56,3 +56,6 @@ def no_network(monkeypatch, request):
     async def no_json(*a, **k):
         raise H.FetchError("x", None, "network disabled in unit tests")
     monkeypatch.setattr(W, "fetch_json", no_json)
+    import atlas_engine.research.institutions as INST      # imports fetch by name — block it too
+    monkeypatch.setattr(INST, "fetch", blocked)
+    monkeypatch.setattr(INST, "fetch_json", no_json)

@@ -1,10 +1,29 @@
 [
  {
-  "id": 1,
-  "query": "How does X work?",
-  "status": "done",
+  "id": 3,
+  "query": "taxes",
+  "status": "failed",
+  "created_at": "2026-11-18T00:00:00+00:00",
+  "finished_at": "2026-11-18T00:03:00+00:00",
+  "error": "The local AI model (Ollama) is not running.",
+  "failure_code": "model_unavailable"
+ },
+ {
+  "id": 2,
+  "query": "Geschichte der Steuern",
+  "status": "completed",
   "created_at": "2026-11-18T00:00:00+00:00",
   "finished_at": "2026-11-18T00:05:00+00:00",
-  "error": null
+  "error": null,
+  "failure_code": null
+ },
+ {
+  "id": 1,
+  "query": "How does X work?",
+  "status": "completed",
+  "created_at": "2026-11-18T00:00:00+00:00",
+  "finished_at": "2026-11-18T00:05:00+00:00",
+  "error": null,
+  "failure_code": null
  }
 ]

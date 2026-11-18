@@ -84,3 +84,15 @@ def test_context_size_is_shared_per_model(engine):
     assert opts["num_ctx"] == 16384 and opts["temperature"] == 0.0
     llm.set_role_config("vision", model="other", num_ctx=4096)
     assert llm._options(llm.role_config("vision"))["num_ctx"] == 4096
+
+
+def test_conform_rejects_wrong_shape_and_unwraps():
+    import pytest
+    from atlas_engine.llm import conform
+    schema = {"type": "object", "properties": {"sub_questions": {"type": "array"}}, "required": ["sub_questions"]}
+    with pytest.raises(ValueError):
+        conform(["What are taxes?", "Who pays?"], schema)          # the 'taxes' research failure
+    with pytest.raises(ValueError):
+        conform({"other": 1}, schema)
+    assert conform([{"sub_questions": ["a"]}], schema) == {"sub_questions": ["a"]}
+    assert conform({"sub_questions": "a"}, schema) == {"sub_questions": ["a"]}

@@ -1,0 +1,593 @@
+[
+ {
+  "topic": "Quantum mechanics",
+  "report_id": 8,
+  "status": "completed",
+  "seconds": 231,
+  "error": null,
+  "failure": null,
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 66,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 29,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 95,
+   "unique": 59,
+   "lmu": 39,
+   "bsb": 32,
+   "accessible": 4,
+   "restricted": 29,
+   "catalogue_only": 26,
+   "retrieved": 1,
+   "read": 1,
+   "used": 1,
+   "rejected_quotes": 0,
+   "removed_citations": 1
+  },
+  "plan": {
+   "sub_questions": [
+    "Grundlagen der Quantenmechanik und historische Entwicklung",
+    "Anwendungen der Quantenmechanik in modernen Technologien",
+    "Philosophische Implikationen der Quantentheorie"
+   ],
+   "keywords_de": [
+    "Quantenmechanik",
+    "Wellenfunktion",
+    "Heisenberg-Prinzip"
+   ],
+   "keywords_en": [
+    "quantum mechanics",
+    "wave function",
+    "uncertainty principle"
+   ],
+   "subjects_de": [
+    "Quantenmechanik",
+    "Physik"
+   ],
+   "historical": false
+  },
+  "search_log": [
+   {
+    "institution": "lmu",
+    "interface": "B3Kat SRU (LMU holdings DE-19…)",
+    "queries": [
+     "marcxml.subject=\"Quantenmechanik\"",
+     "marcxml.subject=\"Quantenmechanik\" and marcxml.subject=\"Physik\"",
+     "marcxml.title=\"Quantenmechanik\"",
+     "marcxml.title=\"quantum mechanics\""
+    ]
+   },
+   {
+    "institution": "bsb",
+    "interface": "BSB OPACplus (local catalogue)",
+    "queries": [
+     "Quantenmechanik Wellenfunktion Heisenberg-Prinzip",
+     "quantum mechanics wave function"
+    ]
+   },
+   {
+    "institution": "bsb",
+    "interface": "BSB OPACplus (open-access filter)",
+    "queries": [
+     "Quantenmechanik Wellenfunktion Heisenberg-Prinzip"
+    ]
+   },
+   {
+    "institution": "bsb",
+    "interface": "BSB digital collections (MDZ full text)",
+    "queries": [
+     "Quantenmechanik Wellenfunktion"
+    ]
+   }
+  ],
+  "used": [
+   {
+    "title": "Arrival-time distributions and spin in quantum mechanics",
+    "year": "2024",
+    "institutions": [
+     "bsb",
+     "lmu"
+    ],
+    "found_via": [
+     "B3Kat SRU (LMU holdings)"
+    ],
+    "document_url": "https://edoc.ub.uni-muenchen.de/36747/",
+    "pages_read": [
+     null,
+     null,
+     null,
+     null
+    ],
+    "findings": 6
+   }
+  ],
+  "access_states": {
+   "restricted": 29,
+   "catalogue_only": 26,
+   "available_not_read": 0,
+   "read_no_findings": 0,
+   "access_failed": 3
+  },
+  "checks": {
+   "both_queried": true,
+   "no_prohibited_source": true,
+   "no_duplicates": true,
+   "metadata_present": true,
+   "catalogue_links_institutional": true,
+   "cited_were_read": true,
+   "sections": true
+  },
+  "prohibited_calls": []
+ },
+ {
+  "topic": "Monetary policy",
+  "report_id": 9,
+  "status": "completed",
+  "seconds": 259,
+  "error": null,
+  "failure": null,
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 36,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 36,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 72,
+   "unique": 50,
+   "lmu": 21,
+   "bsb": 33,
+   "accessible": 10,
+   "restricted": 25,
+   "catalogue_only": 15,
+   "retrieved": 2,
+   "read": 2,
+   "used": 1,
+   "rejected_quotes": 0,
+   "removed_citations": 2
+  },
+  "plan": {
+   "sub_questions": [
+    "Wie beeinflussen Zinsentscheidungen der Zentralbank die Inflationsrate?",
+    "Welche Rolle spielen quantitative Lockerungsmaßnahmen bei der Steuerung des Geldmarktes?",
+    "Inwiefern wirken sich geldpolitische Maßnahmen auf den Arbeitsmarkt aus?"
+   ],
+   "keywords_de": [
+    "Geldpolitik",
+    "Zentralbank",
+    "Zinspolitik"
+   ],
+   "keywords_en": [
+    "Monetary policy",
+    "Central bank",
+    "Interest rate policy"
+   ],
+   "subjects_de": [
+    "Geldpolitik",
+    "Zentralbankenwesen",
+    "Inflation"
+   ],
+   "historical": false
+  },
+  "search_log": [
+   {
+    "institution": "lmu",
+    "interface": "B3Kat SRU (LMU holdings DE-19…)",
+    "queries": [
+     "marcxml.subject=\"Geldpolitik\"",
+     "marcxml.subject=\"Geldpolitik\" and marcxml.subject=\"Zentralbankenwesen\"",
+     "marcxml.title=\"Geldpolitik\"",
+     "marcxml.title=\"Monetary policy\""
+    ]
+   },
+   {
+    "institution": "bsb",
+    "interface": "BSB OPACplus (local catalogue)",
+    "queries": [
+     "Geldpolitik Zentralbank Zinspolitik",
+     "Monetary policy Central bank"
+    ]
+   },
+   {
+    "institution": "bsb",
+    "interface": "BSB OPACplus (open-access filter)",
+    "queries": [
+     "Geldpolitik Zentralbank Zinspolitik"
+    ]
+   },
+   {
+    "institution": "bsb",
+    "interface": "BSB digital collections (MDZ full text)",
+    "queries": [
+     "Geldpolitik Zentralbank"
+    ]
+   }
+  ],
+  "used": [
+   {
+    "title": "Geldpolitik im Umbruch : die Zentralbanken Frankreichs und der Bundesrepublik Deutschland in den 1970er Jahren",
+    "year": "2021",
+    "institutions": [
+     "lmu"
+    ],
+    "found_via": [
+     "B3Kat SRU (LMU holdings)"
+    ],
+    "document_url": "https://open.ifz-muenchen.de/server/api/core/bitstreams/f3a770c4-49a2-42ce-a546-c7eb6dc82652/content",
+    "pages_read": [
+     34,
+     35,
+     137,
+     138
+    ],
+    "findings": 4
+   }
+  ],
+  "access_states": {
+   "restricted": 25,
+   "catalogue_only": 15,
+   "available_not_read": 3,
+   "read_no_findings": 1,
+   "access_failed": 5
+  },
+  "checks": {
+   "both_queried": true,
+   "no_prohibited_source": true,
+   "no_duplicates": true,
+   "metadata_present": true,
+   "catalogue_links_institutional": true,
+   "cited_were_read": true,
+   "sections": true
+  },
+  "prohibited_calls": []
+ },
+ {
+  "topic": "European economic history",
+  "report_id": 10,
+  "status": "completed",
+  "seconds": 549,
+  "error": null,
+  "failure": null,
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 22,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 51,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 73,
+   "unique": 63,
+   "lmu": 13,
+   "bsb": 57,
+   "accessible": 14,
+   "restricted": 13,
+   "catalogue_only": 33,
+   "retrieved": 6,
+   "read": 6,
+   "used": 5,
+   "rejected_quotes": 0,
+   "removed_citations": 3
+  },
+  "plan": {
+   "sub_questions": [
+    "Wie haben sich die institutionellen Rahmenbedingungen der europäischen Wirtschaft im Laufe der Geschichte entwickelt?",
+    "Welche Rolle spielten staatliche Interventionen versus marktwirtschaftliche Prinzipien in der Entwicklung Europas bis zum Ende des 20. Jahrhunderts?",
+    "Inwiefern beeinflussten externe Schocks (Kriege, Ölkrise) die Struktur der europäischen Volkswirtschaft?"
+   ],
+   "keywords_de": [
+    "Wirtschaftsgeschichte",
+    "Europa"
+   ],
+   "keywords_en": [
+    "Economic history",
+    "Europe"
+   ],
+   "subjects_de": [
+    "Geschichte der Wirtschaftswissenschaften",
+    "Europäische Union"
+   ],
+   "historical": false
+  },
+  "search_log": [
+   {
+    "institution": "lmu",
+    "interface": "B3Kat SRU (LMU holdings DE-19…)",
+    "queries": [
+     "marcxml.subject=\"Geschichte der Wirtschaftswissenschaften\"",
+     "marcxml.subject=\"Geschichte der Wirtschaftswissenschaften\" and marcxml.subject=\"Europäische Union\"",
+     "marcxml.title=\"Wirtschaftsgeschichte\"",
+     "marcxml.title=\"Economic history\""
+    ]
+   },
+   {
+    "institution": "bsb",
+    "interface": "BSB OPACplus (local catalogue)",
+    "queries": [
+     "Wirtschaftsgeschichte Europa",
+     "Economic history Europe"
+    ]
+   },
+   {
+    "institution": "bsb",
+    "interface": "BSB OPACplus (open-access filter)",
+    "queries": [
+     "Wirtschaftsgeschichte Europa"
+    ]
+   },
+   {
+    "institution": "bsb",
+    "interface": "BSB digital collections (MDZ full text)",
+    "queries": [
+     "Wirtschaftsgeschichte Europa"
+    ]
+   }
+  ],
+  "used": [
+   {
+    "title": "Französische Wirtschaftsgeschichte. 1",
+    "year": "1930",
+    "institutions": [
+     "bsb"
+    ],
+    "found_via": [
+     "MDZ full-text search"
+    ],
+    "document_url": "https://www.digitale-sammlungen.de/en/view/bsb11022867",
+    "pages_read": [
+     266,
+     267,
+     268
+    ],
+    "findings": 4
+   },
+   {
+    "title": "Französische Wirtschaftsgeschichte. 2",
+    "year": "1936",
+    "institutions": [
+     "bsb"
+    ],
+    "found_via": [
+     "MDZ full-text search"
+    ],
+    "document_url": "https://www.digitale-sammlungen.de/en/view/bsb11022868",
+    "pages_read": [
+     332,
+     333,
+     334
+    ],
+    "findings": 5
+   },
+   {
+    "title": "Französische Wirtschaftsgeschichte. 1",
+    "year": "1930",
+    "institutions": [
+     "bsb"
+    ],
+    "found_via": [
+     "MDZ full-text search"
+    ],
+    "document_url": "https://www.digitale-sammlungen.de/en/view/bsb11023090",
+    "pages_read": [
+     268,
+     269,
+     270
+    ],
+    "findings": 5
+   },
+   {
+    "title": "Probleme der Wirtschaftsgeschichte : eine Einführung in das Studium der Wirtschaftsgeschichte",
+    "year": "1926",
+    "institutions": [
+     "bsb"
+    ],
+    "found_via": [
+     "MDZ full-text search"
+    ],
+    "document_url": "https://www.digitale-sammlungen.de/en/view/bsb10931685",
+    "pages_read": [
+     284,
+     285,
+     286
+    ],
+    "findings": 4
+   },
+   {
+    "title": "Probleme der Wirtschaftsgeschichte : eine Einführung in das Studium der Wirtschaftsgeschichte",
+    "year": "1920",
+    "institutions": [
+     "bsb"
+    ],
+    "found_via": [
+     "MDZ full-text search"
+    ],
+    "document_url": "https://www.digitale-sammlungen.de/en/view/bsb11022914",
+    "pages_read": [
+     376,
+     377,
+     378
+    ],
+    "findings": 4
+   }
+  ],
+  "access_states": {
+   "restricted": 13,
+   "catalogue_only": 33,
+   "available_not_read": 7,
+   "read_no_findings": 1,
+   "access_failed": 1
+  },
+  "checks": {
+   "both_queried": true,
+   "no_prohibited_source": true,
+   "no_duplicates": false,
+   "metadata_present": true,
+   "catalogue_links_institutional": true,
+   "cited_were_read": true,
+   "sections": true
+  },
+  "prohibited_calls": []
+ },
+ {
+  "topic": "Artificial intelligence",
+  "report_id": 11,
+  "status": "completed",
+  "seconds": 232,
+  "error": null,
+  "failure": null,
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 66,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 49,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 115,
+   "unique": 77,
+   "lmu": 37,
+   "bsb": 42,
+   "accessible": 2,
+   "restricted": 47,
+   "catalogue_only": 11,
+   "retrieved": 2,
+   "read": 2,
+   "used": 2,
+   "rejected_quotes": 0,
+   "removed_citations": 0
+  },
+  "plan": {
+   "sub_questions": [
+    "Grundlagen und Architektur künstlicher Intelligenz",
+    "Ethische Implikationen und gesellschaftliche Auswirkungen von KI-Systemen",
+    "Rechtliche Rahmenbedingungen für den Einsatz Künstlicher Intelligenz in der EU"
+   ],
+   "keywords_de": [
+    "Künstliche Intelligenz",
+    "Maschinelles Lernen",
+    "Deep Learning"
+   ],
+   "keywords_en": [
+    "Artificial Intelligence",
+    "Machine Learning",
+    "Neural Networks"
+   ],
+   "subjects_de": [
+    "Künstliche Intelligenz",
+    "Maschinelles Lernen",
+    "Informatik"
+   ],
+   "historical": false
+  },
+  "search_log": [
+   {
+    "institution": "lmu",
+    "interface": "B3Kat SRU (LMU holdings DE-19…)",
+    "queries": [
+     "marcxml.subject=\"Künstliche Intelligenz\"",
+     "marcxml.subject=\"Künstliche Intelligenz\" and marcxml.subject=\"Maschinelles Lernen\"",
+     "marcxml.title=\"Künstliche Intelligenz\"",
+     "marcxml.title=\"Artificial Intelligence\""
+    ]
+   },
+   {
+    "institution": "bsb",
+    "interface": "BSB OPACplus (local catalogue)",
+    "queries": [
+     "Künstliche Intelligenz Maschinelles Lernen Deep Learning",
+     "Artificial Intelligence Machine Learning"
+    ]
+   },
+   {
+    "institution": "bsb",
+    "interface": "BSB OPACplus (open-access filter)",
+    "queries": [
+     "Künstliche Intelligenz Maschinelles Lernen Deep Learning"
+    ]
+   },
+   {
+    "institution": "bsb",
+    "interface": "BSB digital collections (MDZ full text)",
+    "queries": [
+     "Künstliche Intelligenz Maschinelles Lernen"
+    ]
+   }
+  ],
+  "used": [
+   {
+    "title": "Geospatial deep learning for large scale naturalness mapping",
+    "year": "2026",
+    "institutions": [
+     "bsb"
+    ],
+    "found_via": [
+     "BSB OPACplus"
+    ],
+    "document_url": "https://athene-forschung.unibw.de/155593",
+    "pages_read": [
+     null,
+     null
+    ],
+    "findings": 5
+   },
+   {
+    "title": "Artificial intelligence in public employment services : machine learning, job match quality, and fairness in labour market matching",
+    "year": "2026",
+    "institutions": [
+     "bsb",
+     "lmu"
+    ],
+    "found_via": [
+     "B3Kat SRU (LMU holdings)"
+    ],
+    "document_url": "https://epub.uni-regensburg.de/81058/",
+    "pages_read": [
+     null,
+     null
+    ],
+    "findings": 2
+   }
+  ],
+  "access_states": {
+   "restricted": 47,
+   "catalogue_only": 11,
+   "available_not_read": 0,
+   "read_no_findings": 0,
+   "access_failed": 0
+  },
+  "checks": {
+   "both_queried": true,
+   "no_prohibited_source": true,
+   "no_duplicates": true,
+   "metadata_present": true,
+   "catalogue_links_institutional": true,
+   "cited_were_read": true,
+   "sections": true
+  },
+  "prohibited_calls": []
+ }
+]

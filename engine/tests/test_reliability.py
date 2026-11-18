@@ -86,8 +86,11 @@ async def test_missing_model_reports_how_to_fix(paths):
 async def test_research_offline_fails_cleanly(fake_engine):
     from atlas_engine.research import report
     rid = report.create(fake_engine.db, "How do batteries store energy?")
-    with pytest.raises(RuntimeError, match="No usable sources"):
+    with pytest.raises(RuntimeError, match="could be reached|internet"):
         await report.run(fake_engine.db, fake_engine.llm, rid, lambda *a, **k: None)
+    r = report.get(fake_engine.db, rid)
+    assert r["status"] == "failed" and r["meta"]["failure"]["stage"] == "searching"
+    assert r["meta"]["institutions"]["lmu"]["status"] == "unavailable" and r["meta"]["institutions"]["bsb"]["status"] == "unavailable"
 
 
 async def test_resource_search_survives_dead_network(fake_engine):

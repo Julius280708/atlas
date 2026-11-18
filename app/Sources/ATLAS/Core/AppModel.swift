@@ -104,12 +104,22 @@ final class AppModel {
 
     /// "section" or "section/route/id" — used only in inspection mode (see AppDelegate).
     func inspectNavigate(_ cmd: String) {
+        if cmd.hasPrefix("debug/research/"), let api {
+            // inspection/testing only: start a research report without UI input events
+            let q = String(cmd.dropFirst(15)).removingPercentEncoding ?? String(cmd.dropFirst(15))
+            Task { _ = try? await api.post("research", ["query": q], as: JSONValue.self) }
+            return
+        }
         if cmd.hasPrefix("debug/exam/"), let nid = Int(cmd.split(separator: "/").last ?? ""), let api {
             Task { _ = try? await api.post("exams", ["kind": "quick", "note_id": nid], as: ExamCreated.self) }
             return
         }
         if cmd.hasPrefix("module/"), let mid = Int(cmd.dropFirst(7)) {
             NotificationCenter.default.post(name: Notification.Name("atlasSelectModule"), object: mid)
+            return
+        }
+        if cmd.hasPrefix("report/"), let rid = Int(cmd.dropFirst(7)) {
+            NotificationCenter.default.post(name: Notification.Name("atlasSelectReport"), object: rid)
             return
         }
         if cmd.hasPrefix("scroll/") {

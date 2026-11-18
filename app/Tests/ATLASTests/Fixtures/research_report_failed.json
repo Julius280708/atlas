@@ -1,0 +1,112 @@
+{
+ "id": 3,
+ "query": "taxes",
+ "programme_id": null,
+ "status": "failed",
+ "report": null,
+ "sources": [],
+ "error": "The local AI model (Ollama) is not running.",
+ "created_at": "2026-11-18T00:00:00+00:00",
+ "finished_at": "2026-11-18T00:03:00+00:00",
+ "meta": {
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 12,
+    "errors": []
+   },
+   "bsb": {
+    "status": "partial",
+    "results": 20,
+    "errors": [
+     "Bayerische Staatsbibliothek: digital collections unavailable (network error)"
+    ]
+   }
+  },
+  "counts": {
+   "found": 32,
+   "unique": 18,
+   "lmu": 9,
+   "bsb": 12,
+   "accessible": 3,
+   "retrieved": 2,
+   "read": 2,
+   "used": 1
+  },
+  "catalogue": [
+   {
+    "title": "Steuern im Kaiserreich",
+    "authors": [],
+    "year": null,
+    "publisher": null,
+    "bv": "BV000000002",
+    "institutions": [
+     "lmu"
+    ],
+    "found_via": [],
+    "medium": null,
+    "catalogue_links": [
+     {
+      "institution": "lmu",
+      "label": "LMU catalogue (search by BV number)",
+      "url": "https://opac.ub.lmu.de/Search/Results?lookfor=BV000000002&type=AllFields"
+     },
+     {
+      "institution": "bvb",
+      "label": "Gateway Bayern record (holdings)",
+      "url": "https://gateway-bayern.de/BV000000002"
+     }
+    ],
+    "access": "restricted",
+    "access_label": "Full text restricted (licensed / login) — not accessed",
+    "document_url": null,
+    "licence": null,
+    "relevance": 0.0
+   },
+   {
+    "title": "Steuerreform Preußen",
+    "authors": [],
+    "year": null,
+    "publisher": null,
+    "bv": "BV000000003",
+    "institutions": [
+     "bsb"
+    ],
+    "found_via": [],
+    "medium": null,
+    "catalogue_links": [
+     {
+      "institution": "bsb",
+      "label": "BSB OPACplus record",
+      "url": "https://opacplus.bsb-muenchen.de/title/BV000000003"
+     },
+     {
+      "institution": "bvb",
+      "label": "Gateway Bayern record (holdings)",
+      "url": "https://gateway-bayern.de/BV000000003"
+     }
+    ],
+    "access": "catalogue_only",
+    "access_label": "Catalogue entry only — no digital full text",
+    "document_url": null,
+    "licence": null,
+    "relevance": 0.0
+   }
+  ],
+  "search_log": [],
+  "failure": {
+   "code": "model_unavailable",
+   "stage": "analysing",
+   "message": "The local AI model (Ollama) is not running.",
+   "detail": "OllamaUnavailable(...)",
+   "at": "2026-11-18T00:03:00+00:00"
+  },
+  "attempts": [
+   {
+    "at": "2026-11-18T00:03:00+00:00",
+    "code": "model_unavailable",
+    "stage": "analysing"
+   }
+  ]
+ }
+}
