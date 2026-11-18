@@ -266,30 +266,40 @@ struct DiscoveryCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                if let c = item.category { Text(Fmt.category(c).uppercased()).font(Theme.eyebrow).kerning(0.5).foregroundStyle(Theme.accent) }
+                if let rl = item.relevanceLabel {
+                    Tag(text: rl, color: item.relevance == "sehr_hoch" ? Theme.good : item.relevance == "hoch" ? Theme.accent : Theme.ink2)
+                        .help(relevanceHelp)
+                } else if let c = item.category {
+                    Text(Fmt.category(c).uppercased()).font(Theme.eyebrow).kerning(0.5).foregroundStyle(Theme.accent)
+                }
+                if let r = item.relationLabel { Tag(text: r) }
                 Spacer()
                 if let d = item.difficulty { Tag(text: Fmt.de(d), color: difficultyColor(d)) }
-                if let h = item.estimatedHours { Tag(text: "≈ " + Fmt.hours(h)) }
+                if let h = item.estimatedHours, h > 0 { Tag(text: "≈ " + Fmt.hours(h)) }
             }
-            Text(item.topic).font(Theme.title(17)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
-            if let intro = item.introduction {
-                Text(intro).font(Theme.body).foregroundStyle(Theme.ink2).lineLimit(compact && !expanded ? 3 : nil)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(item.topic).font(Theme.title(17)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                if let en = item.topicEn, !en.isEmpty, en.lowercased() != item.topic.lowercased() {
+                    Text(en).font(Theme.caption).foregroundStyle(Theme.ink3)
+                }
+            }
+            if let why = item.whyInteresting, !why.isEmpty {
+                labelled(item.relevance != nil ? "Warum empfohlen" : "Warum es sich lohnt", why)
+            }
+            if let intro = item.introduction, !intro.isEmpty, (!compact || expanded) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Label("KI-Erläuterung", systemImage: "sparkles").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
+                        .help("Vom lokalen Modell geschrieben – nicht aus einer Quelle übernommen.")
+                    Text(intro).font(Theme.body).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                }
             }
             if !compact || expanded {
-                if let why = item.whyInteresting { labelled("Warum es wichtig ist", why) }
-                if let learn = item.whatYouLearn { labelled("Was du lernen würdest", learn) }
-                if let apps = item.applications { labelled("Anwendungen", apps) }
+                if let learn = item.whatYouLearn, !learn.isEmpty { labelled("Was du lernen würdest", learn) }
+                if let apps = item.applications, !apps.isEmpty { labelled("Anwendungen", apps) }
             }
+            sourcesList
             Spacer(minLength: 0)
             HStack {
-                if let res = item.startingResource, let url = res["url"]?.string, let u = URL(string: url) {
-                    AtlasLink(destination: u) {
-                        Label(res["title"]?.string ?? "Einstiegsquelle", systemImage: "arrow.up.right.square")
-                            .font(Theme.caption).lineLimit(1)
-                    }
-                    .help("Verifizierte Einstiegsquelle")
-                }
                 Spacer()
                 if compact {
                     Button(expanded ? "Weniger" : "Mehr") { withAnimation(.easeOut(duration: 0.15)) { expanded.toggle() } }
@@ -311,6 +321,42 @@ struct DiscoveryCard: View {
             if let id = item.id {
                 Divider()
                 Button("Kein Interesse") { Task { try? await api?.post("discoveries/\(id)/dismiss", as: OK.self) } }
+            }
+        }
+    }
+
+    private var relevanceHelp: String {
+        var parts: [String] = []
+        if let sim = item.assessment?["similarity"]?.double { parts.append("Semantische Nähe zur Suche: \(String(format: "%.2f", sim).replacingOccurrences(of: ".", with: ","))") }
+        let c = item.assessment?["criteria"]
+        let names = [("direct", "Direkter Bezug"), ("conceptual", "Fachlicher Zusammenhang"), ("academic", "Akademische Relevanz"),
+                     ("learningValue", "Lernwert"), ("difficultyFit", "Schwierigkeit")]
+        for (k, label) in names { if let v = c?[k]?.string { parts.append("\(label): \(v.replacingOccurrences(of: "_", with: " "))") } }
+        return parts.joined(separator: "\n")
+    }
+
+    @ViewBuilder
+    private var sourcesList: some View {
+        let srcs = item.sources?.array ?? (item.startingResource.map { [$0] } ?? [])
+        let verified = srcs.filter { $0["title"]?.string != nil }
+        if !verified.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Label("Geprüfte Quellen", systemImage: "checkmark.seal").font(Theme.eyebrow).foregroundStyle(Theme.good)
+                ForEach(Array(verified.prefix(compact && !expanded ? 1 : 3).enumerated()), id: \.offset) { _, s in
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Image(systemName: s["kind"]?.string == "book" ? "book.closed" : s["kind"]?.string == "course" ? "graduationcap" : "link")
+                            .font(.system(size: 10)).foregroundStyle(Theme.ink3)
+                        VStack(alignment: .leading, spacing: 0) {
+                            if let u = s["url"]?.string.flatMap(URL.init(string:)) {
+                                AtlasLink(destination: u) { Text(s["title"]?.string ?? "").font(Theme.caption).lineLimit(2) }
+                            } else {
+                                Text(s["title"]?.string ?? "").font(Theme.caption).lineLimit(2)
+                            }
+                            Text([s["institution"]?.string, s["detail"]?.string].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                                .font(.system(size: 10.5)).foregroundStyle(Theme.ink3).lineLimit(1)
+                        }
+                    }
+                }
             }
         }
     }

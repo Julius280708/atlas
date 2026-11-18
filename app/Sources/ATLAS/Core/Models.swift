@@ -128,6 +128,14 @@ struct Discovery: Decodable, Identifiable, Hashable {
     let startingResource: JSONValue?
     let evidence: JSONValue?
     let reason: String?
+    var topicEn: String? = nil
+    var relation: String? = nil
+    var relationLabel: String? = nil
+    var relevance: String? = nil
+    var relevanceLabel: String? = nil
+    var assessment: JSONValue? = nil
+    var sources: JSONValue? = nil
+    var query: String? = nil
     var stableId: String { id.map(String.init) ?? topic }
 }
 

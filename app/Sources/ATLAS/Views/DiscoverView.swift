@@ -13,6 +13,7 @@ struct DiscoverView: View {
     @State private var job: Job?
     @State private var error: String?
     @State private var lastLabel = ""
+    @State private var showSupplementary = false
 
     private let symbols: [String: String] = [
         "Physics": "atom", "Mathematics": "function", "Computer Science": "cpu", "Artificial Intelligence": "brain",
@@ -44,7 +45,7 @@ struct DiscoverView: View {
             FlowLayout(spacing: 6) {
                 ForEach(categories, id: \.name) { c in
                     Button { run(query: nil, category: c.name) } label: {
-                        Label(c.name, systemImage: symbols[c.name] ?? "circle")
+                        Label(Fmt.category(c.name), systemImage: symbols[c.name] ?? "circle")
                             .font(Theme.caption)
                             .padding(.horizontal, 10).padding(.vertical, 5)
                             .background(selectedCategory == c.name ? Theme.accentSoft : Theme.surface, in: Capsule())
@@ -64,8 +65,26 @@ struct DiscoverView: View {
             if let error { ErrorBanner(message: error).padding(.bottom, 16) }
 
             if !results.isEmpty {
-                SectionLabel(text: lastLabel).padding(.bottom, 10)
-                grid(results).padding(.bottom, 30)
+                let main = results.filter { $0.relevance == nil || $0.relevance == "sehr_hoch" || $0.relevance == "hoch" }
+                let extra = results.filter { $0.relevance == "ergaenzend" }
+                SectionLabel(text: lastLabel).padding(.bottom, 4)
+                if results.contains(where: { $0.relevance != nil }) {
+                    Text("Jede Empfehlung ist an einer Hochschulveranstaltung oder einem Lehrbuch geprüft. Die Relevanz folgt aus fachlichem Bezug, gemessener semantischer Nähe und Lernwert – Details beim Zeigen auf die Relevanzangabe.")
+                        .font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true).padding(.bottom, 10)
+                }
+                if main.isEmpty {
+                    Text("Keine Themen mit hoher Relevanz konnten an einer Quelle geprüft werden.").font(Theme.body).foregroundStyle(Theme.ink2).padding(.bottom, 10)
+                } else {
+                    grid(main).padding(.bottom, 18)
+                }
+                if !extra.isEmpty {
+                    DisclosureGroup(isExpanded: $showSupplementary) {
+                        grid(extra).padding(.top, 8)
+                    } label: {
+                        Text("Ergänzende Themen (\(extra.count))").font(Theme.heading)
+                    }
+                    .padding(.bottom, 30)
+                }
             }
             if !history.isEmpty {
                 SectionLabel(text: "Frühere Vorschläge").padding(.bottom, 10)
@@ -106,7 +125,7 @@ struct DiscoverView: View {
         lastLabel = category.map { "Vorschläge in \(Fmt.category($0))" } ?? query.map { "Passend zu „\($0)“" } ?? "Eine vielfältige Auswahl"
         Task {
             do {
-                var body: [String: Any] = ["count": 6]
+                var body: [String: Any] = ["count": 8]
                 if let category { body["category"] = category }
                 if let q = query, !q.isEmpty { body["query"] = q }
                 let r: JobRef = try await api.post("discover/suggest", body)

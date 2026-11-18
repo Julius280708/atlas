@@ -146,9 +146,8 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
             from .research.http import online
             if not await online():
                 raise RuntimeError("Entdecken braucht eine Internetverbindung, um Vorschläge an echten Quellen zu prüfen.")
-            pr(0.1, "Themen werden gesucht")
-            out = await discover.suggest(db, llm, count=int(body.get("count", 5)), category=body.get("category"),
-                                         query=body.get("query"), language=lang)
+            out = await discover.suggest(db, llm, count=int(body.get("count", 8)), category=body.get("category"),
+                                         query=body.get("query"), language=lang, progress=pr)
             return {"suggestions": out}
 
         return {"job_id": jobs.start("discover", run)}

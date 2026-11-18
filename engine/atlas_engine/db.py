@@ -402,6 +402,45 @@ MIGRATIONS: list[str] = [
     """
     ALTER TABLE note_pages ADD COLUMN math_checks TEXT;
     """,
+    # ---- v6: relevance-ranked discovery; subject-based note organisation ---------------
+    """
+    ALTER TABLE discoveries ADD COLUMN query TEXT;
+    ALTER TABLE discoveries ADD COLUMN topic_en TEXT;
+    ALTER TABLE discoveries ADD COLUMN relation TEXT;
+    -- sehr_hoch | hoch | ergaenzend
+    ALTER TABLE discoveries ADD COLUMN relevance TEXT;
+    -- JSON: criteria, similarity, reasons
+    ALTER TABLE discoveries ADD COLUMN assessment TEXT;
+    -- JSON: verified sources (title, url, institution, kind)
+    ALTER TABLE discoveries ADD COLUMN sources TEXT;
+
+    CREATE TABLE subjects (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        parent_id INTEGER REFERENCES subjects(id) ON DELETE CASCADE,
+        key TEXT NOT NULL,
+        origin TEXT NOT NULL DEFAULT 'auto',                    -- auto | user
+        created_at TEXT NOT NULL,
+        UNIQUE (parent_id, key)
+    );
+    CREATE TABLE note_subjects (
+        note_id INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+        subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+        role TEXT NOT NULL DEFAULT 'primary',                   -- primary | secondary
+        confidence REAL,
+        state TEXT NOT NULL DEFAULT 'auto',                     -- auto | suggested | user
+        reason TEXT,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (note_id, subject_id)
+    );
+    CREATE INDEX idx_note_subjects_subject ON note_subjects(subject_id);
+    -- JSON: last automatic analysis
+    ALTER TABLE notes ADD COLUMN classification TEXT;
+    ALTER TABLE notes ADD COLUMN content_hash TEXT;
+    ALTER TABLE notes ADD COLUMN duplicate_of INTEGER;
+    -- handwritten | pdf | typed | research | document
+    ALTER TABLE notes ADD COLUMN doc_type TEXT;
+    """,
 ]
 
 
