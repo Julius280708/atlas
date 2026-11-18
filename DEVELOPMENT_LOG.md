@@ -345,3 +345,72 @@ you · readers agree · uncertain · correction required (low confidence, malfor
 Nothing is ever marked verified by the machine. Equation review sheet: original crop beside editable LaTeX with live
 rendering, every reading with "Use", "Confirm Equation" (updates the document and LaTeX). TexTeller loads on first
 use and is unloaded after 5 idle minutes; it runs after the vision model's turn for a page.
+
+### Library → Research restricted to LMU and BSB
+
+**The "taxes" failure (report 1 in the user's database, 2026-11-18 16:45).** Engine log: `TypeError: list indices
+must be integers or slices, not str` at `report.py:106 subs = plan["sub_questions"]` — **planning stage, before any
+search**. The local model's planning answer was a JSON *list*, `chat_json` accepted any parseable JSON, and the plan
+was indexed as an object. (The planning call took ~3 minutes because the TUMonline catalogue sync was using the model
+at the same time.) Fix: `llm.conform()` checks every structured answer against its schema (object vs list, required
+fields, list fields) and asks the model again with the concrete problem; a one-element list wrapping the object is
+unwrapped. Regression test reproduces the shape. The failed report itself was left untouched in the user's database.
+
+**Interfaces** (`research/institutions.py`):
+
+| | Interface | Notes |
+|---|---|---|
+| LMU | B3Kat SRU `bvbr.bib-bvb.de:5661/bvb01sru` (MARCXML), filtered to holdings DE-19 / DE-19-… (field 049) | opac.ub.lmu.de (VuFind) answers its API with "Permission denied" and disallows `/Search/Results` in robots.txt → only linked for the user. The SRU server refused this client for ~12 minutes after ~15 quick probes → ≥3 s spacing, 7-day cache. |
+| BSB | OPACplus Primo `primaws/rest/pub/pnxs`, tab LibraryCatalog, scope MyInstitution; open-access filter `facet_tlevel=open_access`; `edelivery/{id}` + BSB link resolver; MARC via `/title/{BV or MMS id}?format=marc` | robots.txt crawl-delay 5 s → 5 s spacing |
+| BSB | MDZ `digitale-sammlungen.de/api/search` (metadata + OCR full text), IIIF manifests (BV, licence), IIIF content search inside a document, page hOCR `api.digitale-sammlungen.de/ocr/{id}/{page}` | only items with provenance "Bayerische Staatsbibliothek" |
+
+Removed from this feature: OpenAlex, Crossref, arXiv, web search, Wikipedia (they remain in resource discovery).
+Catalogue records link to BSB OPACplus (`/title/BV…`), Gateway Bayern (holdings) and an LMU OPAC lookup.
+
+**Live tests** (`tests/live/library_research_live.py`; prohibited sources tripwired). First run: 0/7 completed —
+every integrity check passed, but the planner narrowed topics ("Monetary policy" → Weimar only), invented subject
+headings ("Geschichte der Geldpolitik") returned nothing at LMU, and open-access titles were never located. Fixed:
+scope-preserving planner, single GND headings, broad-first LMU queries, access check over all relevant entries, the
+BSB open-access path, PDF discovery via `citation_pdf_url`, reading budget counted on successful retrievals, concept-
+based relevance, re-de-duplication after MDZ details (two scans of one 1930 volume were listed twice), IIIF content
+search when an MDZ hit had no page, section normalisation. Final run:
+
+| Topic | Status | Time | LMU results | BSB results | Unique | Open full texts | Read | Used | Restricted | Print only |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Quantum mechanics | completed | 303 s | 59 | 29 | 74 | 6 | 3 | 2 | 25 | 29 |
+| Monetary policy | completed | 301 s | 36 | 42 | 63 | 14 | 4 | 2 | 25 | 21 |
+| European economic history | completed | 542 s | 26 | 50 | 70 | 14 | 7 | 4 | 13 | 32 |
+| Artificial intelligence | completed | 506 s | 66 | 49 | 102 | 10 | 7 | 7 | 40 | 10 |
+| German constitutional history | completed | 394 s | 31 | 47 | 76 | 9 | 7 | 1 | 15 | 36 |
+| Taxes and taxation | completed | 512 s | 40 | 30 | 69 | 16 | 7 | 4 | 18 | 26 |
+| taxes (original query) | completed | 213 s | 31 | 51 | 80 | 16 | 7 | 2 | 15 | 29 |
+
+Checks per topic: both institutions queried · no prohibited source · no duplicate records · metadata present ·
+catalogue links institutional · every cited source actually read — all passed for all 7; required sections passed
+for 6 (Taxes and taxation: the model wrote "Comparison of Academic Positions" and "### ###"; normalised since).
+
+Quality observations: open full texts are mostly BSB digitisations before ~1950 (MDZ) and a few open-access e-books
+or theses; modern literature is mostly licensed (restricted) or print-only, so reports lean historical. One false
+friend was accepted (German constitutional history used a 1775 Masonic "Grundgesetz"); the extraction prompt now
+rejects same-word/different-meaning documents — rerun: completed in 452 s, 7 read, 3 used, all relevant (Entwurf einer
+allgemeinen Reichsverfassung 1850; Reich und Reichsverfassung 1895; Die Verfassung des Deutschen Reichs vom 11. August
+1919). Scenario "both unreachable" rerun after the connectivity check: failed with "Neither the LMU catalogue nor the
+BSB catalogue could be reached" (code both_unavailable) instead of "No internet connection". DOAB/OAPEN answer automated requests with HTTP 403 from this network —
+reported as "open access, host refused automated access", never bypassed.
+
+**Reliability** (`tests/live/research_reliability_live.py`, outages simulated with `ATLAS_BLOCK_HOSTS`; the user's
+Ollama was never touched — ATLAS's client was pointed at a dead port):
+LMU unreachable → completed from BSB, LMU "not reachable" ✔ · BSB unreachable → LMU searched and read, BSB "not
+reachable" (report failed on content: nothing verifiable) ✔ · both unreachable → failed at "searching" ✔ ·
+internet down → failed, "No internet connection" ✔ · Ollama stops while reading → failed "model not running", 59
+entries kept; Retry → completed ✔ · engine killed while reading → after restart "interrupted (reading)"; Retry →
+completed ✔ · window closed during a report → ATLAS kept running and completed it ✔.
+
+**End-to-end handwritten page** (notes_de_p1.jpg, real handwritten maths from MathWriting on a generated page):
+new pipeline 60.4 s (old 52.8 s): 3 equations → 1 readers agree, 1 uncertain, 1 correction required (old: 3 uncertain);
+engine peak memory 1.4 GB with TexTeller loaded; 18–22 % system memory free with qwen3.5:9b loaded alongside.
+English page: 41.6 s (no display equations). Equation review sheet inspected in the running app (light + dark):
+crop, editable LaTeX, rendered readings; preview clipping found and fixed (display maths margin inside the web view).
+
+Tests: 75 Python (incl. 12 Library Research, equation confirmation, TexTeller start token, schema validation),
+10 Swift contract tests (new research and equation shapes), visual smoke test 8/8 light and dark.

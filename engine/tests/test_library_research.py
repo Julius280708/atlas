@@ -79,6 +79,10 @@ def libraries(monkeypatch):
     monkeypatch.setattr(I, "mdz_page", page)
     monkeypatch.setattr(I, "bsb_marc", nothing)
     monkeypatch.setattr(I, "mdz_details", nothing)
+
+    async def no_pages(*a, **k):
+        return []
+    monkeypatch.setattr(I, "mdz_hit_pages", no_pages)
     from atlas_engine.research import papers, search, wikipedia
     for mod, name in ((papers, "openalex"), (papers, "crossref"), (papers, "arxiv"), (search, "web_search"),
                       (wikipedia, "search"), (wikipedia, "summary")):
@@ -214,3 +218,18 @@ async def test_two_scans_of_same_volume_are_one_entry(fake_engine, libraries, mo
     rid, r = await _run(fake_engine.db, ScriptLLM())
     bvs = [s.get("bv") for s in r["sources"]] + [e.get("bv") for e in r["meta"]["catalogue"]]
     assert bvs.count("BV003742159") == 1
+
+
+def test_relevance_is_best_single_concept():
+    r = I.Record(title="Steuerrecht im Wandel", subjects=["Steuer"])
+    assert I.relevance(r, [["Steuern"], ["Finanzwissenschaft"], ["Public Finance"]]) == 1.0
+    assert I.relevance(I.Record(title="Gartenbau"), [["Steuern"], ["Finanzwissenschaft"]]) == 0.0
+
+
+def test_required_sections_normalised_and_never_silently_missing():
+    body = "## Executive summary\nx\n## Main findings\n- a\n## Thematic analysis\n### ### Theme\nt\n## Comparison of Academic Positions\nc"
+    out = report.normalize_sections(body)
+    for name in report.REQUIRED:
+        assert f"## {name}\n" in out + "\n"
+    assert "### Theme" in out and "### ###" not in out
+    assert "did not write this section" in out

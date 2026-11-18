@@ -192,13 +192,16 @@ Keyboard: ⌘1–⌘9 sections, ⌘N new note, ⇧⌘I import notes, ⇧⌘K ask
 ## Testing
 
 ```sh
-cd engine && .venv/bin/python -m pytest                    # 60 unit/integration tests (offline, fake model)
+cd engine && .venv/bin/python -m pytest                    # 74 unit/integration tests (offline, fake model)
 cd app && env -u TOOLCHAINS xcrun swift test                  # 10 contract tests: every screen decodes real engine JSON
 scripts/ui_smoke.sh light && scripts/ui_smoke.sh dark       # renders Notebook, Examinations, Revision, Graph, Library,
                                                             # Research and the offline state; asserts on-screen text by OCR
 cd engine
 .venv/bin/python -u tests/live/e2e_workflow.py              # the 17-step workflow with the real model + internet
-.venv/bin/python -u tests/live/bench_math.py                # handwritten maths benchmark (200 expressions)
+.venv/bin/python -u tests/live/bench_math.py                # handwritten maths benchmark (200 MathWriting expressions)
+.venv/bin/python -u tests/live/bench_texteller.py           # old pipeline vs TexTeller: 68 new + 200 MathWriting expressions
+.venv/bin/python -u tests/live/library_research_live.py     # Library Research against LMU + BSB, 7 topics, integrity checks
+.venv/bin/python -u tests/live/research_reliability_live.py # library/internet/Ollama outages, restart, window close, retry
 .venv/bin/python -u tests/live/bench_perf.py                # performance on this machine
 .venv/bin/python -u tests/live/offline_check.py             # internet blocked, local AI available
 .venv/bin/python -u tests/live/reliability_live.py <data>   # engine killed mid-curriculum; window closed mid-work
@@ -212,6 +215,10 @@ UI inspection never takes focus: `scripts/ui_inspect.sh` runs ATLAS in the backg
 See `DEVELOPMENT_LOG.md` for full tables.
 
 - 17-step workflow with the real model and internet: 17/17 passed (956 s).
+- Handwritten maths, 68 new expressions: TexTeller 10 % exact / symbol 0.76 / structure 46 % / 1.0 s per expression;
+  previous pipeline (vision model) 9 % / 0.61 / 35 % / 4.0 s.
+- Library Research, live: 7 of 7 topics completed from LMU + BSB only; all integrity checks passed; 7 of 7
+  outage/restart/retry scenarios passed.
 - Live reliability: engine killed mid-curriculum resumed on restart; window closed mid-exam finished the work.
 - Visual smoke test: 8/8 screens in light and 8/8 in dark.
 - Visual inspection: all ten screens inspected in the running app, light and dark, empty and populated,
@@ -225,11 +232,14 @@ See `DEVELOPMENT_LOG.md` for full tables.
 
 ## Limitations (measured, not assumed)
 
-- **Handwritten mathematics is the weakest part.** Even the best local reader gets about one expression in
-  four exactly right; matrices are not recognised correctly at all. Every handwritten equation is read by
-  two models (vision model on the page and on an enlarged crop, plus the Pix2Text formula recogniser);
-  equations are marked "readings agree" or "uncertain", never "verified", and pages with uncertain
-  equations go to review. Expect to correct most handwritten equations.
+- **Handwritten mathematics is still the weakest part.** On 68 newly composed handwritten expressions TexTeller
+  3.0 reads 10 % exactly (symbol accuracy 0.76, structure 46 %); the vision model 9 % (0.61). No reader got a
+  matrix, multi-line expression or mixed text/maths line exactly right (TexTeller's matrix symbol accuracy 0.63 vs
+  0.08 for the vision model, so corrections are much smaller). Expect to correct most equations; the review sheet
+  shows your handwriting next to the LaTeX. TexTeller's public weights were trained on MathWriting's test data,
+  so its 57 % on that set is not a fair figure (see DEVELOPMENT_LOG).
+- **TexTeller memory**: ≈1.8 GB while loaded (on top of the 6 GB vision model during note import); it is unloaded
+  after 5 idle minutes or with Settings → Free Memory.
 - **Handwritten text** is read well (≈87–97 % of words in German and English test pages), but the test pages
   use handwriting fonts, so real handwriting will do worse.
 - **German content quality.** The 9B model writes fluent German with occasional wrong technical terms.
@@ -246,10 +256,15 @@ See `DEVELOPMENT_LOG.md` for full tables.
   LMU websites and LMU's official MOOCs.
 - **Web search** engines throttle automated use; university web results can be thin when throttled
   (structured sources — TUMonline, OPEN vhb, MOOC catalogues — are unaffected).
-- **Research reports** stand on what can be read. Many publisher pages expose only an abstract; OpenAlex's
-  keyless daily budget is shared per network and can run out (ATLAS then uses Crossref and says so; a free
-  key can be added in Settings). The final live test used 5 of 9 documents read; reports with fewer than
-  three sources carry a visible caution.
+- **Library Research reads only what is openly accessible.** In the seven live tests, 6–16 of 63–102 relevant
+  catalogue entries per topic had open full text; most modern literature is licensed (LMU/BSB login) or print-only
+  and is listed, never read. Open full texts are mostly BSB digitisations before ~1950, so reports lean historical.
+  Some open-access hosts (DOAB, OAPEN) refuse automated access from this network; such titles are linked for you.
+  Same-word false friends can slip through (a 1775 Masonic "Grundgesetz" was once used for constitutional history).
+- **LMU coverage** comes from the Bavarian union catalogue (B3Kat) records that list LMU holdings; the LMU OPAC
+  itself disallows automated search. LMU's licensed e-resources and article-level discovery are not searched.
+- **Catalogue request limits**: the B3Kat server temporarily refused this client after ~15 rapid requests; ATLAS
+  now spaces requests 3–5 s and caches for 7 days, so a report spends 1–2 minutes on catalogue requests.
 - **Terminology corrections** are applied only to single terms; phrases get a suggestion, never an automatic
   rewrite. When IATE or Wikidata cannot be reached the verdict says so.
 - **Overleaf** export sends the LaTeX source only; use the ZIP project when a note contains page images.

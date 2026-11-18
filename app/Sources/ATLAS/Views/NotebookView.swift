@@ -538,6 +538,9 @@ struct PagesReview: View {
                         }
                     }
                     .padding(.horizontal, 16).padding(.bottom, 6)
+                    .onReceive(NotificationCenter.default.publisher(for: Notification.Name("atlasReviewEquation"))) { n in
+                        if let i = n.object as? Int, i < checks.count { reviewing = i }
+                    }
                     .sheet(isPresented: Binding(get: { reviewing != nil }, set: { if !$0 { reviewing = nil } })) {
                         if let i = reviewing, i < checks.count {
                             EquationReview(pageId: p.id, index: i, check: checks[i]) { jobId in
@@ -783,7 +786,7 @@ struct EquationReview: View {
                     Text("LaTeX (pasteable into Overleaf)").font(Theme.caption.weight(.semibold)).foregroundStyle(Theme.ink3)
                     SourceEditor(text: $latex).frame(height: 70)
                         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.separator, lineWidth: 0.5))
-                    RichText(markdown: "$$" + latex + "$$", style: .ui).frame(minHeight: 50)
+                    RichText(markdown: "$\\displaystyle " + latex + "$", style: .ui).frame(height: 72)
                 }
             }
             Text("Readings").font(Theme.heading)
@@ -794,7 +797,7 @@ struct EquationReview: View {
                         if let extra { Text(extra).font(Theme.caption).foregroundStyle(Theme.ink3) }
                     }
                     .frame(width: 150, alignment: .leading)
-                    RichText(markdown: "$$" + value + "$$", style: .ui).frame(maxWidth: .infinity, minHeight: 36)
+                    RichText(markdown: "$\\displaystyle " + value + "$", style: .ui).frame(maxWidth: .infinity, alignment: .leading).frame(height: 56)
                     Button("Use") { latex = value }.controlSize(.small)
                 }
             }

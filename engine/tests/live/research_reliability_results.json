@@ -1,0 +1,84 @@
+{
+ "1_lmu_unreachable": {
+  "status": "completed",
+  "failure": null,
+  "stage": null,
+  "error": null,
+  "lmu": "unavailable",
+  "bsb": "ok",
+  "used": 1,
+  "kept_entries": 29,
+  "ok": true
+ },
+ "2_bsb_unreachable": {
+  "status": "failed",
+  "failure": "no_findings",
+  "stage": "analysing",
+  "error": "2 documents were read, but none contained verifiable statements on the question.",
+  "lmu": "ok",
+  "bsb": "unavailable",
+  "used": 0,
+  "kept_entries": 31,
+  "ok": true
+ },
+ "3_both_unreachable": {
+  "status": "failed",
+  "failure": "offline",
+  "stage": "searching",
+  "error": "No internet connection — neither library could be reached.",
+  "lmu": "unavailable",
+  "bsb": "unavailable",
+  "used": null,
+  "kept_entries": 0,
+  "ok": true
+ },
+ "4_offline": {
+  "status": "failed",
+  "failure": "offline",
+  "stage": "searching",
+  "error": "No internet connection — neither library could be reached.",
+  "lmu": "unavailable",
+  "bsb": "unavailable",
+  "used": null,
+  "kept_entries": 0,
+  "ok": true
+ },
+ "5_ollama_stops_then_retry": {
+  "first": {
+   "status": "failed",
+   "failure": "model_unavailable",
+   "stage": "analysing",
+   "error": "The local AI model (Ollama) is not running.",
+   "lmu": "ok",
+   "bsb": "ok",
+   "used": null,
+   "kept_entries": 59
+  },
+  "retry": {
+   "status": "completed",
+   "failure": null,
+   "stage": null,
+   "error": null,
+   "lmu": "ok",
+   "bsb": "ok",
+   "used": 4,
+   "kept_entries": 54
+  },
+  "ok": true
+ },
+ "6_restart_during_report": {
+  "status_after_restart": "failed",
+  "failure": "interrupted",
+  "stage": "reading",
+  "after_retry": "completed",
+  "attempts": 1,
+  "ok": true
+ },
+ "7_window_closed_during_report": {
+  "report_id": 1,
+  "alive_after_close": true,
+  "final_status": "completed",
+  "alive_until_done": true,
+  "ok": true
+ }
+}

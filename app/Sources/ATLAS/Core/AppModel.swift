@@ -122,6 +122,10 @@ final class AppModel {
             NotificationCenter.default.post(name: Notification.Name("atlasSelectReport"), object: rid)
             return
         }
+        if cmd.hasPrefix("equation/"), let i = Int(cmd.dropFirst(9)) {
+            NotificationCenter.default.post(name: Notification.Name("atlasReviewEquation"), object: i)
+            return
+        }
         if cmd.hasPrefix("scroll/") {
             NotificationCenter.default.post(name: Notification.Name("atlasScrollTo"), object: String(cmd.dropFirst(7)))
             return

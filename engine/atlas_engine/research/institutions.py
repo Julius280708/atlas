@@ -445,13 +445,34 @@ async def open_document(url: str, terms: list[str], max_pages: int = 8, limit: i
 
 
 # --------------------------------------------------------------------------------------- relevance
-def relevance(rec: Record, terms: list[str]) -> float:
+def relevance(rec: Record, terms: list[str] | list[list[str]]) -> float:
+    """Best match against any one search concept: the share of that concept's words (5-letter stems, so
+    'Steuern' matches 'Steuer', 'Steuerrecht') found in title + subject headings. Matching against the union of
+    all keywords punished every record that matched only one concept."""
     hay = (rec.title + " " + " ".join(rec.subjects)).lower()
-    stems = {t.lower()[:6] for t in terms if len(t) > 3}
-    if not stems:
-        return 0.0
-    hit = sum(1 for s in stems if s in hay)
-    return hit / len(stems)
+    groups = [g if isinstance(g, list) else [g] for g in terms]
+    best = 0.0
+    for g in groups:
+        words = [w.lower()[:5] for k in g for w in re.findall(r"[\wÄÖÜäöüß]{4,}", k)]
+        if words:
+            best = max(best, sum(1 for w in words if w in hay) / len(words))
+    return best
+
+
+async def mdz_hit_pages(mdz_id: str, terms: list[str], n: int = 4) -> list[int]:
+    """Pages of a digitised BSB item where the terms occur most (IIIF content search of the MDZ)."""
+    from collections import Counter
+    counts: Counter = Counter()
+    for t in terms[:2]:
+        try:
+            d = await fetch_json(f"https://api.digitale-sammlungen.de/iiif/services/search/v1/{mdz_id}", {"q": t}, ttl=TTL, timeout=40)
+        except FetchError:
+            continue
+        for res in d.get("resources") or []:
+            m = re.search(r"/canvas/(\d+)", res.get("on", ""))
+            if m and int(m.group(1)) > 4:          # skip title pages
+                counts[int(m.group(1))] += 1
+    return [p for p, _ in counts.most_common(n)]
 
 
 def merge(records: list[Record]) -> list[Record]:

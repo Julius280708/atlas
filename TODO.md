@@ -10,12 +10,19 @@
 - [x] Stall detection for hung Ollama runners; output caps; honest progress (real counts only)
 - [x] Recovery of interrupted work; per-note build lock; atomic PDF writes; window-close/quit handling
 - [x] OpenAlex budget detection, optional free key, Crossref fallback
+- [x] TexTeller 3.0 integrated (primary equation reader), new uncontaminated benchmark, equation review sheet
+- [x] Library → Research restricted to LMU + BSB (B3Kat SRU, OPACplus incl. open access, MDZ OCR); staged statuses,
+      failures kept with diagnosis and Retry; "taxes" failure fixed (schema validation)
 
 ## Next
-- [ ] Handwritten matrices: 0 % exact for every reader tested. Evaluate TexTeller (≈1.25 GB ONNX, Apache-2.0) — ask first (disk)
+- [ ] Handwritten matrices / multi-line: still 0 % exact (TexTeller symbol accuracy 0.63). Possible: per-cell
+      recognition after detecting the matrix grid; evaluate TexTeller_en (clean training split) for a fair score
+- [ ] Mixed handwritten text + maths: every reader drops the words — split text and maths regions before reading
 - [ ] Real handwriting test set from the user's own notes (current text pages use handwriting fonts)
 - [ ] Terminology: factual errors expressed in valid words (e.g. wrong treaty name) are out of reach of term checks
-- [ ] Research reports: more full-text sources when OpenAlex is limited (Crossref abstracts are often missing)
+- [ ] Library Research: LMU's own open-access repositories (Open Access LMU, edoc) disallow /cgi/ in robots.txt —
+      ask UB LMU for a sanctioned interface; BSB article-level discovery (CDI) not used
+- [ ] Library Research: DOAB/OAPEN refuse automated access from this network — investigate their API terms
 - [ ] Optional `OLLAMA_NUM_PARALLEL=2` guide (lets the tutor answer during background work at ≈+1 GB memory) — Ollama is the user's own server
 - [ ] LMU LSF connector for use inside the MWN (cannot be developed from outside the network)
 - [ ] VoiceOver audit of icon-only buttons; Dynamic Type for reading views

@@ -165,6 +165,7 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
         kw_en = [k for k in plan["keywords_en"] if k.strip()][:3]
         subj = [k for k in plan["subjects_de"] if k.strip()][:3]
         terms = list(dict.fromkeys(w for k in kw_de + kw_en + subj for w in re.findall(r"[\wÄÖÜäöüß]{4,}", k)))
+        concepts = [[k] for k in kw_de + kw_en + subj if k.strip()]        # relevance = best single-concept match
         meta["plan"] = plan
 
         # ---- 2. search both institutions independently ------------------------------------------------
@@ -206,14 +207,14 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
         meta["institutions"] = inst
         _save_meta(db, report_id, meta)
         if all(v["status"] == "unavailable" for v in inst.values()):
-            offline = all("network error" in e for v in inst.values() for e in v["errors"])
+            offline = not await _internet_reachable()
             raise ResearchFailure("offline" if offline else "both_unavailable", "searching",
                                   "No internet connection — neither library could be reached." if offline else
                                   "Neither the LMU catalogue nor the BSB catalogue could be reached.",
                                   "; ".join(e for v in inst.values() for e in v["errors"]))
         uniq = I.merge(records)
         for r in uniq:
-            r.score = I.relevance(r, terms)
+            r.score = I.relevance(r, concepts)
             if r.rank is not None:      # the BSB catalogue ranks by relevance itself — keep its top results
                 r.score = max(r.score, 0.6 - 0.02 * r.rank)
         uniq = [r for r in uniq if r.score >= 0.2] or sorted(uniq, key=lambda r: -r.score)[:10]
@@ -295,6 +296,8 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
             progress(0.35 + 0.15 * len(docs) / READ_BUDGET, f"Retrieving full text {len(docs) + 1} (attempt {attempts}): {clip(r.title, 50)}",
                      step=len(docs), steps=min(READ_BUDGET, len(readable)))
             if how["how"] == "mdz":
+                if not r.mdz_pages:          # matched on metadata only: ask the document where the topic is discussed
+                    r.mdz_pages = await I.mdz_hit_pages(r.mdz_id, kw_de[:1] + kw_en[:1])
                 want = []
                 for p in (r.mdz_pages or [])[:4]:
                     want += [p - 1, p, p + 1]
@@ -341,7 +344,9 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
                 ex = await llm.chat_json("research", [
                     {"role": "system", "content": "Extract findings from ONE document. Every claim must be supported by a "
                      "verbatim quote copied exactly from the document text (max 40 words, original language and spelling, "
-                     "including historical spelling). A document is relevant if it addresses ANY sub-question, even partly. "
+                     "including historical spelling). A document is relevant if it addresses ANY sub-question, even partly — but "
+                     "it must be about the research topic itself, not merely use the same word in another sense (e.g. the "
+                     "statutes of a society are not a national constitution; a customs gazette is a primary source, say so). "
                      "'position' = the author's stance or argument in one or two sentences (empty if none). Ignore page "
                      "headers, navigation and OCR noise."},
                     {"role": "user", "content": f"Sub-questions:\n{sub_list}\n\nDocument: {r.title} ({', '.join(r.authors[:2])}, "
@@ -402,7 +407,7 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
         valid = {d["n"] for d in read_ok}
         invalid: set[int] = set()
 
-        body = fix_citations(body, valid, invalid)
+        body = normalize_sections(fix_citations(body, valid, invalid))
         full = _assemble(query, body, read_ok, entries, meta, invalid)
         sources = [{"n": d["n"], **_record_dict(d["rec"], "read", {
             "document_url": d["url"], "location": d["location"], "pages_read": [p for p, _ in d["pages"]],
@@ -455,6 +460,37 @@ def fix_citations(body: str, valid: set[int], invalid: set[int]) -> str:
         return "[" + ", ".join(out) + "]" if out else ""
     out = _CITE.sub(fix, body)
     return re.sub(r"[ \t]+([.,;:])", r"\1", out)          # a removed citation must not leave "word ."
+
+
+REQUIRED = ["Executive summary", "Main findings", "Thematic analysis", "Comparison of academic positions",
+            "Limitations and research gaps"]
+
+
+def normalize_sections(body: str) -> str:
+    """Exact required headings (the model varies case and repeats '#'), and never silently missing."""
+    body = re.sub(r"^(#{2,6})(\s*#+)+\s*", lambda m: m.group(1) + " ", body, flags=re.M)
+    for name in REQUIRED:
+        body = re.sub(rf"^#{{1,3}}\s*{re.escape(name)}\s*$", f"## {name}", body, flags=re.M | re.I)
+    for name in REQUIRED:
+        if not re.search(rf"^## {re.escape(name)}$", body, flags=re.M):
+            body = body.rstrip() + f"\n\n## {name}\n\n*The local model did not write this section for this report.*\n"
+    return body
+
+
+async def _internet_reachable() -> bool:
+    """Is the internet reachable at all (to tell 'offline' from 'both libraries down')? Uses the endpoint macOS
+    itself uses for connectivity checks — not a discovery source."""
+    import httpx
+
+    from .http import blocked
+    if blocked("captive.apple.com"):
+        return False
+    try:
+        async with httpx.AsyncClient(timeout=5) as c:
+            r = await c.get("http://captive.apple.com/hotspot-detect.html")
+        return r.status_code < 500
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _pg(f: dict) -> str:

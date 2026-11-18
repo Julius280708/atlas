@@ -59,3 +59,8 @@ def no_network(monkeypatch, request):
     import atlas_engine.research.institutions as INST      # imports fetch by name — block it too
     monkeypatch.setattr(INST, "fetch", blocked)
     monkeypatch.setattr(INST, "fetch_json", no_json)
+    import atlas_engine.research.report as RP
+
+    async def unreachable():
+        return False
+    monkeypatch.setattr(RP, "_internet_reachable", unreachable)

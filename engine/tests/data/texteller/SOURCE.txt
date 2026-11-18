@@ -1,0 +1,2 @@
+train_style_t_in_K.png — one image from OleehyO/latex-formulas-80M (handwritten_online; a rendering of MathWriting
+ink, CC BY-NC-SA 4.0). Used only to test that ATLAS decodes TexTeller the same way as the reference implementation.
