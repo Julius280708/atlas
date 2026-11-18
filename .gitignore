@@ -5,3 +5,4 @@ app/.build/
 build/
 *.pyc
 .DS_Store
+engine/tests/data/generated/

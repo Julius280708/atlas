@@ -88,6 +88,7 @@ struct Tag: View {
         Text(text)
             .font(.system(size: 10.5, weight: .medium))
             .foregroundStyle(color)
+            .lineLimit(2)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 4, style: .continuous))

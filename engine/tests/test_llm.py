@@ -27,3 +27,20 @@ def test_hardware_info():
     h = hardware_info()
     assert h["memory_total"] > 0
     assert h["cores"] > 0
+
+
+def test_latex_escape_repair():
+    # unescaped LaTeX inside JSON strings (what models often produce)
+    raw = r'{"a": "$\frac{1}{2}$ and $\beta$ and $\theta$, $\rho$, $\nabla f$, $\alpha$, $\langle\psi|$", "b": "line1\nline2", "c": "tab\there"}'
+    d = parse_json(raw)
+    assert d["a"] == r"$\frac{1}{2}$ and $\beta$ and $\theta$, $\rho$, $\nabla f$, $\alpha$, $\langle\psi|$"
+    assert d["b"] == "line1\nline2"      # genuine newline kept
+    assert d["c"] == "tab\there"         # 'there' is not a LaTeX command → real tab
+    # correctly escaped JSON is untouched
+    assert parse_json(r'{"x": "$\\frac{a}{b}$ \\\\ next"}')["x"] == r"$\frac{a}{b}$ \\ next"
+    # over-escaped LaTeX collapses
+    assert parse_json(r'{"x": "$\\\\rangle$"}')["x"] == r"$\rangle$"
+    # lone surrogate does not crash
+    assert "�" in parse_json('{"x": "bad \\ud835 char"}')["x"]
+    # unicode escapes survive
+    assert parse_json('{"x": "\\u00e4"}')["x"] == "ä"

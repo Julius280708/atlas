@@ -86,6 +86,12 @@ class LLM:
         self.db = db
         self.base_url = base_url
         self._active: dict[str, int] = {}
+        # Ollama serves one request at a time on this hardware. Interactive work
+        # (tutor replies, grading the learner is waiting for) goes first;
+        # low-priority background generation waits until nothing interactive is pending.
+        self._interactive = 0
+        self._idle = asyncio.Event()
+        self._idle.set()
 
     # -- configuration -------------------------------------------------------
     def role_config(self, role: str) -> RoleConfig:
@@ -197,7 +203,28 @@ class LLM:
         images: list[str] | None = None,
         options: dict | None = None,
         timeout: float = 600,
+        priority: str = "normal",
     ) -> str:
+        if priority == "low":
+            await self._idle.wait()
+        else:
+            self._enter_interactive()
+        try:
+            return await self._chat(role, messages, schema=schema, images=images, options=options, timeout=timeout)
+        finally:
+            if priority != "low":
+                self._leave_interactive()
+
+    def _enter_interactive(self) -> None:
+        self._interactive += 1
+        self._idle.clear()
+
+    def _leave_interactive(self) -> None:
+        self._interactive = max(0, self._interactive - 1)
+        if self._interactive == 0:
+            self._idle.set()
+
+    async def _chat(self, role, messages, *, schema, images, options, timeout) -> str:
         cfg = self.role_config(role)
         body: dict[str, Any] = {
             "model": cfg.model,
@@ -227,10 +254,11 @@ class LLM:
         finally:
             self._active[role] -= 1
 
-    async def chat_json(self, role: str, messages: list[dict], schema: dict, *, images=None, retries: int = 2, options=None) -> Any:
+    async def chat_json(self, role: str, messages: list[dict], schema: dict, *, images=None, retries: int = 2, options=None,
+                        priority: str = "normal") -> Any:
         last_err: Exception | None = None
         for attempt in range(retries + 1):
-            raw = await self.chat(role, messages, schema=schema, images=images, options=options)
+            raw = await self.chat(role, messages, schema=schema, images=images, options=options, priority=priority)
             try:
                 return parse_json(raw)
             except ValueError as e:
@@ -252,6 +280,7 @@ class LLM:
             "think": cfg.think,
         }
         self._active[role] = self._active.get(role, 0) + 1
+        self._enter_interactive()
         try:
             async with httpx.AsyncClient(timeout=httpx.Timeout(600, connect=5)) as c:
                 try:
@@ -275,6 +304,7 @@ class LLM:
                     raise OllamaUnavailable("Ollama is not running. Start it with `ollama serve` or open the Ollama app.") from e
         finally:
             self._active[role] -= 1
+            self._leave_interactive()
 
     async def embed(self, texts: list[str], batch: int = 16) -> tuple[list[list[float]], str]:
         cfg = self.role_config("embedding")
@@ -309,14 +339,89 @@ def _attach_images(messages: list[dict], images: list[str] | None) -> list[dict]
 
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.M)
 
+# LaTeX commands whose first letter collides with a JSON escape (\n \t \r \b \f \u).
+_LATEX_N = ("nabla", "neq", "nu", "not", "ni", "nonumber", "newline", "ne", "nexists", "ngeq", "nleq", "notin",
+            "nolimits", "nmid", "nparallel", "nsubseteq", "natural", "neg", "nearrow", "nwarrow", "noindent")
+_LATEX_T = ("theta", "tau", "text", "textbf", "textit", "times", "tilde", "to", "top", "triangle", "tfrac", "tan",
+            "tanh", "therefore", "textrm", "texttt", "tag", "Theta")
+_LATEX_R = ("rho", "rangle", "right", "rightarrow", "Rightarrow", "rceil", "rfloor", "rvert", "rVert", "rbrace", "Re", "rm")
+_LATEX_U = ("underline", "uparrow", "upsilon", "underbrace", "unlhd", "uplus", "Uparrow")
+
+
+def fix_latex_escapes(raw: str) -> str:
+    """Repair JSON produced by a model that wrote LaTeX backslashes unescaped.
+
+    Walks escape sequences left to right (so an escaped backslash is consumed as a unit) and
+    doubles the backslash when the escape is really the start of a LaTeX command."""
+    out = []
+    i, n = 0, len(raw)
+    in_str = False
+    while i < n:
+        ch = raw[i]
+        if not in_str:
+            out.append(ch)
+            if ch == '"':
+                in_str = True
+            i += 1
+            continue
+        if ch == '"':
+            in_str = False
+            out.append(ch)
+            i += 1
+            continue
+        if ch != "\\" or i + 1 >= n:
+            out.append(ch)
+            i += 1
+            continue
+        nxt = raw[i + 1]
+        rest = raw[i + 1 : i + 16]
+        word = re.match(r"[A-Za-z]+", rest)
+        w = word.group(0) if word else ""
+        latex = False
+        if nxt in "bf" and len(w) >= 2:
+            latex = True                       # \beta \frac \big \forall …
+        elif nxt == "n" and w in _LATEX_N:
+            latex = True
+        elif nxt == "t" and w in _LATEX_T:
+            latex = True
+        elif nxt == "r" and w in _LATEX_R:
+            latex = True
+        elif nxt == "u" and not re.match(r"u[0-9a-fA-F]{4}", rest):
+            latex = True
+        elif nxt not in '"\\/bfnrtu':
+            latex = True                       # invalid JSON escape such as \alpha, \sum, \(
+        if latex:
+            out.append("\\\\")
+            i += 1
+            continue
+        out.append(ch + nxt)
+        i += 2
+    return "".join(out)
+
+
+def _clean(obj: Any) -> Any:
+    if isinstance(obj, str):
+        s = obj
+        if any(0xD800 <= ord(c) <= 0xDFFF for c in s):
+            s = s.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+        # over-escaped LaTeX: "\\rangle" → "\rangle" (a real line break "\\" is followed by space/newline)
+        s = re.sub(r"\\\\(?=[A-Za-z])", r"\\", s)
+        return s
+    if isinstance(obj, list):
+        return [_clean(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _clean(v) for k, v in obj.items()}
+    return obj
+
 
 def parse_json(raw: str) -> Any:
     s = raw.strip()
     s = re.sub(r"<think>.*?</think>", "", s, flags=re.S).strip()
     if s.startswith("```"):
         s = _FENCE.sub("", s).strip()
+    s = fix_latex_escapes(s)
     try:
-        return json.loads(s)
+        return _clean(json.loads(s))
     except json.JSONDecodeError:
         pass
     # take the outermost {...} or [...]
@@ -324,7 +429,7 @@ def parse_json(raw: str) -> Any:
         a, b = s.find(open_c), s.rfind(close_c)
         if a != -1 and b > a:
             try:
-                return json.loads(s[a : b + 1])
+                return _clean(json.loads(s[a : b + 1]))
             except json.JSONDecodeError:
                 continue
     raise ValueError("no JSON object found")

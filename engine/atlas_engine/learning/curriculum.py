@@ -1,0 +1,423 @@
+"""Curriculum engine: natural-language request → structured, adaptive programme.
+
+Generation is progressive: the outline (programme + module titles) is written
+first so the app can show it within ~30 s; each module's detail is generated
+afterwards and appears as it completes. Resources are NOT invented here — the
+model only describes what to read about; verified books, lectures and courses
+are attached by the resource engine.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+
+from ..db import Database, jdumps, jloads, now_iso
+from ..knowledge import concepts as C
+from ..textutil import LANG_NAME, detect_language
+
+CATEGORIES = [
+    "Physics", "Mathematics", "Computer Science", "Artificial Intelligence", "Economics", "Politics",
+    "History", "Philosophy", "Psychology", "Biology", "Chemistry", "Engineering", "Geography",
+    "Astronomy", "Law", "Technology", "Literature",
+]
+DEPTHS = ["foundation", "intermediate", "advanced"]
+
+INTENT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "intent": {"type": "string", "enum": ["learn_subject", "discover", "question"]},
+        "subject": {"type": "string"},
+        "category": {"type": "string", "enum": CATEGORIES},
+        "depth": {"type": "string", "enum": DEPTHS},
+        "focus": {"type": "string"},
+    },
+    "required": ["intent", "subject", "category", "depth"],
+}
+
+OUTLINE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "title": {"type": "string"},
+        "subject": {"type": "string"},
+        "category": {"type": "string", "enum": CATEGORIES},
+        "summary": {"type": "string"},
+        "modules": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 12,
+            "items": {
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string"},
+                    "summary": {"type": "string"},
+                    "depth": {"type": "string", "enum": DEPTHS},
+                    "estimated_hours": {"type": "number"},
+                },
+                "required": ["title", "summary", "depth", "estimated_hours"],
+            },
+        },
+    },
+    "required": ["title", "subject", "category", "summary", "modules"],
+}
+
+MODULE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "objectives": {"type": "array", "items": {"type": "string"}, "minItems": 3, "maxItems": 5},
+        "prerequisites": {"type": "array", "items": {"type": "string"}, "maxItems": 4},
+        "concepts": {
+            "type": "array", "minItems": 3, "maxItems": 6,
+            "items": {"type": "object", "properties": {"name": {"type": "string"}, "description": {"type": "string"}},
+                      "required": ["name", "description"]},
+        },
+        "reading": {
+            "type": "array", "minItems": 2, "maxItems": 3,
+            "items": {"type": "object", "properties": {"topic": {"type": "string"}, "focus": {"type": "string"}},
+                      "required": ["topic", "focus"]},
+        },
+        "exercises": {
+            "type": "array", "minItems": 3, "maxItems": 4,
+            "items": {"type": "object", "properties": {
+                "prompt": {"type": "string"},
+                "kind": {"type": "string", "enum": ["conceptual", "calculation", "derivation", "application", "essay", "research"]},
+                "difficulty": {"type": "string", "enum": ["easy", "medium", "hard"]}},
+                "required": ["prompt", "kind", "difficulty"]},
+        },
+        "applications": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 3},
+        "check_questions": {"type": "array", "items": {"type": "string"}, "minItems": 3, "maxItems": 4},
+        "estimated_hours": {"type": "number"},
+    },
+    "required": ["objectives", "prerequisites", "concepts", "reading", "exercises", "applications", "check_questions", "estimated_hours"],
+}
+
+DEPTH_GUIDE = {
+    "foundation": "Foundation: build intuition and core vocabulary for someone new to the field; 5–7 modules; "
+                  "light mathematics introduced gently, but do not water down the ideas.",
+    "intermediate": "Intermediate: comparable to a solid first university course; 7–9 modules, progressing from "
+                    "foundations to the standard undergraduate toolkit, with real formalism where the field uses it.",
+    "advanced": "Advanced: comparable to upper-undergraduate / early graduate study; 8–11 modules, progressing from a "
+                "brisk review of foundations to advanced theory and current research directions.",
+}
+
+SYSTEM = (
+    "You are the curriculum designer of ATLAS, a rigorous personal university. You design programmes "
+    "the way an excellent university department would: logically sequenced, prerequisite-aware, aimed at "
+    "genuine understanding rather than superficial familiarity. Never invent specific book titles, URLs, "
+    "course numbers or lecturer names — resources are researched and verified separately."
+)
+
+
+async def interpret(llm, text: str) -> dict:
+    lang = detect_language(text)
+    out = await llm.chat_json("tutor", [
+        {"role": "system", "content": "Classify a learner's request for a learning application. "
+         "intent=learn_subject when they want to learn/understand a subject or topic; intent=discover when they "
+         "want suggestions of what to learn; intent=question when it is a specific factual or conceptual question "
+         "best answered directly. subject: the subject in the learner's language, concise (e.g. 'Quantum mechanics'). "
+         "depth: foundation unless they signal prior knowledge or ask for advanced/university level."},
+        {"role": "user", "content": text},
+    ], INTENT_SCHEMA)
+    out["language"] = lang
+    return out
+
+
+def create_programme_row(db: Database, goal: str, subject: str, depth: str, language: str, category: str | None = None) -> int:
+    ts = now_iso()
+    return db.exec(
+        "INSERT INTO programmes(title, subject, category, depth, goal, status, language, created_at, updated_at, last_opened_at) "
+        "VALUES(?,?,?,?,?,'generating',?,?,?,?)",
+        (subject, subject, category, depth, goal, language, ts, ts, ts),
+    )
+
+
+async def generate(db: Database, llm, programme_id: int, progress) -> dict:
+    p = db.one("SELECT * FROM programmes WHERE id=?", (programme_id,))
+    lang_name = LANG_NAME.get(p["language"], "English")
+    known = _learner_background(db, exclude=programme_id)
+    progress(0.03, "Designing the programme outline")
+    outline = await llm.chat_json("tutor", [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content":
+            f"Learner's request: \"{p['goal']}\"\nSubject: {p['subject']}\nTarget depth: {DEPTH_GUIDE[p['depth']]}\n"
+            f"{known}\n"
+            f"Design the module sequence. The title is the programme's name only (do not include the word ATLAS). Keep module summaries to one sentence. Each module title should be specific (not 'Introduction' alone). "
+            f"Mark each module's depth. Give realistic study hours per module (reading, lectures, exercises). "
+            f"The summary (2–3 sentences) states what the learner will be able to do at the end. "
+            f"Write all text in {lang_name}."},
+    ], OUTLINE_SCHEMA)
+    mods = outline["modules"]
+    for m in mods:
+        m["title"] = _strip_prefix(m["title"])
+    with db.tx() as c:
+        c.execute("UPDATE programmes SET title=?, subject=?, category=?, summary=?, updated_at=? WHERE id=?",
+                  (outline["title"], outline["subject"], outline.get("category"), outline["summary"], now_iso(), programme_id))
+        for i, m in enumerate(mods):
+            c.execute(
+                "INSERT INTO modules(programme_id, position, title, summary, depth, estimated_hours, status) VALUES(?,?,?,?,?,?,?)",
+                (programme_id, i + 1, m["title"], m["summary"], m["depth"], m.get("estimated_hours"), "pending"),
+            )
+    module_rows = db.q("SELECT * FROM modules WHERE programme_id=? ORDER BY position", (programme_id,))
+    db.exec("UPDATE programmes SET current_module_id=? WHERE id=?", (module_rows[0]["id"], programme_id))
+    covered: list[str] = []
+    for i, m in enumerate(module_rows):
+        progress(0.1 + 0.8 * i / len(module_rows), f"Writing module {i + 1} of {len(module_rows)}: {m['title']}")
+        # The first two modules are what the learner starts with; the rest yields to interactive work.
+        await generate_module(db, llm, p, outline, m, covered, priority="normal" if i < 2 else "low")
+        covered += [c["name"] for c in jloads(db.scalar("SELECT concepts FROM modules WHERE id=?", (m["id"],)), [])]
+        if i == 0:
+            db.exec("UPDATE programmes SET status='active', updated_at=? WHERE id=?", (now_iso(), programme_id))
+    db.exec("UPDATE programmes SET status='active', updated_at=? WHERE id=?", (now_iso(), programme_id))
+    await review_all(db, llm, programme_id, progress)
+    return {"programme_id": programme_id, "modules": len(module_rows)}
+
+
+async def review_all(db: Database, llm, programme_id: int, progress) -> None:
+    """Check every module against reference sources (background priority; failures are non-fatal)."""
+    from .review import review_module
+
+    mods = db.q("SELECT id, position, title FROM modules WHERE programme_id=? AND review IS NULL AND status != 'pending' ORDER BY position", (programme_id,))
+    for i, m in enumerate(mods):
+        progress(0.9 + 0.1 * i / max(1, len(mods)), f"Checking module {m['position']} against reference sources")
+        try:
+            await review_module(db, llm, m["id"])
+        except Exception as e:  # noqa: BLE001
+            db.exec("UPDATE modules SET review=? WHERE id=?", (jdumps({"at": now_iso(), "error": str(e), "corrections": [], "sources": []}), m["id"]))
+
+
+async def generate_module(db: Database, llm, p: dict, outline: dict, m: dict, covered: list[str], extra: str = "",
+                          priority: str = "normal") -> None:
+    lang_name = LANG_NAME.get(p["language"], "English")
+    seq = "\n".join(f"{x['position'] if 'position' in x else i + 1}. {x['title']}" for i, x in enumerate(outline["modules"]))
+    detail = await llm.chat_json("tutor", [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content":
+            f"Programme: {outline['title']} ({p['depth']} depth)\nModule sequence:\n{seq}\n\n"
+            f"Write the detailed plan for module {m['position']}: \"{m['title']}\" — {m['summary']}\n"
+            f"Concepts already covered by earlier modules (do not repeat them as concepts; you may list them as prerequisites): "
+            f"{', '.join(covered[-40:]) or 'none'}.\n"
+            "objectives: precise, assessable learning outcomes (start with a verb such as derive, explain, apply, compare).\n"
+            "concepts: the key ideas of this module, each with a one-sentence precise description.\n"
+            "reading: what to read about (a topic and what to look for) — NOT book titles.\n"
+            "exercises: genuine practice problems or tasks; for quantitative subjects include calculations/derivations "
+            "with concrete numbers; use LaTeX ($...$) for mathematics.\n"
+            "applications: concrete real-world uses or consequences.\n"
+            "check_questions: short comprehension questions that test understanding, not recall of wording.\n"
+            "Be concise: every item is one or two sentences; no preamble.\n"
+            f"{extra}Write all text in {lang_name}."},
+    ], MODULE_SCHEMA, priority=priority)
+    status = "available"
+    with db.tx() as c:
+        c.execute(
+            "UPDATE modules SET objectives=?, prerequisites=?, concepts=?, readings=?, exercises=?, applications=?, "
+            "estimated_hours=coalesce(?, estimated_hours), status=CASE WHEN status='pending' THEN ? ELSE status END WHERE id=?",
+            (jdumps(detail["objectives"]), jdumps(detail["prerequisites"]), jdumps(detail["concepts"]),
+             jdumps(detail["reading"]), jdumps(detail["exercises"]),
+             jdumps({"applications": detail["applications"], "check_questions": detail["check_questions"]}),
+             detail.get("estimated_hours"), status, m["id"]),
+        )
+    prev = None
+    for cdef in detail["concepts"]:
+        cid = C.upsert(db, cdef["name"], subject=p["subject"], description=cdef["description"],
+                       programme_id=p["id"], module_id=m["id"])
+        if prev:
+            C.link(db, prev, cid, "related", 0.5)
+        prev = cid
+    for pre in detail["prerequisites"]:
+        existing = C.find(db, pre)
+        if existing and prev:
+            for cdef in detail["concepts"]:
+                tgt = C.find(db, cdef["name"])
+                if tgt:
+                    C.link(db, existing["id"], tgt["id"], "prerequisite", 1.0)
+
+
+def _strip_prefix(title: str) -> str:
+    import re
+    return re.sub(r"^\s*(module|modul|unit|einheit|kapitel|chapter)\s*\d+\s*[:.\-–—]\s*", "", title, flags=re.I).strip() or title
+
+
+def _learner_background(db: Database, exclude: int | None = None) -> str:
+    rows = db.q("SELECT title FROM programmes WHERE id != ? AND status != 'archived' ORDER BY updated_at DESC LIMIT 8", (exclude or 0,))
+    if not rows:
+        return ""
+    return "The learner has also studied: " + "; ".join(r["title"] for r in rows) + ". Connect to that knowledge where useful."
+
+
+# ---------------------------------------------------------------------------
+# Reading the programme back
+
+
+def module_view(db: Database, m: dict) -> dict:
+    from ..knowledge.mastery import all_mastery
+
+    m = dict(m)
+    for k in ("objectives", "prerequisites", "concepts", "readings", "exercises"):
+        m[k] = jloads(m[k], [])
+    extra = jloads(m.pop("applications"), {})
+    if isinstance(extra, list):
+        extra = {"applications": extra, "check_questions": []}
+    m["applications"] = extra.get("applications", [])
+    m["check_questions"] = extra.get("check_questions", [])
+    supplementary = extra.get("supplementary")
+    if supplementary:
+        m["supplementary"] = supplementary
+    # attach concept ids + mastery
+    ids = []
+    for c in m["concepts"]:
+        row = C.find(db, c["name"])
+        c["id"] = row["id"] if row else None
+        if row:
+            ids.append(row["id"])
+    mastery = all_mastery(db, ids)
+    for c in m["concepts"]:
+        c["mastery"] = mastery.get(c["id"], {"level": "unassessed"}) if c["id"] else {"level": "unassessed"}
+    m["revision_plan"] = revision_plan(m)
+    m["review"] = jloads(m.get("review"), None)
+    return m
+
+
+def revision_plan(m: dict) -> list[dict]:
+    """Planned spaced revisions after a module is completed (1, 3, 7, 30 days)."""
+    if not m.get("completed_at"):
+        return [{"offset_days": d, "label": lbl} for d, lbl in
+                ((1, "Review the key concepts"), (3, "Test the difficult material"),
+                 (7, "Review the complete module"), (30, "Check long-term retention"))]
+    done = datetime.fromisoformat(m["completed_at"])
+    if done.tzinfo is None:
+        done = done.replace(tzinfo=timezone.utc)
+    return [{"offset_days": d, "label": lbl, "date": (done + timedelta(days=d)).date().isoformat()} for d, lbl in
+            ((1, "Review the key concepts"), (3, "Test the difficult material"),
+             (7, "Review the complete module"), (30, "Check long-term retention"))]
+
+
+def programme_view(db: Database, pid: int) -> dict:
+    p = db.one("SELECT * FROM programmes WHERE id=?", (pid,))
+    if not p:
+        raise LookupError(f"programme {pid} not found")
+    mods = [module_view(db, m) for m in db.q("SELECT * FROM modules WHERE programme_id=? ORDER BY position", (pid,))]
+    p["modules"] = mods
+    p["progress"] = programme_progress(mods)
+    return p
+
+
+def programme_progress(mods: list[dict]) -> dict:
+    total = len(mods)
+    done = sum(1 for m in mods if m["status"] in ("completed", "skipped"))
+    hours = sum((m.get("estimated_hours") or 0) for m in mods)
+    hours_left = sum((m.get("estimated_hours") or 0) for m in mods if m["status"] not in ("completed", "skipped"))
+    return {"modules_total": total, "modules_done": done, "fraction": done / total if total else 0.0,
+            "hours_total": round(hours, 1), "hours_left": round(hours_left, 1)}
+
+
+def list_programmes(db: Database, status: str | None = None) -> list[dict]:
+    rows = db.q("SELECT * FROM programmes WHERE (? IS NULL AND status != 'archived') OR status=? ORDER BY coalesce(last_opened_at, updated_at) DESC",
+                (status, status))
+    for r in rows:
+        mods = db.q("SELECT id, title, status, estimated_hours, position FROM modules WHERE programme_id=? ORDER BY position", (r["id"],))
+        r["progress"] = programme_progress(mods)
+        cur = next((m for m in mods if m["id"] == r["current_module_id"]), None) or next(
+            (m for m in mods if m["status"] not in ("completed", "skipped")), None)
+        r["current_module"] = {"id": cur["id"], "title": cur["title"], "position": cur["position"]} if cur else None
+    return rows
+
+
+def set_module_status(db: Database, module_id: int, status: str) -> dict:
+    m = db.one("SELECT * FROM modules WHERE id=?", (module_id,))
+    if not m:
+        raise LookupError("module not found")
+    ts = now_iso()
+    if status == "in_progress":
+        db.exec("UPDATE modules SET status=?, started_at=coalesce(started_at, ?) WHERE id=?", (status, ts, module_id))
+        db.exec("UPDATE programmes SET current_module_id=?, updated_at=?, last_opened_at=? WHERE id=?", (module_id, ts, ts, m["programme_id"]))
+    elif status in ("completed", "skipped"):
+        db.exec("UPDATE modules SET status=?, completed_at=?, started_at=coalesce(started_at, ?) WHERE id=?", (status, ts, ts, module_id))
+        nxt = db.one("SELECT id FROM modules WHERE programme_id=? AND position>? AND status NOT IN ('completed','skipped') ORDER BY position LIMIT 1",
+                     (m["programme_id"], m["position"]))
+        db.exec("UPDATE programmes SET current_module_id=?, updated_at=? WHERE id=?", (nxt["id"] if nxt else None, ts, m["programme_id"]))
+        if not nxt:
+            db.exec("UPDATE programmes SET status='completed' WHERE id=?", (m["programme_id"],))
+        # Completed concepts enter spaced repetition.
+        from ..srs.scheduler import enroll_module
+        enroll_module(db, module_id)
+    else:
+        db.exec("UPDATE modules SET status=? WHERE id=?", (status, module_id))
+    return module_view(db, db.one("SELECT * FROM modules WHERE id=?", (module_id,)))
+
+
+SUPPORT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "explanation": {"type": "string"},
+        "worked_examples": {"type": "array", "items": {"type": "object", "properties": {
+            "problem": {"type": "string"}, "solution": {"type": "string"}}, "required": ["problem", "solution"]}},
+        "exercises": {"type": "array", "items": {"type": "object", "properties": {
+            "prompt": {"type": "string"}, "hint": {"type": "string"}, "difficulty": {"type": "string", "enum": ["easy", "medium", "hard"]}},
+            "required": ["prompt", "hint", "difficulty"]}},
+    },
+    "required": ["explanation", "worked_examples", "exercises"],
+}
+
+
+async def add_support(db: Database, llm, module_id: int) -> dict:
+    """The learner is struggling: generate extra explanation, worked examples and graded exercises
+    focused on the module's weakest concepts."""
+    from ..knowledge.mastery import all_mastery
+
+    m = db.one("SELECT * FROM modules WHERE id=?", (module_id,))
+    p = db.one("SELECT * FROM programmes WHERE id=?", (m["programme_id"],))
+    view = module_view(db, m)
+    ids = [c["id"] for c in view["concepts"] if c["id"]]
+    mast = all_mastery(db, ids)
+    weak = [c["name"] for c in view["concepts"] if c["id"] and mast.get(c["id"], {}).get("level") in ("introduced", "developing")]
+    target = weak or [c["name"] for c in view["concepts"]]
+    misconceptions = db.q(
+        "SELECT a.misconceptions FROM answers a JOIN questions q ON q.id=a.question_id JOIN exams e ON e.id=q.exam_id "
+        "WHERE e.module_id=? AND a.misconceptions != '[]' ORDER BY a.id DESC LIMIT 8", (module_id,))
+    mis = [x for r in misconceptions for x in jloads(r["misconceptions"], [])]
+    level = (m["support_level"] or 0) + 1
+    out = await llm.chat_json("tutor", [
+        {"role": "system", "content": "You are a patient, rigorous university tutor writing supplementary material for a "
+         "student who is struggling. Explain from first principles with concrete intuition before formalism. Use LaTeX ($...$) for mathematics."},
+        {"role": "user", "content":
+            f"Module: {m['title']} (programme: {p['title']}).\nConcepts the student finds difficult: {', '.join(target)}.\n"
+            f"Observed misconceptions: {'; '.join(mis) or 'none recorded'}.\n"
+            f"Support round {level}: {'start more gently than the main text' if level == 1 else 'try a different angle than before, with more steps'}.\n"
+            f"Write: a clear explanation (markdown, 250–450 words) addressing the misconceptions directly; 2–3 fully worked "
+            f"examples with step-by-step solutions; 4–6 graded exercises from easy to medium with hints. Language: {LANG_NAME.get(p['language'], 'English')}."},
+    ], SUPPORT_SCHEMA)
+    extra = jloads(m["applications"], {})
+    if isinstance(extra, list):
+        extra = {"applications": extra}
+    extra.setdefault("supplementary", []).append({"round": level, "created_at": now_iso(), "focus": target, **out})
+    db.exec("UPDATE modules SET applications=?, support_level=? WHERE id=?", (jdumps(extra), level, module_id))
+    return module_view(db, db.one("SELECT * FROM modules WHERE id=?", (module_id,)))
+
+
+async def extend(db: Database, llm, programme_id: int, depth: str, progress) -> dict:
+    """Deepen an existing programme to a higher level by appending modules."""
+    p = db.one("SELECT * FROM programmes WHERE id=?", (programme_id,))
+    mods = db.q("SELECT * FROM modules WHERE programme_id=? ORDER BY position", (programme_id,))
+    lang_name = LANG_NAME.get(p["language"], "English")
+    progress(0.05, f"Planning {depth} modules")
+    schema = {"type": "object", "properties": {"modules": OUTLINE_SCHEMA["properties"]["modules"]}, "required": ["modules"]}
+    schema["properties"]["modules"] = {**schema["properties"]["modules"], "minItems": 2, "maxItems": 6}
+    out = await llm.chat_json("tutor", [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content":
+            f"Programme '{p['title']}' currently has these modules:\n" + "\n".join(f"{m['position']}. {m['title']}" for m in mods) +
+            f"\nAppend 3–6 further modules that take the learner to {DEPTH_GUIDE[depth]} Do not repeat existing material. "
+            f"Write in {lang_name}."},
+    ], schema)
+    start = len(mods)
+    for i, m in enumerate(out["modules"]):
+        db.exec("INSERT INTO modules(programme_id, position, title, summary, depth, estimated_hours, status) VALUES(?,?,?,?,?,?,'pending')",
+                (programme_id, start + i + 1, m["title"], m["summary"], depth, m.get("estimated_hours")))
+    db.exec("UPDATE programmes SET depth=?, status='active', updated_at=? WHERE id=?", (depth, now_iso(), programme_id))
+    all_mods = db.q("SELECT * FROM modules WHERE programme_id=? ORDER BY position", (programme_id,))
+    outline = {"title": p["title"], "modules": [{"title": m["title"], "position": m["position"]} for m in all_mods]}
+    covered = [c["name"] for m in all_mods if m["status"] != "pending" for c in jloads(m["concepts"], [])]
+    new = [m for m in all_mods if m["status"] == "pending"]
+    for i, m in enumerate(new):
+        progress(0.15 + 0.8 * i / len(new), f"Writing module {m['position']}: {m['title']}")
+        await generate_module(db, llm, p, outline, m, covered)
+        covered += [c["name"] for c in jloads(db.scalar("SELECT concepts FROM modules WHERE id=?", (m["id"],)), [])]
+    return {"added": len(new)}

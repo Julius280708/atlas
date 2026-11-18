@@ -45,7 +45,7 @@ mkdir -p $APP/Contents/Resources/engine
 rsync -a --exclude '__pycache__' --exclude '.venv' --exclude 'tests' --exclude '.pytest_cache' $ROOT/engine/ $APP/Contents/Resources/engine/
 $PY -m venv $APP/Contents/Resources/engine/.venv
 $APP/Contents/Resources/engine/.venv/bin/pip install -q --upgrade pip
-$APP/Contents/Resources/engine/.venv/bin/pip install -q fastapi uvicorn httpx pymupdf numpy pillow beautifulsoup4 lxml
+$APP/Contents/Resources/engine/.venv/bin/pip install -q fastapi uvicorn httpx pymupdf numpy pillow beautifulsoup4 lxml python-multipart
 
 codesign --force --deep --sign - $APP 2>/dev/null || true
 echo "✓ Built $APP"

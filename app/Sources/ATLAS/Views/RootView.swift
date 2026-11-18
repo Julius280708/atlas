@@ -42,9 +42,10 @@ struct RootView: View {
                        action: ("Try Again", { Task { await model.boot() } }))
         case .running:
             if let api = model.api {
-                SectionView(section: model.section)
+                SectionView(section: model.section, route: model.route)
                     .environment(\.api, api)
                     .id(model.section)
+                    .navigationTitle(model.section.title)
             }
         }
     }
@@ -52,11 +53,13 @@ struct RootView: View {
 
 struct SectionView: View {
     let section: NavSection
+    let route: Route?
     var body: some View {
         switch section {
         case .home: HomeView()
         case .discover: DiscoverView()
-        case .learning: LearningView()
+        case .learning:
+            if case .programme(let pid) = route { LearningView(initialProgramme: pid) } else { LearningView() }
         case .library: LibraryView()
         case .notebook: NotebookView()
         case .professor: ProfessorView()
@@ -123,7 +126,9 @@ struct Sidebar: View {
 }
 
 private struct APIKey: EnvironmentKey {
-    static let defaultValue: API? = nil
+    // Falls back to the running engine's client: some presentation contexts
+    // (navigation destinations, sheets) do not always inherit custom values.
+    static var defaultValue: API? { API.current }
 }
 
 extension EnvironmentValues {

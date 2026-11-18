@@ -79,6 +79,7 @@ final class AppModel {
         engineState = engine.state
         if engine.state == .running {
             api = API(base: engine.baseURL, token: engine.token)
+            API.current = api
             await refreshOllama()
         }
     }

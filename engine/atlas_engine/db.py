@@ -384,6 +384,10 @@ MIGRATIONS: list[str] = [
         updated_at TEXT NOT NULL
     );
     """,
+    # ---- v2: grounded review of generated modules ----------------------------
+    """
+    ALTER TABLE modules ADD COLUMN review TEXT;
+    """,
 ]
 
 

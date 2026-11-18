@@ -4,12 +4,23 @@ import WebKit
 /// Renders ATLAS markdown (with LaTeX math and provenance blocks) using the
 /// bundled, offline KaTeX + marked. Sizes itself to its content.
 struct RichText: View {
+    enum Style: String { case reading = "", ui = "ui", caption = "caption" }
     let markdown: String
-    var ui: Bool = false   // interface font instead of reading serif
+    var style: Style = .reading
     @State private var height: CGFloat = 20
 
+    init(markdown: String, ui: Bool = false) {
+        self.markdown = markdown
+        self.style = ui ? .ui : .reading
+    }
+
+    init(markdown: String, style: Style) {
+        self.markdown = markdown
+        self.style = style
+    }
+
     var body: some View {
-        MarkdownWebView(markdown: markdown, ui: ui, height: $height)
+        MarkdownWebView(markdown: markdown, mode: style.rawValue, height: $height)
             .frame(height: height)
             .frame(maxWidth: .infinity)
     }
@@ -28,7 +39,7 @@ private final class WebPool {
 
 struct MarkdownWebView: NSViewRepresentable {
     let markdown: String
-    let ui: Bool
+    let mode: String
     @Binding var height: CGFloat
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -64,10 +75,10 @@ struct MarkdownWebView: NSViewRepresentable {
 
         func render() {
             guard ready, let wv = webView else { return }
-            let key = parent.markdown + (parent.ui ? "|ui" : "")
+            let key = parent.markdown + "|" + parent.mode
             guard key != lastRendered else { return }
             lastRendered = key
-            let data = try! JSONSerialization.data(withJSONObject: [parent.markdown, parent.ui ? "ui" : ""])
+            let data = try! JSONSerialization.data(withJSONObject: [parent.markdown, parent.mode])
             let args = String(data: data, encoding: .utf8)!
             wv.evaluateJavaScript("atlasRender(...\(args))")
         }

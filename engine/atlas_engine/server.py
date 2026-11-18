@@ -42,6 +42,11 @@ def create_app(engine: Engine | None = None) -> FastAPI:
             eng.db.maybe_daily_backup()
         except Exception as e:  # noqa: BLE001
             logging.getLogger("atlas").warning("daily backup failed: %s", e)
+        if os.environ.get("ATLAS_NO_BACKGROUND") != "1":
+            from .research import tumonline
+
+            if tumonline.needs_sync(eng.db) and not any(j["kind"] == "catalogue_sync" for j in eng.jobs.active()):
+                eng.jobs.start("catalogue_sync", lambda pr: tumonline.sync(eng.db, pr))
         yield
         for t in list(eng.jobs.tasks.values()):
             t.cancel()

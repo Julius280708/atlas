@@ -1,7 +1,435 @@
 import SwiftUI
 
 struct ProfessorView: View {
+    @Environment(\.api) private var api
+    @Environment(AppModel.self) private var model
+    @State private var sessions: [TutorSession] = []
+    @State private var current: TutorSession?
+    @State private var feynmanConcept: String?
+    @State private var feynmanProgramme: Int?
+    @State private var pendingQuestion: String?
+
     var body: some View {
-        EmptyState(symbol: "person.crop.circle", title: "Professor", message: "Being built.")
+        HStack(spacing: 0) {
+            sessionList.frame(width: 240).background(Theme.surfaceSunken.opacity(0.5))
+            Divider()
+            if let concept = feynmanConcept {
+                FeynmanView(concept: concept, programmeId: feynmanProgramme) { sid in
+                    Task { await loadSessions(); await open(sid) }
+                }
+                .id(concept)
+            } else if let s = current {
+                ConversationView(session: s, initialQuestion: pendingQuestion) {
+                    Task { await loadSessions() }
+                }
+                .id(s.id)
+                .onAppear { pendingQuestion = nil }
+            } else {
+                EmptyState(symbol: "person.crop.circle.badge.questionmark", title: "Your professor is ready",
+                           message: "Ask anything — from a first explanation to a full derivation. The professor knows your curriculum, your notes and where you struggle.",
+                           action: ("New Conversation", { Task { await newSession() } }))
+            }
+        }
+        .background(Theme.canvas)
+        .task {
+            await loadSessions()
+            await consumeRoute()
+        }
+        .onChange(of: model.route) { Task { await consumeRoute() } }
+        .onReceive(NotificationCenter.default.publisher(for: .atlasSessionsChanged)) { _ in Task { await loadSessions() } }
     }
+
+    private var sessionList: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("Conversations").font(Theme.heading)
+                Spacer()
+                Button { Task { await newSession() } } label: { Image(systemName: "square.and.pencil") }
+                    .buttonStyle(.borderless).help("New conversation")
+            }
+            .padding(12)
+            Divider()
+            List(selection: Binding(get: { current?.id }, set: { id in if let id { Task { await open(id) } } })) {
+                ForEach(sessions) { s in
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 4) {
+                            if s.mode == "feynman" { Image(systemName: "lightbulb").font(.system(size: 10)).foregroundStyle(Theme.accent) }
+                            Text(s.title ?? "Conversation").font(Theme.body).lineLimit(1)
+                        }
+                        Text([s.programmeTitle, Fmt.relative(s.updatedAt)].compactMap { $0 }.joined(separator: " · "))
+                            .font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1)
+                    }
+                    .padding(.vertical, 3)
+                    .tag(s.id)
+                    .contextMenu {
+                        Button("Delete", role: .destructive) {
+                            Task {
+                                try? await api?.delete("tutor/sessions/\(s.id)")
+                                if current?.id == s.id { current = nil }
+                                await loadSessions()
+                            }
+                        }
+                    }
+                }
+            }
+            .listStyle(.sidebar)
+            .scrollContentBackground(.hidden)
+        }
+    }
+
+    private func consumeRoute() async {
+        guard let route = model.route else { return }
+        switch route {
+        case .tutor(let sid, let pid, let mid, let concept):
+            model.route = nil
+            feynmanConcept = nil
+            if let sid {
+                pendingQuestion = concept
+                await open(sid)
+            } else {
+                var body: [String: Any] = [:]
+                if let pid { body["programme_id"] = pid }
+                if let mid { body["module_id"] = mid }
+                if let s: TutorSession = try? await api?.post("tutor/sessions", body) {
+                    pendingQuestion = concept
+                    current = s
+                    await loadSessions()
+                }
+            }
+        case .feynman(let concept, let pid):
+            model.route = nil
+            current = nil
+            feynmanProgramme = pid
+            feynmanConcept = concept
+        default: break
+        }
+    }
+
+    private func loadSessions() async {
+        sessions = (try? await api?.get("tutor/sessions")) ?? []
+    }
+
+    private func open(_ id: Int) async {
+        feynmanConcept = nil
+        current = try? await api?.get("tutor/sessions/\(id)")
+    }
+
+    private func newSession() async {
+        feynmanConcept = nil
+        if let s: TutorSession = try? await api?.post("tutor/sessions", [:]) {
+            current = s
+            await loadSessions()
+        }
+    }
+}
+
+// MARK: - Conversation
+
+struct ConversationView: View {
+    let session: TutorSession
+    var initialQuestion: String?
+    var onChange: () -> Void
+    @Environment(\.api) private var api
+    @Environment(AppModel.self) private var model
+    @State private var messages: [TutorMessage] = []
+    @State private var draft = ""
+    @State private var streaming: String?
+    @State private var pendingUser: String?
+    @State private var error: String?
+    @State private var task: Task<Void, Never>?
+    @FocusState private var focused: Bool
+
+    private let actions: [(String, String)] = [
+        ("simpler", "Simpler"), ("advanced", "More advanced"), ("derivation", "Derivation"),
+        ("example", "Example"), ("connect", "Connect to what I know"), ("why", "Why it matters"), ("test", "Test me"),
+    ]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 22) {
+                        header
+                        ForEach(messages) { m in messageView(m) }
+                        if let u = pendingUser { userBlock(u) }
+                        if let s = streaming {
+                            professorBlock(s.isEmpty ? "…" : s, live: true)
+                        }
+                        if let error { ErrorBanner(message: error) }
+                        Color.clear.frame(height: 1).id("bottom")
+                    }
+                    .frame(maxWidth: 760, alignment: .leading)
+                    .padding(.horizontal, 32).padding(.vertical, 24)
+                    .frame(maxWidth: .infinity)
+                }
+                .onChange(of: streaming) { proxy.scrollTo("bottom", anchor: .bottom) }
+                .onChange(of: messages.count) { proxy.scrollTo("bottom", anchor: .bottom) }
+            }
+            Divider()
+            composer
+        }
+        .task {
+            messages = session.messages ?? []
+            if let q = initialQuestion, !q.isEmpty { send(q, action: nil) }
+        }
+        .onDisappear { task?.cancel() }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(session.title ?? "Conversation").font(Theme.title(22))
+            if let p = session.programmeTitle { Text(p).font(Theme.caption).foregroundStyle(Theme.ink3) }
+        }
+    }
+
+    @ViewBuilder
+    private func messageView(_ m: TutorMessage) -> some View {
+        switch m.role {
+        case "user": userBlock(m.content)
+        case "evaluation": professorBlock(m.content, live: false, label: "Evaluation")
+        default: professorBlock(m.content, live: false)
+        }
+    }
+
+    private func userBlock(_ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("YOU").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
+            Text(text).font(Theme.body).foregroundStyle(Theme.ink).textSelection(.enabled)
+                .padding(.leading, 10)
+                .overlay(alignment: .leading) { Rectangle().fill(Theme.separator).frame(width: 2) }
+        }
+    }
+
+    private func professorBlock(_ text: String, live: Bool, label: String = "Professor") -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Text(label.uppercased()).font(Theme.eyebrow).foregroundStyle(Theme.accent)
+                if live { ProgressView().controlSize(.mini) }
+            }
+            RichText(markdown: text)
+        }
+        .contextMenu {
+            Button("Copy") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string) }
+            Button("Save to Notebook") { saveToNotebook(text) }
+        }
+    }
+
+    private var composer: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(actions, id: \.0) { a in
+                        Button(a.1) { send(draft, action: a.0) }
+                            .controlSize(.small)
+                            .disabled(streaming != nil || messages.isEmpty && draft.isEmpty)
+                    }
+                }
+            }
+            HStack(alignment: .bottom, spacing: 8) {
+                TextField("Ask a question, or explain what you think…", text: $draft, axis: .vertical)
+                    .textFieldStyle(.plain)
+                    .lineLimit(1...8)
+                    .focused($focused)
+                    .onSubmit { send(draft, action: nil) }
+                    .padding(10)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 8))
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.separator, lineWidth: 0.5))
+                if streaming != nil {
+                    Button { task?.cancel(); streaming = nil; pendingUser = nil } label: { Image(systemName: "stop.circle.fill").font(.system(size: 22)) }
+                        .buttonStyle(.plain).help("Stop")
+                } else {
+                    Button { send(draft, action: nil) } label: { Image(systemName: "arrow.up.circle.fill").font(.system(size: 22)) }
+                        .buttonStyle(.plain).foregroundStyle(Theme.accent).disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            Text("Runs locally on your Mac. The professor has no internet access — use Research for current sources.")
+                .font(.system(size: 10)).foregroundStyle(Theme.ink3)
+        }
+        .padding(.horizontal, 24).padding(.vertical, 12)
+        .frame(maxWidth: 820)
+        .frame(maxWidth: .infinity)
+        .onAppear { focused = true }
+    }
+
+    private func send(_ text: String, action: String?) {
+        guard let api, streaming == nil else { return }
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty || action != nil else { return }
+        draft = ""
+        error = nil
+        streaming = ""
+        task = Task {
+            var body: [String: Any] = ["text": t]
+            if let action { body["action"] = action }
+            do {
+                for try await ev in api.stream("tutor/sessions/\(session.id)/ask", body) {
+                    switch ev["type"] as? String {
+                    case "start": pendingUser = ev["user_message"] as? String
+                    case "delta": streaming = (streaming ?? "") + (ev["text"] as? String ?? "")
+                    default: break
+                    }
+                }
+                let s: TutorSession = try await api.get("tutor/sessions/\(session.id)")
+                messages = s.messages ?? []
+                onChange()
+            } catch is CancellationError {
+            } catch {
+                self.error = (error as? APIError)?.isOllamaDown == true
+                    ? "The local AI is not running. Start Ollama from the sidebar, then try again." : error.localizedDescription
+            }
+            streaming = nil
+            pendingUser = nil
+        }
+    }
+
+    private func saveToNotebook(_ text: String) {
+        Task {
+            var body: [String: Any] = ["title": session.title ?? "Professor's explanation", "body": text]
+            if let p = session.programmeId { body["programme_id"] = p }
+            if (try? await api?.post("notes", body, as: JSONValue.self)) != nil { model.flash("Saved to Notebook") }
+        }
+    }
+}
+
+// MARK: - Feynman exercise
+
+struct FeynmanView: View {
+    let concept: String
+    let programmeId: Int?
+    var onEvaluated: (Int) -> Void
+    @Environment(\.api) private var api
+    @State private var explanation = ""
+    @State private var rounds: [(String, FeynmanResult)] = []
+    @State private var sessionId: Int?
+    @State private var working = false
+    @State private var error: String?
+
+    var body: some View {
+        Page(maxWidth: 760) {
+            Text("THE FEYNMAN EXERCISE").font(Theme.eyebrow).kerning(0.6).foregroundStyle(Theme.accent).padding(.bottom, 6)
+            Text(concept).font(Theme.display(28)).padding(.bottom, 8)
+            Text("Explain the concept in your own words, as if teaching someone intelligent who has never studied it. Say what it is, why it works, and how it connects to other ideas. Plain language beats jargon — technical terms only count if you explain them.")
+                .font(Theme.body).foregroundStyle(Theme.ink2).padding(.bottom, 20)
+
+            ForEach(Array(rounds.enumerated()), id: \.offset) { i, r in
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("ROUND \(i + 1) · YOUR EXPLANATION").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
+                    Text(r.0).font(Theme.body).foregroundStyle(Theme.ink2).textSelection(.enabled)
+                    EvaluationCard(result: r.1)
+                }
+                .padding(.bottom, 24)
+            }
+
+            Text(rounds.isEmpty ? "Your explanation" : "Answer the follow-up questions, or improve your explanation")
+                .font(Theme.heading).padding(.bottom, 6)
+            TextEditor(text: $explanation)
+                .font(.system(size: 14))
+                .scrollContentBackground(.hidden)
+                .padding(8)
+                .frame(minHeight: 180)
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.separator, lineWidth: 0.5))
+            HStack {
+                Text("\(explanation.split(whereSeparator: \.isWhitespace).count) words").font(Theme.caption).foregroundStyle(Theme.ink3)
+                Spacer()
+                if working { ProgressLine(label: "Evaluating your understanding…") }
+                Button("Evaluate") { evaluate() }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(working || explanation.split(whereSeparator: \.isWhitespace).count < 5)
+                    .keyboardShortcut(.return, modifiers: .command)
+            }
+            .padding(.top, 8)
+            if let error { ErrorBanner(message: error).padding(.top, 10) }
+        }
+    }
+
+    private func evaluate() {
+        guard let api else { return }
+        working = true
+        error = nil
+        let text = explanation
+        Task {
+            defer { working = false }
+            var body: [String: Any] = ["concept": concept, "explanation": text]
+            if let programmeId { body["programme_id"] = programmeId }
+            if let sessionId { body["session_id"] = sessionId }
+            do {
+                let r: FeynmanResult = try await api.post("tutor/feynman", body)
+                rounds.append((text, r))
+                sessionId = r.sessionId
+                explanation = ""
+                onEvaluatedOnce(r.sessionId)
+            } catch {
+                self.error = error.localizedDescription
+            }
+        }
+    }
+
+    private func onEvaluatedOnce(_ sid: Int) {
+        if rounds.count == 1 { onEvaluatedNoNavigate(sid) }
+    }
+
+    private func onEvaluatedNoNavigate(_ sid: Int) {
+        // Refresh the conversation list without leaving the exercise.
+        NotificationCenter.default.post(name: .atlasSessionsChanged, object: nil)
+    }
+}
+
+extension Notification.Name {
+    static let atlasSessionsChanged = Notification.Name("atlasSessionsChanged")
+}
+
+struct EvaluationCard: View {
+    let result: FeynmanResult
+    var body: some View {
+        Panel {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Fmt.percent(result.overall)).font(.system(size: 28, design: .serif)).foregroundStyle(scoreColor(result.overall))
+                    Text(result.verdict).font(Theme.body.weight(.medium))
+                    Spacer()
+                    Text("Concept: \(result.mastery.label)").font(Theme.caption).foregroundStyle(Theme.ink2)
+                }
+                HStack(spacing: 18) {
+                    dim("Accuracy", result.scores.accuracy)
+                    dim("Understanding", result.scores.understanding)
+                    dim("Completeness", result.scores.completeness)
+                    dim("Logic", result.scores.logic)
+                }
+                RichText(markdown: result.feedback, ui: true)
+                list("What you got right", result.correctPoints, Theme.good)
+                list("Errors", result.errors, Theme.bad)
+                list("Misconceptions", result.misconceptions, Theme.bad)
+                list("Missing connections", result.missingRelationships, Theme.caution)
+                list("Terms used without explanation", result.jargonWithoutExplanation, Theme.caution)
+                list("Follow-up questions", result.followUpQuestions, Theme.accent)
+            }
+        }
+    }
+
+    private func dim(_ name: String, _ v: Double) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(name).font(Theme.caption).foregroundStyle(Theme.ink2)
+            ProgressView(value: v).frame(width: 110).tint(scoreColor(v))
+        }
+    }
+
+    @ViewBuilder
+    private func list(_ title: String, _ items: [String], _ color: Color) -> some View {
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title.uppercased()).font(Theme.eyebrow).foregroundStyle(color)
+                ForEach(items, id: \.self) { i in
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("•").foregroundStyle(Theme.ink3)
+                        if i.contains("$") { RichText(markdown: i, ui: true) } else { Text(i).font(Theme.body).fixedSize(horizontal: false, vertical: true) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+func scoreColor(_ v: Double) -> Color {
+    v >= 0.8 ? Theme.good : v >= 0.55 ? Theme.caution : Theme.bad
 }

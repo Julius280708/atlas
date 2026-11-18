@@ -10,6 +10,7 @@ struct APIError: LocalizedError {
 
 /// Thin JSON client for the local engine.
 final class API: @unchecked Sendable {
+    nonisolated(unsafe) static var current: API?
     let base: URL
     let token: String
     private let session: URLSession
