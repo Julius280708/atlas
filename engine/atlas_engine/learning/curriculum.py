@@ -8,6 +8,8 @@ are attached by the resource engine.
 """
 from __future__ import annotations
 
+import re
+
 from datetime import datetime, timedelta, timezone
 
 from ..db import Database, jdumps, jloads, now_iso
@@ -130,7 +132,9 @@ def create_programme_row(db: Database, goal: str, subject: str, depth: str, lang
     )
 
 
-async def generate(db: Database, llm, programme_id: int, progress) -> dict:
+async def generate(db: Database, llm, programme_id: int, progress, outline_hint: str = "", after_outline=None) -> dict:
+    """outline_hint: extra instructions for the module design (e.g. resources found by research);
+    after_outline(outline, module_rows) -> {module_id: extra text for that module} (async)."""
     p = db.one("SELECT * FROM programmes WHERE id=?", (programme_id,))
     lang_name = LANG_NAME.get(p["language"], "German")
     known = _learner_background(db, exclude=programme_id)
@@ -143,7 +147,7 @@ async def generate(db: Database, llm, programme_id: int, progress) -> dict:
             f"Design the module sequence. The title is the programme's name only (do not include the word ATLAS). Keep module summaries to one sentence. Each module title should be specific (not 'Introduction' alone). "
             f"Mark each module's depth. Give realistic study hours per module (reading, lectures, exercises). "
             f"The summary (2–3 sentences) states what the learner will be able to do at the end. "
-            f"Write all text in {lang_name}."},
+            f"Write all text in {lang_name}." + (f"\n\n{outline_hint}" if outline_hint else "")},
     ], OUTLINE_SCHEMA)
     mods = outline["modules"]
     for m in mods:
@@ -158,12 +162,14 @@ async def generate(db: Database, llm, programme_id: int, progress) -> dict:
             )
     module_rows = db.q("SELECT * FROM modules WHERE programme_id=? ORDER BY position", (programme_id,))
     db.exec("UPDATE programmes SET current_module_id=? WHERE id=?", (module_rows[0]["id"], programme_id))
+    module_extra: dict[int, str] = (await after_outline(outline, module_rows)) if after_outline else {}
     covered: list[str] = []
     for i, m in enumerate(module_rows):
         progress(0.1 + 0.8 * i / len(module_rows), f"Modul {i + 1} von {len(module_rows)} wird geschrieben: {m['title']}",
                  step=i, steps=len(module_rows))
         # The first two modules are what the learner starts with; the rest yields to interactive work.
-        await generate_module(db, llm, p, outline, m, covered, priority="normal" if i < 2 else "low")
+        await generate_module(db, llm, p, outline, m, covered, extra=module_extra.get(m["id"], ""),
+                              priority="normal" if i < 2 else "low")
         covered += [c["name"] for c in jloads(db.scalar("SELECT concepts FROM modules WHERE id=?", (m["id"],)), [])]
         if i == 0:
             db.exec("UPDATE programmes SET status='active', updated_at=? WHERE id=?", (now_iso(), programme_id))
@@ -431,3 +437,69 @@ async def extend(db: Database, llm, programme_id: int, depth: str, progress) -> 
         await generate_module(db, llm, p, outline, m, covered)
         covered += [c["name"] for c in jloads(db.scalar("SELECT concepts FROM modules WHERE id=?", (m["id"],)), [])]
     return {"added": len(new)}
+
+
+# ---------------------------------------------------------------------------- programme from research
+async def generate_from_research(db: Database, llm, programme_id: int, report_id: int, progress) -> dict:
+    """A learning programme built on the resources a research report actually found: modules follow the
+    prerequisites and the material; every found resource is assigned to the module it serves, stored with
+    that module (source references stay attached), and named as reading/exercise material in the module text."""
+    from ..research import resource_engine
+    from ..research.report import get as get_report
+
+    rep = get_report(db, report_id)
+    res = (rep.get("meta") or {}).get("resources") or {}
+    items = [r for cat in ("books", "lectures", "online_courses", "videos", "extras") for r in res.get(cat, [])]
+    read = rep.get("sources") or []
+    if not items and not read:
+        raise RuntimeError("Dieser Bericht enthält keine bewerteten Ressourcen, aus denen sich ein Lernprogramm bauen ließe.")
+    listing = "\n".join(f"[{r['rid']}] ({r['category']}) {r['title']} — {r.get('institution') or ''}; "
+                        f"{r.get('rationale') or ''}; Niveau: {(r.get('evaluation_raw') or {}).get('difficulty') or '?'}" for r in items)
+    lit = "\n".join(f"[L{s['n']}] {s['title']} ({s.get('year') or 'o. J.'}) — gelesen; " +
+                    "; ".join(f["claim"] for f in (s.get("findings") or [])[:3]) for s in read)
+    hint = ("Baue das Lernprogramm auf den folgenden, in einer Recherche tatsächlich gefundenen und bewerteten Ressourcen "
+            "auf. Ordne die Module so, dass notwendige Voraussetzungen zuerst kommen (eigenes Grundlagenmodul, wenn die "
+            "Ressourcen Vorkenntnisse voraussetzen), dann Kern, dann Vertiefung und Anwendung. Schätze die Lernzeit "
+            "realistisch aus Umfang und Art der Ressourcen (Vorlesungsreihe, Buch, Videos).\nRessourcen:\n" + listing +
+            (f"\nGelesene Literatur:\n{lit}" if lit else ""))
+
+    async def assign(outline, module_rows) -> dict[int, str]:
+        from .discover import chat_rows
+        progress(0.08, "Gefundene Ressourcen werden den Modulen zugeordnet")
+        mods = "\n".join(f"{m['position']}. {m['title']}: {m['summary']}" for m in module_rows)
+        rows = await chat_rows(llm, "research", [
+            {"role": "system", "content": "Ordne jede Ressource dem Modul zu, in dem sie am meisten hilft (Modulnummer), oder 0, "
+             "wenn sie in keines passt. reason: ein kurzer deutscher Satz, wofür sie in diesem Modul dient."},
+            {"role": "user", "content": f"Module:\n{mods}\n\nRessourcen:\n{listing}"},
+        ], ["rid", "module", "reason"], {}, schema=None)
+        by_mod: dict[int, list[dict]] = {}
+        known = {r["rid"]: r for r in items}
+        for x in rows:
+            rid = x["rid"].strip("[] ")
+            try:
+                pos = int(re.sub(r"\D", "", x["module"]) or 0)
+            except ValueError:
+                continue
+            if rid in known and 1 <= pos <= len(module_rows):
+                by_mod.setdefault(pos, []).append({**known[rid], "assign_reason": x["reason"]})
+        extra: dict[int, str] = {}
+        for m in module_rows:
+            assigned = by_mod.get(m["position"], [])
+            store = [{"kind": r.get("kind") or "website", "title": r["title"], "url": r.get("url"), "institution": r.get("institution"),
+                      "source": r.get("source") or "research", "access": r.get("access"), "language": r.get("language"),
+                      "description": r.get("rationale"), "difficulty": (r.get("evaluation_raw") or {}).get("difficulty"),
+                      "rationale": r["assign_reason"], "score": None,
+                      "metadata": {"from_research": report_id, "rid": r["rid"], "evaluation": r.get("evaluation")},
+                      "verification": {"method": r.get("verification") or "Recherche", "report_id": report_id}} for r in assigned]
+            if store:
+                resource_engine.store(db, programme_id, m["id"], store)
+                extra[m["id"]] = ("Nutze als Lektüre, Vorlesungsmaterial und Übungsquelle ausschließlich diese in der Recherche "
+                                  "gefundenen Ressourcen (Titel unverändert nennen, keine weiteren erfinden):\n" +
+                                  "\n".join(f"- {r['title']} ({r.get('institution') or ''}) – {r['assign_reason']}" for r in assigned))
+        db.set_setting(f"programme.research.{programme_id}", {"report_id": report_id,
+                       "assigned": {m["id"]: [r["rid"] for r in by_mod.get(m["position"], [])] for m in module_rows}})
+        return extra
+
+    out = await generate(db, llm, programme_id, progress, outline_hint=hint, after_outline=assign)
+    out["report_id"] = report_id
+    return out

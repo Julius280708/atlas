@@ -205,7 +205,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         c["related"] = db.q(
             "SELECT c2.id, c2.name, e.relation, 'out' AS dir FROM concept_edges e JOIN concepts c2 ON c2.id=e.dst WHERE e.src=? "
             "UNION SELECT c2.id, c2.name, e.relation, 'in' FROM concept_edges e JOIN concepts c2 ON c2.id=e.src WHERE e.dst=?", (cid, cid))
-        c["notes"] = db.q("SELECT n.id, n.title FROM note_concepts nc JOIN notes n ON n.id=nc.note_id WHERE nc.concept_id=?", (cid,))
+        c["notes"] = db.q("SELECT n.id, n.title, nc.evidence FROM note_concepts nc JOIN notes n ON n.id=nc.note_id WHERE nc.concept_id=?", (cid,))
         c["resources"] = db.q("SELECT r.id, r.title, r.kind, r.url FROM resource_concepts rc JOIN resources r ON r.id=rc.resource_id WHERE rc.concept_id=?", (cid,))
         return c
 
@@ -292,6 +292,25 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
             raise HTTPException(409, "Nur fehlgeschlagene oder unterbrochene Berichte können erneut gestartet werden.")
         research_report.reset_for_retry(db, rid)
         return {"report_id": rid, "job_id": _start_research_job(rid)}
+
+    @app.post("/research/{rid}/programme")
+    async def programme_from_research(rid: int, body: dict[str, Any] | None = None):
+        """Lernprogramm aus Recherche erstellen: modules built on the resources the report actually found."""
+        from .textutil import content_language
+        r = research_report.get(db, rid)
+        if r["status"] != "completed":
+            raise HTTPException(409, "Nur aus abgeschlossenen Berichten kann ein Lernprogramm erstellt werden.")
+        depth = (body or {}).get("depth") or "foundation"
+        pid = curriculum.create_programme_row(db, f"Lernprogramm aus der Recherche „{r['query']}“", r["query"], depth,
+                                              content_language(db))
+        meta = r.get("meta") or {}
+        meta["programme_id"] = pid
+        db.exec("UPDATE research_reports SET meta=? WHERE id=?", (jdumps(meta), rid))
+
+        async def run(pr):
+            return await curriculum.generate_from_research(db, llm, pid, rid, pr)
+
+        return {"programme_id": pid, "job_id": jobs.start("curriculum", run, "programme", pid)}
 
     @app.get("/research")
     async def list_research():
@@ -410,8 +429,10 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
 
     # ---- Notebook -------------------------------------------------------------------
     @app.get("/notes")
-    async def list_notes(q: str | None = None, subject: str | None = None, programme_id: int | None = None, tag: str | None = None):
-        return N.list_notes(db, q=q, subject=subject, programme_id=programme_id, tag=tag)
+    async def list_notes(q: str | None = None, subject: str | None = None, programme_id: int | None = None, tag: str | None = None,
+                         subject_id: int | None = None, unassigned: bool = False, doc_type: str | None = None, since: str | None = None):
+        return N.list_notes(db, q=q, subject=subject, programme_id=programme_id, tag=tag, subject_id=subject_id,
+                            unassigned=unassigned, doc_type=doc_type, since=since)
 
     @app.get("/notes/search")
     async def search_notes(q: str):
@@ -428,7 +449,9 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
                 from .knowledge.index import index_note
                 await index_note(db, llm, nid)
                 pr(0.6, "LaTeX wird erzeugt")
-                return await N.build_latex(db, llm, nid)
+                out = await N.build_latex(db, llm, nid)
+                _organise_later(nid)
+                return out
             jobs.start("note_build", finish, "note", nid)
         return N.get(db, nid)
 
@@ -439,6 +462,8 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     @app.patch("/notes/{nid}")
     async def patch_note(nid: int, body: dict[str, Any]):
         N.update(db, nid, body)
+        if "body" in body:
+            _organise_later(nid)
         return N.get(db, nid)
 
     @app.delete("/notes/{nid}")
@@ -464,8 +489,46 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
                 nid = N.create_import(db, eng.paths, paths_, title=title, subject=subject, programme_id=programme_id)
             except ValueError as e:
                 raise HTTPException(400, str(e))
-        job = jobs.start("note_import", lambda pr: N.process(db, llm, nid, pr), "note", nid)
+        async def import_and_organise(pr):
+            out = await N.process(db, llm, nid, pr)
+            _organise_later(nid)                   # subject classification runs as its own background job
+            return out
+        job = jobs.start("note_import", import_and_organise, "note", nid)
         return {"note_id": nid, "job_id": job}
+
+    def _organise_later(nid: int) -> int:
+        from .notebook import organize as ORG
+        return jobs.start("note_organise", lambda pr: ORG.organise(db, llm, nid, pr), "note", nid)
+
+    # ---- subjects and automatic organisation ------------------------------------------------------------
+    @app.get("/subjects")
+    async def subjects_tree():
+        from .notebook import organize as ORG
+        unassigned = db.scalar("SELECT count(*) FROM notes n WHERE NOT EXISTS (SELECT 1 FROM note_subjects ns WHERE "
+                               "ns.note_id=n.id AND ns.state IN ('auto','user'))")
+        suggested = db.scalar("SELECT count(DISTINCT note_id) FROM note_subjects WHERE state='suggested'")
+        return {"tree": ORG.tree(db), "unassigned": unassigned, "suggested": suggested}
+
+    @app.get("/notes/{nid}/organisation")
+    async def note_organisation(nid: int):
+        from .notebook import organize as ORG
+        return ORG.view(db, nid)
+
+    @app.post("/notes/{nid}/organise")
+    async def note_organise(nid: int):
+        return {"job_id": _organise_later(nid)}
+
+    @app.put("/notes/{nid}/subjects")
+    async def note_subjects_set(nid: int, body: dict[str, Any]):
+        from .notebook import organize as ORG
+        ORG.assign_manual(db, nid, body.get("primary") or {}, body.get("secondary") or [])
+        return ORG.view(db, nid)
+
+    @app.post("/notes/{nid}/subjects/accept")
+    async def note_subjects_accept(nid: int):
+        from .notebook import organize as ORG
+        ORG.accept_suggestion(db, nid)
+        return ORG.view(db, nid)
 
     @app.post("/notes/{nid}/process")
     async def reprocess(nid: int):

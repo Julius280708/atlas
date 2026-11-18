@@ -441,6 +441,10 @@ MIGRATIONS: list[str] = [
     -- handwritten | pdf | typed | research | document
     ALTER TABLE notes ADD COLUMN doc_type TEXT;
     """,
+    # ---- v7: note → concept links carry the passage that justifies them ----------------------------
+    """
+    ALTER TABLE note_concepts ADD COLUMN evidence TEXT;
+    """,
 ]
 
 

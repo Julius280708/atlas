@@ -260,6 +260,9 @@ enum Fmt {
         "reasoning": "Begründung", "logic": "Logik",
         "mastered": "Beherrscht", "proficient": "Sicher", "developing": "Im Aufbau", "introduced": "Eingeführt",
         "model": "Modell", "user": "Du", "content": "Inhalt", "curriculum": "Lehrplan", "exam": "Prüfung",
+        "related": "verwandt", "prerequisite": "Voraussetzung", "bridge": "fächerübergreifend", "contains": "enthält",
+        "covers": "behandelt", "teaches": "lehrt", "explanation": "Erklärung", "feynman": "Feynman-Übung",
+        "srs": "Wiederholung", "tutor": "Professor",
         "queued": "In Warteschlange", "running": "Läuft", "done": "Fertig", "failed": "Fehlgeschlagen",
     ]
     static func de(_ s: String?) -> String {

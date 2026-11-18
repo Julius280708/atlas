@@ -157,28 +157,34 @@ async def test_tutor_stream_persists(fake_engine):
 
 
 async def test_discover_verifies_and_dedupes(fake_engine, monkeypatch):
-    db, llm = fake_engine.db, fake_engine.llm
-    llm.responses["intellectually substantial"] = {"suggestions": [
-        {"topic": "Information theory", "wikipedia_title": "Information theory", "category": "Mathematics",
-         "introduction": "i", "why_interesting": "w", "what_you_learn": "l", "applications": "a", "estimated_hours": 20, "difficulty": "intermediate"},
-        {"topic": "Fake Subject Xyzzy", "wikipedia_title": "Xyzzy nonsense", "category": "Physics",
-         "introduction": "i", "why_interesting": "w", "what_you_learn": "l", "applications": "a", "estimated_hours": 5, "difficulty": "foundation"},
-        {"topic": "Shannon theory", "wikipedia_title": "Information theory", "category": "Mathematics",
-         "introduction": "i", "why_interesting": "w", "what_you_learn": "l", "applications": "a", "estimated_hours": 20, "difficulty": "intermediate"},
-    ]}
+    """Only candidates confirmed by a real source are shown; duplicates and already-seen topics are not repeated."""
+    db = fake_engine.db
 
-    async def fake_resolve(title, lang="en", fallback_query=None):
-        if "Xyzzy" in title:
-            return None
-        return {"title": title, "extract": f"{title} is a field.", "url": f"https://en.wikipedia.org/wiki/{title.replace(' ', '_')}",
-                "accessed_at": "2026-11-18T00:00:00Z", "description": "d"}
+    class LLM:
+        async def chat_json(self, role, messages, schema, **k):
+            mk = lambda de, en: {"title_de": de, "title_en": en, "search_de": de, "search_en": en, "relation": "kernthema",
+                                 "category": "Mathematics", "description": "d", "what_you_learn": "l", "applications": "a",
+                                 "difficulty": "intermediate", "estimated_hours": 20}
+            return {"candidates": [mk("Informationstheorie", "Information theory"), mk("Xyzzy-Lehre", "Xyzzy studies"),
+                                   mk("Informationstheorie", "Shannon theory")]}
 
-    monkeypatch.setattr(discover.wikipedia, "resolve", fake_resolve)
-    out = await discover.suggest(db, llm, count=5)
-    assert [s["topic"] for s in out] == ["Information theory"]   # fake dropped, duplicate article dropped
-    assert out[0]["starting_resource"]["verified"] is True
-    # the next round must not repeat it
-    out2 = await discover.suggest(db, llm, count=5)
+        async def chat(self, role, messages, **k):
+            return "\n".join(f"{i} | lohnend | hoch | eng | hoch | hoch | passend | intermediate" for i in range(3))
+
+        async def embed(self, texts):
+            return [[1.0, 0.0]] * len(texts), "x"
+
+    async def fake_verify(db_, cand, log=None):
+        if "Xyzzy" in cand["title_de"]:
+            return []
+        return [{"kind": "course", "title": "Information Theory", "institution": "MIT", "url": "https://ocw.mit.edu/x",
+                 "detail": "OCW", "access": "free_online", "source": "mit_learn"}]
+
+    monkeypatch.setattr(discover, "verify", fake_verify)
+    out = await discover.suggest(db, LLM(), count=5)
+    assert [s["topic"] for s in out] == ["Informationstheorie"]      # unverified dropped, duplicate dropped
+    assert out[0]["sources"][0]["source"] == "mit_learn" and "wikipedia" not in str(out[0]).lower()
+    out2 = await discover.suggest(db, LLM(), count=5)                # the next round must not repeat it
     assert out2 == []
 
 

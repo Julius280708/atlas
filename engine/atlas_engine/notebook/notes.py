@@ -93,8 +93,20 @@ def _page_view(p: dict) -> dict:
 
 
 def list_notes(db: Database, *, q: str | None = None, subject: str | None = None, programme_id: int | None = None,
-               tag: str | None = None) -> list[dict]:
+               tag: str | None = None, subject_id: int | None = None, unassigned: bool = False, doc_type: str | None = None,
+               since: str | None = None) -> list[dict]:
     where, params = ["1=1"], []
+    if subject_id:
+        # a subject includes its subtopics
+        where.append("n.id IN (SELECT ns.note_id FROM note_subjects ns WHERE ns.state IN ('auto','user') AND "
+                     "(ns.subject_id=? OR ns.subject_id IN (SELECT id FROM subjects WHERE parent_id=?)))")
+        params += [subject_id, subject_id]
+    if unassigned:
+        where.append("NOT EXISTS (SELECT 1 FROM note_subjects ns WHERE ns.note_id=n.id AND ns.state IN ('auto','user'))")
+    if doc_type:
+        where.append("n.doc_type=?"); params.append(doc_type)
+    if since:
+        where.append("n.created_at >= ?"); params.append(since)
     if q:
         hits = db.q("SELECT rowid FROM notes_fts WHERE notes_fts MATCH ? ORDER BY rank LIMIT 200", (_fts(q),))
         chunk_hits = db.q("SELECT DISTINCT c.note_id AS rowid FROM chunks_fts f JOIN chunks c ON c.id=f.rowid WHERE chunks_fts MATCH ? LIMIT 200", (_fts(q),))
@@ -110,7 +122,10 @@ def list_notes(db: Database, *, q: str | None = None, subject: str | None = None
     if tag:
         where.append("n.id IN (SELECT nt.note_id FROM note_tags nt JOIN tags t ON t.id=nt.tag_id WHERE t.name=?)"); params.append(tag)
     rows = db.q(f"SELECT n.id, n.title, n.subject, n.chapter, n.programme_id, n.module_id, n.origin, n.status, n.language, "
-                f"n.latex_status, n.created_at, n.updated_at, substr(n.body, 1, 240) AS preview, p.title AS programme_title, "
+                f"n.latex_status, n.created_at, n.updated_at, substr(n.body, 1, 240) AS preview, p.title AS programme_title, n.doc_type, n.duplicate_of, "
+                f"(SELECT s.name FROM note_subjects ns JOIN subjects s ON s.id=ns.subject_id WHERE ns.note_id=n.id AND ns.role='primary' "
+                f"AND ns.state IN ('auto','user')) AS subject_path, "
+                f"(SELECT ns.state FROM note_subjects ns WHERE ns.note_id=n.id AND ns.role='primary') AS subject_state, "
                 f"(SELECT count(*) FROM note_pages np WHERE np.note_id=n.id) AS page_count, "
                 f"(SELECT count(*) FROM note_pages np WHERE np.note_id=n.id AND np.needs_review=1) AS review_count "
                 f"FROM notes n LEFT JOIN programmes p ON p.id=n.programme_id WHERE {' AND '.join(where)} ORDER BY n.updated_at DESC", params)

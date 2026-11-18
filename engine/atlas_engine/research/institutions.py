@@ -43,7 +43,7 @@ MIN_INTERVAL.update({"bvbr.bib-bvb.de:5661": 3.0, "opacplus.bsb-muenchen.de": 5.
                      "www.digitale-sammlungen.de": 1.0, "api.digitale-sammlungen.de": 1.0})
 
 INSTITUTIONS = {
-    "lmu": {"name": "Universitätsbibliothek der LMU München", "short": "LMU University Library",
+    "lmu": {"name": "Universitätsbibliothek der LMU München", "short": "UB der LMU",
             "holding": re.compile(r"^DE-19(-|$)"), "catalogue": "https://opac.ub.lmu.de/"},
     "bsb": {"name": "Bayerische Staatsbibliothek", "short": "Bayerische Staatsbibliothek",
             "holding": re.compile(r"^DE-12(-|$)"), "catalogue": "https://opacplus.bsb-muenchen.de/"},
@@ -80,17 +80,17 @@ class Record:
     def catalogue_links(self) -> list[dict]:
         out = []
         if self.bv and "bsb" in self.institutions:
-            out.append({"institution": "bsb", "label": "BSB OPACplus record",
+            out.append({"institution": "bsb", "label": "BSB-Katalog (OPACplus)",
                         "url": f"https://opacplus.bsb-muenchen.de/title/{self.bv}"})
         if self.bv and "lmu" in self.institutions:
-            out.append({"institution": "lmu", "label": "LMU catalogue (search by BV number)",
+            out.append({"institution": "lmu", "label": "LMU-Katalog (Suche nach BV-Nummer)",
                         "url": f"https://opac.ub.lmu.de/Search/Results?lookfor={self.bv}&type=AllFields"})
         if self.bv:
-            out.append({"institution": "bvb", "label": "Gateway Bayern record (holdings)",
+            out.append({"institution": "bvb", "label": "Gateway Bayern (Bestände)",
                         "url": f"https://gateway-bayern.de/{self.bv}"})
         if self.mdz_id:
-            out.append({"institution": "bsb", "label": "BSB digital collection (MDZ)",
-                        "url": f"https://www.digitale-sammlungen.de/en/view/{self.mdz_id}"})
+            out.append({"institution": "bsb", "label": "Digitale Sammlungen der BSB (MDZ)",
+                        "url": f"https://www.digitale-sammlungen.de/view/{self.mdz_id}"})
         return out
 
     def key(self) -> str:
@@ -199,10 +199,10 @@ async def lmu_search(queries: list[str], per_query: int = 50) -> list[Record]:
             p = parse_marc(rec)
             if p and "lmu" in p.institutions:
                 p.institutions = {"lmu"} | ({"bsb"} if "bsb" in p.institutions else set())
-                p.found_via.add("B3Kat SRU (LMU holdings)")
+                p.found_via.add("B3Kat-SRU (Bestände der LMU)")
                 out.append(p)
     if queries and failures == len(queries):
-        raise InstitutionUnavailable("lmu", "catalogue unavailable", f"B3Kat SRU: {last}")
+        raise InstitutionUnavailable("lmu", "Katalog nicht erreichbar", f"B3Kat SRU: {last}")
     return out
 
 
@@ -245,14 +245,14 @@ async def bsb_search(queries: list[str], per_query: int = 20, open_access: bool 
                 ([_clean(disp.get("lds04"))] if disp.get("lds04") else []),
                 year=re.search(r"\d{4}", _clean(disp.get("creationdate")) or "") and
                 re.search(r"\d{4}", _clean(disp.get("creationdate"))).group(0),
-                publisher=_clean(disp.get("publisher")) or None, bv=bv, institutions={"bsb"}, found_via={"BSB OPACplus"},
+                publisher=_clean(disp.get("publisher")) or None, bv=bv, institutions={"bsb"}, found_via={"BSB-Katalog (OPACplus)"},
                 subjects=[_clean(s) for s in (disp.get("lds33") or disp.get("subject") or [])][:10],
                 medium="online" if "online" in fmt or typ in ("journal", "article") and "online" in fmt else typ or "print",
                 primo_id=(p.get("control", {}).get("recordid") or [None])[0], open_access=open_access, rank=rank))
             if open_access:
-                out[-1].found_via = {"BSB OPACplus (open-access filter)"}
+                out[-1].found_via = {"BSB-Katalog (Open-Access-Filter)"}
     if queries and failures == len(queries):
-        raise InstitutionUnavailable("bsb", "catalogue unavailable", f"OPACplus: {last}")
+        raise InstitutionUnavailable("bsb", "Katalog nicht erreichbar", f"OPACplus: {last}")
     return out
 
 
@@ -285,7 +285,7 @@ async def bsb_open_access_link(rec: Record) -> dict | None:
             url = "https://opacplus.bsb-muenchen.de" + url
         target = await resolve_redirect(url)
         if target:
-            return {"url": target, "free": True, "kind": "fulltext", "note": f"open access via BSB link resolver ({svc.get('packageName') or 'package'})",
+            return {"url": target, "free": True, "kind": "fulltext", "note": f"Open Access über den Linkresolver der BSB ({svc.get('packageName') or 'Paket'})",
                     "resolver": url}
     return None
 
@@ -310,7 +310,7 @@ async def mdz_search(query: str, n: int = 10) -> list[Record]:
     try:
         d = await fetch_json(MDZ_SEARCH, {"query": query, "handler": "simple-all", "ocrContext": 1, "pageSize": n}, ttl=TTL, timeout=40)
     except FetchError as e:
-        raise InstitutionUnavailable("bsb", "digital collections unavailable", str(e)) from e
+        raise InstitutionUnavailable("bsb", "Digitale Sammlungen nicht erreichbar", str(e)) from e
     out = []
     for doc in d.get("docs", []):
         prov = doc.get("provenance") or ""
@@ -326,7 +326,7 @@ async def mdz_search(query: str, n: int = 10) -> list[Record]:
         out.append(Record(
             title=_clean_title(str(title or doc.get("id"))), authors=(doc.get("authors") or [])[:6],
             year=(re.search(r"\d{4}", str(doc.get("publicationDate") or "")) or [None])[0] if doc.get("publicationDate") else None,
-            publisher=", ".join(doc.get("publishers") or []) or None, institutions={"bsb"}, found_via={"MDZ full-text search"},
+            publisher=", ".join(doc.get("publishers") or []) or None, institutions={"bsb"}, found_via={"Volltextsuche der Digitalen Sammlungen (MDZ)"},
             medium="digitised", mdz_id=doc.get("id"), mdz_pages=list(dict.fromkeys(pages))[:12]))
     return out
 
@@ -376,9 +376,9 @@ async def open_document(url: str, terms: list[str], max_pages: int = 8, limit: i
     {"ok", "pages": [(page_no, text)], "total_pages", "url", "error"}"""
     from .http import blocked
     if blocked(urlparse(url).netloc):
-        return {"ok": False, "error": "network error (simulated outage)"}
+        return {"ok": False, "error": "Netzwerkfehler (simulierter Ausfall)"}
     if not await allowed(url):
-        return {"ok": False, "error": "the host's robots.txt does not allow automated access"}
+        return {"ok": False, "error": "robots.txt des Servers erlaubt keinen automatisierten Zugriff"}
     import io
 
     import httpx
@@ -387,11 +387,11 @@ async def open_document(url: str, terms: list[str], max_pages: int = 8, limit: i
                                      headers={"User-Agent": "ATLAS/1.0 (personal study app; local)"}) as c:
             r = await c.get(url)
     except (httpx.TransportError, httpx.TimeoutException) as e:
-        return {"ok": False, "error": f"network error ({type(e).__name__})"}
+        return {"ok": False, "error": f"Netzwerkfehler ({type(e).__name__})"}
     if r.status_code in (401, 403):
         if open_hint:
-            return {"ok": False, "error": f"open access, but {urlparse(str(r.url)).netloc} refused automated access (HTTP {r.status_code}) — open the link yourself"}
-        return {"ok": False, "restricted": True, "error": f"access restricted (HTTP {r.status_code})"}
+            return {"ok": False, "error": f"Open Access, aber {urlparse(str(r.url)).netloc} verweigert automatisierten Zugriff (HTTP {r.status_code}) – Link selbst öffnen"}
+        return {"ok": False, "restricted": True, "error": f"Zugang beschränkt (HTTP {r.status_code})"}
     if r.status_code >= 400:
         return {"ok": False, "error": f"HTTP {r.status_code}"}
     ctype = r.headers.get("content-type", "").lower()
@@ -403,7 +403,7 @@ async def open_document(url: str, terms: list[str], max_pages: int = 8, limit: i
             total = doc.page_count
             pages = [(i + 1, doc[i].get_text()) for i in range(total)]
         except Exception as e:  # noqa: BLE001
-            return {"ok": False, "error": f"PDF extraction failed ({type(e).__name__})"}
+            return {"ok": False, "error": f"PDF-Textextraktion fehlgeschlagen ({type(e).__name__})"}
     elif "html" in ctype or "text" in ctype:
         # a landing page that declares its PDF (Highwire/Google Scholar meta tags, used by DSpace, OJS, publishers)
         m = re.search(r'<meta[^>]+name=["\']citation_pdf_url["\'][^>]+content=["\']([^"\']+)', r.text) or \
@@ -418,15 +418,15 @@ async def open_document(url: str, terms: list[str], max_pages: int = 8, limit: i
         from .pages import html_to_text
         t = html_to_text(r.text, 60000).get("text") or ""
         if re.search(r"(log ?in|anmelden|sign in|shibboleth|access denied|purchase|kaufen)", t[:3000], re.I) and len(t) < 4000:
-            return {"ok": False, "restricted": True, "error": "the page asks for a login or purchase"}
+            return {"ok": False, "restricted": True, "error": "die Seite verlangt eine Anmeldung oder einen Kauf"}
         chunk = 3000
         pages = [(None, t[i:i + chunk]) for i in range(0, len(t), chunk)]
         total = None
     else:
-        return {"ok": False, "error": f"unsupported document type ({ctype or 'unknown'})"}
+        return {"ok": False, "error": f"nicht unterstützter Dokumenttyp ({ctype or 'unbekannt'})"}
     if sum(len(p[1]) for p in pages) < 400:
-        return {"ok": False, "error": "the PDF has no text layer (scanned images without OCR)" if total else
-                "the page has no readable text (a landing page, or it needs JavaScript)"}
+        return {"ok": False, "error": "das PDF hat keine Textebene (Scans ohne OCR)" if total else
+                "die Seite enthält keinen lesbaren Text (Startseite oder JavaScript nötig)"}
     stems = [t.lower()[:7] for t in terms if len(t) > 3]
 
     def rel(p):

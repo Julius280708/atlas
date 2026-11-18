@@ -22,7 +22,7 @@ struct GraphData: Decodable {
 struct ConceptDetail: Decodable {
     struct Related: Decodable, Hashable { let id: Int; let name: String; let relation: String; let dir: String }
     struct Evidence: Decodable, Hashable { let at: String; let source: String; let score: Double }
-    struct Ref: Decodable, Hashable { let id: Int; let title: String }
+    struct Ref: Decodable, Hashable { let id: Int; let title: String; var evidence: String? = nil }
     struct Res: Decodable, Hashable { let id: Int; let title: String; let kind: String; let url: String? }
     let id: Int
     let name: String
@@ -472,19 +472,27 @@ struct NodeInspector: View {
         if !c.related.isEmpty {
             SectionLabel(text: "Verbindungen")
             ForEach(c.related, id: \.self) { r in
-                Text("\(r.dir == "out" ? "→" : "←") \(r.name)  ").font(Theme.caption) + Text(r.relation).font(Theme.caption).foregroundColor(Theme.ink3)
+                Text("\(r.dir == "out" ? "→" : "←") \(r.name)  ").font(Theme.caption) + Text(Fmt.de(r.relation)).font(Theme.caption).foregroundColor(Theme.ink3)
             }
         }
         if !c.notes.isEmpty {
             SectionLabel(text: "In deinen Notizen")
-            ForEach(c.notes, id: \.self) { n in Button(n.title) { model.open(.notebook, .note(n.id)) }.buttonStyle(.atlasLink).font(Theme.caption) }
+            ForEach(c.notes, id: \.self) { n in
+                VStack(alignment: .leading, spacing: 1) {
+                    Button(n.title) { model.open(.notebook, .note(n.id)) }.buttonStyle(.atlasLink).font(Theme.caption)
+                    if let ev = n.evidence {
+                        Text("„\(ev)“").font(.system(size: 10.5)).italic().foregroundStyle(Theme.ink3).lineLimit(3)
+                            .help("Textstelle in der Notiz, die diese Verbindung belegt")
+                    }
+                }
+            }
         }
         if !c.resources.isEmpty {
             SectionLabel(text: "Ressourcen")
             ForEach(c.resources, id: \.self) { r in Button(r.title) { model.open(.library, .resource(r.id)) }.buttonStyle(.atlasLink).font(Theme.caption).lineLimit(2) }
         }
         if !c.evidence.isEmpty {
-            SectionLabel(text: "History")
+            SectionLabel(text: "Verlauf")
             ForEach(c.evidence.suffix(8), id: \.self) { e in
                 HStack {
                     Text(Fmt.day(e.at)).font(Theme.caption).foregroundStyle(Theme.ink3)

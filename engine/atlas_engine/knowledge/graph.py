@@ -41,7 +41,7 @@ def build(db: Database, include: set[str] | None = None) -> dict:
     concepts = db.q("SELECT id, name, subject, programme_id, description FROM concepts")
     cids = [c["id"] for c in concepts]
     mast = M.all_mastery(db, cids)
-    note_links = db.q("SELECT note_id, concept_id FROM note_concepts")
+    note_links = db.q("SELECT note_id, concept_id, evidence FROM note_concepts")
     res_links = db.q("SELECT resource_id, concept_id FROM resource_concepts")
     linked_concepts = {c for _, c in [(x["note_id"], x["concept_id"]) for x in note_links]} | {x["concept_id"] for x in res_links}
     if "concept" in include:
@@ -61,7 +61,8 @@ def build(db: Database, include: set[str] | None = None) -> dict:
             node(f"n{n['id']}", type="note", label=n["title"], ref=n["id"])
         for x in note_links:
             if f"c{x['concept_id']}" in nodes:
-                edges.append({"source": f"n{x['note_id']}", "target": f"c{x['concept_id']}", "type": "covers"})
+                edges.append({"source": f"n{x['note_id']}", "target": f"c{x['concept_id']}", "type": "covers",
+                              "explanation": (f"Die Notiz behandelt den Begriff: „{x['evidence']}“" if x.get("evidence") else None)})
         for n in db.q("SELECT id, programme_id FROM notes WHERE programme_id IS NOT NULL"):
             if f"p{n['programme_id']}" in nodes:
                 edges.append({"source": f"p{n['programme_id']}", "target": f"n{n['id']}", "type": "notes"})

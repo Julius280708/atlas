@@ -28,9 +28,13 @@ class ScriptLLM:
                                                 "sub_question": 1}], "position": "Reform als Vorbild.", "limitations": ""}
 
     async def chat(self, role, messages, **k):
-        return ("## Executive summary\nPreußen führte 1891 eine Einkommensteuer ein [1, Scan 12]. Unbelegt [7].\n"
-                "## Main findings\n- Reform [1]\n## Thematic analysis\n### Reform\nText [1]\n"
-                "## Comparison of academic positions\nNur eine Quelle [1].\n## Limitations and research gaps\nWenig.")
+        if self.fail_on == "write":
+            from atlas_engine.llm import OllamaUnavailable
+            raise OllamaUnavailable("Ollama läuft nicht.")
+        return ("## Zusammenfassung des Themas\nPreußen führte 1891 eine Einkommensteuer ein [1, Scan 12]. Unbelegt [7]. "
+                "Vorlesung [R2], erfunden [R99].\n## Vergleich der gefundenen Ressourcen\nVergleich [R2].\n"
+                "## Empfohlene Lernreihenfolge\n1. [R2]\n## Begründung der Auswahl\nWeil [R2].\n"
+                "## Wenn ich dieses Thema wirklich verstehen möchte\nZuerst [R2].")
 
 
 def rec(title, bv, insts, **kw):
@@ -79,6 +83,24 @@ def libraries(monkeypatch):
     monkeypatch.setattr(I, "mdz_page", page)
     monkeypatch.setattr(I, "bsb_marc", nothing)
     monkeypatch.setattr(I, "mdz_details", nothing)
+    from atlas_engine.research import learning_resources as LR
+
+    async def gather(db, llm, topic, terms_de, terms_en, progress):
+        if state.get("resources") == "none":
+            return {"lectures": [], "online_courses": [], "videos": [], "extras": [], "_status": {}}
+        mk = lambda cat, kind, title, access: {"category": cat, "kind": kind, "title": title, "url": f"https://x.org/{len(title)}",
+                                               "institution": "TUM", "access": access, "description": "Einkommensteuer"}
+        return {"lectures": [mk("lectures", "course", "Öffentliche Finanzen (Vorlesung)", "enrolment")],
+                "online_courses": [], "videos": [mk("videos", "playlist", "Steuern erklärt – Reihe", "free_online")],
+                "extras": [mk("extras", "book", "Open textbook on taxation", "open")], "_status": {"Test": "3 Treffer"}}
+
+    async def evaluate(llm, items, topic, chat_rows):
+        for r in items:
+            r["evaluation"] = {"relevance": "hoch", "quality": "hoch", "depth": "solide", "teaching": "hoch",
+                               "difficulty": "foundation", "completeness": "vollstaendig", "practical": "hoch"}
+            r["rationale"] = "Erklärt die Einkommensteuer."
+    monkeypatch.setattr(LR, "gather", gather)
+    monkeypatch.setattr(LR, "evaluate", evaluate)
 
     async def no_pages(*a, **k):
         return []
@@ -113,11 +135,18 @@ async def test_completed_report_only_institutions_dedup_and_access(fake_engine, 
     assert len(r["sources"]) == 1 and r["sources"][0]["access"] == "read"
     f = r["sources"][0]["findings"][0]
     assert f["page"] == 12 and f["page_kind"] == "scan"
-    assert "[7]" not in r["report"]                                       # citation to a non-existent source removed
-    for section in ("## Research question", "## Executive summary", "## Main findings", "## Thematic analysis",
-                    "## Comparison of academic positions", "## Important quotations", "## Limitations and research gaps",
-                    "## Bibliography", "Full text accessed: yes"):
-        assert section in r["report"]
+    assert "[7]" not in r["report"] and "[R99]" not in r["report"]     # citations to non-existent sources removed
+    for section in ("## 1. Zusammenfassung des Themas", "## 2. Die besten wissenschaftlichen Bücher",
+                    "## 3. Die besten universitären Vorlesungen", "## 4. Die besten vollständigen Online-Kurse",
+                    "## 5. Die besten Lehrvideos und Videoreihen", "## 6. Ergänzende Lernmaterialien",
+                    "## 7. Vergleich der gefundenen Ressourcen", "## 8. Empfohlene Lernreihenfolge",
+                    "## 9. Begründung der Auswahl", "## 10. Quellenverzeichnis",
+                    "## Wenn ich dieses Thema wirklich verstehen möchte", "Volltext gelesen: ja"):
+        assert section in r["report"], section
+    assert "In dieser Kategorie wurde keine geeignete Ressource gefunden." in r["report"]     # no online course: said so
+    rec = r["meta"]["recommendation"]
+    assert rec["lecture"] and rec["video"] and rec["primary"]
+    assert r["meta"]["resources"]["lectures"][0]["access_label"] == "Nur für eingeschriebene Studierende"
 
 
 async def test_one_institution_down_other_still_works(fake_engine, libraries):
@@ -129,11 +158,19 @@ async def test_one_institution_down_other_still_works(fake_engine, libraries):
 
 
 async def test_both_down_fails_visibly_and_keeps_diagnosis(fake_engine, libraries):
-    libraries.update(lmu="down", bsb="down", mdz="down")
+    libraries.update(lmu="down", bsb="down", mdz="down", resources="none")
     rid, r = await _run(fake_engine.db, ScriptLLM())
     assert r["status"] == "failed"
     assert r["meta"]["failure"]["code"] in ("both_unavailable", "offline") and r["meta"]["failure"]["stage"] == "searching"
-    assert "LMU" in r["error"] or "internet" in r["error"]
+    assert "LMU" in r["error"] or "Internet" in r["error"]
+
+
+async def test_libraries_down_report_still_built_from_learning_resources(fake_engine, libraries):
+    libraries.update(lmu="down", bsb="down", mdz="down")
+    rid, r = await _run(fake_engine.db, ScriptLLM())
+    assert r["status"] == "completed"
+    assert r["meta"]["literature"]["status"] in ("offline", "both_unavailable")
+    assert r["meta"]["resources"]["lectures"] and r["sources"] == []
 
 
 async def test_model_down_during_reading_keeps_catalogue_and_retry_works(fake_engine, libraries):
@@ -149,7 +186,8 @@ async def test_model_down_during_reading_keeps_catalogue_and_retry_works(fake_en
 
 async def test_unverifiable_quotes_are_never_cited(fake_engine, libraries):
     rid, r = await _run(fake_engine.db, ScriptLLM(bad_quote=True))
-    assert r["status"] == "failed" and r["meta"]["failure"]["code"] == "no_findings"
+    assert r["status"] == "completed" and r["meta"]["literature"]["status"] == "no_findings"
+    assert r["sources"] == [] and "Volltext gelesen: ja" not in r["report"]
     assert any(e["access"] == "read_no_findings" for e in r["meta"]["catalogue"])
 
 
@@ -227,9 +265,9 @@ def test_relevance_is_best_single_concept():
 
 
 def test_required_sections_normalised_and_never_silently_missing():
-    body = "## Executive summary\nx\n## Main findings\n- a\n## Thematic analysis\n### ### Theme\nt\n## Comparison of Academic Positions\nc"
+    body = "## Zusammenfassung des Themas\nx\n## vergleich der gefundenen ressourcen\n- a\n### ### Theme\nt"
     out = report.normalize_sections(body)
     for name in report.REQUIRED:
         assert f"## {name}\n" in out + "\n"
     assert "### Theme" in out and "### ###" not in out
-    assert "did not write this section" in out
+    assert "nicht geschrieben" in out
