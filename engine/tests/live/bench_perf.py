@@ -110,6 +110,14 @@ async def main():
     log("inference_2k_prompt", ollama_chat(model, filler * 1 + "\nSummarise in 100 words.", num_predict=150))
     log("inference_6k_prompt", ollama_chat(model, filler * 3 + "\nSummarise in 100 words.", num_predict=150))
 
+    # context-size switches: Ollama restarts the runner when num_ctx changes between requests
+    sw = []
+    for ctx in (8192, 16384, 8192, 16384):
+        r = ollama_chat(model, "Say OK.", num_predict=3, ctx=ctx)
+        sw.append({"num_ctx": ctx, "wall_s": r["wall_s"], "load_s": r["load_s"]})
+    same = [ollama_chat(model, "Say OK.", num_predict=3, ctx=16384)["wall_s"] for _ in range(2)]
+    log("context_switch", {"alternating": sw, "same_ctx_wall_s": same})
+
     eng = Engine()
     t = time.time()
     pid = curriculum.create_programme_row(eng.db, "I want to understand thermodynamics", "Thermodynamics", "foundation", "en")

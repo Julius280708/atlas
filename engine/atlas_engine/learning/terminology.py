@@ -160,15 +160,42 @@ async def compound_parts_attested(term: str) -> list[str] | None:
     return None
 
 
+def _stem(w: str) -> str:
+    return w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w
+
+
 def _content_words(s: str) -> set[str]:
-    return {w for w in re.findall(r"[a-z]{4,}", (s or "").lower()) if w not in ("with", "from", "that", "this", "into")}
+    return {_stem(w) for w in re.findall(r"[a-z]{4,}", (s or "").lower()) if w not in ("with", "from", "that", "this", "into", "often", "referred")}
+
+
+def clean_english(english: str) -> str:
+    """'main refinancing rate / main policy rate (anchor)' → 'main refinancing rate'."""
+    e = re.sub(r"\([^)]*\)", "", english or "")
+    return re.split(r"\s*/\s*|;|,", e)[0].strip()
+
+
+def lookup_form(term: str) -> str:
+    """'Offenmarktoperationen (OMOs)' → 'Offenmarktoperationen'."""
+    return re.sub(r"\s*\([^)]*\)", "", term).strip()
+
+
+def lexical_overlap(a: str, b: str, n: int = 4) -> bool:
+    """Do two German terms share a word stem (any common substring of n letters)? Guards against
+    termbase aliases that name a different concept ('geldpolitische Rahmen' → 'Wirtschafts- und Währungsunion')."""
+    a, b = a.lower(), b.lower()
+    grams = {a[i:i + n] for i in range(len(a) - n + 1) if a[i:i + n].isalpha()}
+    return any(b[i:i + n] in grams for i in range(len(b) - n + 1))
 
 
 def same_concept(english: str, ev: dict) -> bool:
     """Does an authoritative source pair the candidate with (roughly) the same English concept?"""
-    want = _content_words(english)
+    want = _content_words(clean_english(english))
     pairs = [x for e in ev["iate"] + ev["wikidata"] for x in e["en"]]
-    return bool(want) and any(want <= _content_words(p) for p in pairs)
+    for p in pairs:
+        have = _content_words(p)
+        if want and (want <= have or len(want & have) / len(want | have) >= 0.6):
+            return True
+    return False
 
 
 def tum_catalogue(db: Database | None, term: str) -> int:
@@ -210,6 +237,7 @@ def attested(ev: dict) -> tuple[bool, bool]:
 
 def translation_status(ev: dict, english: str) -> str:
     """confirmed | contradicted | unknown — does an authoritative source pair the term with this English equivalent?"""
+    english = clean_english(english)
     if not english:
         return "unknown"
     en = _norm(english)
@@ -285,6 +313,8 @@ async def extract_terms(llm, text: str, subject: str) -> list[dict]:
         term = t["term"].strip().strip("„“\"'")
         if len(term) < 4 or _norm(term) in seen or term not in text:
             continue                     # only terms literally present in the text can be checked and corrected
+        if len(term.split()) > 4 or len(term) > 45 or re.search(r"\d|%", term):
+            continue                     # sentences and numbers are not terminology
         seen.add(_norm(term))
         terms.append({"term": term, "english": t.get("english", "").strip()})
     return terms
@@ -296,7 +326,7 @@ async def validate(db: Database | None, llm, text: str, subject: str = "", progr
 
     async def one(t):
         async with sem:
-            return t, await evidence(db, t["term"])
+            return t, await evidence(db, lookup_form(t["term"]))
 
     results = await asyncio.gather(*(one(t) for t in terms))
     findings = []
@@ -320,9 +350,9 @@ async def validate(db: Database | None, llm, text: str, subject: str = "", progr
             findings.append(item)
             continue
         # unattested: a regular German compound of attested words is legitimate, just uncommon
-        parts = await compound_parts_attested(t["term"])
-        # look for a verified alternative (official reverse lookups first: same concept by construction)
-        reverse = await reverse_candidates(t["english"])
+        parts = await compound_parts_attested(lookup_form(t["term"]))
+        # look for a verified alternative (official reverse lookups first)
+        reverse = await reverse_candidates(clean_english(t["english"]))
         cands = list(reverse)
         if len(cands) < 2:
             try:
@@ -341,7 +371,11 @@ async def validate(db: Database | None, llm, text: str, subject: str = "", progr
             auth, att = attested(cev)
             if auth or (cev["dwds_hits"] or 0) >= 20:
                 # replace automatically only if an authoritative termbase ties the candidate to the same concept
-                confident = c in reverse or (auth and same_concept(t["english"], cev))
+                # and the two terms share a word stem (termbase aliases can name a related but different concept)
+                zero = not attested_any and (ev["dwds_hits"] or 0) == 0    # the original is used nowhere
+                truncation = c.lower() in t["term"].lower()                 # 'Einlagen' for 'Einlagengeldbestand' drops meaning
+                confident = (lexical_overlap(t["term"], c) and not truncation and
+                             (c in reverse or (auth and (same_concept(t["english"], cev) or zero))))
                 if best is None or (confident and not best_conf):
                     best, best_conf = (c, cev), confident
                 if confident:
@@ -349,9 +383,13 @@ async def validate(db: Database | None, llm, text: str, subject: str = "", progr
         unattested = (f"“{t['term']}” is not attested in IATE, Wikidata, the TUM catalogue, the DWDS corpus, German "
                       f"Wikipedia or German academic titles")
         if best and best_conf:
+            how = ("an official termbase gives it for the same English concept" if best[0] in reverse or same_concept(t["english"], best[1])
+                   else "it is an established termbase entry sharing the word stem, and the original is used nowhere")
             item.update(status="incorrect", suggestion=best[0],
-                        reason=f"{unattested}; “{best[0]}” is the established term for this concept.",
+                        reason=f"{unattested}; “{best[0]}” is the established term ({how}).",
                         suggestion_evidence=summarise(best[1]), sources=source_links(best[0], best[1]))
+        elif parts and len(lookup_form(t["term"]).split()) > 1:
+            item.update(status="valid", reason="A phrase of ordinary, well-attested German words.")
         elif parts:
             item.update(status="unusual",
                         reason=f"Not attested as a whole, but a regular German compound of attested words ({' + '.join(parts)})."

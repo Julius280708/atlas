@@ -41,6 +41,13 @@ check graph "graph/concept/$cid" "Concept" "Explain" "Feynman"
 check library "library" "Introduction to Quantum Mechanics" "University enrolment required" "Open access"
 check research "library/research" "Reports" "How does X work?"
 $I quit
+# offline state: the engine cannot reach Ollama → a banner explains what still works
+pkill -x ATLAS 2>/dev/null || true; sleep 1
+ATLAS_INSPECT=1 ATLAS_NO_BACKGROUND=1 ATLAS_DATA_DIR=$DATA ATLAS_APPEARANCE=$MODE ATLAS_OLLAMA_URL=http://127.0.0.1:9 \
+  $ROOT/app/.build/debug/ATLAS >>/tmp/atlas-ui.log 2>&1 &
+sleep 10
+check offline "home" "local AI (Ollama) is not running" "Start Ollama" "Good"
+$I quit
 if grep -q "decode error" /tmp/atlas-ui.log; then echo "FAIL: decode errors:"; grep "decode error" /tmp/atlas-ui.log; fail=1; fi
 rm -rf $DATA
 [[ $fail == 0 ]] && echo "UI smoke test passed ($MODE) — screenshots in $OUT" || exit 1

@@ -47,8 +47,29 @@ struct RootView: View {
                     .environment(\.api, api)
                     .id(model.section)
                     .navigationTitle(model.section.title)
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        if !model.ollamaOnline { offlineBanner }
+                    }
             }
         }
+    }
+}
+
+extension RootView {
+    var offlineBanner: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "bolt.horizontal.circle").foregroundStyle(Theme.caution)
+            // (no fixedSize here: on the first layout pass it can request an unbounded height and push the window content up)
+            Text("The local AI (Ollama) is not running. Your programmes, notes, LaTeX and revision work as usual; the professor, examinations, new curricula and research need it.")
+                .font(Theme.caption).foregroundStyle(Theme.ink).lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button("Start Ollama") { model.startOllama() }.controlSize(.small)
+            Button("Check Again") { Task { await model.refreshOllama() } }.controlSize(.small)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 8)
+        .frame(maxHeight: 64)
+        .background(.bar)
+        .overlay(alignment: .bottom) { Rectangle().fill(Theme.caution.opacity(0.5)).frame(height: 1) }
     }
 }
 

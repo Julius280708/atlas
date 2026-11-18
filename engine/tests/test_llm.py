@@ -71,3 +71,16 @@ async def test_stalled_model_is_detected(engine, monkeypatch):
         await llm.chat("tutor", [{"role": "user", "content": "hi"}])
     assert time.time() - t < 10 and llm.stalls == 2    # one retry, then a clear error
     server.close()
+
+
+def test_context_size_is_shared_per_model(engine):
+    """Avoid Ollama runner reloads: roles on the same model share one context size."""
+    llm = engine.llm
+    for r in ("tutor", "research", "evaluator", "document", "vision"):
+        llm.set_role_config(r, model="m")
+    llm.set_role_config("research", num_ctx=16384)
+    llm.set_role_config("tutor", num_ctx=8192)
+    opts = llm._options(llm.role_config("tutor"), {"num_ctx": 4096, "temperature": 0.0})
+    assert opts["num_ctx"] == 16384 and opts["temperature"] == 0.0
+    llm.set_role_config("vision", model="other", num_ctx=4096)
+    assert llm._options(llm.role_config("vision"))["num_ctx"] == 4096

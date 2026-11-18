@@ -81,6 +81,13 @@ final class AppModel {
             api = API(base: engine.baseURL, token: engine.token)
             API.current = api
             await refreshOllama()
+            // keep the local-AI indicator honest while the app is open
+            Task { [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: 20_000_000_000)
+                    await self?.refreshOllama()
+                }
+            }
         }
     }
 
@@ -97,6 +104,14 @@ final class AppModel {
 
     /// "section" or "section/route/id" — used only in inspection mode (see AppDelegate).
     func inspectNavigate(_ cmd: String) {
+        if cmd.hasPrefix("debug/exam/"), let nid = Int(cmd.split(separator: "/").last ?? ""), let api {
+            Task { _ = try? await api.post("exams", ["kind": "quick", "note_id": nid], as: ExamCreated.self) }
+            return
+        }
+        if cmd == "window/close" {
+            NSApp.windows.first(where: { $0.isVisible && !$0.title.isEmpty })?.performClose(nil)
+            return
+        }
         let parts = cmd.split(separator: "/").map(String.init)
         guard let sec = NavSection(rawValue: parts.first ?? "") else { return }
         var route: Route?

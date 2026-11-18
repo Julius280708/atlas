@@ -119,7 +119,12 @@ class LLM:
         return self.role_config(role)
 
     def all_roles(self) -> dict[str, dict]:
-        return {r: asdict(self.role_config(r)) for r in ROLES}
+        out = {}
+        for r in ROLES:
+            d = asdict(self.role_config(r))
+            d["effective_ctx"] = self.effective_ctx(d["model"]) if r != "embedding" else d["num_ctx"]
+            out[r] = d
+        return out
 
     def _default_model(self, role: str) -> str:
         installed = self._installed_cache()
@@ -197,10 +202,18 @@ class LLM:
             await c.post(f"{self.base_url}/api/generate", json={"model": model, "keep_alive": 0})
 
     # -- inference -------------------------------------------------------------
+    def effective_ctx(self, model: str) -> int:
+        """One context size per model. Ollama restarts the runner (a multi-second reload of a 6 GB model)
+        whenever num_ctx changes between requests, so all roles sharing a model use the largest of their
+        configured sizes (measured cost on this Mac: ≈0.3 GB more GPU memory at 16k than at 8k)."""
+        sizes = [self.role_config(r).num_ctx for r in ROLES if r != "embedding" and self.role_config(r).model == model]
+        return max(sizes) if sizes else 8192
+
     def _options(self, cfg: RoleConfig, extra: dict | None = None) -> dict:
-        opts = {"temperature": cfg.temperature, "num_ctx": cfg.num_ctx}
+        opts = {"temperature": cfg.temperature}
         if extra:
-            opts.update(extra)
+            opts.update({k: v for k, v in extra.items() if k != "num_ctx"})
+        opts["num_ctx"] = self.effective_ctx(cfg.model)
         return opts
 
     async def chat(

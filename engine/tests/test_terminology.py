@@ -72,3 +72,27 @@ async def test_unattested_term_without_verified_alternative_is_flagged(fake_engi
 async def test_terms_not_in_text_are_ignored(fake_engine):
     out = await _run(fake_engine, "Eigenwerte", [{"term": "Eigenvektor", "english": "eigenvector"}])
     assert out == {}
+
+
+async def test_live_run_regressions(fake_engine, monkeypatch):
+    """Cases from the live German EZB run (2026-11-18)."""
+    WIKIDATA["wirtschafts- und währungsunion"] = {"id": "Q3", "de": ["Wirtschafts- und Währungsunion"], "en": ["Economic and Monetary Union"]}
+    WIKIDATA["bilanzverlängerung"] = {"id": "Q4", "de": ["Bilanzverlängerung"], "en": ["balance sheet expansion"]}
+    WIKIDATA["offenmarktoperation"] = {"id": "Q5", "de": ["Offenmarktoperation"], "en": ["open market operation"]}
+    async def rev(english):
+        return ["Wirtschafts- und Währungsunion"] if "monetary policy framework" in english.lower() else []
+    monkeypatch.setattr(T, "reverse_candidates", rev)
+    text = ("Der geldpolitische Rahmen der EZB. Der Bilanzverlängerungseffekt der Kreditvergabe. Offenmarktoperation (OMO) "
+            "steuern die Liquidität. Gegeben ist ein Zinskorridor mit einem Refinanzierungszins von 4 %.")
+    out = await _run(fake_engine, text, [
+        {"term": "geldpolitische Rahmen", "english": "monetary policy framework"},
+        {"term": "Bilanzverlängerungseffekt", "english": "balance sheet expansion effect"},
+        {"term": "Offenmarktoperation (OMO)", "english": "open market operation (OMO)"},
+        {"term": "Gegeben ist ein Zinskorridor mit einem Refinanzierungszins von 4 %", "english": "context"}],
+        candidates=["Bilanzverlängerung"])
+    assert out["geldpolitische Rahmen"]["status"] != "incorrect"       # alias of a different concept is never applied
+    assert out["Bilanzverlängerungseffekt"]["status"] != "incorrect"   # truncation would drop meaning
+    assert out["Offenmarktoperation (OMO)"]["status"] == "valid"       # abbreviation in parentheses ignored for lookup
+    assert not any(k.startswith("Gegeben") for k in out)                # sentences are not terminology
+    _, n = T.apply_corrections({"t": text}, list(out.values()))
+    assert n == 0

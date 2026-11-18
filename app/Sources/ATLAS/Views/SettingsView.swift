@@ -30,6 +30,7 @@ struct AIStatus: Decodable {
         let numCtx: Int
         let think: Bool
         let keepAlive: String
+        let effectiveCtx: Int?
     }
     struct CatalogEntry: Decodable, Identifiable {
         var id: String { name }
@@ -445,6 +446,7 @@ private struct RoleRow: View {
                 }
             }
             if expanded, let role, key != "embedding" {
+                VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 20) {
                     HStack {
                         Text("Temperature").foregroundStyle(Theme.ink2)
@@ -458,6 +460,11 @@ private struct RoleRow: View {
                     .frame(width: 170)
                     Toggle("Extended reasoning", isOn: Binding(get: { role.think }, set: { onChange(["think": $0]) }))
                         .help("Lets the model think before answering. Better on hard problems, several times slower.")
+                }
+                if let eff = role.effectiveCtx, eff != role.numCtx {
+                    Text("Runs with \(eff / 1024)k tokens: roles that share a model use one context size, because Ollama reloads the model whenever it changes.")
+                        .font(.system(size: 10.5)).foregroundStyle(Theme.ink3)
+                }
                 }
                 .font(Theme.caption)
                 .padding(.leading, 2)

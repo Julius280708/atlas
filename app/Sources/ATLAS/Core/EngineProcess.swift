@@ -51,7 +51,7 @@ final class EngineProcess {
         }
         let python = dir.appendingPathComponent(".venv/bin/python")
         guard FileManager.default.isExecutableFile(atPath: python.path) else {
-            state = .failed("The engine's Python environment is missing at \(python.path). Run scripts/install.sh.")
+            state = .failed("The engine's Python environment is missing at \(python.path). Rebuild the app with scripts/build_app.sh (or create engine/.venv in a development checkout).")
             return
         }
         port = Self.freePort()

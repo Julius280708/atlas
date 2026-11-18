@@ -143,3 +143,32 @@ exam grounding/grading/placement, FSRS, mastery, graph).
 on this Mac. Notebook, Examinations, Graph, Library/Research views compile without
 warnings; their flows were verified through the engine API, but not yet by screenshot
 (the display was locked at the end of the session).
+
+## 2026-11-18 — Production pass
+
+### Phase 1 — Visual inspection (real app, rendered windows inspected)
+
+All ten screens were inspected in the running app, in light and dark mode, populated and empty,
+at the default and at the minimum window size (980×640). Defects found and fixed:
+
+| Screen | Defect | Fix |
+|---|---|---|
+| Notebook | `::: definition` blocks rendered the body as a bold title; observation/lemma/proof not rendered | renderer regex consumed the newline; all environments rendered with German/English names |
+| Notebook | raw Markdown markers in list previews; dates instead of times for today | engine-side plain previews; `Fmt.short` |
+| Notebook | page scan opened scrolled to the middle at a fixed width; no way to see which page needs review | fit-to-width, top-left anchor, page navigator with review dots |
+| Notebook | second readings shown as raw TeX | rendered natively as a labelled box with typeset maths |
+| Notebook | `TextEditor` applies smart quotes/dashes — corrupts LaTeX | `SourceEditor` (NSTextView, all substitutions off) |
+| All lists | selection used the system accent (pink) — unreadable orange text on it | `.selectableRow` drawn in the ATLAS palette |
+| All | links in system blue | `AtlasLink` / `.atlasLink` in the accent colour |
+| Examinations | multiple-choice options invisible (web view inside a Button label is not drawn) | native option rows; same fix for worked examples |
+| Examinations, Library, Notebook, Graph | navigation into an already-open section ignored | routes handled on change |
+| Knowledge Graph | not centred, labels overlapping, raw TeX labels, crowded toolbar, orphan nodes drifting off | fit-to-view, collision-aware labels, TeX→Unicode labels, compact toolbar, exam concepts linked to their notes |
+| Library | inspector repeated the title/star | separate `ResourceDetailsView`; OL titles without " by Author" |
+| Research | arXiv labelled "institutional/authoritative"; "1 sources"; no warning for thin evidence | arXiv = preprint; plural; caution + read/rejected statistics |
+| Global | offline Ollama only shown as a small sidebar hint | banner explaining what works offline; *first attempt pushed the whole window content up (unbounded `fixedSize` text in a bar) — found by inspection, fixed* |
+| Notebook list | appeared empty | the earlier session had a stale second instance; decoding now logs and surfaces errors |
+
+Inspection moved to a **non-intrusive mode** when it became clear someone was using the Mac:
+`ATLAS_INSPECT=1` keeps the app in the background, accepts navigation commands by
+distributed notification and is captured by window ID (`scripts/ui_inspect.sh`,
+`scripts/tools/inspect`). No clicks or focus changes are made.
