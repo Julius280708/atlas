@@ -282,8 +282,12 @@ running and finished the exam.
 | Corrections missed inflected forms (objective still said "Hauptleitungszinssatzes") and module titles | Inflected forms replaced with the ending carried over ("Leitzinses"); titles included. |
 | "Open programme" from Home/route showed the list instead | The section view switched view identity when the route was cleared; one LearningView now consumes the route. Verified in the running app. |
 
-Terminology after the fixes (German EZB programme, module 1): "Geldmehrfacher → Geldschöpfungsmultiplikator"
-applied; "Bilanzverlängerungseffekt" no longer changed; 17 terms valid, 3 shown as unusual/uncertain.
+Terminology after the fixes (German EZB programme, modules 1, 4, 6, 7; 92 terms): 3 corrections applied, all
+correct — "Hauptleitungszinssatz → Hauptrefinanzierungssatz" (modules 4 and 7), "Geldmehrfacher →
+Geldschöpfungsmultiplikator"; 65 valid; 17 unusual-but-legitimate compounds; 8 unverified constructions shown
+for checking ("Nominallandessatz", "Zinsgrenze für Einlagen", …); 2 uncertain translations; no wrong correction,
+no phrase rewritten. Note: term extraction by the model varies between runs ("Mindestreservierung" was found
+in one run, not in the next), so a single check is not exhaustive.
 
 Visual: German module with the terminology review section inspected in the running app (light); the visual
 smoke test passes 8/8 in light and 8/8 in dark. Tests: 60 Python, 10 Swift contract tests.
