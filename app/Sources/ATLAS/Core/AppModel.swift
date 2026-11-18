@@ -95,6 +95,26 @@ final class AppModel {
         self.route = route
     }
 
+    /// "section" or "section/route/id" — used only in inspection mode (see AppDelegate).
+    func inspectNavigate(_ cmd: String) {
+        let parts = cmd.split(separator: "/").map(String.init)
+        guard let sec = NavSection(rawValue: parts.first ?? "") else { return }
+        var route: Route?
+        if parts.count >= 3, let id = Int(parts[2]) {
+            switch parts[1] {
+            case "programme": route = .programme(id)
+            case "note": route = .note(id)
+            case "exam": route = .exam(id)
+            case "concept": route = .concept(id)
+            case "resource": route = .resource(id)
+            default: break
+            }
+        }
+        if parts.count >= 2 && parts[1] == "review" { route = .review }
+        if parts.count >= 2 && parts[1] == "research" { route = .research(parts.count > 2 ? parts[2] : "") }
+        open(sec, route)
+    }
+
     func flash(_ message: String) {
         toast = message
         Task {

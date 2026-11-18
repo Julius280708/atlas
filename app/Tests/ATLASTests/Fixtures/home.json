@@ -1,0 +1,80 @@
+{
+ "continue": [
+  {
+   "id": 1,
+   "title": "title text",
+   "subject": "subject text",
+   "category": "Physics",
+   "depth": "foundation",
+   "goal": "I want to understand quantum mechanics",
+   "summary": "summary text",
+   "status": "active",
+   "language": "en",
+   "current_module_id": 1,
+   "created_at": "2026-11-18T10:45:00+00:00",
+   "updated_at": "2026-11-18T10:45:00+00:00",
+   "last_opened_at": "2026-11-18T10:45:09+00:00",
+   "progress": {
+    "modules_total": 4,
+    "modules_done": 0,
+    "fraction": 0.0,
+    "hours_total": 3.2,
+    "hours_left": 3.2
+   },
+   "current_module": {
+    "id": 1,
+    "title": "title text",
+    "position": 1
+   }
+  }
+ ],
+ "last_session": null,
+ "stats": {
+  "subjects": 1,
+  "programmes": 1,
+  "learning_hours": 0.1,
+  "assessments": 1,
+  "concepts_total": 4,
+  "concepts_assessed": 1,
+  "mastered": 0,
+  "proficient": 1,
+  "needs_revision": 0,
+  "weak": 0,
+  "due_now": 0,
+  "levels": {
+   "proficient": 1
+  }
+ },
+ "discoveries": [],
+ "revision": [],
+ "revision_forecast": [
+  {
+   "date": "2026-11-18",
+   "count": 0
+  },
+  {
+   "date": "2026-11-19",
+   "count": 0
+  },
+  {
+   "date": "2026-11-20",
+   "count": 0
+  },
+  {
+   "date": "2026-11-21",
+   "count": 1
+  },
+  {
+   "date": "2026-11-22",
+   "count": 0
+  },
+  {
+   "date": "2026-11-23",
+   "count": 0
+  },
+  {
+   "date": "2026-11-24",
+   "count": 0
+  }
+ ]
+}

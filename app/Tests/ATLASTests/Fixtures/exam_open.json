@@ -1,0 +1,69 @@
+{
+ "id": 1,
+ "kind": "quick",
+ "title": "Quick test: Hilbertraum",
+ "programme_id": null,
+ "module_id": null,
+ "note_id": 1,
+ "status": "open",
+ "result": {
+  "concept_ids": []
+ },
+ "created_at": "2026-11-18T10:45:09+00:00",
+ "submitted_at": null,
+ "graded_at": null,
+ "questions": [
+  {
+   "id": 1,
+   "exam_id": 1,
+   "position": 0,
+   "qtype": "mcq",
+   "prompt": "Which property defines a Hilbert space?",
+   "options": [
+    "Finite dimension only",
+    "Completeness with an inner product",
+    "Every operator is bounded",
+    "Orthogonal basis of size two"
+   ],
+   "answer_key": null,
+   "rubric": null,
+   "concept_id": 2,
+   "concept_name": "Hilbertraum",
+   "difficulty": "easy",
+   "source_ref": {
+    "note_id": 1,
+    "note_title": "Hilbertraum",
+    "page_no": null,
+    "chunk_id": 1,
+    "section": "Hilbertraum",
+    "excerpt": "Definition (Hilbertraum): vollständiger Raum $\\langle x,y\\rangle$."
+   },
+   "correct_option": null,
+   "answer": null
+  },
+  {
+   "id": 2,
+   "exam_id": 1,
+   "position": 1,
+   "qtype": "explain",
+   "prompt": "Explain completeness.",
+   "options": [],
+   "answer_key": null,
+   "rubric": null,
+   "concept_id": 2,
+   "concept_name": "Hilbertraum",
+   "difficulty": "medium",
+   "source_ref": {
+    "note_id": 1,
+    "note_title": "Hilbertraum",
+    "page_no": null,
+    "chunk_id": 1,
+    "section": "Hilbertraum",
+    "excerpt": "Definition (Hilbertraum): vollständiger Raum $\\langle x,y\\rangle$."
+   },
+   "correct_option": null,
+   "answer": null
+  }
+ ],
+ "job": null
+}

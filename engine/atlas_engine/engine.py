@@ -12,7 +12,7 @@ from .llm import LLM
 
 log = logging.getLogger("atlas")
 
-ProgressFn = Callable[[float, str], None]
+ProgressFn = Callable[..., None]
 
 
 class Jobs:
@@ -31,8 +31,15 @@ class Jobs:
             (kind, "running", ref_type, ref_id, ts, ts),
         )
 
-        def progress(p: float, msg: str) -> None:
-            self.db.exec("UPDATE jobs SET progress=?, message=?, updated_at=? WHERE id=?", (max(0.0, min(1.0, p)), msg, now_iso(), job_id))
+        def progress(p: float, msg: str, step: int | None = None, steps: int | None = None) -> None:
+            """p is an internal ordering hint only; the UI shows a determinate bar solely when real
+            step counts are given (e.g. page 3 of 12), never an invented percentage."""
+            ts = now_iso()
+            prev = self.db.one("SELECT message FROM jobs WHERE id=?", (job_id,))
+            stage_changed = not prev or prev["message"] != msg
+            self.db.exec("UPDATE jobs SET progress=?, message=?, step=?, steps=?, updated_at=?, "
+                         "stage_started_at=CASE WHEN ? THEN ? ELSE stage_started_at END WHERE id=?",
+                         (max(0.0, min(1.0, p)), msg, step, steps, ts, 1 if stage_changed else 0, ts, job_id))
 
         async def run() -> None:
             try:
@@ -60,7 +67,8 @@ class Jobs:
         return j
 
     def active(self) -> list[dict]:
-        return self.db.q("SELECT id,kind,status,progress,message,ref_type,ref_id FROM jobs WHERE status='running' ORDER BY id")
+        return self.db.q("SELECT id,kind,status,progress,message,ref_type,ref_id,step,steps,stage_started_at FROM jobs "
+                         "WHERE status='running' ORDER BY id")
 
     async def wait(self, job_id: int, timeout: float | None = None) -> dict | None:
         t = self.tasks.get(job_id)

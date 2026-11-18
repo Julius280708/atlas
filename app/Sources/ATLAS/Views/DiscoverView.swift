@@ -58,7 +58,7 @@ struct DiscoverView: View {
             .padding(.bottom, 26)
 
             if let job {
-                ProgressLine(label: (job.message ?? "Finding subjects") + " — the local model proposes candidates, then each is verified on Wikipedia.")
+                JobProgress(job: job, fallback: "Finding subjects — the local model proposes candidates, then each is verified on Wikipedia")
                     .padding(.bottom, 20)
             }
             if let error { ErrorBanner(message: error).padding(.bottom, 16) }

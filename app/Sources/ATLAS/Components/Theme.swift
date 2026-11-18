@@ -184,3 +184,114 @@ func difficultyColor(_ d: String?) -> Color {
     default: return Theme.ink2
     }
 }
+
+/// Text link in the ATLAS accent (system links are blue, which clashes with the palette).
+struct AtlasLinkStyle: ButtonStyle {
+    var color: Color = Theme.accent
+    func makeBody(configuration: Configuration) -> some View {
+        AtlasLinkLabel(configuration: configuration, color: color)
+    }
+
+    private struct AtlasLinkLabel: View {
+        let configuration: ButtonStyleConfiguration
+        let color: Color
+        @State private var hovering = false
+        var body: some View {
+            configuration.label
+                .foregroundStyle(color.opacity(configuration.isPressed ? 0.6 : 1))
+                .underline(hovering)
+                .onHover { h in
+                    hovering = h
+                    if h { NSCursor.pointingHand.push() } else { NSCursor.pop() }
+                }
+        }
+    }
+}
+
+extension ButtonStyle where Self == AtlasLinkStyle {
+    static var atlasLink: AtlasLinkStyle { AtlasLinkStyle() }
+    static var atlasQuietLink: AtlasLinkStyle { AtlasLinkStyle(color: Theme.ink2) }
+}
+
+/// Row selection drawn in the ATLAS palette (native List selection follows the system accent colour).
+struct SelectableRowModifier: ViewModifier {
+    let selected: Bool
+    let action: () -> Void
+    @State private var hovering = false
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, 8).padding(.vertical, 3)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(selected ? Theme.accentSoft : (hovering ? Theme.ink.opacity(0.04) : .clear),
+                        in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .contentShape(Rectangle())
+            .onTapGesture(perform: action)
+            .onHover { hovering = $0 }
+            .listRowInsets(EdgeInsets(top: 1, leading: 6, bottom: 1, trailing: 6))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+            .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
+    }
+}
+
+extension View {
+    func selectableRow(selected: Bool, action: @escaping () -> Void) -> some View {
+        modifier(SelectableRowModifier(selected: selected, action: action))
+    }
+}
+
+/// External link in the ATLAS accent colour (SwiftUI's Link always uses the system link blue on macOS).
+struct AtlasLink<L: View>: View {
+    let destination: URL
+    let label: L
+    init(destination: URL, @ViewBuilder label: () -> L) {
+        self.destination = destination
+        self.label = label()
+    }
+    var body: some View {
+        Button { NSWorkspace.shared.open(destination) } label: { label }
+            .buttonStyle(.atlasLink)
+            .help(destination.absoluteString)
+    }
+}
+
+extension AtlasLink where L == Text {
+    init(_ title: String, destination: URL) {
+        self.init(destination: destination) { Text(title) }
+    }
+}
+
+
+/// Progress of a background job, without invented percentages: a determinate bar only when the job reports
+/// real counts (page 3 of 12), otherwise an activity indicator; always the current step and its elapsed time.
+struct JobProgress: View {
+    let job: Job
+    var fallback: String = "Working…"
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            HStack(spacing: 10) {
+                if let steps = job.steps, steps > 0, let step = job.step {
+                    ProgressView(value: Double(min(step, steps)), total: Double(steps)).progressViewStyle(.linear)
+                        .frame(width: 120).tint(Theme.accent)
+                    Text(countLabel(step, steps)).font(Theme.caption.monospacedDigit()).foregroundStyle(Theme.ink3)
+                } else {
+                    ProgressView().controlSize(.small)
+                }
+                Text(job.message ?? fallback).font(Theme.body).foregroundStyle(Theme.ink2).lineLimit(2)
+                if let e = elapsed(at: ctx.date) { Text(e).font(Theme.caption.monospacedDigit()).foregroundStyle(Theme.ink3) }
+            }
+        }
+    }
+
+    private func countLabel(_ step: Int, _ steps: Int) -> String {
+        steps > 50 ? "\(step.formatted()) / \(steps.formatted())" : "\(min(step + 1, steps)) of \(steps)"
+    }
+
+    private func elapsed(at now: Date) -> String? {
+        guard let d = Fmt.date(job.stageStartedAt) else { return nil }
+        let s = Int(now.timeIntervalSince(d))
+        guard s >= 3 else { return nil }
+        return s < 60 ? "\(s) s" : "\(s / 60) min \(s % 60) s"
+    }
+}

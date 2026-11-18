@@ -388,6 +388,20 @@ MIGRATIONS: list[str] = [
     """
     ALTER TABLE modules ADD COLUMN review TEXT;
     """,
+    # ---- v3: research report metadata ------------------------------------------
+    """
+    ALTER TABLE research_reports ADD COLUMN meta TEXT;
+    """,
+    # ---- v4: honest progress — real step counts instead of invented fractions ----
+    """
+    ALTER TABLE jobs ADD COLUMN step INTEGER;
+    ALTER TABLE jobs ADD COLUMN steps INTEGER;
+    ALTER TABLE jobs ADD COLUMN stage_started_at TEXT;
+    """,
+    # ---- v5: per-equation recognition results ---------------------------------------
+    """
+    ALTER TABLE note_pages ADD COLUMN math_checks TEXT;
+    """,
 ]
 
 

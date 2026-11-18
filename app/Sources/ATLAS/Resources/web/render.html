@@ -55,9 +55,14 @@
   .prov-ai { background: var(--ai); border-left: 2px solid var(--ai-rule); }
   .prov-verified { background: var(--verified); border-left: 2px solid var(--verified-rule); }
   .prov-label { display: block; font: 600 10px -apple-system, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--ink2); margin-bottom: .2em; }
-  .env { margin: .8em 0; }
-  .env-title { font-weight: 600; font-style: normal; }
-  .env-theorem, .env-definition { font-style: normal; }
+  .alt { margin: .3em 0 .9em; padding: .3em .8em; border-left: 2px dashed var(--ai-rule); background: var(--ai); border-radius: 3px; }
+  mark.unc { background: none; color: inherit; border-bottom: 1.5px dotted #C08A2E; }
+  .env { margin: .9em 0; }
+  .env > p:first-child { margin-top: 0; }
+  .env-title { font-weight: 700; font-style: normal; }
+  .env-italic { font-style: italic; }
+  .env-italic .katex { font-style: normal; }
+  .env-proof .env-title { font-style: italic; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -92,22 +97,44 @@
       }
     });
   }
-  // ::: ai / ::: verified fenced divs → provenance blocks
+  // ::: ai / ::: verified / ::: definition … fenced blocks → provenance boxes and theorem-like environments
+  const ENV = {
+    en: { definition: 'Definition', theorem: 'Theorem', lemma: 'Lemma', corollary: 'Corollary', proposition: 'Proposition',
+          proof: 'Proof', example: 'Example', remark: 'Remark', observation: 'Observation', ai: 'AI clarification', verified: 'Verified correction' },
+    de: { definition: 'Definition', theorem: 'Satz', lemma: 'Lemma', corollary: 'Korollar', proposition: 'Proposition',
+          proof: 'Beweis', example: 'Beispiel', remark: 'Bemerkung', observation: 'Beobachtung', ai: 'KI-Erläuterung', verified: 'Geprüfte Korrektur' },
+  };
+  let LANG = 'en';
   function provenance(src) {
-    return src.replace(/^:::\s*(ai|verified|definition|theorem|example|remark)\s*(.*)\n([\s\S]*?)^:::\s*$/gm, (_, kind, title, inner) => {
-      const label = { ai: 'AI clarification', verified: 'Verified correction' }[kind];
-      if (label) return `<div class="prov prov-${kind}"><span class="prov-label">${label}${title ? ' · ' + title : ''}</span>\n\n${inner}\n</div>\n`;
-      const cap = kind[0].toUpperCase() + kind.slice(1);
-      return `<div class="env env-${kind}"><span class="env-title">${cap}${title ? ' (' + title + ')' : ''}.</span> \n\n${inner}\n</div>\n`;
+    const kinds = 'ai|verified|definition|theorem|lemma|corollary|proposition|proof|example|remark|observation';
+    const re = new RegExp('^:::[ \\t]*(' + kinds + ')[ \\t]*([^\\n]*)\\n([\\s\\S]*?)^:::[ \\t]*$', 'gm');
+    return src.replace(re, (_, kind, title, inner) => {
+      const names = ENV[LANG] || ENV.en;
+      title = title.trim();
+      if (kind === 'ai' || kind === 'verified') {
+        return `<div class="prov prov-${kind}"><span class="prov-label">${names[kind]}${title ? ' · ' + title : ''}</span>\n\n${inner.trim()}\n\n</div>\n`;
+      }
+      const italic = ['theorem', 'lemma', 'corollary', 'proposition'].includes(kind);
+      const head = `<span class="env-title">${names[kind]}${title ? ' (' + title.replace(/^\(|\)$/g, '') + ')' : ''}.</span>`;
+      return `<div class="env env-${kind}${italic ? ' env-italic' : ''}">\n\n${head} ${inner.trim()}\n\n</div>\n`;
     });
+  }
+  // Recognition uncertainty is always visible: second readings of equations and uncertain words.
+  function uncertainty(src) {
+    src = src.replace(/\n?\[\?alt:\s*([\s\S]*?)\?\]/g, (_, t) =>
+      `\n\n<div class="alt"><span class="prov-label">${LANG === 'de' ? 'Zweite Lesung — mit der Seite vergleichen' : 'Second reading — compare with the page'}</span>\n\n$$${t.trim()}$$\n\n</div>\n\n`);
+    src = src.replace(/\[\?(?!alt:)([^\]\n]*?)\?\]/g, (_, t) => `<mark class="unc" title="uncertain reading">${t}</mark>`);
+    src = src.replace(/\[(illegible|unleserlich)\]/gi, (_, t) => `<mark class="unc">${t}</mark>`);
+    return src;
   }
   function postHeight() {
     const h = Math.ceil(document.getElementById('content').getBoundingClientRect().height) + 2;
     window.webkit.messageHandlers.height.postMessage(h);
   }
-  window.atlasRender = function (markdown, mode) {
+  window.atlasRender = function (markdown, mode, lang) {
     document.body.className = mode || '';
-    const { text, store } = protectMath(provenance(markdown || ''));
+    LANG = lang || (/\b(der|die|das|und|ist|nicht|eine?)\b/i.test(markdown || '') ? 'de' : 'en');
+    const { text, store } = protectMath(provenance(uncertainty(markdown || '')));
     marked.setOptions({ gfm: true, breaks: false });
     const html = renderMath(marked.parse(text), store);
     const el = document.getElementById('content');

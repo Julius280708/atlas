@@ -90,6 +90,15 @@ struct SettingsView: View {
             Text("Settings").font(Theme.display(28)).padding(.bottom, 20)
             if let error { ErrorBanner(message: error) { Task { await load() } }.padding(.bottom, 16) }
 
+            SectionLabel(text: "Appearance").padding(.bottom, 8)
+            Panel {
+                Picker("Appearance", selection: Binding(get: { AppearancePreference.current }, set: { AppearancePreference.apply($0) })) {
+                    Text("System").tag("system"); Text("Light").tag("light"); Text("Dark").tag("dark")
+                }
+                .pickerStyle(.segmented).frame(width: 300)
+            }
+            .padding(.bottom, 24)
+
             SectionLabel(text: "Local AI").padding(.bottom, 8)
             aiPanel.padding(.bottom, 24)
 
@@ -98,6 +107,9 @@ struct SettingsView: View {
 
             SectionLabel(text: "Downloaded models").padding(.bottom, 8)
             installedPanel.padding(.bottom, 24)
+
+            SectionLabel(text: "Handwritten formula recognition").padding(.bottom, 8)
+            FormulaModelPanel().padding(.bottom, 24)
 
             SectionLabel(text: "Download models").padding(.bottom, 8)
             catalogPanel.padding(.bottom, 24)
@@ -279,7 +291,7 @@ struct SettingsView: View {
                     }
                     Spacer()
                     if let r = catalogue?.running {
-                        ProgressLine(label: r.message ?? "Syncing…", value: r.progress).font(Theme.caption)
+                        JobProgress(job: r, fallback: "Syncing…").font(Theme.caption)
                     } else {
                         Button("Sync Now") {
                             Task { _ = try? await api?.post("catalogue/sync", as: JobRef.self); await loadCatalogue() }
@@ -452,5 +464,46 @@ private struct RoleRow: View {
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
+    }
+}
+
+
+struct FormulaModelPanel: View {
+    struct Info: Decodable { let name: String; let installed: Bool; let sizeMb: Int; let license: String; let source: String; let running: Job? }
+    @Environment(\.api) private var api
+    @State private var info: Info?
+    @State private var job: Job?
+
+    var body: some View {
+        Panel {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Pix2Text MFR 1.5").font(Theme.body.weight(.medium))
+                    Text("An independent formula recogniser (\(info?.sizeMb ?? 120) MB, \(info?.license ?? "MIT") licence, runs on the CPU). Every handwritten equation is read by it and by the vision model; equations are marked consistent only when the readings agree, and uncertain otherwise.")
+                        .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                    if let job { JobProgress(job: job, fallback: "Downloading…") }
+                }
+                Spacer()
+                if info?.installed == true {
+                    Label("Installed", systemImage: "checkmark.circle.fill").font(Theme.caption).foregroundStyle(Theme.good)
+                } else if job == nil {
+                    Button("Download (\(info?.sizeMb ?? 120) MB)") { download() }.controlSize(.small)
+                }
+            }
+        }
+        .task { await load() }
+    }
+
+    private func load() async { info = try? await api?.get("ai/formula-model") }
+
+    private func download() {
+        guard let api else { return }
+        Task {
+            if let r: JobRef = try? await api.post("ai/formula-model/download") {
+                _ = try? await api.waitForJob(r.jobId) { job = $0 }
+                job = nil
+                await load()
+            }
+        }
     }
 }

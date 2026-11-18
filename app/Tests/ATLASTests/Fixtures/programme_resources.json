@@ -1,0 +1,134 @@
+{
+ "resources": [
+  {
+   "id": 4,
+   "kind": "video",
+   "title": "Lecture 1",
+   "authors": null,
+   "url": "https://www.youtube.com/watch?v=x",
+   "source": "youtube",
+   "institution": null,
+   "year": null,
+   "publisher": null,
+   "description": null,
+   "difficulty": null,
+   "access": "free_online",
+   "language": null,
+   "metadata": {
+    "channel": "MIT OpenCourseWare",
+    "duration": "1:02:03"
+   },
+   "verification": {
+    "method": "YouTube oEmbed"
+   },
+   "accessed_at": "2026-11-18T10:45:03+00:00",
+   "favourite": 0,
+   "reading_status": "none",
+   "local_path": null,
+   "created_at": "2026-11-18T10:45:03+00:00",
+   "rank_score": 0.9,
+   "rationale": null,
+   "signals": {},
+   "module_id": null
+  },
+  {
+   "id": 1,
+   "kind": "book",
+   "title": "Introduction to Quantum Mechanics",
+   "authors": "David J. Griffiths",
+   "url": "https://openlibrary.org/works/OL1W",
+   "source": "openlibrary",
+   "institution": null,
+   "year": 1994,
+   "publisher": null,
+   "description": null,
+   "difficulty": "foundation",
+   "access": "paid",
+   "language": null,
+   "metadata": {
+    "chapters": "1–3",
+    "editions": 12
+   },
+   "verification": {
+    "method": "catalogue match",
+    "source": "Open Library"
+   },
+   "accessed_at": "2026-11-18T10:45:03+00:00",
+   "favourite": 0,
+   "reading_status": "none",
+   "local_path": null,
+   "created_at": "2026-11-18T10:45:03+00:00",
+   "rank_score": 0.8,
+   "rationale": "Standard text.",
+   "signals": {
+    "relevance": 0.9
+   },
+   "module_id": null
+  },
+  {
+   "id": 2,
+   "kind": "course",
+   "title": "Theoretische Physik 3 (Quantenmechanik)",
+   "authors": null,
+   "url": "https://campus.tum.de/x",
+   "source": "tumonline",
+   "institution": "Technical University of Munich (TUM)",
+   "year": null,
+   "publisher": null,
+   "description": null,
+   "difficulty": null,
+   "access": "enrolment",
+   "language": null,
+   "metadata": {
+    "lecturer": "N. Kaiser",
+    "semester": "WiSe 2026/27",
+    "materials": [
+     "Moodle course (TUM login)"
+    ]
+   },
+   "verification": {
+    "method": "TUMonline"
+   },
+   "accessed_at": "2026-11-18T10:45:03+00:00",
+   "favourite": 0,
+   "reading_status": "none",
+   "local_path": null,
+   "created_at": "2026-11-18T10:45:03+00:00",
+   "rank_score": 0.7,
+   "rationale": null,
+   "signals": {},
+   "module_id": null
+  },
+  {
+   "id": 3,
+   "kind": "paper",
+   "title": "A review",
+   "authors": null,
+   "url": "https://doi.org/10.1/x",
+   "source": "openalex",
+   "institution": null,
+   "year": 2020,
+   "publisher": null,
+   "description": null,
+   "difficulty": null,
+   "access": "open",
+   "language": null,
+   "metadata": {
+    "peer_reviewed": true,
+    "citations": 12
+   },
+   "verification": {},
+   "accessed_at": "2026-11-18T10:45:03+00:00",
+   "favourite": 0,
+   "reading_status": "none",
+   "local_path": null,
+   "created_at": "2026-11-18T10:45:03+00:00",
+   "rank_score": 0.6,
+   "rationale": null,
+   "signals": {},
+   "module_id": null
+  }
+ ],
+ "searched_at": null,
+ "job": null
+}

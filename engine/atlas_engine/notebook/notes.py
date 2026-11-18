@@ -86,6 +86,7 @@ def get(db: Database, note_id: int) -> dict:
 def _page_view(p: dict) -> dict:
     p = dict(p)
     p["review_reasons"] = jloads(p["review_reasons"], [])
+    p["math_checks"] = jloads(p.get("math_checks"), [])
     ocr = jloads(p.pop("ocr_lines"), None)
     p["ocr_line_count"] = len(ocr.get("lines", [])) if ocr else 0
     return p
@@ -118,7 +119,18 @@ def list_notes(db: Database, *, q: str | None = None, subject: str | None = None
         tags.setdefault(t["note_id"], []).append(t["name"])
     for r in rows:
         r["tags"] = tags.get(r["id"], [])
+        r["preview"] = plain_preview(r["preview"] or "")
     return rows
+
+
+def plain_preview(md: str) -> str:
+    """Readable one-line preview: no Markdown markers, environment fences or display maths."""
+    t = re.sub(r"^:::.*$", " ", md, flags=re.M)
+    t = re.sub(r"\$\$.*?\$\$", " … ", t, flags=re.S)
+    t = re.sub(r"^#+\s*", "", t, flags=re.M)
+    t = re.sub(r"[*_`>]|<!--.*?-->", "", t)
+    t = re.sub(r"\[\?alt:.*?\?\]", "", t, flags=re.S)
+    return re.sub(r"\s+", " ", t).strip()[:200]
 
 
 def _fts(q: str) -> str:
@@ -158,9 +170,10 @@ def create_import(db: Database, paths, files: list[Path], *, title: str | None =
                     page_no += 1
                     text = pg.get_text().strip()
                     img = d / "pages" / f"page-{page_no:03d}.png"
-                    pix = pg.get_pixmap(dpi=200)
-                    pix.save(img)
                     kind = "pdf_text" if len(text) > 200 and not _mostly_images(pg) else "pdf_scan"
+                    # scans need resolution for recognition; text pages only need a readable preview
+                    pix = pg.get_pixmap(dpi=200 if kind == "pdf_scan" else 96)
+                    pix.save(img)
                     db.exec("INSERT INTO note_pages(note_id, page_no, source_file, image_path, kind, text_layer) VALUES(?,?,?,?,?,?)",
                             (nid, page_no, f.name, str(img), kind, text if kind == "pdf_text" else None))
         elif ext in IMAGE_EXT or ext in HEIC_EXT:
@@ -193,7 +206,7 @@ async def process(db: Database, llm, note_id: int, progress) -> dict:
     pages = db.q("SELECT * FROM note_pages WHERE note_id=? ORDER BY page_no", (note_id,))
     lang_hint = ""
     for i, p in enumerate(pages):
-        progress(0.05 + 0.65 * i / len(pages), f"Reading page {p['page_no']} of {len(pages)}")
+        progress(0.05 + 0.65 * i / len(pages), f"Reading page {p['page_no']} of {len(pages)}", step=i, steps=len(pages))
         if p["corrected"]:
             continue
         if p["kind"] == "pdf_text":
@@ -204,9 +217,10 @@ async def process(db: Database, llm, note_id: int, progress) -> dict:
         res = await R.recognize_image(llm, Path(p["image_path"]), lang_hint)
         if not lang_hint and res["transcription"]:
             lang_hint = LANG_NAME.get(detect_language(res["transcription"]), "")
-        db.exec("UPDATE note_pages SET transcription=?, transcription_source=?, ocr_lines=?, ocr_confidence=?, needs_review=?, review_reasons=? WHERE id=?",
+        db.exec("UPDATE note_pages SET transcription=?, transcription_source=?, ocr_lines=?, ocr_confidence=?, needs_review=?, "
+                "review_reasons=?, math_checks=? WHERE id=?",
                 (res["transcription"], res["source"], jdumps(res["ocr"]) if res["ocr"] else None, res["confidence"],
-                 1 if res["needs_review"] else 0, jdumps(res["reasons"]), p["id"]))
+                 1 if res["needs_review"] else 0, jdumps(res["reasons"]), jdumps(res.get("math_checks") or []), p["id"]))
     progress(0.72, "Structuring the document")
     result = await restructure(db, llm, note_id)
     progress(0.82, "Indexing for search and questions")
@@ -272,7 +286,19 @@ def _merge_extras(blocks: list[dict], extra: list[dict]) -> list[dict]:
     return out
 
 
+_build_locks: dict[int, "asyncio.Lock"] = {}
+
+
 async def build_latex(db: Database, llm, note_id: int, author: str = "") -> dict:
+    """One build per note at a time (two rebuilds must not interleave their writes)."""
+    import asyncio
+
+    lock = _build_locks.setdefault(note_id, asyncio.Lock())
+    async with lock:
+        return await _build_latex(db, llm, note_id, author)
+
+
+async def _build_latex(db: Database, llm, note_id: int, author: str = "") -> dict:
     note = db.one("SELECT * FROM notes WHERE id=?", (note_id,))
     doc = jloads(note["document"], {}) or {"blocks": S.parse(note["body"] or "")}
     lang = doc.get("language") or note["language"] or "en"
@@ -283,7 +309,11 @@ async def build_latex(db: Database, llm, note_id: int, author: str = "") -> dict
     status = "ok" if res["ok"] else ("unavailable" if res["ok"] is None else "error")
     db.exec("UPDATE notes SET latex=?, latex_status=?, latex_log=? WHERE id=?", (res["tex"], status, res["log"][-4000:], note_id))
     if res.get("pdf"):
-        (note_dir(db.paths, note_id) / "document.pdf").write_bytes(res["pdf"])
+        # atomic replace: an interrupted export never leaves a truncated PDF behind
+        target = note_dir(db.paths, note_id) / "document.pdf"
+        tmp = target.with_suffix(".pdf.tmp")
+        tmp.write_bytes(res["pdf"])
+        tmp.replace(target)
     db.set_setting(f"note.{note_id}.validation", {"ok": res["ok"], "repairs": res["repairs"], "warnings": res.get("warnings", 0),
                                                   "compiler": "latexmk/pdflatex", "at": now_iso()})
     if res["repairs"]:

@@ -164,6 +164,7 @@ MATH_SYMBOLS = set("=+-*/^_()[]{}<>|∑∫√∂∇≤≥≈≠±×·→∞∈�
 _DISPLAY = re.compile(r"\$\$(.+?)\$\$", re.S)
 _INLINE_LINE = re.compile(r"^\s*\$([^$\n]+)\$\s*$", re.M)
 ALT_MARK = re.compile(r"\[\?alt:\s*(.*?)\?\]", re.S)
+AGREE = 0.05        # token distance below which two readings count as the same expression
 
 EXPRESSION_PROMPT = ("This image shows one handwritten mathematical expression (it may be cut off slightly at the edges). "
                      "Write exactly what is written as LaTeX, without $ signs, explanations or corrections. If a symbol is "
@@ -238,10 +239,20 @@ async def cross_check_math(llm, image: Path, ocr: dict | None, text: str, workdi
     if not lines or not segs:
         return text, []
     workdir.mkdir(parents=True, exist_ok=True)
-    seconds = []
+    from .formula_ocr import FormulaRecognizer
+
+    mfr = FormulaRecognizer.get()
+    seconds, thirds = [], []
     for i, l in enumerate(lines[:14]):
         crop = crop_box(image, l["box"], workdir / f"{image.stem}-expr-{i}.png")
         seconds.append(await read_expression(llm, crop))
+        if mfr is not None:
+            try:
+                thirds.append((await asyncio.to_thread(mfr.recognize, crop))["latex"])
+            except Exception:  # noqa: BLE001
+                thirds.append(None)
+        else:
+            thirds.append(None)
     # pair each page-level expression with the closest second reading (order-preserving, greedy)
     checks = []
     used = set()
@@ -256,13 +267,30 @@ async def cross_check_math(llm, image: Path, ocr: dict | None, text: str, workdi
         if best is None or bd > 0.75:
             continue          # no matching crop (e.g. inline maths inside a text line)
         used.add(best)
-        checks.append({"segment": si, "page_reading": tex, "second_reading": seconds[best],
-                       "distance": round(tex_distance(tex, seconds[best]), 3)})
-    disagreements = [c for c in checks if c["distance"] > 0.0]
+        third = thirds[best]
+        d_ab = tex_distance(tex, seconds[best])
+        d_ac = tex_distance(tex, third) if third else None
+        d_bc = tex_distance(seconds[best], third) if third else None
+        # agreement between the vision model and the independent formula recogniser counts most
+        if third is not None and d_ac is not None and d_ac <= AGREE:
+            status, chosen = "consistent", tex
+        elif third is not None and d_bc is not None and d_bc <= AGREE:
+            status, chosen = "consistent", seconds[best]
+        elif d_ab <= AGREE and third is None:
+            status, chosen = "consistent_vlm_only", tex
+        else:
+            status, chosen = "uncertain", tex
+        checks.append({"segment": si, "page_reading": tex, "second_reading": seconds[best], "formula_ocr": third,
+                       "distance": round(d_ab, 3), "status": status, "chosen": chosen})
     out = text
-    for c in sorted(disagreements, key=lambda c: -c["segment"]):
+    for c in sorted(checks, key=lambda c: -c["segment"]):
         a, b, _ = segs[c["segment"]]
-        out = out[:b] + f"\n[?alt: {c['second_reading']}?]" + out[b:]
+        if c["status"] == "consistent" and c["chosen"] != c["page_reading"]:
+            # the crop reading agreed with the independent recogniser: use it, keep the page reading for review
+            out = out[:a] + f"$$ {c['chosen']} $$" + f"\n[?alt: {c['page_reading']}?]" + out[b:]
+        elif c["status"] == "uncertain":
+            alts = [x for x in dict.fromkeys([c["second_reading"], c["formula_ocr"]]) if x and tex_distance(x, c["page_reading"]) > 0]
+            out = out[:b] + "".join(f"\n[?alt: {x}?]" for x in alts) + out[b:]
     return out, checks
 
 
@@ -277,12 +305,13 @@ async def recognize_image(llm, image: Path, language_hint: str = "", workdir: Pa
         checks = []
     agree = agreement(text, stats["text"])
     needs, reasons, conf = assess(text, stats, agree, "vlm")
-    differing = [c for c in checks if c["distance"] > 0]
-    if differing:
+    uncertain = [c for c in checks if c["status"] == "uncertain"]
+    if uncertain:
         needs = True
-        reasons.append(f"{len(differing)} of {len(checks)} equations read differently on a second, closer look — please check.")
+        reasons.append(f"{len(uncertain)} of {len(checks)} equations: the recognisers disagree — choose the correct reading.")
         conf = min(conf, 0.7)
     elif checks:
-        conf = min(0.95, conf + 0.05)   # every equation confirmed by an independent second reading
+        # readings agree; this is evidence, not proof — the page is still marked as machine-read
+        conf = min(0.9, conf + 0.05)
     return {"transcription": text, "source": "vlm", "ocr": ocr, "stats": stats, "agreement": agree,
             "needs_review": needs, "reasons": reasons, "confidence": round(conf, 3), "math_checks": checks}

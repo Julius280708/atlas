@@ -124,7 +124,8 @@ async def sync(db: Database, progress=None, terms: int = 2, delay: float = 0.25)
                     db.exec("INSERT INTO catalogue_fts(catalogue_fts) VALUES('rebuild')")   # searchable after the first term
                     db.set_setting("catalogue.tum.partial", term["name"])
                 if progress and p % 10 == 0:
-                    progress((ti + p / max(1, pages)) / len(ts), f"Syncing TUM course catalogue — {term['name']}: {p * PAGE}/{count}")
+                    progress((ti + p / max(1, pages)) / len(ts), f"Downloading the TUM course catalogue — {term['name']}",
+                             step=p * PAGE, steps=count)
     db.exec("INSERT INTO catalogue_fts(catalogue_fts) VALUES('rebuild')")
     db.set_setting("catalogue.tum.synced_at", now_iso())
     db.set_setting("catalogue.tum.terms", [t["name"] for t in ts])

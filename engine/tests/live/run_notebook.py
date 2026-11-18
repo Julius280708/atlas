@@ -10,7 +10,7 @@ async def main(files):
     eng = Engine()
     nid = N.create_import(eng.db, eng.paths, [G / f for f in files], title=None)
     t = time.time()
-    res = await N.process(eng.db, eng.llm, nid, lambda p, m: print(f"  [{time.time()-t:4.0f}s] {m}", flush=True))
+    res = await N.process(eng.db, eng.llm, nid, lambda p, m, **k: print(f"  [{time.time()-t:4.0f}s] {m}", flush=True))
     n = N.get(eng.db, nid)
     print("RESULT", res, f"{time.time()-t:.0f}s | title:", n["title"], "| status:", n["status"], "| latex:", n["latex_status"])
     for p in n["pages"]:

@@ -96,7 +96,7 @@ struct ResourcesSection: View {
                     .controlSize(.small).disabled(job != nil)
             }
             if let job {
-                ProgressLine(label: job.message ?? "Searching…", value: job.progress)
+                JobProgress(job: job, fallback: "Searching…")
             }
             if let error { ErrorBanner(message: error) }
             if let l = list, !l.resources.isEmpty {
@@ -180,7 +180,7 @@ struct ResourceRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         if let u = resource.url, let url = URL(string: u) {
-                            Link(resource.title, destination: url).font(Theme.body.weight(.semibold)).foregroundStyle(Theme.ink)
+                            AtlasLink(resource.title, destination: url).font(Theme.body.weight(.semibold)).foregroundStyle(Theme.ink)
                         } else {
                             Text(resource.title).font(Theme.body.weight(.semibold))
                         }
@@ -240,6 +240,21 @@ struct ResourceRow: View {
         return parts.joined(separator: " · ")
     }
 
+    private var details: some View { ResourceDetailsView(resource: resource) }
+
+    private func toggleFav() {
+        fav.toggle()
+        Task { _ = try? await api?.send("PATCH", "resources/\(resource.id)", json: ["favourite": fav ? 1 : 0], as: JSONValue.self) }
+    }
+}
+
+
+/// Facts about a resource: description, catalogue metadata, access, verification and ranking signals.
+struct ResourceDetailsView: View {
+    let resource: Resource
+
+    var body: some View { details }
+
     @ViewBuilder
     private var details: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -259,7 +274,7 @@ struct ResourceRow: View {
                 }
             }
             if let free = meta["free_url"]?.string, let u = URL(string: free) {
-                Link("Legitimate free version", destination: u).font(Theme.caption)
+                AtlasLink("Legitimate free version", destination: u).font(Theme.caption)
             }
             if let v = resource.verification?.object, !v.isEmpty {
                 Text("Verification: " + verificationText(v)).font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
@@ -280,8 +295,4 @@ struct ResourceRow: View {
         return parts.joined(separator: " · ")
     }
 
-    private func toggleFav() {
-        fav.toggle()
-        Task { _ = try? await api?.send("PATCH", "resources/\(resource.id)", json: ["favourite": fav ? 1 : 0], as: JSONValue.self) }
-    }
 }

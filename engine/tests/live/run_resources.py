@@ -9,7 +9,7 @@ from atlas_engine.research import resource_engine as RE
 async def main(pid, mid):
     eng = Engine()
     t = time.time()
-    res = await RE.find_for(eng.db, eng.llm, pid, mid, lambda p, m: print(f"  [{time.time()-t:5.0f}s] {p:.2f} {m}", flush=True))
+    res = await RE.find_for(eng.db, eng.llm, pid, mid, lambda p, m, **k: print(f"  [{time.time()-t:5.0f}s] {p:.2f} {m}", flush=True))
     print("RESULT", res, f"{time.time()-t:.0f}s")
     for r in RE.list_for(eng.db, pid, mid):
         md = r["metadata"]

@@ -78,7 +78,7 @@ struct ProgrammeView: View {
                 .padding(.bottom, 8)
 
                 if let job, job.status == "running" {
-                    ProgressLine(label: job.message ?? "Working…", value: job.progress)
+                    JobProgress(job: job, fallback: "Working…")
                         .font(Theme.caption)
                         .padding(.horizontal, 12).padding(.bottom, 8)
                 }
@@ -136,7 +136,7 @@ struct ProgrammeView: View {
                 Text("Your request: “\(g)”").font(Theme.caption).foregroundStyle(Theme.ink3).padding(.bottom, 20)
             }
             if p.status == "generating" && p.modules.isEmpty {
-                ProgressLine(label: job?.message ?? "Designing the programme outline…", value: job?.progress).padding(.vertical, 20)
+                (job.map { AnyView(JobProgress(job: $0)) } ?? AnyView(ProgressLine(label: "Designing the programme outline…"))).padding(.vertical, 20)
             }
             if let next = p.modules.first(where: { $0.id == p.currentModuleId }) ?? p.modules.first(where: { $0.status != "completed" && $0.status != "skipped" }) {
                 Panel {
@@ -328,7 +328,7 @@ struct ModuleDetail: View {
                                     model.open(.professor, .tutor(session: nil, programme: programme.id, module: module.id,
                                                                   concept: "Help me work through this exercise without giving away the answer immediately:\n\n\(e.prompt)"))
                                 }
-                                .buttonStyle(.link).font(Theme.caption)
+                                .buttonStyle(.atlasLink).font(Theme.caption)
                             }
                         }
                     }
@@ -367,6 +367,9 @@ struct ModuleDetail: View {
                     .font(Theme.caption).foregroundStyle(Theme.ink3)
             }
         }
+        if let review = module.review, !review.isNull {
+            ReviewSection(review: review, moduleId: module.id, reload: reload).padding(.bottom, 26)
+        }
         block("Need more help?") {
             VStack(alignment: .leading, spacing: 10) {
                 if let sup = module.supplementary {
@@ -374,13 +377,7 @@ struct ModuleDetail: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Supplementary material \(s.round) · focus: \(s.focus.joined(separator: ", "))").font(Theme.caption).foregroundStyle(Theme.ink3)
                             RichText(markdown: s.explanation)
-                            ForEach(s.workedExamples, id: \.self) { ex in
-                                DisclosureGroup {
-                                    RichText(markdown: ex.solution, ui: true).padding(.top, 4)
-                                } label: {
-                                    RichText(markdown: "**Worked example.** " + ex.problem, ui: true)
-                                }
-                            }
+                            ForEach(s.workedExamples, id: \.self) { ex in WorkedExampleView(example: ex) }
                             ForEach(s.exercises, id: \.self) { ex in
                                 VStack(alignment: .leading, spacing: 2) {
                                     RichText(markdown: ex.prompt, ui: true)
@@ -549,4 +546,159 @@ struct BulletRow: View {
         }
     }
     private var hasMath: Bool { text.contains("$") || text.contains("\\(") }
+}
+
+
+/// What the grounded review checked and changed: terminology verdicts with evidence, corrections, reference sources.
+struct ReviewSection: View {
+    let review: JSONValue
+    let moduleId: Int
+    let reload: () async -> Void
+    @Environment(\.api) private var api
+    @State private var showValid = false
+    @State private var rechecking = false
+
+    var body: some View {
+        let terms = review["terminology"]?.array ?? []
+        let problems = terms.filter { ["incorrect", "uncertain_translation", "unverified"].contains($0["status"]?.string ?? "")
+            || ($0["status"]?.string == "unusual" && ($0["reason"]?.string ?? "").contains("compound")) }
+        let fine = terms.filter { $0["status"]?.string == "valid"
+            || ($0["status"]?.string == "unusual" && !($0["reason"]?.string ?? "").contains("compound")) }
+        let corrections = review["corrections"]?.array ?? []
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Checked against sources").font(Theme.title(16))
+                Spacer()
+                if let at = review["at"]?.string { Text(Fmt.relative(at)).font(Theme.caption).foregroundStyle(Theme.ink3) }
+                Button(rechecking ? "Checking…" : "Check Again") { recheck() }.controlSize(.small).disabled(rechecking)
+            }
+            Text(summary(terms: terms, corrections: corrections.count))
+                .font(Theme.caption).foregroundStyle(Theme.ink2)
+            if !problems.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(Array(problems.enumerated()), id: \.offset) { _, t in termRow(t) }
+                }
+            }
+            if !corrections.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    SectionLabel(text: "Content corrections")
+                    ForEach(Array(corrections.enumerated()), id: \.offset) { _, c in
+                        VStack(alignment: .leading, spacing: 2) {
+                            (Text(c["original"]?.string ?? "").strikethrough().foregroundColor(Theme.ink3) + Text("  →  ") + Text(c["corrected"]?.string ?? "").foregroundColor(Theme.ink))
+                                .font(Theme.body)
+                            Text(c["reason"]?.string ?? "").font(Theme.caption).foregroundStyle(Theme.ink2)
+                            if let u = c["source"]?["url"]?.string, let url = URL(string: u) {
+                                AtlasLink(c["source"]?["title"]?.string ?? u, destination: url).font(Theme.caption)
+                            }
+                        }
+                    }
+                }
+            }
+            let suggestions = review["suggestions"]?.array ?? []
+            if !suggestions.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    SectionLabel(text: "Suggested, not applied")
+                    Text("The reviewer proposed these changes, but no reference article contains the new wording, so the text was left as it is. Check them yourself.")
+                        .font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+                    ForEach(Array(suggestions.enumerated()), id: \.offset) { _, c in
+                        VStack(alignment: .leading, spacing: 2) {
+                            (Text(c["original"]?.string ?? "") + Text("  →  ") + Text(c["corrected"]?.string ?? "").italic())
+                                .font(Theme.caption).foregroundStyle(Theme.ink2)
+                            Text(c["reason"]?.string ?? "").font(.system(size: 10.5)).foregroundStyle(Theme.ink3)
+                        }
+                    }
+                }
+            }
+            if !fine.isEmpty {
+                DisclosureGroup(isExpanded: $showValid) {
+                    VStack(alignment: .leading, spacing: 6) { ForEach(Array(fine.enumerated()), id: \.offset) { _, t in termRow(t) } }.padding(.top, 4)
+                } label: {
+                    Text("\(fine.count) term\(fine.count == 1 ? "" : "s") confirmed").font(Theme.caption).foregroundStyle(Theme.ink2)
+                }
+            }
+            let srcs = review["sources"]?.array ?? []
+            if !srcs.isEmpty {
+                HStack(spacing: 6) {
+                    Text("Reference articles:").font(Theme.caption).foregroundStyle(Theme.ink3)
+                    ForEach(Array(srcs.prefix(5).enumerated()), id: \.offset) { _, s in
+                        if let u = s["url"]?.string, let url = URL(string: u) { AtlasLink(s["title"]?.string ?? "", destination: url).font(Theme.caption) }
+                    }
+                }
+            }
+        }
+        .padding(14)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.radius))
+        .overlay(RoundedRectangle(cornerRadius: Theme.radius).strokeBorder(Theme.separator, lineWidth: 0.5))
+    }
+
+    private func summary(terms: [JSONValue], corrections: Int) -> String {
+        if terms.isEmpty {
+            return corrections == 0 ? "No problems found against the reference articles." : "\(corrections) correction\(corrections == 1 ? "" : "s") applied."
+        }
+        let fixed = terms.filter { $0["status"]?.string == "incorrect" && $0["suggestion"]?.string != nil }.count
+        return "\(terms.count) technical terms checked against IATE, Wikidata, the TUM catalogue, the DWDS corpus and German academic literature"
+            + (fixed > 0 ? " · \(fixed) corrected" : "") + (corrections > 0 ? " · \(corrections) content correction\(corrections == 1 ? "" : "s")" : "") + "."
+    }
+
+    @ViewBuilder
+    private func termRow(_ t: JSONValue) -> some View {
+        let status = t["status"]?.string ?? ""
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                Tag(text: label(status, reason: t["reason"]?.string ?? ""), color: color(status))
+                if status == "incorrect", let s = t["suggestion"]?.string {
+                    (Text(t["term"]?.string ?? "").strikethrough().foregroundColor(Theme.ink3) + Text("  →  ") + Text(s).bold())
+                        .font(Theme.body)
+                } else {
+                    Text(t["term"]?.string ?? "").font(Theme.body.weight(.medium))
+                }
+                if let en = t["english"]?.string, !en.isEmpty { Text("(\(en))").font(Theme.caption).foregroundStyle(Theme.ink3) }
+            }
+            if let r = t["reason"]?.string, status != "valid" { Text(r).font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true) }
+            let ev = (t["suggestion_evidence"]?.strings ?? []).isEmpty ? (t["evidence"]?.strings ?? []) : (t["suggestion_evidence"]?.strings ?? [])
+            if !ev.isEmpty { Text(ev.joined(separator: " · ")).font(.system(size: 10.5)).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true) }
+            HStack(spacing: 8) {
+                ForEach(Array((t["sources"]?.array ?? []).enumerated()), id: \.offset) { _, s in
+                    if let u = s["url"]?.string, let url = URL(string: u) { AtlasLink(s["title"]?.string ?? "", destination: url).font(.system(size: 10.5)) }
+                }
+            }
+        }
+    }
+
+    private func label(_ s: String, reason: String) -> String {
+        if s == "unusual" { return reason.contains("compound") ? "Uncommon compound" : "Rare but attested" }
+        return ["valid": "Valid", "incorrect": "Corrected", "uncertain_translation": "Uncertain translation",
+                "unverified": "Unverified"][s] ?? s
+    }
+
+    private func color(_ s: String) -> Color {
+        ["valid": Theme.good, "unusual": Theme.info, "incorrect": Theme.bad, "uncertain_translation": Theme.caution, "unverified": Theme.caution][s] ?? Theme.ink2
+    }
+
+    private func recheck() {
+        guard let api else { return }
+        rechecking = true
+        Task {
+            defer { rechecking = false }
+            if let r: JobRef = try? await api.post("modules/\(moduleId)/review") {
+                _ = try? await api.waitForJob(r.jobId)
+                await reload()
+            }
+        }
+    }
+}
+
+
+/// Problem always visible; solution revealed on request (rich text cannot live inside a button label).
+struct WorkedExampleView: View {
+    let example: WorkedExample
+    @State private var open = false
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            RichText(markdown: "**Worked example.** " + example.problem, ui: true)
+            Button(open ? "Hide solution" : "Show solution") { withAnimation(.easeOut(duration: 0.15)) { open.toggle() } }
+                .buttonStyle(.atlasLink).font(Theme.caption)
+            if open { RichText(markdown: example.solution, ui: true) }
+        }
+    }
 }

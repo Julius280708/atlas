@@ -58,9 +58,9 @@ struct ExamsView: View {
     var body: some View {
         HStack(spacing: 0) {
             VStack(spacing: 0) {
-                List(selection: $selected) {
+                List {
                     Section {
-                        Label("Revision", systemImage: "arrow.triangle.2.circlepath").tag("revision")
+                        Label("Revision", systemImage: "arrow.triangle.2.circlepath").selectableRow(selected: selected == "revision") { selected = "revision" }
                     }
                     Section("Examinations") {
                         ForEach(list?.exams ?? []) { e in
@@ -77,7 +77,7 @@ struct ExamsView: View {
                                     }
                                 }
                             }
-                            .tag("exam-\(e.id)")
+                            .selectableRow(selected: selected == "exam-\(e.id)") { selected = "exam-\(e.id)" }
                             .contextMenu {
                                 Button("Delete", role: .destructive) { Task { try? await api?.delete("exams/\(e.id)"); await load() } }
                             }
@@ -109,15 +109,20 @@ struct ExamsView: View {
         }
         .task {
             await load()
-            switch model.route {
-            case .exam(let id): selected = "exam-\(id)"; model.route = nil
-            case .review: selected = "revision"; model.route = nil
-            default: break
-            }
+            consumeRoute()
         }
+        .onChange(of: model.route) { Task { await load(); consumeRoute() } }
     }
 
     private func load() async { list = try? await api?.get("exams") }
+
+    private func consumeRoute() {
+        switch model.route {
+        case .exam(let id): selected = "exam-\(id)"; model.route = nil
+        case .review: selected = "revision"; model.route = nil
+        default: break
+        }
+    }
 }
 
 // MARK: - New exam
@@ -249,7 +254,7 @@ struct ExamTaking: View {
             if let e = exam {
                 Text(e.kind.uppercased()).font(Theme.eyebrow).kerning(0.6).foregroundStyle(Theme.accent).padding(.bottom, 4)
                 Text(e.title).font(Theme.display(26)).padding(.bottom, 14)
-                if let job { ProgressLine(label: job.message ?? "Working…", value: job.progress).padding(.bottom, 16) }
+                if let job { JobProgress(job: job, fallback: "Working…").padding(.bottom, 16) }
                 if let error { ErrorBanner(message: error).padding(.bottom, 12) }
                 if e.status == "graded" {
                     ExamResults(exam: e, onPractice: practice)
@@ -289,17 +294,18 @@ struct ExamTaking: View {
             if q.qtype == "mcq" {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(Array(q.options.enumerated()), id: \.offset) { i, opt in
-                        Button {
-                            responses[q.id] = String(i); save(q)
-                        } label: {
-                            HStack(alignment: .top, spacing: 10) {
-                                Image(systemName: responses[q.id] == String(i) ? "largecircle.fill.circle" : "circle")
-                                    .foregroundStyle(responses[q.id] == String(i) ? Theme.accent : Theme.ink3).padding(.top, 2)
-                                RichText(markdown: opt, ui: true)
-                            }
-                            .contentShape(Rectangle())
+                        // (a WebKit view inside a Button label is not drawn, so the row handles the tap itself)
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: responses[q.id] == String(i) ? "largecircle.fill.circle" : "circle")
+                                .foregroundStyle(responses[q.id] == String(i) ? Theme.accent : Theme.ink3).padding(.top, 2)
+                            OptionText(text: opt)
                         }
-                        .buttonStyle(.plain)
+                        .padding(.vertical, 3).padding(.horizontal, 6)
+                        .background(responses[q.id] == String(i) ? Theme.accentSoft : .clear, in: RoundedRectangle(cornerRadius: 6))
+                        .contentShape(Rectangle())
+                        .onTapGesture { responses[q.id] = String(i); save(q) }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityLabel(opt)
                     }
                 }
             } else {
@@ -331,7 +337,7 @@ struct ExamTaking: View {
             if let nid = ref["note_id"]?.int {
                 let page = ref["page_no"]?.int.map { ", p. \($0)" } ?? ""
                 Button("Based on: \(ref["note_title"]?.string ?? "your note")\(page)") { model.open(.notebook, .note(nid)) }
-                    .buttonStyle(.link).font(Theme.caption)
+                    .buttonStyle(.atlasLink).font(Theme.caption)
             } else if let m = ref["module_title"]?.string {
                 Text("Based on: module “\(m)”\(ref["concept"]?.string.map { " — \($0)" } ?? "")").font(Theme.caption).foregroundStyle(Theme.ink3)
             }
@@ -503,7 +509,7 @@ struct ExamResults: View {
                     HStack(alignment: .top) {
                         Image(systemName: i == q.correctOption ? "checkmark.circle.fill" : (q.answer?.response == String(i) ? "xmark.circle.fill" : "circle"))
                             .foregroundStyle(i == q.correctOption ? Theme.good : (q.answer?.response == String(i) ? Theme.bad : Theme.ink3))
-                        RichText(markdown: opt, ui: true)
+                        OptionText(text: opt)
                     }
                 }
             } else {
@@ -553,7 +559,7 @@ struct RevisionView: View {
             Text("Revision").font(Theme.display(28)).padding(.bottom, 4)
             Text("Spaced repetition (FSRS-5) schedules each concept just before you would forget it. Intervals adapt to your actual recall and examination results.")
                 .font(Theme.body).foregroundStyle(Theme.ink2).padding(.bottom, 20)
-            forecastChart.padding(.bottom, 24)
+            if forecast.contains(where: { $0.count > 0 }) { forecastChart.padding(.bottom, 24) }
             if due.isEmpty {
                 Panel {
                     VStack(alignment: .leading, spacing: 6) {
@@ -660,6 +666,20 @@ struct RevisionView: View {
             if let r: ExamCreated = try? await api.post("exams", ["kind": "revision", "concept_ids": due.prefix(8).map(\.conceptId)]) {
                 onExam(r.examId)
             }
+        }
+    }
+}
+
+
+/// Answer option text: native text unless it contains mathematics.
+struct OptionText: View {
+    let text: String
+    var body: some View {
+        if text.contains("$") || text.contains("\\(") {
+            RichText(markdown: text, ui: true)
+        } else {
+            Text(text).font(Theme.body).foregroundStyle(Theme.ink).frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

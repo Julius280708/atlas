@@ -14,5 +14,11 @@ let package = Package(
             name: "atlas-vision",
             path: "Sources/AtlasVision"
         ),
+        .testTarget(
+            name: "ATLASTests",
+            dependencies: ["ATLAS"],
+            path: "Tests/ATLASTests",
+            resources: [.copy("Fixtures")]
+        ),
     ]
 )

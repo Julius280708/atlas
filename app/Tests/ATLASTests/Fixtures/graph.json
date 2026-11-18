@@ -1,0 +1,120 @@
+{
+ "nodes": [
+  {
+   "id": "p1",
+   "type": "programme",
+   "label": "title text",
+   "ref": 1,
+   "category": "Physics",
+   "degree": 4
+  },
+  {
+   "id": "s:Physics",
+   "type": "subject",
+   "label": "Physics",
+   "degree": 1
+  },
+  {
+   "id": "c1",
+   "type": "concept",
+   "label": "name text",
+   "ref": 1,
+   "level": "unassessed",
+   "score": null,
+   "description": "description text",
+   "degree": 1
+  },
+  {
+   "id": "c2",
+   "type": "concept",
+   "label": "Hilbertraum",
+   "ref": 2,
+   "level": "proficient",
+   "score": 0.85,
+   "description": "",
+   "degree": 2
+  },
+  {
+   "id": "c3",
+   "type": "concept",
+   "label": "concepts0 text",
+   "ref": 3,
+   "level": "unassessed",
+   "score": null,
+   "description": "",
+   "degree": 2
+  },
+  {
+   "id": "c4",
+   "type": "concept",
+   "label": "concepts1 text",
+   "ref": 4,
+   "level": "unassessed",
+   "score": null,
+   "description": "",
+   "degree": 2
+  },
+  {
+   "id": "n1",
+   "type": "note",
+   "label": "Hilbertraum",
+   "ref": 1,
+   "degree": 2
+  },
+  {
+   "id": "n2",
+   "type": "note",
+   "label": "Thermo",
+   "ref": 2,
+   "degree": 2
+  }
+ ],
+ "edges": [
+  {
+   "source": "s:Physics",
+   "target": "p1",
+   "type": "contains"
+  },
+  {
+   "source": "p1",
+   "target": "c1",
+   "type": "contains"
+  },
+  {
+   "source": "p1",
+   "target": "c2",
+   "type": "contains"
+  },
+  {
+   "source": "c3",
+   "target": "c4",
+   "type": "related",
+   "weight": 0.3
+  },
+  {
+   "source": "n1",
+   "target": "c2",
+   "type": "covers"
+  },
+  {
+   "source": "n2",
+   "target": "c3",
+   "type": "covers"
+  },
+  {
+   "source": "n2",
+   "target": "c4",
+   "type": "covers"
+  },
+  {
+   "source": "p1",
+   "target": "n1",
+   "type": "notes"
+  }
+ ],
+ "stats": {
+  "concepts": 4,
+  "programmes": 1,
+  "bridges": 0
+ }
+}

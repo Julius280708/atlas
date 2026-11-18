@@ -53,6 +53,31 @@ async def _references(concepts: list[dict], lang: str) -> list[dict]:
     return out
 
 
+_UNIT_WORDS = {"milliarden", "millionen", "billionen", "euro", "prozent", "percent", "billion", "million", "dollar", "text", "mathrm"}
+
+
+def _words(t: str) -> set[str]:
+    import re
+    return {w for w in re.findall(r"[a-zäöüß]{3,}", (t or "").lower())}
+
+
+def style_only(original: str, corrected: str) -> bool:
+    """Formatting/unit rewrites ('$10$ Mrd. €' → '10 Milliarden Euro') are not corrections."""
+    import re
+    new = _words(corrected) - _words(original)
+    digits_same = re.findall(r"\d+", original) == re.findall(r"\d+", corrected)
+    return digits_same and new <= _UNIT_WORDS
+
+
+def supported_by(original: str, corrected: str, extract: str) -> bool:
+    """The reference must actually contain the wording the correction introduces."""
+    new = {w for w in _words(corrected) - _words(original) if len(w) >= 5}
+    if not new:
+        return False
+    ref = _words(extract)
+    return len(new & ref) / len(new) >= 0.5
+
+
 def _apply(obj, original: str, corrected: str):
     """Replace an exact substring anywhere in the module's text fields. Returns (new_obj, applied?)."""
     applied = False
@@ -77,14 +102,32 @@ async def review_module(db: Database, llm, module_id: int, priority: str = "low"
     m = db.one("SELECT * FROM modules WHERE id=?", (module_id,))
     p = db.one("SELECT * FROM programmes WHERE id=?", (m["programme_id"],))
     concepts = jloads(m["concepts"], [])
-    refs = await _references(concepts, p["language"])
     fields = {
         "summary": m["summary"], "objectives": jloads(m["objectives"], []), "concepts": concepts,
         "exercises": jloads(m["exercises"], []),
     }
+    terminology: list[dict] = []
+    term_fixes = 0
+    if p["language"] == "de":
+        # German academic terminology: independent sources (IATE, Wikidata, TUM catalogue, DWDS, OpenAlex)
+        from . import terminology as T
+
+        text = "\n".join([m["title"], m["summary"] or ""] + fields["objectives"] +
+                         [f"{c['name']}: {c.get('description', '')}" for c in concepts] + [e["prompt"] for e in fields["exercises"]])
+        try:
+            terminology = await T.validate(db, llm, text, p["category"] or p["subject"])
+            fields, term_fixes = T.apply_corrections(fields, terminology)
+            concepts = fields["concepts"]
+        except Exception as e:  # noqa: BLE001 - terminology check is a refinement
+            terminology = [{"term": "", "status": "unverified", "reason": f"Terminology check failed: {e}", "evidence": [], "sources": []}]
+    refs = await _references(concepts, p["language"])
     if not refs:
-        rec = {"at": now_iso(), "sources": [], "corrections": [], "overall": "No reference articles could be retrieved (offline?)."}
-        db.exec("UPDATE modules SET review=? WHERE id=?", (jdumps(rec), module_id))
+        rec = {"at": now_iso(), "sources": [], "corrections": [], "terminology": terminology,
+               "overall": "No reference articles could be retrieved (offline?)."}
+        with db.tx() as c:
+            c.execute("UPDATE modules SET summary=?, objectives=?, concepts=?, exercises=?, review=? WHERE id=?",
+                      (fields["summary"], jdumps(fields["objectives"]), jdumps(fields["concepts"]), jdumps(fields["exercises"]),
+                       jdumps(rec), module_id))
         return rec
     ref_text = "\n\n".join(f"[{i}] {r['title']} ({r['url']}):\n{clip(r['extract'], 1200)}" for i, r in enumerate(refs))
     out = await llm.chat_json("evaluator", [
@@ -97,18 +140,23 @@ async def review_module(db: Database, llm, module_id: int, priority: str = "low"
         {"role": "user", "content": f"Module: {m['title']} (programme: {p['title']})\n\nModule text (JSON):\n"
          f"{jdumps(fields)[:7000]}\n\nReference extracts:\n{ref_text}"},
     ], REVIEW_SCHEMA, priority=priority)
-    applied_list = []
+    applied_list, suggested = [], []
     for c in out.get("corrections", []):
         orig, corr = c["original"].strip(), c["corrected"].strip()
-        if not orig or orig == corr or len(orig) > 300:
+        if not orig or orig == corr or len(orig) > 300 or style_only(orig, corr):
+            continue
+        src = refs[c["source"]] if 0 <= c.get("source", -1) < len(refs) else None
+        entry = {"original": orig, "corrected": corr, "reason": c["reason"],
+                 "source": {"title": src["title"], "url": src["url"]} if src else None}
+        if not (src and supported_by(orig, corr, src.get("extract", ""))):
+            suggested.append(entry)     # shown to the learner, not applied: no reference contains the new wording
             continue
         fields, ok = _apply(fields, orig, corr)
         if ok:
-            src = refs[c["source"]] if 0 <= c.get("source", -1) < len(refs) else None
-            applied_list.append({"original": orig, "corrected": corr, "reason": c["reason"],
-                                 "source": {"title": src["title"], "url": src["url"]} if src else None})
+            applied_list.append(entry)
     rec = {"at": now_iso(), "sources": [{"title": r["title"], "url": r["url"], "lang": r.get("lang")} for r in refs],
-           "corrections": applied_list, "overall": out.get("overall", "")}
+           "corrections": applied_list, "suggestions": suggested, "overall": out.get("overall", ""),
+           "terminology": terminology, "terminology_fixes": term_fixes}
     with db.tx() as c:
         c.execute("UPDATE modules SET summary=?, objectives=?, concepts=?, exercises=?, review=? WHERE id=?",
                   (fields["summary"], jdumps(fields["objectives"]), jdumps(fields["concepts"]), jdumps(fields["exercises"]),

@@ -66,7 +66,27 @@ final class API: @unchecked Sendable {
     func get<T: Decodable>(_ path: String, query: [String: String] = [:], as: T.Type = T.self) async throws -> T {
         let (data, resp) = try await session.data(for: request("GET", path, query: query))
         try check(data, resp)
-        return try API.decoder.decode(T.self, from: data)
+        return try API.decode(T.self, data, path)
+    }
+
+    /// Decode with a readable error (logged, and surfaced to the caller) instead of a silent failure.
+    static func decode<T: Decodable>(_ t: T.Type, _ data: Data, _ path: String) throws -> T {
+        do {
+            return try decoder.decode(T.self, from: data)
+        } catch let DecodingError.keyNotFound(key, ctx) {
+            throw report(path, "missing field '\(key.stringValue)' at \(ctx.codingPath.map(\.stringValue).joined(separator: "."))")
+        } catch let DecodingError.typeMismatch(type, ctx) {
+            throw report(path, "type mismatch (\(type)) at \(ctx.codingPath.map(\.stringValue).joined(separator: "."))")
+        } catch let DecodingError.valueNotFound(type, ctx) {
+            throw report(path, "null \(type) at \(ctx.codingPath.map(\.stringValue).joined(separator: "."))")
+        } catch {
+            throw report(path, "\(error)")
+        }
+    }
+
+    private static func report(_ path: String, _ msg: String) -> APIError {
+        FileHandle.standardError.write("ATLAS decode error [\(path)]: \(msg)\n".data(using: .utf8)!)
+        return APIError(status: 0, message: "The engine sent data this version of ATLAS could not read (\(path): \(msg)).", code: "decode")
     }
 
     @discardableResult
@@ -74,7 +94,7 @@ final class API: @unchecked Sendable {
         let body = try json.map { try JSONSerialization.data(withJSONObject: $0) }
         let (data, resp) = try await session.data(for: request(method, path, body: body ?? (method == "GET" ? nil : Data("{}".utf8))))
         try check(data, resp)
-        return try API.decoder.decode(T.self, from: data)
+        return try API.decode(T.self, data, path)
     }
 
     func post<T: Decodable>(_ path: String, _ json: [String: Any] = [:], as: T.Type = T.self) async throws -> T {
@@ -113,7 +133,7 @@ final class API: @unchecked Sendable {
         body.append("--\(boundary)--\r\n".data(using: .utf8)!)
         let (data, resp) = try await session.data(for: request("POST", path, body: body, contentType: "multipart/form-data; boundary=\(boundary)"))
         try check(data, resp)
-        return try API.decoder.decode(T.self, from: data)
+        return try API.decode(T.self, data, path)
     }
 
     /// Stream newline-delimited JSON objects.
@@ -167,6 +187,9 @@ struct Job: Decodable, Identifiable {
     let refType: String?
     let refId: Int?
     let result: JSONValue?
+    let step: Int?
+    let steps: Int?
+    let stageStartedAt: String?
 }
 
 struct JobRef: Decodable { let jobId: Int; let refId: Int? }

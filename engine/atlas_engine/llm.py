@@ -71,6 +71,14 @@ class OllamaUnavailable(LLMError):
     pass
 
 
+class ModelStalled(LLMError):
+    pass
+
+
+FIRST_TOKEN_S = 240     # cold model load (~10 s) + prompt processing of a long context
+STALL_S = 90            # gap between tokens that means the runner has hung
+
+
 def _pick(installed: list[str], preferred: list[str]) -> str | None:
     norm = {n: n for n in installed}
     for p in preferred:
@@ -86,6 +94,7 @@ class LLM:
         self.db = db
         self.base_url = base_url
         self._active: dict[str, int] = {}
+        self.stalls = 0
         # Ollama serves one request at a time on this hardware. Interactive work
         # (tutor replies, grading the learner is waiting for) goes first;
         # low-priority background generation waits until nothing interactive is pending.
@@ -225,12 +234,16 @@ class LLM:
             self._idle.set()
 
     async def _chat(self, role, messages, *, schema, images, options, timeout) -> str:
+        """Non-streaming API for callers, implemented with streaming so stalls are detectable:
+        no first token within FIRST_TOKEN_S (model load + prompt) or no token for STALL_S → retry once, then error."""
         cfg = self.role_config(role)
+        opts = self._options(cfg, options)
+        opts.setdefault("num_predict", 4096 if schema is not None else 3072)   # a looping model cannot run forever
         body: dict[str, Any] = {
             "model": cfg.model,
             "messages": _attach_images(messages, images),
-            "stream": False,
-            "options": self._options(cfg, options),
+            "stream": True,
+            "options": opts,
             "keep_alive": cfg.keep_alive,
             "think": cfg.think,
         }
@@ -238,21 +251,58 @@ class LLM:
             body["format"] = schema
         self._active[role] = self._active.get(role, 0) + 1
         try:
-            async with httpx.AsyncClient(timeout=timeout) as c:
+            last_exc: Exception | None = None
+            for attempt in range(2):
                 try:
-                    r = await c.post(f"{self.base_url}/api/chat", json=body)
-                except httpx.ConnectError as e:
-                    raise OllamaUnavailable("Ollama is not running. Start it with `ollama serve` or open the Ollama app.") from e
-                if r.status_code == 400 and "think" in r.text:
-                    body.pop("think", None)
-                    r = await c.post(f"{self.base_url}/api/chat", json=body)
-                if r.status_code == 404:
-                    raise LLMError(f"Model '{cfg.model}' is not installed. Download it in Settings → Models.")
-                if r.status_code >= 400:
-                    raise LLMError(f"Ollama error {r.status_code}: {r.text[:300]}")
-                return r.json()["message"]["content"]
+                    return await self._stream_collect(body, timeout)
+                except ModelStalled as e:
+                    last_exc = e
+                    self.stalls += 1
+                    continue
+            raise LLMError(f"The local model stopped responding twice ({last_exc}). Ollama may need a restart "
+                           "(quit and reopen the Ollama app, or restart `ollama serve`).")
         finally:
             self._active[role] -= 1
+
+    async def _stream_collect(self, body: dict, timeout: float) -> str:
+        parts: list[str] = []
+        async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=5, read=FIRST_TOKEN_S)) as c:
+            try:
+                async with c.stream("POST", f"{self.base_url}/api/chat", json=body) as r:
+                    if r.status_code == 400 and "think" in (await r.aread()).decode(errors="ignore"):
+                        body = {k: v for k, v in body.items() if k != "think"}
+                        return await self._stream_collect(body, timeout)
+                    if r.status_code == 404:
+                        raise LLMError(f"Model '{body['model']}' is not installed. Download it in Settings → Models.")
+                    if r.status_code >= 400:
+                        raise LLMError(f"Ollama error {r.status_code}: {(await r.aread())[:300]!r}")
+                    it = r.aiter_lines().__aiter__()
+                    first = True
+                    while True:
+                        try:
+                            line = await asyncio.wait_for(it.__anext__(), FIRST_TOKEN_S if first else STALL_S)
+                        except StopAsyncIteration:
+                            break
+                        except asyncio.TimeoutError as e:
+                            raise ModelStalled("no output for %ds" % (FIRST_TOKEN_S if first else STALL_S)) from e
+                        if not line.strip():
+                            continue
+                        d = json.loads(line)
+                        if d.get("error"):
+                            raise LLMError(d["error"])
+                        msg = d.get("message", {})
+                        piece = msg.get("content", "")
+                        if piece or msg.get("thinking"):
+                            first = False        # reasoning tokens are progress too
+                        if piece:
+                            parts.append(piece)
+                        if d.get("done"):
+                            break
+            except httpx.ConnectError as e:
+                raise OllamaUnavailable("Ollama is not running. Start it with `ollama serve` or open the Ollama app.") from e
+            except httpx.ReadTimeout as e:
+                raise ModelStalled("no response") from e
+        return "".join(parts)
 
     async def chat_json(self, role: str, messages: list[dict], schema: dict, *, images=None, retries: int = 2, options=None,
                         priority: str = "normal") -> Any:
@@ -275,27 +325,39 @@ class LLM:
             "model": cfg.model,
             "messages": messages,
             "stream": True,
-            "options": self._options(cfg, options),
+            "options": {"num_predict": 4096, **self._options(cfg, options)},
             "keep_alive": cfg.keep_alive,
             "think": cfg.think,
         }
         self._active[role] = self._active.get(role, 0) + 1
         self._enter_interactive()
         try:
-            async with httpx.AsyncClient(timeout=httpx.Timeout(600, connect=5)) as c:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(600, connect=5, read=FIRST_TOKEN_S)) as c:
                 try:
                     async with c.stream("POST", f"{self.base_url}/api/chat", json=body) as r:
                         if r.status_code == 404:
                             raise LLMError(f"Model '{cfg.model}' is not installed. Download it in Settings → Models.")
                         if r.status_code >= 400:
                             raise LLMError(f"Ollama error {r.status_code}: {(await r.aread())[:300]!r}")
-                        async for line in r.aiter_lines():
+                        it = r.aiter_lines().__aiter__()
+                        first = True
+                        while True:
+                            try:
+                                line = await asyncio.wait_for(it.__anext__(), FIRST_TOKEN_S if first else STALL_S)
+                            except StopAsyncIteration:
+                                break
+                            except asyncio.TimeoutError as e:
+                                self.stalls += 1
+                                raise LLMError("The local model stopped responding. Ollama may need a restart.") from e
                             if not line.strip():
                                 continue
                             d = json.loads(line)
                             if d.get("error"):
                                 raise LLMError(d["error"])
-                            piece = d.get("message", {}).get("content", "")
+                            msg = d.get("message", {})
+                            piece = msg.get("content", "")
+                            if piece or msg.get("thinking"):
+                                first = False
                             if piece:
                                 yield piece
                             if d.get("done"):

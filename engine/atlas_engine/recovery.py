@@ -1,0 +1,77 @@
+"""Recovery of work interrupted by a quit, crash or power loss.
+
+Background jobs live in the engine process; when it stops, they stop. On the next
+start ATLAS finds what was left half-done and either resumes it (curricula,
+note imports, examinations being written) or marks it clearly as interrupted
+(research reports, which are cheap to restart and depend on the internet).
+"""
+from __future__ import annotations
+
+import logging
+
+from .db import jloads, now_iso
+
+log = logging.getLogger("atlas")
+
+
+def interrupted(db) -> dict:
+    return {
+        "programmes": [r["id"] for r in db.q(
+            "SELECT DISTINCT p.id FROM programmes p LEFT JOIN modules m ON m.programme_id=p.id "
+            "WHERE p.status='generating' OR m.status='pending'")],
+        "notes": [r["id"] for r in db.q("SELECT id FROM notes WHERE status='processing'")],
+        "exams": [r["id"] for r in db.q("SELECT id FROM exams WHERE status IN ('generating','submitted')")],
+        "reports": [r["id"] for r in db.q("SELECT id FROM research_reports WHERE status='running'")],
+    }
+
+
+def resume_all(eng) -> dict:
+    """Start resume jobs for everything interrupted. Returns what was done (for the log and the app)."""
+    from .knowledge import exams as X
+    from .learning import curriculum
+    from .notebook import notes as N
+
+    db, llm, jobs = eng.db, eng.llm, eng.jobs
+    found = interrupted(db)
+    done: dict[str, list] = {"programmes": [], "notes": [], "exams": [], "reports": []}
+    for pid in found["programmes"]:
+        p = db.one("SELECT * FROM programmes WHERE id=?", (pid,))
+        mods = db.q("SELECT * FROM modules WHERE programme_id=? ORDER BY position", (pid,))
+        if not mods:
+            jobs.start("curriculum", lambda pr, pid=pid: curriculum.generate(db, llm, pid, pr), "programme", pid)
+        else:
+            async def resume(pr, p=p, mods=mods):
+                outline = {"title": p["title"], "modules": [{"title": m["title"], "position": m["position"]} for m in mods]}
+                covered = [c["name"] for m in mods if m["status"] != "pending" for c in jloads(m["concepts"], [])]
+                pending = [m for m in mods if m["status"] == "pending"]
+                for i, m in enumerate(pending):
+                    pr(i / max(1, len(pending)), f"Resuming: writing module {m['position']} of {len(mods)}: {m['title']}",
+                       step=i, steps=len(pending))
+                    await curriculum.generate_module(db, llm, p, outline, m, covered, priority="low")
+                    covered += [c["name"] for c in jloads(db.scalar("SELECT concepts FROM modules WHERE id=?", (m["id"],)), [])]
+                db.exec("UPDATE programmes SET status='active' WHERE id=?", (p["id"],))
+                await curriculum.review_all(db, llm, p["id"], pr)
+                return {"resumed_modules": len(pending)}
+
+            jobs.start("curriculum", resume, "programme", pid)
+        done["programmes"].append(pid)
+    for nid in found["notes"]:
+        jobs.start("note_import", lambda pr, nid=nid: N.process(db, llm, nid, pr), "note", nid)
+        done["notes"].append(nid)
+    for eid in found["exams"]:
+        st = db.scalar("SELECT status FROM exams WHERE id=?", (eid,))
+        if st == "generating":
+            db.exec("DELETE FROM questions WHERE exam_id=?", (eid,))
+            jobs.start("exam_generate", lambda pr, eid=eid: X.generate(db, llm, eid, pr), "exam", eid)
+        else:  # submitted but not graded: grade again (answers are saved)
+            db.exec("UPDATE exams SET status='open' WHERE id=?", (eid,))
+            jobs.start("exam_grade", lambda pr, eid=eid: X.grade(db, llm, eid, pr), "exam", eid)
+        done["exams"].append(eid)
+    for rid in found["reports"]:
+        db.exec("UPDATE research_reports SET status='failed', error=?, finished_at=? WHERE id=?",
+                ("Interrupted because ATLAS was closed. Run the research again.", now_iso(), rid))
+        done["reports"].append(rid)
+    if any(done.values()):
+        log.info("resumed interrupted work: %s", done)
+        db.set_setting("recovery.last", {"at": now_iso(), **done})
+    return done

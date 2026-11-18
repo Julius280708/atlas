@@ -1,0 +1,42 @@
+[
+ {
+  "id": 2,
+  "title": "Thermo",
+  "subject": "subject text",
+  "chapter": null,
+  "programme_id": null,
+  "module_id": null,
+  "origin": "import",
+  "status": "ready",
+  "language": "de",
+  "latex_status": "ok",
+  "created_at": "2026-11-18T10:45:06+00:00",
+  "updated_at": "2026-11-18T10:45:09+00:00",
+  "preview": "Lecture Notes: Thermodynamics 1 Topic 1: Entropy The second law of thermodynamics states that the entropy of an isolated system never decreases. The second law of thermodynamics states that the entrop",
+  "programme_title": null,
+  "page_count": 12,
+  "review_count": 0,
+  "tags": []
+ },
+ {
+  "id": 1,
+  "title": "Hilbertraum",
+  "subject": "Physik",
+  "chapter": null,
+  "programme_id": 1,
+  "module_id": null,
+  "origin": "typed",
+  "status": "ready",
+  "language": "de",
+  "latex_status": "ok",
+  "created_at": "2026-11-18T10:45:03+00:00",
+  "updated_at": "2026-11-18T10:45:03+00:00",
+  "preview": "Hilbertraum Definition (Hilbertraum): vollständiger Raum $\\langle x,y\\rangle$. …",
+  "programme_title": "title text",
+  "page_count": 0,
+  "review_count": 0,
+  "tags": [
+   "qm"
+  ]
+ }
+]

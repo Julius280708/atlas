@@ -49,7 +49,7 @@ struct ProfessorView: View {
             }
             .padding(12)
             Divider()
-            List(selection: Binding(get: { current?.id }, set: { id in if let id { Task { await open(id) } } })) {
+            List {
                 ForEach(sessions) { s in
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 4) {
@@ -60,7 +60,7 @@ struct ProfessorView: View {
                             .font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1)
                     }
                     .padding(.vertical, 3)
-                    .tag(s.id)
+                    .selectableRow(selected: current?.id == s.id && feynmanConcept == nil) { Task { await open(s.id) } }
                     .contextMenu {
                         Button("Delete", role: .destructive) {
                             Task {
@@ -137,6 +137,7 @@ struct ConversationView: View {
     @State private var pendingUser: String?
     @State private var error: String?
     @State private var task: Task<Void, Never>?
+    @State private var waitingFor: String?
     @FocusState private var focused: Bool
 
     private let actions: [(String, String)] = [
@@ -153,6 +154,10 @@ struct ConversationView: View {
                         ForEach(messages) { m in messageView(m) }
                         if let u = pendingUser { userBlock(u) }
                         if let s = streaming {
+                            if s.isEmpty, let w = waitingFor {
+                                Label("The local model is finishing another task first (\(w)). Your answer starts right after.", systemImage: "hourglass")
+                                    .font(Theme.caption).foregroundStyle(Theme.ink2)
+                            }
                             professorBlock(s.isEmpty ? "…" : s, live: true)
                         }
                         if let error { ErrorBanner(message: error) }
@@ -258,6 +263,15 @@ struct ConversationView: View {
         draft = ""
         error = nil
         streaming = ""
+        waitingFor = nil
+        Task {
+            // If no token arrives quickly, say why: the single local model is busy with background work.
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            if streaming == "", let jobs: [Job] = try? await api.get("jobs"),
+               let busy = jobs.first(where: { $0.kind != "catalogue_sync" }) {
+                waitingFor = busy.message ?? busy.kind.replacingOccurrences(of: "_", with: " ")
+            }
+        }
         task = Task {
             var body: [String: Any] = ["text": t]
             if let action { body["action"] = action }

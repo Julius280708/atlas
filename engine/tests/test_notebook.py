@@ -114,7 +114,7 @@ async def test_import_typed_pdf_end_to_end(fake_engine):
     nid = N.create_import(eng.db, eng.paths, [GEN / "long_typed.pdf"], title="Thermo")
     pages = eng.db.q("SELECT kind FROM note_pages WHERE note_id=?", (nid,))
     assert len(pages) == 12 and all(p["kind"] == "pdf_text" for p in pages)
-    res = await N.process(eng.db, eng.llm, nid, lambda *a: None)
+    res = await N.process(eng.db, eng.llm, nid, lambda *a, **k: None)
     note = N.get(eng.db, nid)
     assert note["status"] == "ready"
     assert note["latex_status"] in ("ok", "unavailable")
@@ -138,7 +138,7 @@ async def test_import_scanned_pdf_uses_recognition(fake_engine, monkeypatch):
     monkeypatch.setattr(N.R, "recognize_image", fake_recognize)
     nid = N.create_import(eng.db, eng.paths, [GEN / "scan_de.pdf"], title="Scan")
     assert [p["kind"] for p in eng.db.q("SELECT kind FROM note_pages WHERE note_id=?", (nid,))] == ["pdf_scan", "pdf_scan"]
-    await N.process(eng.db, eng.llm, nid, lambda *a: None)
+    await N.process(eng.db, eng.llm, nid, lambda *a, **k: None)
     note = N.get(eng.db, nid)
     assert note["status"] == "needs_review"
     pid = note["pages"][0]["id"]

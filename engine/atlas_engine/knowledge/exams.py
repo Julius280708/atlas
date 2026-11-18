@@ -269,6 +269,11 @@ async def generate(db: Database, llm, exam_id: int, progress) -> dict:
                 cid = c.execute("INSERT OR IGNORE INTO concepts(name, key, programme_id, module_id, created_at) VALUES(?,?,?,?,?)",
                                 (cname, concept_key(cname), e["programme_id"], e["module_id"], now_iso())).lastrowid
                 crow = {"id": cid or c.execute("SELECT id FROM concepts WHERE key=?", (concept_key(cname),)).fetchone()[0]}
+            if crow and s["ref"].get("note_id"):
+                # concepts tested from a note belong to that note (and its programme) in the graph
+                c.execute("INSERT OR IGNORE INTO note_concepts(note_id, concept_id) VALUES(?,?)", (s["ref"]["note_id"], crow["id"]))
+                c.execute("UPDATE concepts SET programme_id=coalesce(programme_id, (SELECT programme_id FROM notes WHERE id=?)) WHERE id=?",
+                          (s["ref"]["note_id"], crow["id"]))
             options = q["options"] if q["type"] == "mcq" else []
             answer_key = str(q.get("correct_option")) if q["type"] == "mcq" else q.get("answer", "")
             c.execute("INSERT INTO questions(exam_id, position, qtype, prompt, options, answer_key, rubric, concept_id, concept_name, difficulty, source_ref) "
@@ -301,6 +306,7 @@ def view(db: Database, exam_id: int, reveal: bool | None = None) -> dict:
     qs = db.q("SELECT * FROM questions WHERE exam_id=? ORDER BY position", (exam_id,))
     answers = {a["question_id"]: a for a in db.q("SELECT a.* FROM answers a JOIN questions q ON q.id=a.question_id WHERE q.exam_id=?", (exam_id,))}
     for q in qs:
+        q["prompt"] = strip_source_mentions(q["prompt"])
         q["options"] = jloads(q["options"], [])
         q["source_ref"] = jloads(q["source_ref"], {})
         rub = jloads(q["rubric"], {})
@@ -385,7 +391,7 @@ async def grade(db: Database, llm, exam_id: int, progress) -> dict:
     dims_total: dict[str, list[float]] = {}
     scores = []
     for i, q in enumerate(qs):
-        progress(0.05 + 0.85 * i / len(qs), f"Evaluating answer {i + 1} of {len(qs)}")
+        progress(0.05 + 0.85 * i / len(qs), f"Evaluating answer {i + 1} of {len(qs)}", step=i, steps=len(qs))
         a = db.one("SELECT * FROM answers WHERE question_id=?", (q["id"],))
         response = a["response"] if a else ""
         conf = a["confidence"] if a else None

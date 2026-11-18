@@ -1,0 +1,154 @@
+{
+ "id": 2,
+ "kind": "quick",
+ "title": "Quick test: Hilbertraum",
+ "programme_id": null,
+ "module_id": null,
+ "note_id": 1,
+ "status": "graded",
+ "result": {
+  "overall": 0.85,
+  "answered": 2,
+  "total": 2,
+  "dimensions": {
+   "accuracy": 0.9,
+   "understanding": 0.9,
+   "completeness": 0.8
+  },
+  "concepts": [
+   {
+    "concept_id": 2,
+    "name": "Hilbertraum",
+    "score": 0.85,
+    "mastery": {
+     "level": "proficient",
+     "score": 0.85,
+     "effective": 0.728,
+     "reliability": 0.426,
+     "evidence_count": 2,
+     "dimensions": {
+      "accuracy": 0.9,
+      "understanding": 0.9,
+      "completeness": 0.8
+     },
+     "calibration": -0.183,
+     "trend": null,
+     "last_assessed": "2026-11-18T10:45:09+00:00"
+    }
+   }
+  ],
+  "calibration": -0.183,
+  "strengths": [
+   "Hilbertraum"
+  ],
+  "weaknesses": [],
+  "concept_ids": []
+ },
+ "created_at": "2026-11-18T10:45:09+00:00",
+ "submitted_at": "2026-11-18T10:45:09+00:00",
+ "graded_at": "2026-11-18T10:45:09+00:00",
+ "questions": [
+  {
+   "id": 3,
+   "exam_id": 2,
+   "position": 0,
+   "qtype": "mcq",
+   "prompt": "Which property defines a Hilbert space?",
+   "options": [
+    "Finite dimension only",
+    "Completeness with an inner product",
+    "Every operator is bounded",
+    "Orthogonal basis of size two"
+   ],
+   "answer_key": "1",
+   "rubric": {
+    "points": [
+     "p"
+    ],
+    "model_answer": "b"
+   },
+   "concept_id": 2,
+   "concept_name": "Hilbertraum",
+   "difficulty": "easy",
+   "source_ref": {
+    "note_id": 1,
+    "note_title": "Hilbertraum",
+    "page_no": null,
+    "chunk_id": 1,
+    "section": "Hilbertraum",
+    "excerpt": "Definition (Hilbertraum): vollständiger Raum $\\langle x,y\\rangle$."
+   },
+   "correct_option": 1,
+   "answer": {
+    "id": 1,
+    "question_id": 3,
+    "response": "1",
+    "confidence": 3,
+    "scores": {
+     "accuracy": 1.0,
+     "understanding": 1.0,
+     "covered": [],
+     "missing": []
+    },
+    "score": 1.0,
+    "feedback": "Correct. b",
+    "misconceptions": [],
+    "evaluated_at": "2026-11-18T10:45:09+00:00"
+   }
+  },
+  {
+   "id": 4,
+   "exam_id": 2,
+   "position": 1,
+   "qtype": "explain",
+   "prompt": "Explain completeness.",
+   "options": [],
+   "answer_key": "Cauchy sequences converge.",
+   "rubric": {
+    "points": [
+     "Cauchy"
+    ],
+    "model_answer": "Cauchy sequences converge."
+   },
+   "concept_id": 2,
+   "concept_name": "Hilbertraum",
+   "difficulty": "medium",
+   "source_ref": {
+    "note_id": 1,
+    "note_title": "Hilbertraum",
+    "page_no": null,
+    "chunk_id": 1,
+    "section": "Hilbertraum",
+    "excerpt": "Definition (Hilbertraum): vollständiger Raum $\\langle x,y\\rangle$."
+   },
+   "correct_option": null,
+   "answer": {
+    "id": 2,
+    "question_id": 4,
+    "response": "Every Cauchy sequence converges.",
+    "confidence": 3,
+    "scores": {
+     "accuracy": 0.8,
+     "completeness": 0.8,
+     "understanding": 0.8,
+     "covered": [
+      "covered0 text",
+      "covered1 text"
+     ],
+     "missing": [
+      "missing0 text",
+      "missing1 text"
+     ]
+    },
+    "score": 0.7,
+    "feedback": "feedback text",
+    "misconceptions": [
+     "misconceptions0 text",
+     "misconceptions1 text"
+    ],
+    "evaluated_at": "2026-11-18T10:45:09+00:00"
+   }
+  }
+ ],
+ "job": null
+}

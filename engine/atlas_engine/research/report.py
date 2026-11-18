@@ -49,9 +49,32 @@ AUTHORITATIVE = (".gov", ".edu", ".ac.uk", "tum.de", "lmu.de", "mpg.de", "nature
                  "europa.eu", "ecb.europa.eu", "bundesbank.de", "oecd.org", "imf.org", "worldbank.org", "nasa.gov",
                  "esa.int", "cern.ch", "nih.gov", "britannica.com", "stanford.edu", "plato.stanford.edu", "aps.org",
                  "royalsociety.org", "acm.org", "ieee.org", "springer.com", "wiley.com", "cell.com", "pnas.org",
-                 "arxiv.org", "nobelprize.org", "destatis.de", "bundesregierung.de", "bpb.de")
+                 "nobelprize.org", "destatis.de", "bundesregierung.de", "bpb.de")
 LOW_QUALITY = ("pinterest.", "quora.com", "reddit.com", "facebook.com", "tiktok.com", "instagram.com", "x.com", "twitter.com",
                "brainly", "chegg.com", "coursehero.com", "studocu.com", "scribd.com")
+
+
+def _norm_words(text: str) -> list[str]:
+    import unicodedata
+
+    t = unicodedata.normalize("NFKC", text).lower()
+    t = re.sub(r"-\s*\n\s*", "", t)                 # hyphenation across PDF line breaks
+    t = t.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"').replace("–", "-").replace("—", "-")
+    return re.findall(r"[\w']+", t)
+
+
+def quote_supported(quote: str, text: str, n: int = 4, threshold: float = 0.7) -> tuple[bool, float]:
+    """A quote counts as found if most of its word 4-grams occur in the document (robust to PDF line breaks,
+    hyphenation, punctuation and Unicode differences, but not to invented content)."""
+    q = _norm_words(quote)
+    if len(q) < n:
+        doc = " ".join(_norm_words(text))
+        return (" ".join(q) in doc and len(q) > 0), 1.0 if " ".join(q) in doc else 0.0
+    doc = _norm_words(text)
+    grams = {tuple(doc[i:i + n]) for i in range(len(doc) - n + 1)}
+    qg = [tuple(q[i:i + n]) for i in range(len(q) - n + 1)]
+    overlap = sum(1 for g in qg if g in grams) / len(qg)
+    return overlap >= threshold, round(overlap, 2)
 
 
 def source_type(src: dict) -> str:
@@ -61,6 +84,8 @@ def source_type(src: dict) -> str:
     host = domain_of(src.get("url", ""))
     if host.endswith("wikipedia.org"):
         return "encyclopedia"
+    if host.endswith(("arxiv.org", "biorxiv.org", "medrxiv.org", "ssrn.com", "researchgate.net", "osf.io")):
+        return "preprint"
     if any(host == a.lstrip(".") or host.endswith(a) for a in AUTHORITATIVE):
         return "institutional / authoritative"
     return "web"
@@ -132,9 +157,10 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
     await asyncio.gather(*(get_text(s) for s in candidates))
     candidates = [s for s in candidates if s.get("text")][:9]
 
-    sub_list = "\n".join(f"{i}. {q}" for i, q in enumerate(subs))
+    sub_list = "\n".join(f"{i}. {q}" for i, q in enumerate(subs, start=1))
     for i, s in enumerate(candidates):
-        progress(0.35 + 0.40 * i / max(1, len(candidates)), f"Extracting findings from {clip(s['title'], 60)}")
+        progress(0.35 + 0.40 * i / max(1, len(candidates)), f"Reading source {i + 1} of {len(candidates)}: {clip(s['title'], 60)}",
+                 step=i, steps=len(candidates))
         try:
             ex = await llm.chat_json("research", [
                 {"role": "system", "content": "Extract findings from ONE document. Every claim must be supported by a verbatim quote "
@@ -145,14 +171,14 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
             continue
         if not ex.get("relevant"):
             continue
-        text_norm = re.sub(r"\s+", " ", s["text"]).lower()
         good = []
         for f in ex["findings"]:
-            q = re.sub(r"\s+", " ", f["quote"]).strip().lower().strip('"“”')
-            # keep only findings whose quote really occurs in the document (allow small differences)
-            if q and (q in text_norm or q[:60] in text_norm or q[-60:] in text_norm):
+            ok, overlap = quote_supported(f["quote"], s["text"])
+            f["quote_overlap"] = overlap
+            if ok:
                 f["verified_quote"] = True
                 good.append(f)
+        s["rejected_findings"] = len(ex["findings"]) - len(good)
         if good:
             s["findings"] = good
             s["limitations"] = ex.get("limitations")
@@ -205,10 +231,14 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
     srcs = [{"n": s["n"], "title": s["title"], "url": s.get("url"), "type": s["type"], "year": s.get("year"),
              "authors": s.get("authors"), "accessed_at": s.get("accessed_at"), "abstract_only": s.get("abstract_only", False),
              "findings": s["findings"], "limitations": s.get("limitations")} for s in read]
-    db.exec("UPDATE research_reports SET status='done', report=?, sources=?, finished_at=? WHERE id=?",
-            (full, jdumps(srcs), now_iso(), report_id))
+    meta = {"candidates_found": len(uniq), "documents_read": len(candidates), "sources_used": len(read),
+            "rejected_findings": sum(s.get("rejected_findings", 0) for s in candidates), "removed_citations": len(invalid),
+            "peer_reviewed": sum(1 for s in read if s["type"] == "peer-reviewed"), "preprints": sum(1 for s in read if s["type"] == "preprint")}
+    db.exec("UPDATE research_reports SET status='done', report=?, sources=?, meta=?, finished_at=? WHERE id=?",
+            (full, jdumps(srcs), jdumps(meta), now_iso(), report_id))
     progress(1.0, "Report ready")
-    return {"report_id": report_id, "sources": len(read), "removed_citations": len(invalid)}
+    return {"report_id": report_id, "sources": len(read), "removed_citations": len(invalid), "candidates_read": len(candidates),
+            "rejected_findings": sum(s.get("rejected_findings", 0) for s in candidates)}
 
 
 def create(db: Database, query: str, programme_id: int | None = None) -> int:
@@ -221,4 +251,5 @@ def get(db: Database, rid: int) -> dict:
     if not r:
         raise LookupError("report not found")
     r["sources"] = jloads(r["sources"], [])
+    r["meta"] = jloads(r.get("meta"), {})
     return r

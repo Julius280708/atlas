@@ -33,7 +33,7 @@ struct HomeView: View {
             HStack(spacing: 14) {
                 ForEach(examples.prefix(3), id: \.self) { ex in
                     Button(ex) { query = ex; submit() }
-                        .buttonStyle(.link)
+                        .buttonStyle(.atlasQuietLink)
                         .font(Theme.caption)
                         .foregroundStyle(Theme.ink2)
                 }
@@ -51,7 +51,7 @@ struct HomeView: View {
                 HStack(alignment: .firstTextBaseline) {
                     header("Today's discoveries")
                     Spacer()
-                    Button("More in Discover") { model.open(.discover) }.buttonStyle(.link).font(Theme.caption).tint(Theme.accent)
+                    Button("More in Discover") { model.open(.discover) }.buttonStyle(.atlasLink).font(Theme.caption)
                 }
                 .padding(.top, 36)
                 discoveries(data)
@@ -284,7 +284,7 @@ struct DiscoveryCard: View {
             Spacer(minLength: 0)
             HStack {
                 if let res = item.startingResource, let url = res["url"]?.string, let u = URL(string: url) {
-                    Link(destination: u) {
+                    AtlasLink(destination: u) {
                         Label(res["title"]?.string ?? "Starting resource", systemImage: "arrow.up.right.square")
                             .font(Theme.caption).lineLimit(1)
                     }
@@ -293,7 +293,7 @@ struct DiscoveryCard: View {
                 Spacer()
                 if compact {
                     Button(expanded ? "Less" : "More") { withAnimation(.easeOut(duration: 0.15)) { expanded.toggle() } }
-                        .buttonStyle(.link).font(Theme.caption)
+                        .buttonStyle(.atlasLink).font(Theme.caption)
                 }
                 Button(starting ? "Starting…" : "Start Learning") { start() }
                     .controlSize(.small).disabled(starting)

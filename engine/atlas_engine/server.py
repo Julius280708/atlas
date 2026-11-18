@@ -43,6 +43,12 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         except Exception as e:  # noqa: BLE001
             logging.getLogger("atlas").warning("daily backup failed: %s", e)
         if os.environ.get("ATLAS_NO_BACKGROUND") != "1":
+            from .recovery import resume_all
+
+            try:
+                resume_all(eng)
+            except Exception as e:  # noqa: BLE001
+                logging.getLogger("atlas").warning("resuming interrupted work failed: %s", e)
             from .research import tumonline
 
             if tumonline.needs_sync(eng.db) and not any(j["kind"] == "catalogue_sync" for j in eng.jobs.active()):
@@ -101,6 +107,10 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     async def jobs():
         return eng.jobs.active()
 
+    @app.get("/recovery")
+    async def recovery_info():
+        return eng.db.get_setting("recovery.last") or {}
+
     # ---- models & AI settings ---------------------------------------------
     @app.get("/ai/status")
     async def ai_status():
@@ -121,6 +131,21 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     async def delete_model(name: str):
         await eng.llm.delete_model(name)
         return {"ok": True}
+
+    @app.get("/ai/formula-model")
+    async def formula_model():
+        from .notebook import formula_ocr as F
+        return {"name": F.MODEL_NAME, "installed": F.available(), "size_mb": F.SIZE_MB, "license": "MIT",
+                "source": "https://huggingface.co/breezedeus/pix2text-mfr-1.5",
+                "running": next((j for j in eng.jobs.active() if j["kind"] == "formula_model"), None)}
+
+    @app.post("/ai/formula-model/download")
+    async def formula_model_download():
+        from .notebook import formula_ocr as F
+        running = next((j for j in eng.jobs.active() if j["kind"] == "formula_model"), None)
+        if running:
+            return {"job_id": running["id"]}
+        return {"job_id": eng.jobs.start("formula_model", F.download)}
 
     @app.post("/ai/models/{name:path}/load")
     async def load_model(name: str):

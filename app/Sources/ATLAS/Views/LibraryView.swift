@@ -84,9 +84,9 @@ struct LibraryView: View {
         .sheet(isPresented: $showAddLink) { AddLinkSheet { Task { await load() } } }
         .task {
             await load()
-            if case .resource(let rid) = model.route { selected = rid; model.route = nil }
-            if case .research = model.route { tab = "research" }
+            consumeRoute()
         }
+        .onChange(of: model.route) { consumeRoute() }
     }
 
     private var libraryBody: some View {
@@ -119,28 +119,28 @@ struct LibraryView: View {
     }
 
     private var filters: some View {
-        List(selection: Binding(get: { filter }, set: { if let f = $0 { filter = f; Task { await load() } } })) {
+        List {
             Section {
-                Label("All Resources", systemImage: "tray.full").tag(LibraryFilter.all)
-                Label("Favourites", systemImage: "star").tag(LibraryFilter.favourites)
+                Label("All Resources", systemImage: "tray.full").selectableRow(selected: filter == LibraryFilter.all) { filter = LibraryFilter.all; Task { await load() } }
+                Label("Favourites", systemImage: "star").selectableRow(selected: filter == LibraryFilter.favourites) { filter = LibraryFilter.favourites; Task { await load() } }
             }
             Section("Type") {
-                Label("Books", systemImage: "book.closed").tag(LibraryFilter.kind("book"))
-                Label("Lectures & Videos", systemImage: "play.rectangle").tag(LibraryFilter.kind("video"))
-                Label("University Courses", systemImage: "building.columns").tag(LibraryFilter.kind("course"))
-                Label("Publications", systemImage: "doc.text").tag(LibraryFilter.kind("paper"))
-                Label("Interactive", systemImage: "slider.horizontal.below.square.and.square.filled").tag(LibraryFilter.kind("interactive"))
-                Label("PDFs", systemImage: "doc").tag(LibraryFilter.kind("pdf"))
-                Label("Websites", systemImage: "globe").tag(LibraryFilter.kind("website"))
+                Label("Books", systemImage: "book.closed").selectableRow(selected: filter == LibraryFilter.kind("book")) { filter = LibraryFilter.kind("book"); Task { await load() } }
+                Label("Lectures & Videos", systemImage: "play.rectangle").selectableRow(selected: filter == LibraryFilter.kind("video")) { filter = LibraryFilter.kind("video"); Task { await load() } }
+                Label("University Courses", systemImage: "building.columns").selectableRow(selected: filter == LibraryFilter.kind("course")) { filter = LibraryFilter.kind("course"); Task { await load() } }
+                Label("Publications", systemImage: "doc.text").selectableRow(selected: filter == LibraryFilter.kind("paper")) { filter = LibraryFilter.kind("paper"); Task { await load() } }
+                Label("Interactive", systemImage: "slider.horizontal.below.square.and.square.filled").selectableRow(selected: filter == LibraryFilter.kind("interactive")) { filter = LibraryFilter.kind("interactive"); Task { await load() } }
+                Label("PDFs", systemImage: "doc").selectableRow(selected: filter == LibraryFilter.kind("pdf")) { filter = LibraryFilter.kind("pdf"); Task { await load() } }
+                Label("Websites", systemImage: "globe").selectableRow(selected: filter == LibraryFilter.kind("website")) { filter = LibraryFilter.kind("website"); Task { await load() } }
             }
             Section("Reading") {
-                Label("Planned", systemImage: "bookmark").tag(LibraryFilter.status("planned"))
-                Label("Reading", systemImage: "book").tag(LibraryFilter.status("reading"))
-                Label("Finished", systemImage: "checkmark.circle").tag(LibraryFilter.status("finished"))
+                Label("Planned", systemImage: "bookmark").selectableRow(selected: filter == LibraryFilter.status("planned")) { filter = LibraryFilter.status("planned"); Task { await load() } }
+                Label("Reading", systemImage: "book").selectableRow(selected: filter == LibraryFilter.status("reading")) { filter = LibraryFilter.status("reading"); Task { await load() } }
+                Label("Finished", systemImage: "checkmark.circle").selectableRow(selected: filter == LibraryFilter.status("finished")) { filter = LibraryFilter.status("finished"); Task { await load() } }
             }
             Section("Collections") {
                 ForEach(data?.collections ?? []) { c in
-                    Label(c.name, systemImage: "folder").badge(c.count).tag(LibraryFilter.collection(c.id))
+                    Label(c.name, systemImage: "folder").badge(c.count).selectableRow(selected: filter == LibraryFilter.collection(c.id)) { filter = LibraryFilter.collection(c.id); Task { await load() } }
                         .contextMenu {
                             Button("Delete Collection", role: .destructive) {
                                 Task { try? await api?.delete("collections/\(c.id)"); filter = .all; await load() }
@@ -152,7 +152,7 @@ struct LibraryView: View {
             }
             if let tags = data?.tags, !tags.isEmpty {
                 Section("Tags") {
-                    ForEach(tags, id: \.name) { t in Label(t.name, systemImage: "tag").badge(t.count).tag(LibraryFilter.tag(t.name)) }
+                    ForEach(tags, id: \.name) { t in Label(t.name, systemImage: "tag").badge(t.count).selectableRow(selected: filter == LibraryFilter.tag(t.name)) { filter = LibraryFilter.tag(t.name); Task { await load() } } }
                 }
             }
         }
@@ -167,7 +167,7 @@ struct LibraryView: View {
             EmptyState(symbol: "books.vertical", title: "Nothing here yet",
                        message: "Resources ATLAS finds for your programmes appear here. You can also add links, DOIs and PDFs — or drop them onto this window.")
         } else {
-            List(selection: $selected) {
+            List {
                 ForEach(items) { r in
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: r.asResource.symbol).foregroundStyle(Theme.ink2).frame(width: 18).padding(.top, 2)
@@ -188,7 +188,7 @@ struct LibraryView: View {
                         }
                     }
                     .padding(.vertical, 4)
-                    .tag(r.id)
+                    .selectableRow(selected: selected == r.id) { selected = r.id }
                     .contextMenu {
                         if let u = r.url, let url = URL(string: u) { Button("Open") { NSWorkspace.shared.open(url) } }
                         if let p = r.localPath { Button("Open PDF") { NSWorkspace.shared.open(URL(fileURLWithPath: p)) } }
@@ -203,6 +203,11 @@ struct LibraryView: View {
             .listStyle(.inset)
             .scrollContentBackground(.hidden)
         }
+    }
+
+    private func consumeRoute() {
+        if case .resource(let rid) = model.route { tab = "library"; selected = rid; model.route = nil }
+        if case .research = model.route { tab = "research"; model.route = nil }
     }
 
     // MARK: actions
@@ -344,12 +349,20 @@ struct ResourceInspector: View {
                         .foregroundStyle(r.favourite != 0 ? Theme.caution : Theme.ink3)
                     }
                     .controlSize(.small)
-                    ResourceRow(resource: r.asResource).id(r.hashValue)
+                    HStack(spacing: 5) {
+                        Tag(text: r.asResource.kindLabel)
+                        if let d = r.difficulty { Tag(text: d.capitalized, color: difficultyColor(d)) }
+                        if let a = r.asResource.accessLabel { Tag(text: a.0, color: a.1) }
+                        if r.metadata?["peer_reviewed"]?.bool == true { Tag(text: "Peer-reviewed", color: Theme.good) }
+                        if r.metadata?["preprint"]?.bool == true { Tag(text: "Preprint", color: Theme.caution) }
+                    }
+                    if let i = r.institution ?? r.publisher { Text([i, r.year.map(String.init)].compactMap { $0 }.joined(separator: " · ")).font(Theme.caption).foregroundStyle(Theme.ink2) }
+                    ResourceDetailsView(resource: r.asResource).id(r.hashValue)
                     if !r.programmes.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
                             SectionLabel(text: "Used in")
                             ForEach(r.programmes, id: \.id) { p in
-                                Button(p.title) { model.open(.learning, .programme(p.id)) }.buttonStyle(.link).font(Theme.caption)
+                                Button(p.title) { model.open(.learning, .programme(p.id)) }.buttonStyle(.atlasLink).font(Theme.caption)
                             }
                         }
                     }

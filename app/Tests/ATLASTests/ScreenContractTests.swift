@@ -1,0 +1,102 @@
+import XCTest
+@testable import ATLAS
+
+/// Every screen decodes the engine's real JSON (fixtures from engine/tests/contract/dump_fixtures.py)
+/// with the same decoder the app uses. A renamed or newly-null field fails here instead of
+/// producing an empty list in the UI.
+final class ScreenContractTests: XCTestCase {
+    private func fixture(_ name: String) throws -> Data {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "Fixtures/\(name)", withExtension: "json"))
+        return try Data(contentsOf: url)
+    }
+
+    private func decode<T: Decodable>(_ t: T.Type, _ name: String) throws -> T {
+        try API.decode(T.self, fixture(name), name)
+    }
+
+    // MARK: Notebook
+
+    func testNotebookList() throws {
+        let notes = try decode([NoteSummary].self, "notes")
+        XCTAssertEqual(notes.count, 2)
+        XCTAssertTrue(notes.contains { $0.tags == ["qm"] })
+        XCTAssertFalse(notes.contains { ($0.preview ?? "").contains(":::") }, "previews must not show Markdown markers")
+    }
+
+    func testNoteDetailTypedAndImported() throws {
+        let typed = try decode(NoteDetail.self, "note")
+        XCTAssertEqual(typed.latexStatus, "ok")
+        XCTAssertTrue(typed.latex?.contains("\\begin{definition}") == true)
+        let imported = try decode(NoteDetail.self, "note_import")
+        XCTAssertEqual(imported.pages.count, 12)
+        XCTAssertEqual(imported.pages.first?.transcriptionSource, "pdf_text")
+    }
+
+    // MARK: Examinations
+
+    func testExamListAndOpenExamHidesAnswers() throws {
+        let list = try decode(ExamList.self, "exams")
+        XCTAssertEqual(list.exams.count, 2)
+        let open = try decode(ExamDetail.self, "exam_open")
+        XCTAssertEqual(open.status, "open")
+        XCTAssertTrue(open.questions.allSatisfy { $0.correctOption == nil && $0.rubric == nil }, "answers must stay hidden until graded")
+    }
+
+    func testGradedExamResults() throws {
+        let e = try decode(ExamDetail.self, "exam_graded")
+        XCTAssertEqual(e.status, "graded")
+        XCTAssertNotNil(e.result?["overall"]?.double)
+        XCTAssertNotNil(e.result?["dimensions"])
+        XCTAssertTrue(e.questions.allSatisfy { $0.answer?.score != nil })
+        XCTAssertEqual(e.questions.first(where: { $0.qtype == "mcq" })?.correctOption, 1)
+    }
+
+    func testRevision() throws {
+        _ = try decode([DueCard].self, "revision_due")
+        struct F: Decodable { let forecast: [ForecastDay]; let stats: JSONValue }
+        XCTAssertEqual(try decode(F.self, "revision_forecast").forecast.count, 30)
+    }
+
+    // MARK: Knowledge graph
+
+    func testGraphAndConceptInspector() throws {
+        let g = try decode(GraphData.self, "graph")
+        XCTAssertFalse(g.nodes.isEmpty)
+        let ids = Set(g.nodes.map(\.id))
+        XCTAssertTrue(g.edges.allSatisfy { ids.contains($0.source) && ids.contains($0.target) }, "edges must reference existing nodes")
+        _ = try decode(ConceptDetail.self, "concept")
+    }
+
+    func testPlainLabelsRemoveTeX() {
+        XCTAssertEqual(plainLabel("$\\mathbb{R}^n$ vs. $\\mathbb{C}^n$"), "ℝⁿ vs. ℂⁿ")
+        XCTAssertEqual(plainLabel("Eigenvalue"), "Eigenvalue")
+    }
+
+    // MARK: Library & Research
+
+    func testLibraryAndResourceInspector() throws {
+        let lib = try decode(LibraryPayload.self, "library")
+        XCTAssertEqual(lib.resources.count, 4)
+        XCTAssertTrue(lib.resources.contains { $0.asResource.accessLabel?.0 == "University enrolment required" })
+        _ = try decode(LibraryResource.self, "resource")
+        let pr = try decode(ResourceList.self, "programme_resources")
+        XCTAssertEqual(pr.resources.count, 4)
+    }
+
+    func testResearch() throws {
+        let list = try decode([ReportSummary].self, "research_list")
+        XCTAssertEqual(list.first?.status, "done")
+        let r = try decode(ReportDetail.self, "research_report")
+        XCTAssertEqual(r.sources.first?.type, "preprint")
+        XCTAssertEqual(r.meta?["documents_read"]?.int, 5)
+    }
+
+    // MARK: Other screens used by the workflow
+
+    func testHomeAndProgramme() throws {
+        _ = try decode(HomeData.self, "home")
+        let p = try decode(Programme.self, "programme")
+        XCTAssertFalse(p.modules.isEmpty)
+        _ = try decode([ProgrammeSummary].self, "programmes")
+    }
+}

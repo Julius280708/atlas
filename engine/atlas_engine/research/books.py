@@ -147,8 +147,9 @@ async def find_books(llm, subject: str, focus: str, language: str = "en") -> lis
             "source": "openlibrary" if ol else "googlebooks",
         }
         if ol:
+            clean_title = re.sub(r"\s+by\s+[^:]+$", "", ol["title"]) if _author_match(c["author"], [ol["title"].rsplit(" by ", 1)[-1]]) else ol["title"]
             rec.update({
-                "title": ol["title"] + (f": {ol['subtitle']}" if ol.get("subtitle") else ""),
+                "title": clean_title + (f": {ol['subtitle']}" if ol.get("subtitle") else ""),
                 "authors": ", ".join(ol.get("author_name", [])[:4]),
                 "year": ol.get("first_publish_year"),
                 "publisher": (ol.get("publisher") or [None])[0],

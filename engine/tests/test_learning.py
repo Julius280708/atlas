@@ -28,7 +28,7 @@ async def test_curriculum_generation(fake_engine):
     db, llm = fake_engine.db, fake_engine.llm
     pid = curriculum.create_programme_row(db, "I want to understand quantum mechanics", "Quantum mechanics", "foundation", "en")
     msgs = []
-    res = await curriculum.generate(db, llm, pid, lambda p, m: msgs.append((p, m)))
+    res = await curriculum.generate(db, llm, pid, lambda p, m, **k: msgs.append((p, m)))
     view = curriculum.programme_view(db, pid)
     assert view["status"] == "active"
     assert len(view["modules"]) == res["modules"] >= 4
@@ -46,7 +46,7 @@ async def test_curriculum_generation(fake_engine):
 async def test_module_completion_enrolls_srs_and_advances(fake_engine):
     db, llm = fake_engine.db, fake_engine.llm
     pid = curriculum.create_programme_row(db, "econ", "Economics", "foundation", "en")
-    await curriculum.generate(db, llm, pid, lambda *a: None)
+    await curriculum.generate(db, llm, pid, lambda *a, **k: None)
     mods = curriculum.programme_view(db, pid)["modules"]
     curriculum.set_module_status(db, mods[0]["id"], "completed")
     p = db.one("SELECT * FROM programmes WHERE id=?", (pid,))
@@ -60,7 +60,7 @@ async def test_module_completion_enrolls_srs_and_advances(fake_engine):
 async def test_support_material(fake_engine):
     db, llm = fake_engine.db, fake_engine.llm
     pid = curriculum.create_programme_row(db, "x", "Thermodynamics", "foundation", "en")
-    await curriculum.generate(db, llm, pid, lambda *a: None)
+    await curriculum.generate(db, llm, pid, lambda *a, **k: None)
     mid = curriculum.programme_view(db, pid)["modules"][0]["id"]
     v = await curriculum.add_support(db, llm, mid)
     assert v["supplementary"][0]["round"] == 1
@@ -215,9 +215,9 @@ async def test_graph_structure(fake_engine):
     from atlas_engine.knowledge.index import index_note
     db, llm = fake_engine.db, fake_engine.llm
     p1 = curriculum.create_programme_row(db, "x", "Linear algebra", "foundation", "en", "Mathematics")
-    await curriculum.generate(db, llm, p1, lambda *a: None)
+    await curriculum.generate(db, llm, p1, lambda *a, **k: None)
     p2 = curriculum.create_programme_row(db, "y", "Quantum mechanics", "foundation", "en", "Physics")
-    await curriculum.generate(db, llm, p2, lambda *a: None)
+    await curriculum.generate(db, llm, p2, lambda *a, **k: None)
     nid = N.create_typed(db, title="Eigen", body="Definition (Eigenwert): $Av = \\lambda v$.", programme_id=p1)
     await index_note(db, llm, nid)
     g = KG.build(db)

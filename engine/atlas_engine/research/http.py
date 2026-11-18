@@ -54,10 +54,13 @@ async def _throttle(host: str) -> None:
 
 
 async def fetch(url: str, params: dict | None = None, *, ttl: float = 86400, browser: bool = False,
-                headers: dict | None = None, timeout: float = 25, method: str = "GET", data: dict | None = None) -> dict:
+                headers: dict | None = None, timeout: float = 25, method: str = "GET", data: dict | None = None,
+                json_body: dict | None = None) -> dict:
     """Return {"status", "url", "text", "headers", "fetched_at"} — cached on disk for `ttl` seconds."""
     full = url + ("?" + urlencode(params, doseq=True) if params else "")
-    key = f"{method} {full} {json.dumps(data, sort_keys=True) if data else ''}"
+    if json_body is not None:
+        method = "POST"
+    key = f"{method} {full} {json.dumps(data or json_body, sort_keys=True) if (data or json_body) else ''}"
     cp = _cache_path(key)
     if ttl > 0 and cp.exists() and time.time() - cp.stat().st_mtime < ttl:
         try:
@@ -73,7 +76,10 @@ async def fetch(url: str, params: dict | None = None, *, ttl: float = 86400, bro
     for attempt in range(3):
         try:
             async with httpx.AsyncClient(timeout=timeout, follow_redirects=True, headers=h) as c:
-                r = await (c.post(full, data=data) if method == "POST" else c.get(full))
+                if json_body is not None:
+                    r = await c.post(full, json=json_body)
+                else:
+                    r = await (c.post(full, data=data) if method == "POST" else c.get(full))
             if r.status_code in (429, 503) and attempt < 2:
                 await asyncio.sleep(2 * (attempt + 1))
                 continue

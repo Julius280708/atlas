@@ -81,20 +81,20 @@ async def find_for(db: Database, llm, programme_id: int, module_id: int | None, 
     depth = (m["depth"] if m else None) or p["depth"]
     lang = p["language"]
 
-    def step(frac: float, msg: str):
-        progress(frac, msg)
+    def step(frac: float, msg: str, stage: int | None = None):
+        progress(frac, msg, step=stage, steps=7 if stage is not None else None)
 
-    step(0.03, "Planning searches")
+    step(0.03, "Planning searches", 0)
     pl = await plan(llm, topic, f"{p['title']}; level {depth}; concepts: {', '.join(concept_names[:10])}")
     found: list[dict] = []
 
-    step(0.10, "Finding and verifying books in library catalogues")
+    step(0.10, "Finding and verifying books in library catalogues", 1)
     try:
         found += await books.find_books(llm, p["subject"] if not m else topic, pl["book_focus"], lang)
     except Exception as e:  # noqa: BLE001 - a failing connector must not sink the others
         progress(0.12, f"Books unavailable: {e}")
 
-    step(0.25, "Searching YouTube for lecture series and explanations")
+    step(0.25, "Searching YouTube for lecture series and explanations", 2)
     vids: list[dict] = []
     for q in pl["youtube_queries"][:2]:
         vids += await youtube.search(q, "playlist", 6)
@@ -111,7 +111,7 @@ async def find_for(db: Database, llm, programme_id: int, module_id: int | None, 
             "verification": v["verification"],
         })
 
-    step(0.40, "Searching TUM, LMU and Bavarian universities")
+    step(0.40, "Searching TUM, LMU and Bavarian universities", 3)
 
     def uprog(msg: str):
         progress(0.45, msg)
@@ -122,7 +122,7 @@ async def find_for(db: Database, llm, programme_id: int, module_id: int | None, 
     except Exception as e:  # noqa: BLE001
         progress(0.6, f"University search incomplete: {e}")
 
-    step(0.70, "Searching scientific publications (OpenAlex, arXiv)")
+    step(0.70, "Searching scientific publications (OpenAlex, arXiv)", 4)
     paper_items: list[dict] = []
     for q in pl["paper_queries"][:2]:
         paper_items += await papers.openalex(q, kind="review", limit=5)
@@ -139,13 +139,13 @@ async def find_for(db: Database, llm, programme_id: int, module_id: int | None, 
             seen_t.add(k)
             found.append(x)
 
-    step(0.78, "Finding simulations and interactive tools")
+    step(0.78, "Finding simulations and interactive tools", 5)
     try:
         found += await interactive.find_interactive(llm, topic, pl["terms_en"])
     except Exception:  # noqa: BLE001
         pass
 
-    step(0.85, f"Assessing {len(found)} verified resources")
+    step(0.85, f"Assessing {len(found)} verified resources", 6)
     await ranking.assess(llm, found, topic, depth, lang, concept_names)
     for r in found:
         if r["kind"] == "paper" and r.get("relevance", 0) < 0.45:

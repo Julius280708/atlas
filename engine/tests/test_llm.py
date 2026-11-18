@@ -44,3 +44,30 @@ def test_latex_escape_repair():
     assert "�" in parse_json('{"x": "bad \\ud835 char"}')["x"]
     # unicode escapes survive
     assert parse_json('{"x": "\\u00e4"}')["x"] == "ä"
+
+
+async def test_stalled_model_is_detected(engine, monkeypatch):
+    """A runner that sends one token and then hangs must not block ATLAS indefinitely."""
+    import asyncio
+    import atlas_engine.llm as L
+
+    async def handler(reader, writer):
+        await reader.readuntil(b"\r\n\r\n")
+        writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nTransfer-Encoding: chunked\r\n\r\n")
+        line = b'{"message":{"content":"Hel"},"done":false}\n'
+        writer.write(f"{len(line):x}\r\n".encode() + line + b"\r\n")
+        await writer.drain()
+        await asyncio.sleep(30)            # hang
+
+    server = await asyncio.start_server(handler, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    monkeypatch.setattr(L, "FIRST_TOKEN_S", 2)
+    monkeypatch.setattr(L, "STALL_S", 1)
+    llm = L.LLM(engine.db, base_url=f"http://127.0.0.1:{port}")
+    llm.set_role_config("tutor", model="x")
+    import time
+    t = time.time()
+    with pytest.raises(L.LLMError, match="stopped responding"):
+        await llm.chat("tutor", [{"role": "user", "content": "hi"}])
+    assert time.time() - t < 10 and llm.stalls == 2    # one retry, then a clear error
+    server.close()

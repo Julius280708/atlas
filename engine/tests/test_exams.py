@@ -26,7 +26,7 @@ async def test_note_exam_grounding_discards_unmapped(fake_engine):
     await index_note(db, llm, nid)
     llm.responses["Source excerpts"] = {"questions": [_q("mcq", 0), _q("explain", 1), _q("open", 99), _q("mcq", 0, correct=7)]}
     eid = X.create(db, "quick", note_id=nid)
-    res = await X.generate(db, llm, eid, lambda *a: None)
+    res = await X.generate(db, llm, eid, lambda *a, **k: None)
     assert res["questions"] == 2 and res["discarded"] == 2      # bad source index + invalid mcq dropped
     view = X.view(db, eid)
     assert view["status"] == "open"
@@ -41,14 +41,14 @@ async def test_grading_updates_mastery_srs_and_calibration(fake_engine):
     await index_note(db, llm, nid)
     llm.responses["Source excerpts"] = {"questions": [_q("mcq", 0, correct=2), _q("explain", 1)]}
     eid = X.create(db, "quick", note_id=nid)
-    await X.generate(db, llm, eid, lambda *a: None)
+    await X.generate(db, llm, eid, lambda *a, **k: None)
     qs = X.view(db, eid)["questions"]
     X.save_answer(db, eid, qs[0]["id"], "1", 4)        # wrong, very confident
     X.save_answer(db, eid, qs[1]["id"], "Entropy counts microstates...", 2)
     llm.responses["Student's answer"] = {"accuracy": 0.9, "completeness": 0.7, "reasoning": 0.8, "understanding": 0.8,
                                           "application": 0, "overall": 0.8, "covered": ["point 1"], "missing": ["point 2"],
                                           "misconceptions": [], "feedback": "Good."}
-    res = await X.grade(db, llm, eid, lambda *a: None)
+    res = await X.grade(db, llm, eid, lambda *a, **k: None)
     assert res["total"] == 2 and res["answered"] == 2
     assert 0.3 < res["overall"] < 0.6
     assert res["calibration"] > 0          # over-confident on the wrong MCQ
@@ -66,14 +66,14 @@ async def test_grading_updates_mastery_srs_and_calibration(fake_engine):
 async def test_placement_skips_module(fake_engine):
     db, llm = fake_engine.db, fake_engine.llm
     pid = curriculum.create_programme_row(db, "x", "Economics", "foundation", "en")
-    await curriculum.generate(db, llm, pid, lambda *a: None)
+    await curriculum.generate(db, llm, pid, lambda *a, **k: None)
     mod = curriculum.programme_view(db, pid)["modules"][0]
     llm.responses["Source excerpts"] = {"questions": [_q("mcq", 0, concept=mod["concepts"][0]["name"], correct=0)] * 3}
     eid = X.create(db, "placement", module_id=mod["id"])
-    await X.generate(db, llm, eid, lambda *a: None)
+    await X.generate(db, llm, eid, lambda *a, **k: None)
     for q in X.view(db, eid)["questions"]:
         X.save_answer(db, eid, q["id"], "0", 3)
-    res = await X.grade(db, llm, eid, lambda *a: None)
+    res = await X.grade(db, llm, eid, lambda *a, **k: None)
     assert res["overall"] == 1.0 and "passed" in res["placement"]
     assert db.scalar("SELECT status FROM modules WHERE id=?", (mod["id"],)) == "skipped"
 
@@ -84,5 +84,5 @@ async def test_exam_without_material_fails_cleanly(fake_engine):
     nid = N.create_typed(db, title="Empty", body="")
     eid = X.create(db, "quick", note_id=nid)
     with pytest.raises(RuntimeError):
-        await X.generate(db, llm, eid, lambda *a: None)
+        await X.generate(db, llm, eid, lambda *a, **k: None)
     assert db.scalar("SELECT status FROM exams WHERE id=?", (eid,)) == "failed"

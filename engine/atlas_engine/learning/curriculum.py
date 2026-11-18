@@ -159,7 +159,8 @@ async def generate(db: Database, llm, programme_id: int, progress) -> dict:
     db.exec("UPDATE programmes SET current_module_id=? WHERE id=?", (module_rows[0]["id"], programme_id))
     covered: list[str] = []
     for i, m in enumerate(module_rows):
-        progress(0.1 + 0.8 * i / len(module_rows), f"Writing module {i + 1} of {len(module_rows)}: {m['title']}")
+        progress(0.1 + 0.8 * i / len(module_rows), f"Writing module {i + 1} of {len(module_rows)}: {m['title']}",
+                 step=i, steps=len(module_rows))
         # The first two modules are what the learner starts with; the rest yields to interactive work.
         await generate_module(db, llm, p, outline, m, covered, priority="normal" if i < 2 else "low")
         covered += [c["name"] for c in jloads(db.scalar("SELECT concepts FROM modules WHERE id=?", (m["id"],)), [])]
@@ -183,7 +184,8 @@ async def review_all(db: Database, llm, programme_id: int, progress) -> None:
 
     mods = db.q("SELECT id, position, title FROM modules WHERE programme_id=? AND review IS NULL AND status != 'pending' ORDER BY position", (programme_id,))
     for i, m in enumerate(mods):
-        progress(0.9 + 0.1 * i / max(1, len(mods)), f"Checking module {m['position']} against reference sources")
+        progress(0.9 + 0.1 * i / max(1, len(mods)), f"Checking module {m['position']} against reference sources",
+                 step=i, steps=len(mods))
         try:
             await review_module(db, llm, m["id"])
         except Exception as e:  # noqa: BLE001
@@ -424,7 +426,7 @@ async def extend(db: Database, llm, programme_id: int, depth: str, progress) -> 
     covered = [c["name"] for m in all_mods if m["status"] != "pending" for c in jloads(m["concepts"], [])]
     new = [m for m in all_mods if m["status"] == "pending"]
     for i, m in enumerate(new):
-        progress(0.15 + 0.8 * i / len(new), f"Writing module {m['position']}: {m['title']}")
+        progress(0.15 + 0.8 * i / len(new), f"Writing module {m['position']}: {m['title']}", step=i, steps=len(new))
         await generate_module(db, llm, p, outline, m, covered)
         covered += [c["name"] for c in jloads(db.scalar("SELECT concepts FROM modules WHERE id=?", (m["id"],)), [])]
     return {"added": len(new)}

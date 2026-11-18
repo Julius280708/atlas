@@ -52,9 +52,10 @@ struct GraphView: View {
     @State private var selected: GraphNode?
     @State private var hovered: String?
     @State private var search = ""
-    @State private var hidden: Set<String> = ["note", "book", "paper", "course", "lecture", "resource"]
+    @State private var hidden: Set<String> = ["book", "paper", "course", "lecture", "resource"]
     @State private var job: Job?
     @State private var layoutTask: Task<Void, Never>?
+    @State private var viewSize: CGSize = CGSize(width: 900, height: 700)
 
     var body: some View {
         HStack(spacing: 0) {
@@ -62,7 +63,11 @@ struct GraphView: View {
                 controls
                 Divider()
                 if let d = data, !d.nodes.isEmpty {
-                    GeometryReader { geo in canvas(d, size: geo.size) }
+                    GeometryReader { geo in
+                        canvas(d, size: geo.size)
+                            .onAppear { viewSize = geo.size }
+                            .onChange(of: geo.size) { viewSize = geo.size }
+                    }
                 } else if data != nil {
                     EmptyState(symbol: "point.3.connected.trianglepath.dotted", title: "Your knowledge graph is empty",
                                message: "It grows as you learn: every programme, concept, note and resource becomes a node, connected to what it relates to.")
@@ -85,34 +90,44 @@ struct GraphView: View {
             }
         }
         .onDisappear { layoutTask?.cancel() }
+        .onChange(of: model.route) {
+            if case .concept(let cid) = model.route {
+                model.route = nil
+                hidden.remove("concept")
+                selected = data?.nodes.first { $0.id == "c\(cid)" }
+            }
+        }
     }
 
     private var controls: some View {
         HStack(spacing: 10) {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(Theme.ink3)
-                TextField("Find a concept", text: $search).textFieldStyle(.plain).frame(width: 160)
+                TextField("Find a concept", text: $search).textFieldStyle(.plain).frame(width: 170)
                     .onSubmit { focusSearch() }
             }
             .padding(.horizontal, 8).padding(.vertical, 5)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 6))
-            ForEach([("subject", "Subjects"), ("programme", "Programmes"), ("concept", "Concepts"), ("note", "Notes"),
-                     ("book", "Books"), ("lecture", "Lectures"), ("paper", "Papers"), ("course", "Courses")], id: \.0) { t in
-                Toggle(t.1, isOn: Binding(get: { !hidden.contains(t.0) }, set: { on in if on { hidden.remove(t.0) } else { hidden.insert(t.0) } }))
-                    .toggleStyle(.button).controlSize(.small)
-            }
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.separator, lineWidth: 0.5))
+            Menu {
+                ForEach([("subject", "Subjects"), ("programme", "Programmes"), ("concept", "Concepts"), ("note", "Notes"),
+                         ("book", "Books"), ("lecture", "Lectures"), ("paper", "Papers"), ("course", "Courses")], id: \.0) { t in
+                    Toggle(t.1, isOn: Binding(get: { !hidden.contains(t.0) }, set: { on in
+                        if on { hidden.remove(t.0) } else { hidden.insert(t.0) }
+                        if let d = data { fit(d) }
+                    }))
+                }
+            } label: { Label("Show", systemImage: "line.3.horizontal.decrease.circle") }
+                .menuStyle(.borderlessButton).fixedSize()
             Spacer()
-            if let s = data?.stats {
-                Text("\(s.concepts) concepts · \(s.bridges) cross-subject links").font(Theme.caption).foregroundStyle(Theme.ink3)
-            }
             if let job {
-                ProgressView().controlSize(.small).help(job.message ?? "")
+                JobProgress(job: job, fallback: "Finding connections…").font(Theme.caption)
             } else {
                 Button("Find Connections") { findBridges() }.controlSize(.small)
                     .help("Let the local model look for connections between your subjects")
             }
-            Button { withAnimation(.easeOut(duration: 0.3)) { offset = .zero; scale = 1 } } label: { Image(systemName: "scope") }
-                .buttonStyle(.borderless).help("Reset view")
+            Button { if let d = data { fit(d) } } label: { Image(systemName: "arrow.up.left.and.down.right.magnifyingglass") }
+                .buttonStyle(.borderless).help("Fit graph to window")
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
     }
@@ -147,12 +162,26 @@ struct GraphView: View {
                 let match = !q.isEmpty && n.label.lowercased().contains(q)
                 ctx.fill(Path(ellipseIn: rect), with: .color(fill(n)))
                 ctx.stroke(Path(ellipseIn: rect), with: .color(isSel || match ? Theme.accent : Theme.ink.opacity(0.25)), lineWidth: isSel || match ? 2 : 0.5)
-                let showLabel = n.type != "concept" || scale > 0.85 || isSel || hovered == n.id || match || n.degree > 4
-                if showLabel {
-                    let font: Font = n.type == "subject" ? .system(size: 12, weight: .semibold) : n.type == "programme" ? .system(size: 11, weight: .semibold) : .system(size: 10)
-                    let text = Text(n.label.count > 34 ? String(n.label.prefix(32)) + "…" : n.label).font(font).foregroundColor(Theme.ink)
-                    ctx.draw(text, at: CGPoint(x: s.x, y: s.y + r + 8), anchor: .center)
+            }
+            // Labels: most important first; skip any label that would overlap one already drawn.
+            var placed: [CGRect] = []
+            let ordered = nodes.sorted { labelPriority($0) > labelPriority($1) }
+            for n in ordered {
+                guard let p = pos[n.id] else { continue }
+                let s = screen(p)
+                let r = radius(n) * max(0.6, min(scale, 1.6))
+                let forced = selected?.id == n.id || hovered == n.id || (!q.isEmpty && n.label.lowercased().contains(q))
+                let label = plainLabel(n.label)
+                let size: CGFloat = n.type == "subject" ? 12 : n.type == "programme" ? 11 : 10
+                let w = min(CGFloat(label.count) * size * 0.62, 240) + 8
+                let box = CGRect(x: s.x - w / 2, y: s.y + r + 2, width: w, height: size + 5)
+                if !forced && placed.contains(where: { $0.intersects(box) }) { continue }
+                placed.append(box)
+                let font: Font = n.type == "subject" ? .system(size: 12, weight: .semibold) : n.type == "programme" ? .system(size: 11, weight: .semibold) : .system(size: 10)
+                if forced {
+                    ctx.fill(Path(roundedRect: box.insetBy(dx: -3, dy: -1), cornerRadius: 3), with: .color(Theme.surface.opacity(0.92)))
                 }
+                ctx.draw(Text(label).font(font).foregroundColor(Theme.ink), at: CGPoint(x: s.x, y: box.midY), anchor: .center)
             }
         }
         .contentShape(Rectangle())
@@ -182,6 +211,12 @@ struct GraphView: View {
         }
     }
 
+    private func labelPriority(_ n: GraphNode) -> Double {
+        let base: Double = n.type == "subject" ? 1000 : n.type == "programme" ? 900 : n.type == "note" ? 300 : 0
+        let assessed: Double = (n.level != nil && n.level != "unassessed") ? 50 : 0
+        return base + assessed + Double(n.degree)
+    }
+
     private var legend: some View {
         HStack(spacing: 10) {
             legendDot(Theme.accent, "Subject / programme")
@@ -191,9 +226,14 @@ struct GraphView: View {
             legendDot(Theme.surfaceSunken, "Not assessed")
             HStack(spacing: 3) {
                 Rectangle().fill(Theme.accent).frame(width: 14, height: 1.5)
-                Text("Cross-subject link (model-suggested)").font(.system(size: 10)).foregroundStyle(Theme.ink2)
+                Text("Suggested link").font(.system(size: 10)).foregroundStyle(Theme.ink2).help("Cross-subject connection suggested by the local model")
+            }
+            if let s = data?.stats {
+                Divider().frame(height: 10)
+                Text("\(s.concepts) concepts · \(s.bridges) links").font(.system(size: 10)).foregroundStyle(Theme.ink3)
             }
         }
+        .fixedSize()
         .padding(8)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
     }
@@ -269,6 +309,8 @@ struct GraphView: View {
             var xs = nodes.map { p[$0]!.x }, ys = nodes.map { p[$0]!.y }
             let n = nodes.count
             let k: Double = 46
+            var deg = [Int](repeating: 0, count: n)
+            for (s, t, _) in edges { if let i = idx[s] { deg[i] += 1 }; if let j = idx[t] { deg[j] += 1 } }
             for iter in 0..<260 {
                 if Task.isCancelled { return }
                 let temp = 18.0 * (1 - Double(iter) / 260) + 0.5
@@ -291,7 +333,8 @@ struct GraphView: View {
                     dx[j] += ddx / dist * f * dist * 0.02; dy[j] += ddy / dist * f * dist * 0.02
                 }
                 for i in 0..<n {
-                    dx[i] -= xs[i] * 0.004; dy[i] -= ys[i] * 0.004      // gentle gravity to the centre
+                    let g = deg[i] == 0 ? 0.03 : 0.004                     // unconnected nodes stay near the centre
+                    dx[i] -= xs[i] * g; dy[i] -= ys[i] * g
                     let len = max(sqrt(dx[i] * dx[i] + dy[i] * dy[i]), 0.01)
                     xs[i] += dx[i] / len * min(len, temp)
                     ys[i] += dy[i] / len * min(len, temp)
@@ -300,9 +343,29 @@ struct GraphView: View {
                     var out: [String: CGPoint] = [:]
                     for i in 0..<n { out[nodes[i]] = CGPoint(x: xs[i], y: ys[i]) }
                     let snapshot = out
-                    await MainActor.run { p = snapshot; withAnimation(.easeOut(duration: 0.25)) { pos = snapshot } }
+                    let last = iter == 259
+                    await MainActor.run {
+                        p = snapshot
+                        withAnimation(.easeOut(duration: 0.25)) { pos = snapshot }
+                        if last { fit(d) }
+                    }
                 }
             }
+        }
+    }
+
+    /// Centre the visible graph and scale it to fill the canvas.
+    private func fit(_ d: GraphData) {
+        let pts = visible(d).nodes.compactMap { pos[$0.id] }
+        guard pts.count > 1 else { return }
+        let minX = pts.map(\.x).min()!, maxX = pts.map(\.x).max()!
+        let minY = pts.map(\.y).min()!, maxY = pts.map(\.y).max()!
+        let w = max(maxX - minX, 1), h = max(maxY - minY, 1)
+        let sc = min((viewSize.width - 120) / w, (viewSize.height - 140) / h, 2.0)
+        withAnimation(.easeOut(duration: 0.35)) {
+            scale = max(0.25, sc); scaleStart = scale
+            offset = CGSize(width: -(minX + w / 2) * scale, height: -(minY + h / 2) * scale - 10)
+            dragStart = offset
         }
     }
 
@@ -353,7 +416,7 @@ struct NodeInspector: View {
                     Spacer()
                     Button { onClose() } label: { Image(systemName: "xmark") }.buttonStyle(.borderless)
                 }
-                Text(node.label).font(Theme.title(19))
+                Text(plainLabel(node.label)).font(Theme.title(19))
                 if node.type == "concept" {
                     if let c = concept { conceptBody(c) } else { ProgressView() }
                 } else {
@@ -391,12 +454,12 @@ struct NodeInspector: View {
         if let d = c.description { RichText(markdown: d, ui: true) }
         if let p = c.programmeTitle {
             Button("\(p)\(c.moduleTitle.map { " · \($0)" } ?? "")") { if let pid = c.programmeId { model.open(.learning, .programme(pid)) } }
-                .buttonStyle(.link).font(Theme.caption)
+                .buttonStyle(.atlasLink).font(Theme.caption)
         }
         HStack {
             MasteryDot(level: c.mastery.level)
             Text(c.mastery.label).font(Theme.body.weight(.medium))
-            if let s = c.mastery.score { Text("· \(Fmt.percent(s)) over \(c.mastery.evidenceCount ?? 0) assessments").font(Theme.caption).foregroundStyle(Theme.ink2) }
+            if let s = c.mastery.score { Text("· \(Fmt.percent(s)) over \(c.mastery.evidenceCount ?? 0) assessment\((c.mastery.evidenceCount ?? 0) == 1 ? "" : "s")").font(Theme.caption).foregroundStyle(Theme.ink2) }
         }
         if let due = c.srs?["due"]?.string {
             Text("Next revision \(Fmt.relative(due))").font(Theme.caption).foregroundStyle(Theme.ink2)
@@ -414,11 +477,11 @@ struct NodeInspector: View {
         }
         if !c.notes.isEmpty {
             SectionLabel(text: "In your notes")
-            ForEach(c.notes, id: \.self) { n in Button(n.title) { model.open(.notebook, .note(n.id)) }.buttonStyle(.link).font(Theme.caption) }
+            ForEach(c.notes, id: \.self) { n in Button(n.title) { model.open(.notebook, .note(n.id)) }.buttonStyle(.atlasLink).font(Theme.caption) }
         }
         if !c.resources.isEmpty {
             SectionLabel(text: "Resources")
-            ForEach(c.resources, id: \.self) { r in Button(r.title) { model.open(.library, .resource(r.id)) }.buttonStyle(.link).font(Theme.caption).lineLimit(2) }
+            ForEach(c.resources, id: \.self) { r in Button(r.title) { model.open(.library, .resource(r.id)) }.buttonStyle(.atlasLink).font(Theme.caption).lineLimit(2) }
         }
         if !c.evidence.isEmpty {
             SectionLabel(text: "History")
@@ -432,4 +495,21 @@ struct NodeInspector: View {
             }
         }
     }
+}
+
+
+/// Concept names sometimes contain TeX ("$\\mathbb{R}^n$"); graph labels show readable Unicode instead.
+func plainLabel(_ s: String) -> String {
+    var t = s
+    let map: [(String, String)] = [("\\mathbb{R}", "ℝ"), ("\\mathbb{C}", "ℂ"), ("\\mathbb{N}", "ℕ"), ("\\mathbb{Z}", "ℤ"), ("\\mathbb{Q}", "ℚ"),
+        ("\\alpha", "α"), ("\\beta", "β"), ("\\gamma", "γ"), ("\\delta", "δ"), ("\\epsilon", "ε"), ("\\lambda", "λ"),
+        ("\\mu", "μ"), ("\\pi", "π"), ("\\sigma", "σ"), ("\\psi", "ψ"), ("\\phi", "φ"), ("\\omega", "ω"), ("\\hbar", "ħ"),
+        ("\\Delta", "Δ"), ("\\Omega", "Ω"), ("\\infty", "∞"), ("\\to", "→"), ("\\in", "∈"), ("\\cdot", "·"), ("\\times", "×"),
+        ("\\langle", "⟨"), ("\\rangle", "⟩"), ("\\partial", "∂"), ("\\nabla", "∇"), ("^2", "²"), ("^3", "³"), ("^n", "ⁿ")]
+    for (a, b) in map { t = t.replacingOccurrences(of: a, with: b) }
+    t = t.replacingOccurrences(of: "$", with: "")
+    t = t.replacingOccurrences(of: #"\\[a-zA-Z]+\{([^}]*)\}"#, with: "$1", options: .regularExpression)
+    t = t.replacingOccurrences(of: #"\\[a-zA-Z]+"#, with: "", options: .regularExpression)
+    t = t.replacingOccurrences(of: "{", with: "").replacingOccurrences(of: "}", with: "")
+    return t.count > 34 ? String(t.prefix(32)) + "…" : t
 }

@@ -32,6 +32,7 @@ struct NotePage: Decodable, Identifiable, Hashable {
     let needsReview: Int
     let reviewReasons: [String]
     let ocrLineCount: Int
+    let mathChecks: JSONValue?
 }
 
 struct NoteDetail: Decodable {
@@ -92,11 +93,9 @@ struct NotebookView: View {
         }
         .task {
             await load()
-            if case .note(let id) = model.route {
-                model.route = nil
-                if id == -1 { newNote() } else { selected = id }
-            }
+            consumeRoute()
         }
+        .onChange(of: model.route) { consumeRoute() }
         .onReceive(NotificationCenter.default.publisher(for: .atlasImportNotes)) { _ in importFiles() }
     }
 
@@ -115,13 +114,13 @@ struct NotebookView: View {
             }
             .pickerStyle(.segmented).labelsHidden().padding(.horizontal, 10).padding(.bottom, 6)
             if let job = importJob {
-                ProgressLine(label: job.message ?? "Processing…", value: job.progress).font(Theme.caption).padding(10)
+                JobProgress(job: job, fallback: "Processing…").font(Theme.caption).padding(10)
             }
             if let error { ErrorBanner(message: error).padding(8) }
-            List(selection: $selected) {
+            List {
                 ForEach(groups, id: \.0) { g in
                     Section(g.0) {
-                        ForEach(g.1) { n in row(n).tag(n.id) }
+                        ForEach(g.1) { n in row(n).selectableRow(selected: selected == n.id) { selected = n.id } }
                     }
                 }
             }
@@ -139,7 +138,7 @@ struct NotebookView: View {
                 Text(n.title).font(Theme.body.weight(.medium)).lineLimit(1)
             }
             HStack(spacing: 4) {
-                Text(Fmt.day(n.updatedAt)).font(Theme.caption).foregroundStyle(Theme.ink3)
+                Text(Fmt.short(n.updatedAt)).font(Theme.caption).foregroundStyle(Theme.ink3)
                 if n.status == "processing" { Text("· processing").font(Theme.caption).foregroundStyle(Theme.accent) }
                 if n.reviewCount > 0 { Text("· \(n.reviewCount) to review").font(Theme.caption).foregroundStyle(Theme.caution) }
                 if n.latexStatus == "ok" { Text("· LaTeX ✓").font(Theme.caption).foregroundStyle(Theme.good) }
@@ -177,11 +176,18 @@ struct NotebookView: View {
         }
     }
 
+    private func consumeRoute() {
+        if case .note(let id) = model.route {
+            model.route = nil
+            if id == -1 { newNote() } else { selected = id }
+        }
+    }
+
     private func load() async {
         guard let api else { return }
         var q: [String: String] = [:]
         if !query.isEmpty { q["q"] = query }
-        notes = (try? await api.get("notes", query: q)) ?? []
+        do { notes = try await api.get("notes", query: q); error = nil } catch { self.error = error.localizedDescription }
     }
 
     private func newNote() {
@@ -323,7 +329,7 @@ struct NoteEditor: View {
                 Spacer()
                 Text("Edited \(Fmt.relative(n.updatedAt))").font(Theme.caption).foregroundStyle(Theme.ink3)
             }
-            if let job { ProgressLine(label: job.message ?? "Working…", value: job.progress) }
+            if let job { JobProgress(job: job, fallback: "Working…") }
             if let error { ErrorBanner(message: error) }
         }
         .padding(.horizontal, 24).padding(.vertical, 14)
@@ -359,9 +365,7 @@ struct NoteEditor: View {
             .padding(.horizontal, 24).padding(.vertical, 8)
             if editing {
                 HSplitView {
-                    TextEditor(text: $draft)
-                        .font(.system(size: 13, design: .monospaced))
-                        .scrollContentBackground(.hidden)
+                    SourceEditor(text: $draft)
                         .padding(8)
                         .background(Theme.surface)
                         .frame(minWidth: 300)
@@ -488,19 +492,50 @@ struct PagesReview: View {
         } else {
             let p = pages[min(current, pages.count - 1)]
             VStack(spacing: 0) {
-                HStack {
+                HStack(spacing: 10) {
                     Button { go(-1) } label: { Image(systemName: "chevron.left") }.disabled(current == 0)
-                    Text("Page \(p.pageNo) of \(pages.count)").font(Theme.body.monospacedDigit())
+                    HStack(spacing: 4) {
+                        ForEach(Array(pages.enumerated()), id: \.element.id) { i, pg in
+                            Button { current = i } label: {
+                                Text("\(pg.pageNo)")
+                                    .font(Theme.caption.monospacedDigit().weight(i == current ? .semibold : .regular))
+                                    .frame(minWidth: 20).padding(.vertical, 2)
+                                    .background(i == current ? Theme.accentSoft : .clear, in: RoundedRectangle(cornerRadius: 4))
+                                    .overlay(alignment: .topTrailing) {
+                                        if pg.needsReview != 0 { Circle().fill(Theme.caution).frame(width: 5, height: 5).offset(x: 1, y: -1) }
+                                    }
+                            }
+                            .buttonStyle(.plain)
+                            .help(pg.needsReview != 0 ? "Page \(pg.pageNo) needs review" : "Page \(pg.pageNo)")
+                        }
+                    }
                     Button { go(1) } label: { Image(systemName: "chevron.right") }.disabled(current >= pages.count - 1)
                     if p.needsReview != 0 { Tag(text: "Needs review", color: Theme.caution) }
                     if let c = p.ocrConfidence { Text("Confidence \(Fmt.percent(c))").font(Theme.caption).foregroundStyle(Theme.ink2) }
-                    Text(sourceLabel(p)).font(Theme.caption).foregroundStyle(Theme.ink3)
+                    Text(sourceLabel(p)).font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1)
                     Spacer()
-                    Slider(value: $zoom, in: 0.5...2.5).frame(width: 120)
+                    Image(systemName: "minus.magnifyingglass").foregroundStyle(Theme.ink3)
+                    Slider(value: $zoom, in: 0.5...3).frame(width: 90)
+                    Image(systemName: "plus.magnifyingglass").foregroundStyle(Theme.ink3)
                     Button("Save Correction") { save(p) }.buttonStyle(.borderedProminent).disabled(draft == (p.corrected ?? p.transcription ?? ""))
                 }
                 .controlSize(.small)
                 .padding(.horizontal, 16).padding(.vertical, 8)
+                if let checks = p.mathChecks?.array, !checks.isEmpty {
+                    HStack(spacing: 6) {
+                        Text("Equations:").font(Theme.caption).foregroundStyle(Theme.ink3)
+                        ForEach(Array(checks.enumerated()), id: \.offset) { i, c in
+                            let st = c["status"]?.string ?? ""
+                            Tag(text: "\(i + 1) " + (st == "uncertain" ? "uncertain" : st == "consistent" ? "consistent" : "single reader"),
+                                color: st == "uncertain" ? Theme.caution : st == "consistent" ? Theme.good : Theme.ink2)
+                                .help(st == "consistent" ? "The vision model and the independent formula recogniser produced the same expression. This is strong evidence, not proof — compare with the page."
+                                      : st == "uncertain" ? "The recognisers disagree. Choose the correct reading in the transcription."
+                                      : "Only the vision model read this equation (formula recogniser not installed).")
+                        }
+                        Spacer()
+                    }
+                    .padding(.horizontal, 16).padding(.bottom, 6)
+                }
                 if !p.reviewReasons.isEmpty {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(p.reviewReasons, id: \.self) { Text("• " + $0).font(Theme.caption) }
@@ -511,21 +546,23 @@ struct PagesReview: View {
                     .padding(10).background(Theme.caution.opacity(0.08))
                 }
                 HSplitView {
-                    ScrollView([.horizontal, .vertical]) {
-                        if let image {
-                            Image(nsImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                                .frame(width: 620 * zoom)
-                        } else { ProgressView().padding(40) }
+                    GeometryReader { geo in
+                        ScrollView([.horizontal, .vertical]) {
+                            if let image {
+                                Image(nsImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                                    .frame(width: max(200, (geo.size.width - 24) * zoom))
+                                    .shadow(color: .black.opacity(0.12), radius: 3, y: 1)
+                                    .padding(12)
+                            } else { ProgressView().padding(40) }
+                        }
+                        .defaultScrollAnchor(.topLeading)
                     }
                     .frame(minWidth: 320)
                     .background(Color.black.opacity(0.03))
                     VStack(spacing: 0) {
-                        TextEditor(text: $draft)
-                            .font(.system(size: 13, design: .monospaced))
-                            .scrollContentBackground(.hidden)
-                            .padding(8)
+                        SourceEditor(text: $draft)
                         Divider()
-                        ScrollView { RichText(markdown: draft.replacingOccurrences(of: "[?alt:", with: "\n> **Second reading:** $").replacingOccurrences(of: "?]", with: "$"), ui: true).padding(12) }
+                        ScrollView { RichText(markdown: draft, ui: true).padding(12) }
                             .frame(minHeight: 160)
                     }
                     .frame(minWidth: 320)
@@ -539,7 +576,7 @@ struct PagesReview: View {
         switch p.transcriptionSource {
         case "pdf_text": return "From the PDF text layer"
         case "user": return "Corrected by you"
-        case "vlm": return "Read by the local vision model, cross-checked with Apple Vision"
+        case "vlm": return "Vision model + Apple Vision"
         default: return ""
         }
     }

@@ -97,6 +97,7 @@ struct Module: Decodable, Identifiable, Hashable {
     let revisionPlan: [RevisionStep]
     let supplementary: [Supplementary]?
     let completedAt: String?
+    let review: JSONValue?
 }
 
 struct Programme: Decodable, Identifiable, Hashable {
@@ -245,6 +246,16 @@ enum Fmt {
 
     static func day(_ s: String?) -> String {
         guard let d = date(s) else { return s ?? "" }
+        return d.formatted(.dateTime.day().month(.abbreviated).year())
+    }
+
+    /// Time for today, weekday within a week, otherwise a date.
+    static func short(_ s: String?) -> String {
+        guard let d = date(s) else { return "" }
+        let cal = Calendar.current
+        if cal.isDateInToday(d) { return d.formatted(date: .omitted, time: .shortened) }
+        if cal.isDateInYesterday(d) { return "Yesterday" }
+        if let w = cal.date(byAdding: .day, value: -6, to: Date()), d > w { return d.formatted(.dateTime.weekday(.wide)) }
         return d.formatted(.dateTime.day().month(.abbreviated).year())
     }
 

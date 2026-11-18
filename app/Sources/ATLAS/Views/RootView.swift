@@ -26,6 +26,7 @@ struct RootView: View {
             .animation(.easeOut(duration: 0.2), value: model.toast)
         }
         .tint(Theme.accent)
+        .accentColor(Theme.accent)     // SwiftUI Link views follow accentColor, not tint
     }
 
     @ViewBuilder

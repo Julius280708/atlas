@@ -1,0 +1,39 @@
+{
+ "id": 1,
+ "kind": "book",
+ "title": "Introduction to Quantum Mechanics",
+ "authors": "David J. Griffiths",
+ "url": "https://openlibrary.org/works/OL1W",
+ "source": "openlibrary",
+ "institution": null,
+ "year": 1994,
+ "publisher": null,
+ "description": null,
+ "difficulty": "foundation",
+ "access": "paid",
+ "language": null,
+ "metadata": {
+  "chapters": "1–3",
+  "editions": 12
+ },
+ "verification": {
+  "method": "catalogue match",
+  "source": "Open Library"
+ },
+ "accessed_at": "2026-11-18T10:45:03+00:00",
+ "favourite": 0,
+ "reading_status": "none",
+ "local_path": null,
+ "created_at": "2026-11-18T10:45:03+00:00",
+ "tags": [],
+ "collections": [],
+ "programmes": [
+  {
+   "id": 1,
+   "title": "title text"
+  }
+ ],
+ "concepts": [],
+ "annotation_count": 0,
+ "annotations": []
+}

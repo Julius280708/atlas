@@ -1,0 +1,492 @@
+{
+ "id": 1,
+ "title": "title text",
+ "subject": "subject text",
+ "category": "Physics",
+ "depth": "foundation",
+ "goal": "I want to understand quantum mechanics",
+ "summary": "summary text",
+ "status": "active",
+ "language": "en",
+ "current_module_id": 1,
+ "created_at": "2026-11-18T10:45:00+00:00",
+ "updated_at": "2026-11-18T10:45:00+00:00",
+ "last_opened_at": "2026-11-18T10:45:09+00:00",
+ "modules": [
+  {
+   "id": 1,
+   "programme_id": 1,
+   "position": 1,
+   "title": "title text",
+   "summary": "summary text",
+   "depth": "foundation",
+   "objectives": [
+    "objectives0 text",
+    "objectives1 text",
+    "objectives2 text"
+   ],
+   "prerequisites": [
+    "prerequisites0 text",
+    "prerequisites1 text"
+   ],
+   "concepts": [
+    {
+     "name": "name text",
+     "description": "description text",
+     "id": 1,
+     "mastery": {
+      "level": "unassessed"
+     }
+    },
+    {
+     "name": "name text",
+     "description": "description text",
+     "id": 1,
+     "mastery": {
+      "level": "unassessed"
+     }
+    },
+    {
+     "name": "name text",
+     "description": "description text",
+     "id": 1,
+     "mastery": {
+      "level": "unassessed"
+     }
+    }
+   ],
+   "readings": [
+    {
+     "topic": "topic text",
+     "focus": "focus text"
+    },
+    {
+     "topic": "topic text",
+     "focus": "focus text"
+    }
+   ],
+   "exercises": [
+    {
+     "prompt": "prompt text",
+     "kind": "conceptual",
+     "difficulty": "easy"
+    },
+    {
+     "prompt": "prompt text",
+     "kind": "conceptual",
+     "difficulty": "easy"
+    },
+    {
+     "prompt": "prompt text",
+     "kind": "conceptual",
+     "difficulty": "easy"
+    }
+   ],
+   "estimated_hours": 0.8,
+   "status": "available",
+   "placement_score": null,
+   "support_level": 0,
+   "started_at": null,
+   "completed_at": null,
+   "review": {
+    "at": "2026-11-18T10:45:01+00:00",
+    "sources": [
+     {
+      "title": "Text file",
+      "url": "https://en.wikipedia.org/wiki/Text_file",
+      "lang": "en"
+     }
+    ],
+    "corrections": [],
+    "overall": "overall text",
+    "terminology": [],
+    "terminology_fixes": 0
+   },
+   "applications": [
+    "applications0 text",
+    "applications1 text"
+   ],
+   "check_questions": [
+    "check_questions0 text",
+    "check_questions1 text",
+    "check_questions2 text"
+   ],
+   "revision_plan": [
+    {
+     "offset_days": 1,
+     "label": "Review the key concepts"
+    },
+    {
+     "offset_days": 3,
+     "label": "Test the difficult material"
+    },
+    {
+     "offset_days": 7,
+     "label": "Review the complete module"
+    },
+    {
+     "offset_days": 30,
+     "label": "Check long-term retention"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "programme_id": 1,
+   "position": 2,
+   "title": "title text",
+   "summary": "summary text",
+   "depth": "foundation",
+   "objectives": [
+    "objectives0 text",
+    "objectives1 text",
+    "objectives2 text"
+   ],
+   "prerequisites": [
+    "prerequisites0 text",
+    "prerequisites1 text"
+   ],
+   "concepts": [
+    {
+     "name": "name text",
+     "description": "description text",
+     "id": 1,
+     "mastery": {
+      "level": "unassessed"
+     }
+    },
+    {
+     "name": "name text",
+     "description": "description text",
+     "id": 1,
+     "mastery": {
+      "level": "unassessed"
+     }
+    },
+    {
+     "name": "name text",
+     "description": "description text",
+     "id": 1,
+     "mastery": {
+      "level": "unassessed"
+     }
+    }
+   ],
+   "readings": [
+    {
+     "topic": "topic text",
+     "focus": "focus text"
+    },
+    {
+     "topic": "topic text",
+     "focus": "focus text"
+    }
+   ],
+   "exercises": [
+    {
+     "prompt": "prompt text",
+     "kind": "conceptual",
+     "difficulty": "easy"
+    },
+    {
+     "prompt": "prompt text",
+     "kind": "conceptual",
+     "difficulty": "easy"
+    },
+    {
+     "prompt": "prompt text",
+     "kind": "conceptual",
+     "difficulty": "easy"
+    }
+   ],
+   "estimated_hours": 0.8,
+   "status": "available",
+   "placement_score": null,
+   "support_level": 0,
+   "started_at": null,
+   "completed_at": null,
+   "review": {
+    "at": "2026-11-18T10:45:02+00:00",
+    "sources": [
+     {
+      "title": "Text file",
+      "url": "https://en.wikipedia.org/wiki/Text_file",
+      "lang": "en"
+     }
+    ],
+    "corrections": [],
+    "overall": "overall text",
+    "terminology": [],
+    "terminology_fixes": 0
+   },
+   "applications": [
+    "applications0 text",
+    "applications1 text"
+   ],
+   "check_questions": [
+    "check_questions0 text",
+    "check_questions1 text",
+    "check_questions2 text"
+   ],
+   "revision_plan": [
+    {
+     "offset_days": 1,
+     "label": "Review the key concepts"
+    },
+    {
+     "offset_days": 3,
+     "label": "Test the difficult material"
+    },
+    {
+     "offset_days": 7,
+     "label": "Review the complete module"
+    },
+    {
+     "offset_days": 30,
+     "label": "Check long-term retention"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "programme_id": 1,
+   "position": 3,
+   "title": "title text",
+   "summary": "summary text",
+   "depth": "foundation",
+   "objectives": [
+    "objectives0 text",
+    "objectives1 text",
+    "objectives2 text"
+   ],
+   "prerequisites": [
+    "prerequisites0 text",
+    "prerequisites1 text"
+   ],
+   "concepts": [
+    {
+     "name": "name text",
+     "description": "description text",
+     "id": 1,
+     "mastery": {
+      "level": "unassessed"
+     }
+    },
+    {
+     "name": "name text",
+     "description": "description text",
+     "id": 1,
+     "mastery": {
+      "level": "unassessed"
+     }
+    },
+    {
+     "name": "name text",
+     "description": "description text",
+     "id": 1,
+     "mastery": {
+      "level": "unassessed"
+     }
+    }
+   ],
+   "readings": [
+    {
+     "topic": "topic text",
+     "focus": "focus text"
+    },
+    {
+     "topic": "topic text",
+     "focus": "focus text"
+    }
+   ],
+   "exercises": [
+    {
+     "prompt": "prompt text",
+     "kind": "conceptual",
+     "difficulty": "easy"
+    },
+    {
+     "prompt": "prompt text",
+     "kind": "conceptual",
+     "difficulty": "easy"
+    },
+    {
+     "prompt": "prompt text",
+     "kind": "conceptual",
+     "difficulty": "easy"
+    }
+   ],
+   "estimated_hours": 0.8,
+   "status": "available",
+   "placement_score": null,
+   "support_level": 0,
+   "started_at": null,
+   "completed_at": null,
+   "review": {
+    "at": "2026-11-18T10:45:02+00:00",
+    "sources": [
+     {
+      "title": "Text file",
+      "url": "https://en.wikipedia.org/wiki/Text_file",
+      "lang": "en"
+     }
+    ],
+    "corrections": [],
+    "overall": "overall text",
+    "terminology": [],
+    "terminology_fixes": 0
+   },
+   "applications": [
+    "applications0 text",
+    "applications1 text"
+   ],
+   "check_questions": [
+    "check_questions0 text",
+    "check_questions1 text",
+    "check_questions2 text"
+   ],
+   "revision_plan": [
+    {
+     "offset_days": 1,
+     "label": "Review the key concepts"
+    },
+    {
+     "offset_days": 3,
+     "label": "Test the difficult material"
+    },
+    {
+     "offset_days": 7,
+     "label": "Review the complete module"
+    },
+    {
+     "offset_days": 30,
+     "label": "Check long-term retention"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "programme_id": 1,
+   "position": 4,
+   "title": "title text",
+   "summary": "summary text",
+   "depth": "foundation",
+   "objectives": [
+    "objectives0 text",
+    "objectives1 text",
+    "objectives2 text"
+   ],
+   "prerequisites": [
+    "prerequisites0 text",
+    "prerequisites1 text"
+   ],
+   "concepts": [
+    {
+     "name": "name text",
+     "description": "description text",
+     "id": 1,
+     "mastery": {
+      "level": "unassessed"
+     }
+    },
+    {
+     "name": "name text",
+     "description": "description text",
+     "id": 1,
+     "mastery": {
+      "level": "unassessed"
+     }
+    },
+    {
+     "name": "name text",
+     "description": "description text",
+     "id": 1,
+     "mastery": {
+      "level": "unassessed"
+     }
+    }
+   ],
+   "readings": [
+    {
+     "topic": "topic text",
+     "focus": "focus text"
+    },
+    {
+     "topic": "topic text",
+     "focus": "focus text"
+    }
+   ],
+   "exercises": [
+    {
+     "prompt": "prompt text",
+     "kind": "conceptual",
+     "difficulty": "easy"
+    },
+    {
+     "prompt": "prompt text",
+     "kind": "conceptual",
+     "difficulty": "easy"
+    },
+    {
+     "prompt": "prompt text",
+     "kind": "conceptual",
+     "difficulty": "easy"
+    }
+   ],
+   "estimated_hours": 0.8,
+   "status": "available",
+   "placement_score": null,
+   "support_level": 0,
+   "started_at": null,
+   "completed_at": null,
+   "review": {
+    "at": "2026-11-18T10:45:03+00:00",
+    "sources": [
+     {
+      "title": "Text file",
+      "url": "https://en.wikipedia.org/wiki/Text_file",
+      "lang": "en"
+     }
+    ],
+    "corrections": [],
+    "overall": "overall text",
+    "terminology": [],
+    "terminology_fixes": 0
+   },
+   "applications": [
+    "applications0 text",
+    "applications1 text"
+   ],
+   "check_questions": [
+    "check_questions0 text",
+    "check_questions1 text",
+    "check_questions2 text"
+   ],
+   "revision_plan": [
+    {
+     "offset_days": 1,
+     "label": "Review the key concepts"
+    },
+    {
+     "offset_days": 3,
+     "label": "Test the difficult material"
+    },
+    {
+     "offset_days": 7,
+     "label": "Review the complete module"
+    },
+    {
+     "offset_days": 30,
+     "label": "Check long-term retention"
+    }
+   ]
+  }
+ ],
+ "progress": {
+  "modules_total": 4,
+  "modules_done": 0,
+  "fraction": 0.0,
+  "hours_total": 3.2,
+  "hours_left": 3.2
+ }
+}

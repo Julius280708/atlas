@@ -11,7 +11,7 @@ async def main(text):
     print(f"intent ({time.time()-t:.1f}s):", it)
     pid = curriculum.create_programme_row(eng.db, text, it["subject"], it["depth"], it["language"], it.get("category"))
     t = time.time()
-    await curriculum.generate(eng.db, eng.llm, pid, lambda p, m: print(f"  [{time.time()-t:5.1f}s] {p:.2f} {m}", flush=True))
+    await curriculum.generate(eng.db, eng.llm, pid, lambda p, m, **k: print(f"  [{time.time()-t:5.1f}s] {p:.2f} {m}", flush=True))
     v = curriculum.programme_view(eng.db, pid)
     print(f"\nTOTAL {time.time()-t:.0f}s\n{v['title']} — {v['summary']}")
     for m in v["modules"]:
