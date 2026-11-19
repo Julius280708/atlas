@@ -1,0 +1,771 @@
+import SwiftUI
+import AppKit
+import UniformTypeIdentifiers
+
+// MARK: - Models
+
+struct HWJob: Decodable, Hashable { let id: Int; let message: String?; let step: Int?; let steps: Int? }
+
+struct HWDocSummary: Decodable, Identifiable, Hashable {
+    let id: Int
+    let title: String
+    let name: String
+    let subject: String?
+    let lang: String
+    let docDate: String?
+    let pageCount: Int
+    let status: String
+    let stage: String?
+    let confidence: Double?
+    let reviewOpen: Int
+    let figureCount: Int
+    let figuresReconstructed: Int
+    let compileOk: Int?
+    let compiledAt: String?
+    let sourceEditedAt: String?
+    let createdAt: String
+    let job: HWJob?
+}
+
+struct HWCompileError: Decodable, Hashable {
+    let file: String?
+    let line: Int?
+    let message: String
+    let context: String?
+    let hint: String?
+}
+
+struct HWItem: Decodable, Identifiable, Hashable {
+    let id: Int
+    let page: Int?
+    let kind: String
+    let reading: String?
+    let alternatives: [String]
+    let crop: String?
+    let status: String
+    let corrected: String?
+    let meta: JSONValue?
+}
+
+struct HWProblem: Decodable, Hashable { let type: String?; let description: String? }
+
+struct HWFigure: Decodable, Hashable, Identifiable {
+    let n: Int
+    let page: Int?
+    let status: String
+    let score: Double?
+    let similarity: Double?
+    let kind: String?
+    let rounds: Int?
+    let problems: [HWProblem]?
+    let preview: String?
+    var id: Int { n }
+}
+
+struct HWRecognition: Decodable, Hashable {
+    let model: String?
+    let profileConfirmedSamples: Int?
+    let seconds: Double?
+    let figures: [HWFigure]?
+    let repairedBands: Int?
+    let failedBands: Int?
+}
+
+struct HWVersion: Decodable, Hashable { let name: String; let size: Int }
+
+struct HWDocDetail: Decodable {
+    let id: Int
+    let title: String
+    let name: String
+    let subject: String?
+    let lang: String
+    let docDate: String?
+    let pageCount: Int
+    let status: String
+    let confidence: Double?
+    let reviewOpen: Int
+    let figureCount: Int
+    let figuresReconstructed: Int
+    let compileOk: Int?
+    let compileErrors: [HWCompileError]
+    let compiledAt: String?
+    let items: [HWItem]
+    let recognition: HWRecognition?
+    let pages: [String]
+    let texFile: String
+    let pdfFile: String?
+    let history: [HWVersion]
+    let job: HWJob?
+}
+
+struct HWCompileResult: Decodable {
+    let ok: Bool
+    let errors: [HWCompileError]
+    let warnings: [String]
+    let seconds: Double
+}
+
+extension HWJob {
+    var asJob: Job { Job(id: id, kind: "hw_process", status: "running", progress: 0, message: message, error: nil, refType: nil,
+                         refId: nil, result: nil, step: step, steps: steps, stageStartedAt: nil) }
+}
+
+// MARK: - Drafts (never lose edits when switching documents)
+
+@MainActor
+@Observable
+final class HWDrafts {
+    static let shared = HWDrafts()
+    var text: [Int: String] = [:]          // docId → current editor text
+    var saved: [Int: String] = [:]         // docId → last text known to be on disk
+    var saving: Set<Int> = []
+    private var tasks: [Int: Task<Void, Never>] = [:]
+
+    func isDirty(_ id: Int) -> Bool { text[id] != nil && text[id] != saved[id] }
+
+    func edit(_ id: Int, _ value: String, api: API?) {
+        text[id] = value
+        tasks[id]?.cancel()
+        tasks[id] = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            guard !Task.isCancelled else { return }
+            await self?.flush(id, api: api)
+        }
+    }
+
+    func flush(_ id: Int, api: API?) async {
+        guard let api, let t = text[id], t != saved[id] else { return }
+        saving.insert(id)
+        defer { saving.remove(id) }
+        do {
+            _ = try await api.put("hw/documents/\(id)/source", ["text": t], as: OK.self)
+            saved[id] = t
+        } catch {}
+    }
+}
+
+// MARK: - Section root
+
+struct HandwritingView: View {
+    @Environment(\.api) private var api
+    @State private var docs: [HWDocSummary] = []
+    @State private var selection: Selection? = nil
+    @State private var error: String?
+    @State private var busyImport = false
+
+    enum Selection: Hashable { case doc(Int), profile }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            sidebar.frame(width: 270)
+            Divider()
+            Group {
+                switch selection {
+                case .doc(let id): HWWorkspace(docId: id, onChange: { Task { await load() } }).id(id)
+                case .profile: HWProfileView()
+                case nil:
+                    EmptyState(symbol: "pencil.and.scribble", title: "Handschriftliche Notizen",
+                               message: "Importiere eine handschriftliche PDF oder Fotos. ATLAS liest Text, Formeln und Zeichnungen, erzeugt ein LaTeX-Dokument mit TikZ-Abbildungen und übersetzt es zu einem PDF.",
+                               action: ("Notizen importieren…", importFiles))
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .task { await load(); await poll() }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("atlasHWOpen"))) { n in
+            if let id = n.object as? Int { selection = .doc(id) }
+            if (n.object as? String) == "profile" { selection = .profile }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("atlasHWImport"))) { _ in importFiles() }
+    }
+
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("Dokumente").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
+                Spacer()
+                Button { importFiles() } label: { Label("Importieren", systemImage: "square.and.arrow.down") }
+                    .controlSize(.small).disabled(busyImport)
+                    .help("Handschriftliche PDF oder Bilder importieren und verarbeiten")
+            }
+            .padding(.horizontal, 12).padding(.vertical, 10)
+            if let error { ErrorBanner(message: error).padding(.horizontal, 10) }
+            List(selection: $selection) {
+                ForEach(docs) { d in
+                    docRow(d).tag(Selection.doc(d.id))
+                }
+            }
+            .listStyle(.sidebar)
+            Divider()
+            Button { selection = .profile } label: {
+                HStack {
+                    Image(systemName: "person.text.rectangle")
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Handschrift-Profil").font(Theme.body)
+                        Text("Bestätigte Beispiele, Training").font(Theme.caption).foregroundStyle(Theme.ink3)
+                    }
+                    Spacer()
+                }
+                .padding(.horizontal, 12).padding(.vertical, 9)
+                .background(selection == .profile ? Theme.accentSoft : .clear)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .background(Theme.surfaceSunken.opacity(0.4))
+    }
+
+    private func docRow(_ d: HWDocSummary) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(d.title).font(Theme.body).lineLimit(1)
+            HStack(spacing: 6) {
+                if let s = d.subject, !s.isEmpty { Text(s) }
+                Text(d.pageCount == 1 ? "1 Seite" : "\(d.pageCount) Seiten")
+                if d.status == "ready" && d.reviewOpen > 0 {
+                    Text("\(d.reviewOpen) zu prüfen").foregroundStyle(Theme.caution)
+                }
+            }
+            .font(Theme.caption).foregroundStyle(Theme.ink3)
+            if let j = d.job {
+                Text(stepLabel(j)).font(Theme.caption).foregroundStyle(Theme.info).lineLimit(1)
+            } else if d.status == "failed" {
+                Text("Fehlgeschlagen").font(Theme.caption).foregroundStyle(Theme.bad)
+            } else if d.status == "interrupted" {
+                Text("Unterbrochen – neu verarbeiten").font(Theme.caption).foregroundStyle(Theme.caution)
+            } else if d.status == "imported" {
+                Text("Noch nicht verarbeitet").font(Theme.caption).foregroundStyle(Theme.ink3)
+            }
+        }
+        .padding(.vertical, 3)
+    }
+
+    private func stepLabel(_ j: HWJob) -> String {
+        let m = j.message ?? "Wird verarbeitet"
+        if let s = j.step, let n = j.steps, n > 1 { return "\(m) · \(s + 1)/\(n)" }
+        return m
+    }
+
+    func load() async {
+        guard let api else { return }
+        do {
+            docs = try await api.get("hw/documents")
+            error = nil
+        } catch { self.error = error.localizedDescription }
+    }
+
+    private func poll() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            if docs.contains(where: { $0.job != nil || $0.status == "processing" }) { await load() }
+        }
+    }
+
+    private func importFiles() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.pdf, .png, .jpeg, .heic, .tiff, .image]
+        panel.allowsMultipleSelection = true
+        panel.message = "Handschriftliche Notizen wählen (PDF oder Fotos). Mehrere Bilder werden in Namensreihenfolge zu Seiten eines Dokuments. Die Originale werden nicht verändert."
+        guard panel.runModal() == .OK, let api else { return }
+        let urls = panel.urls.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+        busyImport = true
+        Task {
+            defer { busyImport = false }
+            do {
+                struct R: Decodable { let docId: Int; let jobId: Int? }
+                let r: R = try await api.upload("hw/documents", files: urls)
+                await load()
+                selection = .doc(r.docId)
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+}
+
+// MARK: - Workspace
+
+struct HWWorkspace: View {
+    let docId: Int
+    var onChange: () -> Void = {}
+    @Environment(\.api) private var api
+    @State private var doc: HWDocDetail?
+    @State private var pdf: Data?
+    @State private var tab: Tab = .document
+    @State private var jump: Int?
+    @State private var lastCompile: HWCompileResult?
+    @State private var compiling = false
+    @State private var error: String?
+    @State private var drafts = HWDrafts.shared
+    @State private var showSource = true
+
+    enum Tab: String, CaseIterable { case document = "Dokument", review = "Prüfen", figures = "Zeichnungen", pages = "Originalseiten" }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            Divider()
+            if let doc, doc.job != nil || doc.status == "processing" {
+                processing(doc)
+            } else {
+                switch tab {
+                case .document: documentTab
+                case .review: HWReviewList(docId: docId, items: doc?.items ?? [], onResolved: { r in Task { await afterResolve(r) } })
+                case .figures: HWFigures(docId: docId, figures: doc?.recognition?.figures ?? [])
+                case .pages: HWPages(docId: docId, pages: doc?.pages ?? [])
+                }
+            }
+        }
+        .task { await load(); await pollWhileProcessing() }
+        .onDisappear { Task { await drafts.flush(docId, api: api) } }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("atlasHWTab"))) { n in
+            if let s = n.object as? String, let t = Tab.allCases.first(where: { $0.rawValue.lowercased().hasPrefix(s.lowercased()) || "\($0)" == s }) { tab = t }
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .center, spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(doc?.title ?? "…").font(Theme.title(17)).lineLimit(1)
+                HStack(spacing: 8) {
+                    if let s = doc?.subject, !s.isEmpty { Text(s) }
+                    if let d = doc?.docDate { Text(d) }
+                    if let doc { Text(doc.pageCount == 1 ? "1 Seite" : "\(doc.pageCount) Seiten") }
+                    if let c = doc?.confidence { Text("Lesesicherheit \(Int((c * 100).rounded())) %").help("Mittlere Wahrscheinlichkeit, die das Lesemodell seinen Wörtern gibt – ein Anhaltspunkt, keine gemessene Genauigkeit") }
+                    if let doc, doc.figureCount > 0 { Text("Zeichnungen \(doc.figuresReconstructed)/\(doc.figureCount) als TikZ") }
+                }
+                .font(Theme.caption).foregroundStyle(Theme.ink3)
+            }
+            Spacer()
+            Picker("", selection: $tab) {
+                ForEach(Tab.allCases, id: \.self) { t in
+                    if t == .review, let n = doc?.reviewOpen, n > 0 { Text("Prüfen (\(n))").tag(t) } else { Text(t.rawValue).tag(t) }
+                }
+            }
+            .pickerStyle(.segmented).frame(width: 420).labelsHidden()
+            Menu {
+                Button("Neu verarbeiten (Handschrift erneut lesen)") { Task { await reprocess() } }
+                Button("PDF in Vorschau öffnen") { openExternally(pdf: true) }
+                Button("LaTeX-Datei im Finder zeigen") { openExternally(pdf: false) }
+            } label: { Image(systemName: "ellipsis.circle") }
+            .menuStyle(.borderlessButton).frame(width: 30)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+    }
+
+    private func processing(_ d: HWDocDetail) -> some View {
+        VStack(spacing: 14) {
+            if let j = d.job { JobProgress(job: j.asJob, fallback: "Wird verarbeitet…") } else { ProgressLine(label: "Wird verarbeitet…") }
+            Text("ATLAS liest jede Seite in Abschnitten mit dem lokalen Bildmodell, prüft Formeln mit einem zweiten Leser, rekonstruiert Zeichnungen als TikZ und übersetzt das Dokument. Je Seite dauert das einige Minuten.")
+                .font(Theme.caption).foregroundStyle(Theme.ink3).multilineTextAlignment(.center).frame(maxWidth: 460)
+        }
+        .padding(40).frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var errorLines: Set<Int> {
+        Set((lastCompile?.errors ?? doc?.compileErrors ?? []).compactMap { $0.line })
+    }
+
+    private var documentTab: some View {
+        HSplitView {
+            VStack(spacing: 0) {
+                if let doc, doc.compileOk == 0 || (lastCompile.map { !$0.ok } ?? false) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.caution)
+                        Text(pdf == nil ? "Das Dokument ließ sich nicht übersetzen." : "Letzte Übersetzung fehlgeschlagen – angezeigt wird das letzte funktionierende PDF.")
+                            .font(Theme.caption)
+                        Spacer()
+                    }
+                    .padding(8).background(Theme.caution.opacity(0.12))
+                }
+                PDFPane(data: pdf, placeholder: "Noch kein PDF – nach dem Übersetzen erscheint es hier.")
+            }
+            .frame(minWidth: 360, idealWidth: 560)
+            if showSource { editorPane.frame(minWidth: 360, idealWidth: 520) }
+        }
+    }
+
+    private var editorPane: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Text("\(doc?.name ?? "dokument").tex").font(Theme.mono).foregroundStyle(Theme.ink2)
+                if drafts.saving.contains(docId) { Text("Speichert…").font(Theme.caption).foregroundStyle(Theme.ink3) }
+                else if drafts.isDirty(docId) { Text("Ungespeichert").font(Theme.caption).foregroundStyle(Theme.caution) }
+                else { Text("Gespeichert").font(Theme.caption).foregroundStyle(Theme.ink3) }
+                Spacer()
+                if compiling { ProgressView().controlSize(.small) }
+                Button { Task { await compile() } } label: { Label("Übersetzen", systemImage: "arrow.triangle.2.circlepath") }
+                    .keyboardShortcut("b", modifiers: .command)
+                    .help("Quelltext speichern und PDF neu erzeugen (⌘B). Bei Fehlern bleibt das letzte PDF erhalten.")
+                    .disabled(compiling)
+            }
+            .padding(.horizontal, 10).padding(.vertical, 6).background(.bar)
+            Divider()
+            LaTeXEditor(text: Binding(get: { drafts.text[docId] ?? "" }, set: { drafts.edit(docId, $0, api: api) }),
+                        errorLines: errorLines, jumpToLine: $jump)
+            if let errs = lastCompile?.errors ?? doc?.compileErrors, !errs.isEmpty {
+                Divider()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(Array(errs.enumerated()), id: \.offset) { _, e in
+                            Button { if let l = e.line { jump = l } } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    HStack(spacing: 6) {
+                                        Image(systemName: "xmark.octagon.fill").foregroundStyle(Theme.bad)
+                                        Text(e.line.map { "Zeile \($0): " } ?? "").font(Theme.caption.monospacedDigit()).foregroundStyle(Theme.ink2)
+                                            + Text(e.message).font(Theme.caption)
+                                    }
+                                    if let h = e.hint { Text(h).font(Theme.caption).foregroundStyle(Theme.ink2) }
+                                    if let c = e.context, !c.isEmpty { Text(c).font(Theme.mono).foregroundStyle(Theme.ink3).lineLimit(2) }
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(10)
+                }
+                .frame(maxHeight: 150)
+                .background(Theme.bad.opacity(0.06))
+            } else if let w = lastCompile?.warnings, !w.isEmpty {
+                Divider()
+                Text(w.joined(separator: " · ")).font(Theme.caption).foregroundStyle(Theme.caution).padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else if let r = lastCompile, r.ok {
+                Divider()
+                Text("Übersetzt in \(String(format: "%.1f", locale: Fmt.locale, r.seconds)) s – PDF aktualisiert.").font(Theme.caption).foregroundStyle(Theme.good)
+                    .padding(8).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    // MARK: actions
+
+    func load() async {
+        guard let api else { return }
+        do {
+            let d: HWDocDetail = try await api.get("hw/documents/\(docId)")
+            doc = d
+            if drafts.text[docId] == nil || !drafts.isDirty(docId) {
+                let src = try await api.raw("hw/documents/\(docId)/source")
+                let s = String(decoding: src, as: UTF8.self)
+                drafts.text[docId] = s
+                drafts.saved[docId] = s
+            }
+            if d.pdfFile != nil { pdf = try? await api.raw("hw/documents/\(docId)/pdf") } else { pdf = nil }
+            error = nil
+        } catch { self.error = error.localizedDescription }
+    }
+
+    private func pollWhileProcessing() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            guard let d = doc, d.job != nil || d.status == "processing" else { continue }
+            await load()
+            if let d2 = doc, d2.job == nil, d2.status != "processing" {
+                drafts.text[docId] = nil
+                await load()
+                onChange()
+            }
+        }
+    }
+
+    private func compile() async {
+        guard let api else { return }
+        compiling = true
+        defer { compiling = false }
+        await drafts.flush(docId, api: api)
+        do {
+            let r: HWCompileResult = try await api.post("hw/documents/\(docId)/compile", ["text": drafts.text[docId] ?? ""])
+            lastCompile = r
+            if r.ok { pdf = try? await api.raw("hw/documents/\(docId)/pdf") }
+            if let d: HWDocDetail = try? await api.get("hw/documents/\(docId)") { doc = d }
+            onChange()
+        } catch { self.error = error.localizedDescription }
+    }
+
+    private func afterResolve(_ sourceChanged: Bool) async {
+        if sourceChanged { drafts.text[docId] = nil }
+        await load()
+        onChange()
+    }
+
+    private func reprocess() async {
+        guard let api else { return }
+        await drafts.flush(docId, api: api)
+        _ = try? await api.post("hw/documents/\(docId)/process", as: JSONValue.self)
+        drafts.text[docId] = nil
+        await load()
+        onChange()
+    }
+
+    private func openExternally(pdf: Bool) {
+        guard let doc else { return }
+        if pdf, let p = doc.pdfFile { NSWorkspace.shared.open(URL(fileURLWithPath: p)) }
+        else { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: doc.texFile)]) }
+    }
+}
+
+// MARK: - Images from the engine
+
+struct HWImage: View {
+    let path: String
+    var maxHeight: CGFloat = 140
+    @Environment(\.api) private var api
+    @State private var image: NSImage?
+    @State private var missing = false
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(nsImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                    .frame(maxHeight: maxHeight)
+            } else if missing {
+                Text("Kein Ausschnitt").font(Theme.caption).foregroundStyle(Theme.ink3).frame(height: 40)
+            } else {
+                ProgressView().controlSize(.small).frame(height: 40)
+            }
+        }
+        .task(id: path) {
+            let parts = path.split(separator: "?", maxSplits: 1).map(String.init)
+            var q: [String: String] = [:]
+            if parts.count > 1 {
+                for kv in parts[1].split(separator: "&") {
+                    let p = kv.split(separator: "=", maxSplits: 1).map(String.init)
+                    if p.count == 2 { q[p[0]] = p[1].removingPercentEncoding ?? p[1] }
+                }
+            }
+            if let d = try? await api?.raw(parts[0], query: q), let img = NSImage(data: d) { image = img } else { missing = true }
+        }
+    }
+}
+
+// MARK: - Review
+
+struct HWReviewList: View {
+    let docId: Int
+    let items: [HWItem]
+    var onResolved: (Bool) -> Void
+    @State private var showDone = false
+
+    var body: some View {
+        let open = items.filter { $0.status == "open" }
+        let done = items.filter { $0.status != "open" }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Stellen, die ATLAS nicht sicher lesen konnte. Vergleiche die Lesung mit dem Ausschnitt aus deiner Handschrift: „Stimmt“ und „Korrigieren“ ändern den LaTeX-Quelltext und speichern das Beispiel in deinem Handschrift-Profil (nur bestätigte Beispiele werden dafür genutzt).")
+                    .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                if open.isEmpty {
+                    Text("Keine offenen Stellen.").font(Theme.body).foregroundStyle(Theme.ink3).padding(.vertical, 20)
+                }
+                ForEach(open) { it in HWReviewRow(docId: docId, item: it, onResolved: onResolved) }
+                if !done.isEmpty {
+                    DisclosureGroup(isExpanded: $showDone) {
+                        ForEach(done) { it in
+                            HStack {
+                                Text(kindLabel(it.kind)).font(Theme.caption).foregroundStyle(Theme.ink3).frame(width: 90, alignment: .leading)
+                                Text(it.corrected ?? it.reading ?? "").font(Theme.mono).lineLimit(1)
+                                Spacer()
+                                Text(statusLabel(it.status)).font(Theme.caption).foregroundStyle(Theme.ink3)
+                            }
+                        }
+                    } label: { Text("Erledigt (\(done.count))").font(Theme.heading) }
+                }
+            }
+            .padding(20).frame(maxWidth: 900, alignment: .leading)
+        }
+    }
+
+    private func statusLabel(_ s: String) -> String {
+        ["confirmed": "bestätigt", "corrected": "korrigiert", "dismissed": "ohne Prüfung entfernt"][s] ?? s
+    }
+}
+
+func kindLabel(_ k: String) -> String {
+    ["word": "Wort", "inline_math": "Formel im Text", "display_math": "Formel", "figure": "Zeichnung"][k] ?? k
+}
+
+struct HWReviewRow: View {
+    let docId: Int
+    let item: HWItem
+    var onResolved: (Bool) -> Void
+    @Environment(\.api) private var api
+    @State private var text = ""
+    @State private var busy = false
+    @State private var error: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text(kindLabel(item.kind)).font(Theme.eyebrow).foregroundStyle(Theme.caution)
+                if let p = item.page { Text("Originalseite \(p)").font(Theme.caption).foregroundStyle(Theme.ink3) }
+                if item.meta?["source"]?.string == "texteller" {
+                    Text("zweiter Leser (TexTeller) liest anders").font(Theme.caption).foregroundStyle(Theme.ink3)
+                }
+            }
+            if let c = item.crop {
+                HWImage(path: "hw/documents/\(docId)/file?rel=\(c)", maxHeight: item.kind == "figure" ? 220 : 110)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(6).background(Color.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 6))
+            }
+            if item.kind == "figure" {
+                let probs = item.meta?["problems"]
+                if let preview = item.meta?["preview"]?.string {
+                    Text("Rekonstruktion:").font(Theme.caption).foregroundStyle(Theme.ink2)
+                    HWImage(path: "hw/documents/\(docId)/file?rel=\(preview)", maxHeight: 220)
+                }
+                if case .array(let ps)? = probs {
+                    ForEach(Array(ps.enumerated()), id: \.offset) { _, p in
+                        Text("· " + (p["description"]?.string ?? "")).font(Theme.caption).foregroundStyle(Theme.ink2)
+                    }
+                }
+                HStack {
+                    Button("Rekonstruktion ist richtig") { resolve("confirm") }
+                    Button("Zur Kenntnis genommen") { resolve("ignore") }
+                }.disabled(busy)
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("Gelesen:").font(Theme.caption).foregroundStyle(Theme.ink3)
+                    Text(item.reading ?? "").font(Theme.mono).textSelection(.enabled)
+                }
+                if !item.alternatives.isEmpty {
+                    HStack(spacing: 6) {
+                        Text("Alternativen:").font(Theme.caption).foregroundStyle(Theme.ink3)
+                        ForEach(item.alternatives.prefix(4), id: \.self) { a in
+                            Button(a) { text = a }.controlSize(.small).font(Theme.mono)
+                        }
+                    }
+                }
+                HStack(spacing: 8) {
+                    TextField(item.kind == "word" ? "Richtiges Wort" : "Richtige Formel (LaTeX)", text: $text)
+                        .textFieldStyle(.roundedBorder).font(Theme.mono)
+                        .onSubmit { if !text.isEmpty { resolve("correct") } }
+                    Button("Korrigieren") { resolve("correct") }.disabled(text.trimmingCharacters(in: .whitespaces).isEmpty || busy)
+                    Button("Stimmt") { resolve("confirm") }.disabled(busy).help("Die Lesung ist richtig (wird als bestätigtes Beispiel gespeichert)")
+                    Button("Markierung entfernen") { resolve("ignore") }.disabled(busy).help("Ohne Prüfung entfernen – kein Trainingsbeispiel")
+                }
+            }
+            if let error { Text(error).font(Theme.caption).foregroundStyle(Theme.bad) }
+        }
+        .padding(12)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.radius))
+        .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.separator))
+    }
+
+    private func resolve(_ action: String) {
+        guard let api else { return }
+        busy = true
+        Task {
+            defer { busy = false }
+            do {
+                struct R: Decodable { let ok: Bool; let sourceChanged: Bool? }
+                var body: [String: Any] = ["action": action]
+                if action == "correct" { body["text"] = text }
+                let r: R = try await api.post("hw/items/\(item.id)/resolve", body)
+                onResolved(r.sourceChanged ?? false)
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+}
+
+// MARK: - Figures
+
+struct HWFigures: View {
+    let docId: Int
+    let figures: [HWFigure]
+    @Environment(\.api) private var api
+    @State private var redo: [Int: Job] = [:]
+    @State private var redoResult: [Int: String] = [:]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if figures.isEmpty {
+                    Text("In diesem Dokument wurden keine Zeichnungen erkannt.").font(Theme.body).foregroundStyle(Theme.ink3).padding(.vertical, 20)
+                }
+                ForEach(figures) { f in
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("Abbildung \(f.n)").font(Theme.heading)
+                            if let p = f.page { Text("Originalseite \(p)").font(Theme.caption).foregroundStyle(Theme.ink3) }
+                            statusBadge(f.status)
+                            if let s = f.score { Text("Vergleich \(Int(s))/10").font(Theme.caption).foregroundStyle(Theme.ink3).help("Bewertung des Bildmodells beim Vergleich Original ↔ Rekonstruktion") }
+                            Spacer()
+                            if let j = redo[f.n] { JobProgress(job: j, fallback: "Wird rekonstruiert…").font(Theme.caption) }
+                            else { Button("Neu rekonstruieren") { redoFigure(f.n) }.controlSize(.small) }
+                        }
+                        HStack(alignment: .top, spacing: 16) {
+                            VStack(alignment: .leading) {
+                                Text("Original").font(Theme.caption).foregroundStyle(Theme.ink3)
+                                HWImage(path: "hw/documents/\(docId)/file?rel=figures/fig-\(f.n)-original.jpg", maxHeight: 260)
+                            }
+                            .frame(maxWidth: .infinity)
+                            VStack(alignment: .leading) {
+                                Text("TikZ-Rekonstruktion").font(Theme.caption).foregroundStyle(Theme.ink3)
+                                if let p = f.preview {
+                                    HWImage(path: "hw/documents/\(docId)/file?rel=figures/\(p)", maxHeight: 260)
+                                        .padding(4).background(Color.white, in: RoundedRectangle(cornerRadius: 4))
+                                } else {
+                                    Text("Keine Rekonstruktion").font(Theme.caption).foregroundStyle(Theme.ink3).frame(height: 80)
+                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                        if let ps = f.problems, !ps.isEmpty, f.status != "ok" {
+                            ForEach(Array(ps.enumerated()), id: \.offset) { _, p in
+                                Text("· " + (p.description ?? "")).font(Theme.caption).foregroundStyle(Theme.ink2)
+                            }
+                        }
+                        if let r = redoResult[f.n] { Text(r).font(Theme.caption).foregroundStyle(Theme.ink2) }
+                    }
+                    .padding(12)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.radius))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.separator))
+                }
+                Text("Die TikZ-Zeichnungen stehen als bearbeitbarer Code im LaTeX-Quelltext (Reiter „Dokument“). Eine Zeichnung, die sich nicht zuverlässig rekonstruieren ließ, erscheint im PDF als markierter Ausschnitt des Originals.")
+                    .font(Theme.caption).foregroundStyle(Theme.ink3)
+            }
+            .padding(20).frame(maxWidth: 1000, alignment: .leading)
+        }
+    }
+
+    private func statusBadge(_ s: String) -> some View {
+        let (label, color): (String, Color) = s == "ok" ? ("rekonstruiert", Theme.good) : s == "doubtful" ? ("rekonstruiert, prüfen", Theme.caution) : ("nicht rekonstruiert", Theme.bad)
+        return Text(label).font(Theme.caption).padding(.horizontal, 6).padding(.vertical, 2)
+            .background(color.opacity(0.14), in: Capsule()).foregroundStyle(color)
+    }
+
+    private func redoFigure(_ n: Int) {
+        guard let api else { return }
+        Task {
+            do {
+                struct R: Decodable { let jobId: Int }
+                let r: R = try await api.post("hw/documents/\(docId)/figures/\(n)/redo")
+                let job = try await api.waitForJob(r.jobId) { j in redo[n] = j }
+                redo[n] = nil
+                let status = job.result?["status"]?.string ?? "?"
+                redoResult[n] = "Neue Rekonstruktion: \(status == "ok" ? "gelungen" : status == "doubtful" ? "mit Zweifeln" : "nicht gelungen"). Den neuen TikZ-Code findest du in figures/ im Dokumentordner; er ersetzt den Code im Quelltext nicht automatisch."
+            } catch {
+                redo[n] = nil
+                redoResult[n] = error.localizedDescription
+            }
+        }
+    }
+}
+
+// MARK: - Original pages
+
+struct HWPages: View {
+    let docId: Int
+    let pages: [String]
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 18) {
+                ForEach(Array(pages.enumerated()), id: \.offset) { i, p in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Originalseite \(i + 1)").font(Theme.caption).foregroundStyle(Theme.ink3)
+                        HWImage(path: "hw/documents/\(docId)/file?rel=pages/\(p)", maxHeight: 1100)
+                    }
+                }
+            }
+            .padding(20).frame(maxWidth: 900)
+        }
+    }
+}

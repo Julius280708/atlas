@@ -1,0 +1,237 @@
+"""HTTP API of the handwritten-notes studio (/hw/...)."""
+from __future__ import annotations
+
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, Response
+
+from ..db import jloads, now_iso
+from . import personal as PS
+from . import pipeline as PL
+from . import store as S
+from . import training as TR
+
+
+def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
+    db, llm, jobs, paths = eng.db, eng.llm, eng.jobs, eng.paths
+
+    def _doc(did: int) -> dict:
+        d = S.get(db, did)
+        if not d:
+            raise HTTPException(404, "Dokument nicht gefunden")
+        return d
+
+    def _running(did: int) -> dict | None:
+        return next((j for j in jobs.active() if j["ref_type"] == "hw_document" and j["ref_id"] == did), None)
+
+    def _start(did: int) -> int:
+        running = _running(did)
+        if running:
+            return running["id"]
+        S.set_status(db, did, status="processing", stage="Warteschlange")
+
+        async def run(pr):
+            try:
+                return await PL.process(db, llm, paths, did, pr)
+            except Exception:
+                S.set_status(db, did, status="failed", stage=None)
+                raise
+        return jobs.start("hw_process", run, "hw_document", did)
+
+    @app.get("/hw/status")
+    async def hw_status():
+        from . import compiler as C
+        from ..notebook.texteller import available as tt_available
+        return {"latex": C.tex_available(), "vision_model": llm.role_config("vision").model,
+                "texteller": tt_available(), "texteller_check": db.get_setting("hw.texteller_check", True)}
+
+    @app.get("/hw/documents")
+    async def hw_list():
+        rows = S.list_docs(db)
+        active = {j["ref_id"]: j for j in jobs.active() if j["ref_type"] == "hw_document"}
+        for r in rows:
+            j = active.get(r["id"])
+            r["job"] = {"id": j["id"], "message": j["message"], "step": j["step"], "steps": j["steps"]} if j else None
+        return rows
+
+    @app.post("/hw/documents")
+    async def hw_import(files: list[UploadFile] = File(...), title: str | None = Form(None), subject: str | None = Form(None),
+                        lang: str = Form("de"), process: bool = Form(True)):
+        with tempfile.TemporaryDirectory() as td:
+            ps = []
+            for f in files:
+                p = Path(td) / Path(f.filename or "seite.png").name
+                p.write_bytes(await f.read())
+                ps.append(p)
+            try:
+                did = S.create(db, paths, ps, title=title, subject=subject, lang=lang if lang in ("de", "en") else "de")
+            except ValueError as e:
+                raise HTTPException(400, str(e))
+        job = _start(did) if process else None
+        return {"doc_id": did, "job_id": job}
+
+    @app.post("/hw/documents/{did}/process")
+    async def hw_process(did: int):
+        _doc(did)
+        return {"job_id": _start(did)}
+
+    @app.get("/hw/documents/{did}")
+    async def hw_get(did: int):
+        d = _doc(did)
+        d["items"] = S.items(db, did)
+        d["recognition"] = S.load_recognition(paths, d)
+        d["pages"] = [p.name for p in S.page_images(paths, d)]
+        d["tex_file"] = str(S.tex_path(paths, d))
+        d["pdf_file"] = str(S.pdf_path(paths, d)) if S.pdf_path(paths, d).exists() else None
+        d["history"] = S.history(paths, d)[:20]
+        j = _running(did)
+        d["job"] = {"id": j["id"], "message": j["message"], "step": j["step"], "steps": j["steps"]} if j else None
+        return d
+
+    @app.patch("/hw/documents/{did}")
+    async def hw_patch(did: int, body: dict[str, Any]):
+        _doc(did)
+        kw = {k: v for k, v in body.items() if k in ("title", "subject", "lang", "doc_date")}
+        S.set_status(db, did, **kw)
+        return S.get(db, did)
+
+    @app.delete("/hw/documents/{did}")
+    async def hw_delete(did: int):
+        if _running(did):
+            raise HTTPException(409, "Das Dokument wird gerade verarbeitet.")
+        S.delete(db, paths, did)
+        return {"ok": True}
+
+    @app.get("/hw/documents/{did}/source")
+    async def hw_source(did: int):
+        d = _doc(did)
+        return Response(S.read_source(paths, d), media_type="text/plain; charset=utf-8")
+
+    @app.put("/hw/documents/{did}/source")
+    async def hw_save_source(did: int, body: dict[str, Any]):
+        d = _doc(did)
+        text = body.get("text")
+        if not isinstance(text, str):
+            raise HTTPException(400, "text fehlt")
+        S.write_source(paths, d, text, reason="edit")
+        S.set_status(db, did, source_edited_at=now_iso())
+        return {"ok": True}
+
+    @app.post("/hw/documents/{did}/compile")
+    async def hw_compile(did: int, body: dict[str, Any] | None = None):
+        import asyncio
+        _doc(did)
+        if _running(did):
+            raise HTTPException(409, "Das Dokument wird gerade verarbeitet.")
+        text = (body or {}).get("text")
+        return await asyncio.to_thread(PL.save_and_compile, db, paths, did, text if isinstance(text, str) else None)
+
+    @app.get("/hw/documents/{did}/pdf")
+    async def hw_pdf(did: int):
+        d = _doc(did)
+        p = S.pdf_path(paths, d)
+        if not p.exists():
+            raise HTTPException(404, "Noch kein PDF")
+        return FileResponse(p, media_type="application/pdf", filename=p.name)
+
+    @app.get("/hw/documents/{did}/file")
+    async def hw_file(did: int, rel: str):
+        d = _doc(did)
+        p = S.resolve_file(paths, d, rel)
+        if not p:
+            raise HTTPException(404, "Datei nicht gefunden")
+        return FileResponse(p)
+
+    @app.get("/hw/documents/{did}/history/{name}")
+    async def hw_history_version(did: int, name: str):
+        d = _doc(did)
+        p = S.resolve_file(paths, d, f"history/{name}")
+        if not p:
+            raise HTTPException(404, "Version nicht gefunden")
+        return Response(p.read_text(), media_type="text/plain; charset=utf-8")
+
+    @app.post("/hw/items/{iid}/resolve")
+    async def hw_resolve(iid: int, body: dict[str, Any]):
+        import asyncio
+        try:
+            return await asyncio.to_thread(PL.resolve_item, db, paths, iid, str(body.get("action") or ""), body.get("text"))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+
+    @app.post("/hw/documents/{did}/figures/{n}/redo")
+    async def hw_redo_figure(did: int, n: int):
+        _doc(did)
+        return {"job_id": jobs.start("hw_figure", lambda pr: PL.redo_figure(db, llm, paths, did, n), "hw_document", did)}
+
+    # ---- personal handwriting profile ---------------------------------------------------------------------------------
+    @app.get("/hw/profile")
+    async def hw_profile():
+        return {**PS.stats(db, paths.hw_profile), "evaluations": TR.evaluations(db)}
+
+    @app.get("/hw/samples")
+    async def hw_samples(status: str | None = None, limit: int = 200, offset: int = 0):
+        sql = "SELECT id,kind,machine,text,status,origin,source,doc_id,confidence,created_at,confirmed_at FROM hw_samples"
+        args: list = []
+        if status:
+            sql += " WHERE status=?"
+            args.append(status)
+        sql += " ORDER BY (status='pending') DESC, id DESC LIMIT ? OFFSET ?"
+        return db.q(sql, (*args, limit, offset))
+
+    @app.get("/hw/samples/{sid}/image")
+    async def hw_sample_image(sid: int):
+        r = db.one("SELECT image FROM hw_samples WHERE id=?", (sid,))
+        p = (paths.hw_profile / r["image"]) if r else None
+        if not p or not p.exists():
+            raise HTTPException(404, "Bild nicht gefunden")
+        return FileResponse(p, media_type="image/png")
+
+    @app.post("/hw/samples/{sid}/confirm")
+    async def hw_sample_confirm(sid: int, body: dict[str, Any]):
+        try:
+            PS.confirm_sample(db, sid, str(body.get("text") or ""))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        return {"ok": True}
+
+    @app.post("/hw/samples/{sid}/reject")
+    async def hw_sample_reject(sid: int):
+        db.exec("UPDATE hw_samples SET status='rejected' WHERE id=?", (sid,))
+        return {"ok": True}
+
+    @app.delete("/hw/samples/{sid}")
+    async def hw_sample_delete(sid: int):
+        r = db.one("SELECT image FROM hw_samples WHERE id=?", (sid,))
+        if r and r["image"]:
+            (paths.hw_profile / r["image"]).unlink(missing_ok=True)
+        db.exec("DELETE FROM hw_samples WHERE id=?", (sid,))
+        return {"ok": True}
+
+    @app.get("/hw/training/folder")
+    async def hw_training_folder(path: str):
+        try:
+            return TR.analyse_folder(Path(path).expanduser())
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+
+    @app.post("/hw/training/prepare")
+    async def hw_training_prepare(body: dict[str, Any]):
+        folder = Path(str(body.get("path") or "")).expanduser()
+        limit = int(body.get("max_lines") or 120)
+        if not folder.is_dir():
+            raise HTTPException(400, "Ordner nicht gefunden")
+        return {"job_id": jobs.start("hw_training_prepare",
+                                     lambda pr: TR.prepare_samples(db, llm, paths, folder, pr, max_lines=limit))}
+
+    @app.post("/hw/training/evaluate")
+    async def hw_training_evaluate(body: dict[str, Any] | None = None):
+        return {"job_id": jobs.start("hw_training_evaluate", lambda pr: TR.evaluate_profile(db, llm, paths, pr))}
+
+    @app.post("/hw/settings")
+    async def hw_settings(body: dict[str, Any]):
+        if "texteller_check" in body:
+            db.set_setting("hw.texteller_check", bool(body["texteller_check"]))
+        return {"texteller_check": db.get_setting("hw.texteller_check", True)}

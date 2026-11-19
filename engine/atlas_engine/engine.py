@@ -23,6 +23,8 @@ class Jobs:
         self.tasks: dict[int, asyncio.Task] = {}
         # Jobs left 'running' by a previous process can never finish.
         db.exec("UPDATE jobs SET status='failed', error='Interrupted (ATLAS was closed)' WHERE status IN ('queued','running')")
+        # handwritten documents being processed when ATLAS closed: their last good .tex/.pdf are kept
+        db.exec("UPDATE hw_documents SET status='interrupted', stage=NULL WHERE status='processing'")
 
     def start(self, kind: str, fn: Callable[[ProgressFn], Awaitable[Any]], ref_type: str | None = None, ref_id: int | None = None) -> int:
         ts = now_iso()

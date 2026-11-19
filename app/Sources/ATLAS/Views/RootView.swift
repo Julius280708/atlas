@@ -86,6 +86,7 @@ struct SectionView: View {
             LearningView()
         case .library: LibraryView()
         case .notebook: NotebookView()
+        case .handwriting: HandwritingView()
         case .professor: ProfessorView()
         case .exams: ExamsView()
         case .graph: GraphView()
@@ -112,6 +113,7 @@ struct Sidebar: View {
             Section("Wissen") {
                 row(.library)
                 row(.notebook)
+                row(.handwriting)
                 row(.graph)
             }
         }

@@ -48,8 +48,19 @@ class Paths:
     def logs(self) -> Path:
         return self.root / "logs"
 
+    @property
+    def handwritten(self) -> Path:
+        """Handwritten-note documents: one folder per document with <name>.tex, <name>.pdf, pages, figures."""
+        return self.root / "handwritten"
+
+    @property
+    def hw_profile(self) -> Path:
+        """Personal handwriting profile: confirmed sample crops (training data)."""
+        return self.root / "handwriting-profile"
+
     def ensure(self) -> "Paths":
-        for p in (self.root, self.backups, self.notebook_files, self.exports, self.cache, self.logs):
+        for p in (self.root, self.backups, self.notebook_files, self.exports, self.cache, self.logs, self.handwritten,
+                  self.hw_profile):
             p.mkdir(parents=True, exist_ok=True)
         return self
 

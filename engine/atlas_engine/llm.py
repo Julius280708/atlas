@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import re
 import subprocess
 from dataclasses import asdict, dataclass, field
@@ -249,6 +250,34 @@ class LLM:
         if self._interactive == 0:
             self._idle.set()
 
+    async def chat_detailed(self, role: str, messages: list[dict], *, options: dict | None = None, timeout: float = 900,
+                            top_logprobs: int = 4) -> dict:
+        """Like chat(), but returns {"text", "tokens"} where tokens are (token, probability, [(alternative, p), ...]).
+        Images go on the messages themselves ("images": [b64, ...]), so earlier example turns can carry their own
+        image (used for personal handwriting examples). Used by the handwriting reader for per-word confidence."""
+        self._enter_interactive()
+        try:
+            cfg = self.role_config(role)
+            opts = self._options(cfg, options)
+            opts.setdefault("num_predict", 3072)
+            body: dict[str, Any] = {"model": cfg.model, "messages": messages, "stream": True, "options": opts,
+                                    "keep_alive": cfg.keep_alive, "think": cfg.think,
+                                    "logprobs": True, "top_logprobs": top_logprobs}
+            self._active[role] = self._active.get(role, 0) + 1
+            try:
+                for attempt in range(2):
+                    collect: dict = {"tokens": []}
+                    try:
+                        text = await self._stream_collect(body, timeout, collect)
+                        return {"text": text, "tokens": collect["tokens"]}
+                    except ModelStalled:
+                        self.stalls += 1
+                raise LLMError("Das lokale Modell hat zweimal nicht mehr geantwortet. Ollama muss eventuell neu gestartet werden.")
+            finally:
+                self._active[role] -= 1
+        finally:
+            self._leave_interactive()
+
     async def _chat(self, role, messages, *, schema, images, options, timeout) -> str:
         """Non-streaming API for callers, implemented with streaming so stalls are detectable:
         no first token within FIRST_TOKEN_S (model load + prompt) or no token for STALL_S → retry once, then error."""
@@ -280,14 +309,14 @@ class LLM:
         finally:
             self._active[role] -= 1
 
-    async def _stream_collect(self, body: dict, timeout: float) -> str:
+    async def _stream_collect(self, body: dict, timeout: float, collect: dict | None = None) -> str:
         parts: list[str] = []
         async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=5, read=FIRST_TOKEN_S)) as c:
             try:
                 async with c.stream("POST", f"{self.base_url}/api/chat", json=body) as r:
                     if r.status_code == 400 and "think" in (await r.aread()).decode(errors="ignore"):
                         body = {k: v for k, v in body.items() if k != "think"}
-                        return await self._stream_collect(body, timeout)
+                        return await self._stream_collect(body, timeout, collect)
                     if r.status_code == 404:
                         raise LLMError(f"Das Modell '{body['model']}' ist nicht installiert. Lade es unter Einstellungen → Lokale KI herunter.")
                     if r.status_code >= 400:
@@ -312,6 +341,11 @@ class LLM:
                             first = False        # reasoning tokens are progress too
                         if piece:
                             parts.append(piece)
+                        if collect is not None:
+                            for lp in d.get("logprobs") or []:
+                                collect["tokens"].append((lp.get("token", ""), math.exp(lp.get("logprob", 0.0)),
+                                                          [(a.get("token", ""), math.exp(a.get("logprob", -99.0)))
+                                                           for a in lp.get("top_logprobs") or []]))
                         if d.get("done"):
                             break
             except httpx.ConnectError as e:

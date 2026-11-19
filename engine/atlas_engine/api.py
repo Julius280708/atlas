@@ -28,6 +28,8 @@ def _ndjson(gen):
 
 def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     db, llm, jobs = eng.db, eng.llm, eng.jobs
+    from .handwriting import api as hw_api
+    hw_api.register(app, eng)
 
     # ---- Home -----------------------------------------------------------------
     @app.get("/home")

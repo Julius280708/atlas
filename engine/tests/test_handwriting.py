@@ -1,0 +1,348 @@
+"""Handwritten notes → LaTeX studio: sanitising, uncertainty, profile, template, compiler, TikZ, pipeline, API.
+
+The pipeline test uses a fake vision model (deterministic replies) but the real pdflatex/latexmk."""
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+from pathlib import Path
+
+import pytest
+from PIL import Image, ImageDraw, ImageFont
+
+from atlas_engine.handwriting import compiler as C
+from atlas_engine.handwriting import latexfix as LF
+from atlas_engine.handwriting import personal as PS
+from atlas_engine.handwriting import pipeline as PL
+from atlas_engine.handwriting import reader as R
+from atlas_engine.handwriting import store as S
+from atlas_engine.handwriting import template as T
+from atlas_engine.handwriting import tikz as TZ
+
+needs_tex = pytest.mark.skipif(C.tex_available() is None, reason="no LaTeX installation")
+
+
+# ---- sanitising ------------------------------------------------------------------------------------------------------
+
+def test_sanitize_text_and_maths():
+    src = ("\\documentclass{article}\\usepackage{x}\\begin{document}\n"
+           "\\section{1.1 Zahlbereichserweiterungen}\n"
+           "50% der Fälle & mehr_x, Preis #1 → Ergebnis ≙ Sinn ↯\n"
+           "$$ a_1 = ∑ x² $$\n"
+           "\\begin{definition}[Definition 3:] Wenn $a,b ∈ ℝ$ \\end{definition}\n"
+           "\\begin{weirdenv}Inhalt\\end{weirdenv}\n"
+           "\\begin{align*} a &= b \\\\ c &= d \\end{align*}\n"
+           "Offene Klammer {ohne Ende\n\\end{document}")
+    out = LF.sanitize(src)
+    assert "\\documentclass" not in out and "\\usepackage" not in out and "\\begin{document}" not in out
+    assert "\\nsection{1.1}{Zahlbereichserweiterungen}" in out
+    assert "50\\% der Fälle \\& mehr\\_x" in out and "\\#1" in out
+    assert "$\\rightarrow$" in out and "$\\entspricht$" in out and "$\\lightning$" in out
+    assert "\\[" in out and "\\sum" in out and "^{2}" in out and "$$" not in out
+    assert "\\begin{definition}[3]" in out and "\\mathbb{R}" in out
+    assert "weirdenv" not in out and "Inhalt" in out
+    assert "a &= b \\\\ c &= d" in out                       # & and \\ kept inside align
+    assert out.count("{") == out.count("}")
+
+
+def test_sanitize_orphan_items_and_linebreaks():
+    out = LF.sanitize("\\item erster Punkt \\\\\n\\item zweiter Punkt\nNormaler Satz \\\\\nNoch einer")
+    assert out.startswith("\\begin{itemize}") and "\\end{itemize}" in out
+    assert "\\\\" not in out
+
+
+def test_apply_marks_word_inline_display():
+    raw = (LF.S_OPEN + "0" + LF.S_SEP + "kontroll" + LF.S_CLOSE + " und $" + LF.S_OPEN + "1" + LF.S_SEP + LF.S_CLOSE +
+           "x^2$ sowie \\[" + LF.S_OPEN + "2" + LF.S_SEP + LF.S_CLOSE + " a=b \\]")
+    marks = [{"kind": "word", "alts": ["konkret"]}, {"kind": "math", "alts": ["x^3"]}, {"kind": "math", "alts": []}]
+    tex, flagged = LF.apply_marks(LF.sanitize(raw), marks)
+    assert "\\unsicher[konkret]{kontroll}" in tex
+    assert "\\unsicher{$x^2$}" in tex
+    assert "\\pruefen{Formel unsicher gelesen}\\[ a=b \\]" in tex
+    assert [f["kind"] for f in flagged] == ["inline_math", "display_math", "word"] or len(flagged) == 3
+    assert all(f["marker"] in tex for f in flagged)
+    assert not any(c in tex for c in LF.SENTINELS)
+
+
+# ---- uncertainty from token probabilities ----------------------------------------------------------------------------
+
+def _tok(t, p=0.99, alts=()):
+    return (t, p, list(alts))
+
+
+def test_mark_uncertain_words_and_maths():
+    tokens = [_tok("Gott"), _tok(" ist"), _tok(" nicht"), _tok(" kontroll", 0.27, [(" konkret", 0.67), (" kontroll", 0.27)]),
+              _tok(" erfassbar"), _tok(",", 0.3, [(".", 0.6)]), _tok("\n"), _tok("\\"), _tok("item", 0.2, [("begin", 0.7)]),
+              _tok(" Wert"), _tok(" $"), _tok("x", 0.3, [("v", 0.5)]), _tok("^"), _tok("2"), _tok("$")]
+    text, marks, actions = R.mark_uncertain(tokens)
+    words = [m for m in marks if m["kind"] == "word"]
+    assert [m["reading"] for m in words] == ["kontroll"] and words[0]["alts"] == ["konkret"]
+    assert any(m["kind"] == "math" and "v^2" in m["alts"] for m in marks)
+    tex, flagged = LF.apply_marks(LF.sanitize(text), marks)
+    assert "\\unsicher[konkret]{kontroll}" in tex and "\\unsicher{$x^2$}" in tex
+    assert "\\unsicher[begin]" not in tex                      # a LaTeX command is never an "uncertain word"
+
+
+def test_profile_resolves_uncertain_words(paths):
+    from atlas_engine.db import Database
+    db = Database(paths)
+    img = Image.new("RGB", (60, 20), "white")
+    PS.add_sample(db, paths.hw_profile, kind="word", image=img, machine="kontroll", text="konkret", status="confirmed", origin="correction")
+    PS.add_sample(db, paths.hw_profile, kind="line", image=img, machine="Ya zum Leben", text="Ja zum Leben", status="confirmed", origin="correction")
+    PS.add_sample(db, paths.hw_profile, kind="line", image=img, machine="Unsinn", text=None, status="pending", origin="training_review")
+    prof = PS.load(db, paths.hw_profile)
+    assert prof.confirmed == 2                                  # pending samples never count
+    assert prof.misreadings["kontroll"][0] == "konkret" and prof.misreadings["Ya"][0] == "Ja"
+    assert "Unsinn" not in prof.vocabulary
+    tokens = [_tok("ihn"), _tok(" nicht"), _tok(" kontroll", 0.27, [(" konkret", 0.6)]), _tok(" erfassen")]
+    text, marks, actions = R.mark_uncertain(tokens, prof)
+    assert "konkret erfassen" in text and not marks and actions[0]["action"] == "misreading"
+    assert "kontroll" in prof.prompt_block() and len(prof.example_messages(lambda p: "b64")) == 4
+
+
+# ---- template and compiler -------------------------------------------------------------------------------------------
+
+BODY = r"""\originalseite{1}
+\nsection{1.}{Komplexe Zahlen}
+\nsubsection{1.1}{Zahlbereichserweiterungen}
+Funktionen mit Parameter heißen \term{Schar}. Unsicher: \unsicher[konkret]{kontroll}, \unleserlich.
+\begin{definition}[2]
+Die Zahl $i$ mit $i^2=-1$ heißt \term{imaginäre Einheit}.
+\end{definition}
+\pruefen{Formel unsicher gelesen}\begin{equation}\label{eq:a}\sqrt{-1}\cdot\sqrt{-1}=1 \lightning\end{equation}
+Nach \cref{eq:a} gilt ein Widerspruch. Umlaute äöüß ÄÖÜ, \enquote{Elektronengas}, \SI{9.81}{\metre\per\second\squared}, \ce{H2O}.
+\begin{theorem}[Satz von Pythagoras] $a^2+b^2=c^2$ \end{theorem}
+\begin{example}[] $f_k(x)=2x+k$ \end{example}
+\begin{tabular}{lr}\toprule A & B\\\midrule 1 & 2\\\bottomrule\end{tabular}
+"""
+
+
+@needs_tex
+def test_template_compiles_with_review_list(tmp_path):
+    tex = T.document(title="Mathe VK – Komplexe Zahlen", subtitle="Mathematik", body=BODY, doc_date="30.09.2026")
+    p = tmp_path / "doc.tex"
+    p.write_text(tex)
+    r = C.compile_document(p)
+    assert r["ok"], r["errors"]
+    import pymupdf
+    text = "".join(pg.get_text() for pg in pymupdf.open(r["pdf"]))
+    assert "Zu prüfende Stellen" in text and "kontroll" in text and "Definition 2." in text
+    assert "1.1" in text and "Zahlbereichserweiterungen" in text
+    clean = T.document(title="x", body=BODY, review=False)
+    p.write_text(clean)
+    r2 = C.compile_document(p)
+    text2 = "".join(pg.get_text() for pg in pymupdf.open(r2["pdf"]))
+    assert r2["ok"] and "Zu prüfende Stellen" not in text2
+
+
+@needs_tex
+def test_failed_compile_keeps_last_pdf_and_reports_line(tmp_path):
+    p = tmp_path / "doc.tex"
+    p.write_text(T.document(title="T", body="Hallo Welt."))
+    assert C.compile_document(p)["ok"]
+    before = (tmp_path / "doc.pdf").read_bytes()
+    good = p.read_text()
+    broken = good.replace("Hallo Welt.", "Hallo \\foobarbaz{Welt}.")
+    p.write_text(broken)
+    r = C.compile_document(p)
+    assert not r["ok"]
+    line = broken.split("\n").index(next(l for l in broken.split("\n") if "foobarbaz" in l)) + 1
+    assert r["errors"][0]["line"] == line and "Undefined control sequence" in r["errors"][0]["message"]
+    assert r["errors"][0]["hint"]
+    assert (tmp_path / "doc.pdf").read_bytes() == before        # the last good PDF is untouched
+
+
+def test_write_source_keeps_history(paths):
+    doc = {"dir": "handwritten/0001-x", "name": "x"}
+    (paths.root / doc["dir"]).mkdir(parents=True)
+    S.write_source(paths, doc, "v1")
+    S.write_source(paths, doc, "v2")
+    S.write_source(paths, doc, "v2")
+    S.write_source(paths, doc, "v3")
+    assert S.read_source(paths, doc) == "v3"
+    hist = S.history(paths, doc)
+    assert len(hist) == 2
+    assert sorted((paths.root / doc["dir"] / "history" / h["name"]).read_text() for h in hist) == ["v1", "v2"]
+
+
+# ---- TikZ --------------------------------------------------------------------------------------------------------------
+
+def test_clean_expr():
+    assert TZ.clean_expr("f(x) = 2x+1") == "2*x+1"
+    assert TZ.clean_expr("sin(x)") == "sin(deg(x))"
+    assert TZ.clean_expr("e^{-x}") == "exp(-x)"
+    assert TZ.clean_expr("\\frac{1}{x}") == "((1)/(x))"
+    assert TZ.clean_expr("x^2 - 3x") == "x^2 - 3*x"
+    assert TZ.clean_expr("__import__('os')") is None
+    assert TZ.clean_expr("hello world") is None
+
+
+FORCE = {"kind": "force_diagram", "caption": "Kräfte am Block", "readable": True, "axes": None, "functions": [], "elements": [
+    {"type": "rectangle", "points": [[400, 400], [600, 600]], "text": "$m$"},
+    {"type": "arrow", "points": [[500, 600], [500, 900]], "text": "$F_G$", "anchor": "right"},
+    {"type": "arrow", "points": [[500, 400], [500, 120]], "text": "$F_N$", "anchor": "right"},
+    {"type": "ground", "points": [[200, 600], [800, 600]]},
+    {"type": "spring", "points": [[100, 500], [400, 500]]},
+    {"type": "angle", "points": [[800, 600], [200, 600], [500, 400]], "text": "$\\alpha$"}]}
+GRAPH = {"kind": "function_graph", "caption": "Schar", "readable": True,
+         "axes": {"x_label": "$x$", "y_label": "$y$", "x_min": -3, "x_max": 3.5, "y_min": -2.5, "y_max": 3,
+                  "x_ticks": [-1, 1, 2, 3], "y_ticks": [-2, -1, 1, 2]},
+         "functions": [{"expr": "2x+1", "domain": [-1.5, 1], "label": "$f_1$", "color": "orange"},
+                       {"expr": "2*x-1", "domain": [-0.5, 1.7], "color": "blue", "style": "dashed"}],
+         "elements": [{"type": "point", "points": [[0, 1]]}, {"type": "line", "points": [[0, 1], [1, 1]], "style": "dashed"}]}
+
+
+def test_tikz_generation_preserves_labels_and_arrow_direction():
+    t = TZ.generate(FORCE, (800, 800), width_cm=8)
+    for lab in ("$F_G$", "$F_N$", "$m$", "$\\alpha$"):
+        assert lab in t
+    m = re.search(r"\\draw\[->[^\]]*\] \(([\d.]+),([\d.]+)\) -- \(([\d.]+),([\d.]+)\) node\[right,inner sep=2pt\] \{\$F_G\$\}", t)
+    assert m and float(m.group(4)) < float(m.group(2))          # F_G points down (image y grows downwards)
+    g = TZ.generate(GRAPH, (800, 600))
+    assert "\\begin{axis}" in g and "{2*x+1}" in g and "xtick={-1,1,2,3}" in g and "$f_1$" in g
+
+
+@needs_tex
+def test_tikz_scenes_compile(tmp_path):
+    sets = {"kind": "set_diagram", "caption": "Zahlbereiche", "readable": True, "axes": None, "functions": [], "elements": [
+        {"type": "ellipse", "points": [[500, 500]], "rx": 450, "ry": 300}, {"type": "ellipse", "points": [[450, 500]], "rx": 300, "ry": 200},
+        {"type": "label", "points": [[850, 300]], "text": "$\\mathbb{C}$"}, {"type": "label", "points": [[700, 450]], "text": "$\\sqrt{2}$"}]}
+    for i, sc in enumerate((FORCE, GRAPH, sets)):
+        r, img = TZ._render(TZ.generate(sc, (800, 600)), tmp_path, f"s{i}")
+        assert r["ok"] and img is not None, r["errors"]
+
+
+# ---- pipeline with a fake vision model ------------------------------------------------------------------------------
+
+class FakeVision:
+    """Replies like the vision model would; probabilities make one word uncertain."""
+    def __init__(self, db):
+        from fakes import FakeLLM
+        self.base = FakeLLM(db)
+        self.calls = []
+
+    def role_config(self, role):
+        return self.base.role_config(role)
+
+    async def chat(self, role, messages, *, schema=None, images=None, options=None, timeout=600, priority="normal"):
+        prompt = messages[-1]["content"]
+        self.calls.append(prompt[:40])
+        if prompt.startswith("Find every hand-drawn figure"):
+            return json.dumps([{"bbox_2d": [550, 600, 950, 950], "kind": "force_diagram", "description": "Kräfte"}])
+        if prompt.startswith("In this handwritten strip, find"):
+            n = len(re.findall(r"^\d+\. ", prompt, re.M))
+            return json.dumps([{"n": i + 1, "bbox_2d": [100, 200, 400, 500]} for i in range(n)])
+        if prompt.startswith("This LaTeX fragment"):
+            return "Repariert."
+        return "ok"
+
+    async def chat_json(self, role, messages, schema, *, images=None, retries=2, options=None, priority="normal"):
+        prompt = messages[-1]["content"]
+        if "element by element" in prompt:
+            return {"elements": [{"element": "block m", "in_reconstruction": "yes"}, {"element": "arrow F_G down", "in_reconstruction": "yes"},
+                                 {"element": "arrow F_N up", "in_reconstruction": "yes"}], "extra": []}
+        return FORCE
+
+    async def chat_detailed(self, role, messages, *, options=None, timeout=900, top_logprobs=4):
+        self.bands = getattr(self, "bands", 0) + 1
+        if self.bands > 1:
+            return {"text": "Weiterer Text.", "tokens": [("Weiterer", 0.98, []), (" Text", 0.98, []), (".", 0.99, [])]}
+        body = ["\\section{1.1 Kräfte}\n", "Die", " Kraft", " ist", " kontroll", " gerichtet", ".\n", "\\[", " F", " =", " m", "a", " \\]\n",
+                "\\ABBILDUNG{1}\n"]
+        toks = [(t, 0.97, []) for t in body]
+        toks[4] = (" kontroll", 0.25, [(" konkret", 0.6), (" kontroll", 0.25)])
+        return {"text": "".join(body), "tokens": toks}
+
+
+def _page(path: Path) -> Path:
+    img = Image.new("RGB", (1200, 1600), "white")
+    d = ImageDraw.Draw(img)
+    try:
+        f = ImageFont.truetype("/System/Library/Fonts/Noteworthy.ttc", 48)
+    except OSError:
+        f = ImageFont.load_default()
+    for i, line in enumerate(["1.1 Kräfte", "Die Kraft ist konkret gerichtet.", "F = m a"]):
+        d.text((100, 120 + i * 140), line, fill=(20, 30, 120), font=f)
+    d.rectangle((760, 1050, 960, 1200), outline=(20, 30, 120), width=6)
+    d.line((860, 1200, 860, 1450), fill=(20, 30, 120), width=6)
+    img.save(path)
+    return path
+
+
+@needs_tex
+def test_pipeline_end_to_end_with_fake_model(paths, tmp_path, monkeypatch):
+    from atlas_engine.db import Database
+    db = Database(paths)
+    monkeypatch.setattr(R, "check_equations", None, raising=False)
+    db.set_setting("hw.texteller_check", False)
+    llm = FakeVision(db)
+    did = S.create(db, paths, [_page(tmp_path / "Kraefte 01-10-2026.png")], title="Kräfte 01-10-2026", subject="Physik")
+    steps = []
+    out = asyncio.run(PL.process(db, llm, paths, did, lambda p, m, s=None, n=None: steps.append((m, s, n))))
+    doc = S.get(db, did)
+    tex = S.read_source(paths, doc)
+    assert out["compile_ok"] and doc["status"] == "ready" and S.pdf_path(paths, doc).exists()
+    assert doc["doc_date"] == "01.10.2026"
+    assert "\\nsection{1.1}{Kräfte}" in tex and "\\unsicher[konkret]{kontroll}" in tex
+    assert "\\begin{tikzpicture}" in tex and "$F_G$" in tex and "\\caption{" in tex
+    assert "\\ABBILDUNG" not in tex and "\\originalseite{1}" in tex
+    items = S.items(db, did, "open")
+    word = next(i for i in items if i["kind"] == "word")
+    assert word["reading"] == "kontroll" and word["crop"] and S.resolve_file(paths, doc, word["crop"])
+    rec = S.load_recognition(paths, doc)
+    assert rec["figures"][0]["status"] in ("ok", "doubtful") and rec["figures"][0]["score"] == 10 and rec["model"]
+    # correction → source patched, recompiled, confirmed sample for the profile
+    r = PL.resolve_item(db, paths, word["id"], "correct", "konkret")
+    assert r["source_changed"] and r["compile"]["ok"] and r["sample_id"]
+    tex2 = S.read_source(paths, doc)
+    assert "konkret gerichtet" in tex2 and "\\unsicher[konkret]{kontroll}" not in tex2
+    prof = PS.load(db, paths.hw_profile)
+    assert prof.misreadings["kontroll"][0] == "konkret"
+    assert S.history(paths, doc)                                # the version before the correction is kept
+    # a broken edit keeps the last good PDF
+    pdf_before = S.pdf_path(paths, doc).read_bytes()
+    res = PL.save_and_compile(db, paths, did, tex2.replace("\\end{document}", "\\undefinedcommandxyz\n\\end{document}"))
+    assert not res["ok"] and res["errors"][0]["line"] and S.pdf_path(paths, doc).read_bytes() == pdf_before
+    assert S.get(db, did)["compile_ok"] == 0
+    # notebook index entry with plain text (search / organisation / knowledge graph)
+    note = db.one("SELECT * FROM notes WHERE id=?", (S.get(db, did)["note_id"],))
+    assert note and note["doc_type"] == "handwritten"
+
+
+def test_detex_plain_text():
+    t = T.document(title="x", body=BODY)
+    plain = PL.detex(t)
+    assert "Zahlbereichserweiterungen" in plain and "kontroll" in plain and "\\unsicher" not in plain
+    assert "Definition 2:" in plain and "$i^2=-1$" in plain
+
+
+# ---- API -------------------------------------------------------------------------------------------------------------
+
+@needs_tex
+def test_api_import_edit_compile(fake_engine, tmp_path):
+    from fastapi.testclient import TestClient
+    from atlas_engine.server import create_app
+    app = create_app(fake_engine)
+    with TestClient(app) as c:
+        page = _page(tmp_path / "seite.png")
+        r = c.post("/hw/documents", files=[("files", ("seite.png", page.read_bytes(), "image/png"))],
+                   data={"title": "Testnotiz", "process": "false"})
+        assert r.status_code == 200
+        did = r.json()["doc_id"]
+        assert c.get("/hw/documents").json()[0]["id"] == did
+        src = T.document(title="Testnotiz", body="Hallo $x^2$.")
+        assert c.put(f"/hw/documents/{did}/source", json={"text": src}).json()["ok"]
+        assert c.get(f"/hw/documents/{did}/source").text == src
+        res = c.post(f"/hw/documents/{did}/compile", json={}).json()
+        assert res["ok"]
+        pdf = c.get(f"/hw/documents/{did}/pdf")
+        assert pdf.status_code == 200 and pdf.content[:4] == b"%PDF"
+        bad = c.post(f"/hw/documents/{did}/compile", json={"text": src.replace("Hallo", "\\nope Hallo")}).json()
+        assert not bad["ok"] and bad["errors"]
+        assert c.get(f"/hw/documents/{did}/pdf").content == pdf.content
+        assert c.get(f"/hw/documents/{did}/file", params={"rel": "../../atlas.db"}).status_code == 404
+        d = c.get(f"/hw/documents/{did}").json()
+        assert d["pages"] == ["page-001.png"] and d["compile_ok"] == 0
+        prof = c.get("/hw/profile").json()
+        assert prof["confirmed"] == 0

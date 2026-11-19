@@ -445,6 +445,66 @@ MIGRATIONS: list[str] = [
     """
     ALTER TABLE note_concepts ADD COLUMN evidence TEXT;
     """,
+    # ---- v8: handwritten notes → LaTeX studio; personal handwriting profile ------------------------------
+    """
+    CREATE TABLE hw_documents (
+        id INTEGER PRIMARY KEY,
+        title TEXT NOT NULL,
+        name TEXT NOT NULL,                       -- file stem of <name>.tex / <name>.pdf
+        subject TEXT,
+        lang TEXT NOT NULL DEFAULT 'de',
+        doc_date TEXT,
+        dir TEXT NOT NULL,                        -- folder relative to the data directory
+        source_files TEXT NOT NULL DEFAULT '[]',  -- JSON: original file names (the originals are never modified)
+        page_count INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'imported',  -- imported | processing | ready | failed | interrupted
+        stage TEXT,
+        confidence REAL,
+        review_open INTEGER NOT NULL DEFAULT 0,
+        figure_count INTEGER NOT NULL DEFAULT 0,
+        figures_reconstructed INTEGER NOT NULL DEFAULT 0,
+        compile_ok INTEGER,
+        compile_errors TEXT,                      -- JSON list of the last failed compilation
+        compiled_at TEXT,
+        source_edited_at TEXT,
+        note_id INTEGER REFERENCES notes(id) ON DELETE SET NULL,
+        meta TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    );
+    CREATE TABLE hw_items (
+        id INTEGER PRIMARY KEY,
+        doc_id INTEGER NOT NULL REFERENCES hw_documents(id) ON DELETE CASCADE,
+        page INTEGER,
+        kind TEXT NOT NULL,                       -- word | inline_math | display_math | figure
+        reading TEXT,
+        alternatives TEXT NOT NULL DEFAULT '[]',
+        crop TEXT,
+        bbox TEXT,
+        status TEXT NOT NULL DEFAULT 'open',      -- open | confirmed | corrected | dismissed
+        corrected TEXT,
+        meta TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT
+    );
+    CREATE INDEX idx_hw_items_doc ON hw_items(doc_id, status);
+    CREATE TABLE hw_samples (
+        id INTEGER PRIMARY KEY,
+        kind TEXT NOT NULL,                       -- line | word | equation | symbol
+        image TEXT NOT NULL,                      -- crop, relative to the profile folder
+        machine TEXT,                             -- what the recogniser read
+        text TEXT,                                -- transcription confirmed by the learner (NULL while pending)
+        status TEXT NOT NULL DEFAULT 'pending',   -- pending | confirmed | rejected
+        origin TEXT NOT NULL,                     -- correction | confirmation | training_review
+        source TEXT,                              -- original file and page
+        doc_id INTEGER REFERENCES hw_documents(id) ON DELETE SET NULL,
+        confidence REAL,
+        meta TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        confirmed_at TEXT
+    );
+    CREATE INDEX idx_hw_samples_status ON hw_samples(status, kind);
+    """,
 ]
 
 
