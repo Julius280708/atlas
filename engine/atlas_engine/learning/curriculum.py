@@ -156,7 +156,7 @@ async def generate(db: Database, llm, programme_id: int, progress, outline_hint:
         m["title"] = _strip_prefix(m["title"])
     with db.tx() as c:
         c.execute("UPDATE programmes SET title=?, subject=?, category=?, summary=?, updated_at=? WHERE id=?",
-                  (outline["title"], outline["subject"], outline.get("category"), outline["summary"], now_iso(), programme_id))
+                  (outline["title"], outline["subject"], p["category"] or outline.get("category"), outline["summary"], now_iso(), programme_id))
         for i, m in enumerate(mods):
             c.execute(
                 "INSERT INTO modules(programme_id, position, title, summary, depth, estimated_hours, status) VALUES(?,?,?,?,?,?,?)",

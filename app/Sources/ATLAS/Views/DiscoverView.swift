@@ -13,6 +13,7 @@ struct DiscoverView: View {
     @State private var job: Job?
     @State private var error: String?
     @State private var lastLabel = ""
+    @State private var showLegacy = false
     @State private var showSupplementary = false
 
     private let symbols: [String: String] = [
@@ -86,9 +87,23 @@ struct DiscoverView: View {
                     .padding(.bottom, 30)
                 }
             }
-            if !history.isEmpty {
+            let past = history.filter { h in !results.contains { $0.id == h.id } }
+            let checked = past.filter { $0.relevance != nil }
+            let legacy = past.filter { $0.relevance == nil }
+            if !checked.isEmpty {
                 SectionLabel(text: "Frühere Vorschläge").padding(.bottom, 10)
-                grid(Array(history.filter { h in !results.contains { $0.id == h.id } }.prefix(12)))
+                grid(Array(checked.prefix(12))).padding(.bottom, 18)
+            }
+            if !legacy.isEmpty {
+                // suggestions from before ATLAS 2.0: kept, but not mixed with relevance-checked ones
+                DisclosureGroup(isExpanded: $showLegacy) {
+                    Text("Diese Vorschläge stammen aus einer früheren Version und wurden nicht nach den heutigen Kriterien (Relevanz, Quellenprüfung) bewertet.")
+                        .font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true).padding(.vertical, 6)
+                    grid(Array(legacy.prefix(12)))
+                } label: {
+                    Text("Ältere Vorschläge (\(legacy.count))").font(Theme.heading)
+                }
+                .padding(.bottom, 30)
             }
             if results.isEmpty && history.isEmpty && job == nil {
                 EmptyState(symbol: "safari", title: "Womit beginnen?",

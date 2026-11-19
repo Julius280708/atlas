@@ -45,7 +45,7 @@ async def test_interrupted_note_and_report_recovery(fake_engine):
     assert nid in done["notes"] and rid in done["reports"]
     await asyncio.gather(*list(fake_engine.jobs.tasks.values()))
     assert db.scalar("SELECT status FROM notes WHERE id=?", (nid,)) == "ready"
-    assert "Interrupted" in db.scalar("SELECT error FROM research_reports WHERE id=?", (rid,))
+    assert "Unterbrochen" in db.scalar("SELECT error FROM research_reports WHERE id=?", (rid,))
 
 
 def test_ollama_down_gives_clear_503(paths):

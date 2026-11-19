@@ -126,14 +126,14 @@ struct LibraryView: View {
             }
             Section("Art") {
                 Label("Bücher", systemImage: "book.closed").selectableRow(selected: filter == LibraryFilter.kind("book")) { filter = LibraryFilter.kind("book"); Task { await load() } }
-                Label("Vorlesungen & Videos", systemImage: "play.rectangle").selectableRow(selected: filter == LibraryFilter.kind("video")) { filter = LibraryFilter.kind("video"); Task { await load() } }
+                Label("Videos", systemImage: "play.rectangle").selectableRow(selected: filter == LibraryFilter.kind("video")) { filter = LibraryFilter.kind("video"); Task { await load() } }
                 Label("Universitätskurse", systemImage: "building.columns").selectableRow(selected: filter == LibraryFilter.kind("course")) { filter = LibraryFilter.kind("course"); Task { await load() } }
                 Label("Publikationen", systemImage: "doc.text").selectableRow(selected: filter == LibraryFilter.kind("paper")) { filter = LibraryFilter.kind("paper"); Task { await load() } }
                 Label("Interaktiv", systemImage: "slider.horizontal.below.square.and.square.filled").selectableRow(selected: filter == LibraryFilter.kind("interactive")) { filter = LibraryFilter.kind("interactive"); Task { await load() } }
                 Label("PDFs", systemImage: "doc").selectableRow(selected: filter == LibraryFilter.kind("pdf")) { filter = LibraryFilter.kind("pdf"); Task { await load() } }
                 Label("Webseiten", systemImage: "globe").selectableRow(selected: filter == LibraryFilter.kind("website")) { filter = LibraryFilter.kind("website"); Task { await load() } }
             }
-            Section("Lese ich") {
+            Section("Lesestatus") {
                 Label("Geplant", systemImage: "bookmark").selectableRow(selected: filter == LibraryFilter.status("planned")) { filter = LibraryFilter.status("planned"); Task { await load() } }
                 Label("Lese ich", systemImage: "book").selectableRow(selected: filter == LibraryFilter.status("reading")) { filter = LibraryFilter.status("reading"); Task { await load() } }
                 Label("Gelesen", systemImage: "checkmark.circle").selectableRow(selected: filter == LibraryFilter.status("finished")) { filter = LibraryFilter.status("finished"); Task { await load() } }

@@ -42,7 +42,11 @@ def create_app(engine: Engine | None = None) -> FastAPI:
             eng.db.maybe_daily_backup()
         except Exception as e:  # noqa: BLE001
             logging.getLogger("atlas").warning("daily backup failed: %s", e)
-        if os.environ.get("ATLAS_NO_BACKGROUND") != "1":
+        if os.environ.get("ATLAS_NO_BACKGROUND") == "1":
+            from .recovery import mark_interrupted_reports
+
+            mark_interrupted_reports(eng.db)
+        else:
             from .recovery import resume_all
 
             try:

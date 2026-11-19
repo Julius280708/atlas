@@ -153,7 +153,7 @@ struct SettingsView: View {
                     }
                     GridRow {
                         Text("Hardware").foregroundStyle(Theme.ink2)
-                        Text("\(s.hardware.chip) · \(s.hardware.cores) cores · Metal acceleration \(s.hardware.metal ? "available" : "unavailable")")
+                        Text("\(s.hardware.chip) · \(s.hardware.cores) Kerne · Metal-Beschleunigung \(s.hardware.metal ? "verfügbar" : "nicht verfügbar")")
                     }
                     GridRow {
                         Text("Arbeitsspeicher").foregroundStyle(Theme.ink2)
@@ -257,7 +257,7 @@ struct SettingsView: View {
                                 Tag(text: c.kind)
                             }
                             Text(c.note).font(Theme.caption).foregroundStyle(Theme.ink2)
-                            Text(String(format: "%.1f GB Download · benötigt etwa %.0f GB Arbeitsspeicher", c.sizeGb, c.ramGb))
+                            Text(String(format: "%.1f GB Download · benötigt etwa %.0f GB Arbeitsspeicher", locale: Fmt.locale, c.sizeGb, c.ramGb))
                                 .font(Theme.caption).foregroundStyle(Theme.ink3)
                             if let p = pulling[c.name] {
                                 HStack {
@@ -416,7 +416,7 @@ struct SettingsView: View {
     }
 
     private func gb(_ bytes: Double) -> String {
-        String(format: "%.1f GB", bytes / 1_073_741_824)
+        String(format: "%.1f GB", locale: Fmt.locale, bytes / 1_073_741_824)
     }
 }
 
@@ -456,7 +456,7 @@ private struct RoleRow: View {
                         Text("Temperatur").foregroundStyle(Theme.ink2)
                         Slider(value: Binding(get: { role.temperature }, set: { onChange(["temperature": ($0 * 20).rounded() / 20]) }), in: 0...1.2)
                             .frame(width: 120)
-                        Text(String(format: "%.2f", role.temperature)).monospacedDigit()
+                        Text(String(format: "%.2f", locale: Fmt.locale, role.temperature)).monospacedDigit()
                     }
                     Picker("Kontext", selection: Binding(get: { role.numCtx }, set: { onChange(["num_ctx": $0]) })) {
                         ForEach([4096, 8192, 16384, 32768], id: \.self) { Text("\($0 / 1024)k Tokens").tag($0) }

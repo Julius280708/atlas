@@ -308,6 +308,14 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         db.exec("UPDATE research_reports SET meta=? WHERE id=?", (jdumps(meta), rid))
 
         async def run(pr):
+            # the subject field comes from the research topic itself; left to the outline step it was guessed from
+            # the programme goal ("Lernprogramm aus der Recherche …") and came out as Wirtschaft for electrodynamics
+            try:
+                it = await curriculum.interpret(llm, r["query"], db)
+                if it.get("category"):
+                    db.exec("UPDATE programmes SET category=? WHERE id=?", (it["category"], pid))
+            except Exception:  # noqa: BLE001 — the outline step still sets one
+                pass
             return await curriculum.generate_from_research(db, llm, pid, rid, pr)
 
         return {"programme_id": pid, "job_id": jobs.start("curriculum", run, "programme", pid)}
@@ -674,7 +682,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         if not weak:
             raise HTTPException(400, "Es gibt noch keine bewerteten Konzepte zum Üben.")
         nid = X.create(db, "practice", programme_id=e["programme_id"], module_id=e["module_id"], concept_ids=weak,
-                       title="Targeted practice: " + ", ".join(c["name"] for c in res.get("concepts", []) if c["concept_id"] in weak)[:120])
+                       title="Gezielte Übung: " + ", ".join(c["name"] for c in res.get("concepts", []) if c["concept_id"] in weak)[:120])
         return {"exam_id": nid, "job_id": jobs.start("exam_generate", lambda pr: X.generate(db, llm, nid, pr), "exam", nid)}
 
     @app.delete("/exams/{eid}")

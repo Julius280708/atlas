@@ -181,9 +181,10 @@ def create_import(db: Database, paths, files: list[Path], *, title: str | None =
         shutil.copy2(f, orig)
         if ext == ".pdf":
             with fitz.open(orig) as doc:
+                body = _body_size(doc)
                 for i, pg in enumerate(doc):
                     page_no += 1
-                    text = pg.get_text().strip()
+                    text = _page_text(pg, body)
                     img = d / "pages" / f"page-{page_no:03d}.png"
                     kind = "pdf_text" if len(text) > 200 and not _mostly_images(pg) else "pdf_scan"
                     # scans need resolution for recognition; text pages only need a readable preview
@@ -247,10 +248,75 @@ async def process(db: Database, llm, note_id: int, progress) -> dict:
     return {"note_id": note_id, "pages": len(pages), "needs_review": review}
 
 
+def _body_size(doc) -> float | None:
+    """Median font size of the document's text, weighted by length (the body text size)."""
+    try:
+        sz = sorted(sp["size"] for pg in list(doc)[:12] for b in pg.get_text("dict").get("blocks", [])
+                    for ln in b.get("lines", []) for sp in ln.get("spans", []) if sp.get("text", "").strip()
+                    for _ in range(max(1, len(sp["text"]) // 20)))
+        return sz[len(sz) // 2] if sz else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _page_text(pg, body: float | None = None) -> str:
+    """Text layer of a PDF page; lines set clearly larger or bolder than the body text are marked as headings
+    ("# …") so the document keeps its own title and sections (plain get_text() lost them: a typed PDF became one
+    paragraph titled after its file name)."""
+    try:
+        d = pg.get_text("dict")
+        lines = []
+        for b in d.get("blocks", []):
+            for ln in b.get("lines", []):
+                spans = [sp for sp in ln.get("spans", []) if sp.get("text", "").strip()]
+                if spans and abs(ln.get("dir", (1, 0))[0]) < 0.9:
+                    continue                          # rotated margin text (e.g. the arXiv identifier)
+                if spans:
+                    lines.append(("".join(sp["text"] for sp in ln["spans"]).strip(),
+                                  max(sp["size"] for sp in spans), all(sp.get("flags", 0) & 16 for sp in spans), b.get("number")))
+        if not lines:
+            return pg.get_text().strip()
+        if not body:
+            sizes = sorted(sz for t, sz, _, _ in lines for _ in range(max(1, len(t) // 20)))
+            body = sizes[len(sizes) // 2]
+        out, prev_block = [], None
+        for t, sz, bold, blk in lines:
+            if prev_block is not None and blk != prev_block:
+                out.append("")                       # block boundary = paragraph boundary
+            # larger AND bold, or much larger: a 12-pt licence notice above a 10-pt paper is not a heading
+            heading = (sz >= body * 1.4 or (sz >= body * 1.15 and bold)) and len(t) <= 120 and not t.endswith((".", ",", ";"))
+            if heading and out and re.fullmatch(r"# (\d+(\.\d+)*\.?|[IVX]+\.)", out[-2] if len(out) > 1 and out[-1] == "" else out[-1]):
+                # "1" and "Introduction" are separate lines in the PDF: one heading "1 Introduction"
+                if out[-1] == "":
+                    out.pop()
+                out[-1] = out[-1] + " " + t
+            else:
+                out.append(("# " if heading else "") + t)
+            if heading:
+                out.append("")
+            prev_block = blk
+        return "\n".join(out).strip()
+    except Exception:  # noqa: BLE001 — fall back to the plain text layer
+        return pg.get_text().strip()
+
+
 def _pdf_text_to_md(text: str) -> str:
-    # keep paragraphs; join hard-wrapped lines
+    # undo hyphenation at line ends ("Hil-\nbertraum" → "Hilbertraum"; "Deutsch-\nFranzösisch" keeps its hyphen)
+    text = re.sub(r"(\w)-\n(?=[a-zäöüß])", r"\1", text)
+    # keep paragraphs and headings; join hard-wrapped lines
     paras = re.split(r"\n\s*\n", text)
-    return "\n\n".join(re.sub(r"(?<![.:;!?])\n(?=\S)", " ", p.strip()) for p in paras if p.strip())
+    out = []
+    for p in paras:
+        p = p.strip()
+        if not p:
+            continue
+        lines = p.split("\n")
+        heads = [ln for ln in lines if ln.startswith("# ")]
+        rest = "\n".join(ln for ln in lines if not ln.startswith("# "))
+        out += heads
+        if rest.strip():
+            out.append(re.sub(r"(?<![.:;!?])\n(?=\S)", " ", rest.strip()))
+    return "\n\n".join(out)
 
 
 def combined_markdown(db: Database, note_id: int) -> str:

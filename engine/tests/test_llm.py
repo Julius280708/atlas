@@ -96,3 +96,18 @@ def test_conform_rejects_wrong_shape_and_unwraps():
         conform({"other": 1}, schema)
     assert conform([{"sub_questions": ["a"]}], schema) == {"sub_questions": ["a"]}
     assert conform({"sub_questions": "a"}, schema) == {"sub_questions": ["a"]}
+
+
+async def test_cjk_drift_is_asked_again(engine, monkeypatch):
+    from atlas_engine.llm import foreign_script
+    answers = iter(['{"summary": "Ursache-Wirkung zwischen变化的 fields"}', '{"summary": "Ursache und Wirkung veränderlicher Felder"}'])
+    seen = []
+
+    async def fake_chat(role, messages, **kw):
+        seen.append(messages)
+        return next(answers)
+    monkeypatch.setattr(engine.llm, "chat", fake_chat)
+    out = await engine.llm.chat_json("tutor", [{"role": "user", "content": "Fasse zusammen"}],
+                                     {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]})
+    assert out["summary"] == "Ursache und Wirkung veränderlicher Felder" and len(seen) == 2
+    assert foreign_script("変化") and not foreign_script("Ampère, Schrödinger, Ελλάδα")

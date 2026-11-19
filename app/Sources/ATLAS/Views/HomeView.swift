@@ -146,7 +146,7 @@ struct HomeView: View {
     private func stats(_ s: HomeStats) -> some View {
         HStack(spacing: 0) {
             stat("\(s.subjects)", "Studierte Fächer")
-            stat(s.learningHours < 10 ? String(format: "%.1f", s.learningHours) : "\(Int(s.learningHours))", "Lernstunden")
+            stat(s.learningHours < 10 ? String(format: "%.1f", locale: Fmt.locale, s.learningHours) : "\(Int(s.learningHours))", "Lernstunden")
             stat("\(s.assessments)", "Bewertungen")
             stat("\(s.mastered)", "Beherrschte Konzepte")
             stat("\(s.needsRevision)", "Zu wiederholen", highlight: s.needsRevision > 0)

@@ -25,19 +25,19 @@ from . import concepts as C
 from . import mastery as M
 
 KINDS = {
-    "quick": {"n": 5, "label": "Quick test", "difficulty": "mixed", "mix": ["mcq", "mcq", "definition", "explain", "apply"]},
-    "chapter": {"n": 8, "label": "Chapter examination", "difficulty": "mixed",
+    "quick": {"n": 5, "label": "Kurztest", "difficulty": "mixed", "mix": ["mcq", "mcq", "definition", "explain", "apply"]},
+    "chapter": {"n": 8, "label": "Kapitelprüfung", "difficulty": "mixed",
                 "mix": ["mcq", "mcq", "definition", "open", "math", "explain", "compare", "apply"]},
-    "subject": {"n": 12, "label": "Subject examination", "difficulty": "mixed",
+    "subject": {"n": 12, "label": "Fachprüfung", "difficulty": "mixed",
                 "mix": ["mcq", "mcq", "mcq", "definition", "open", "open", "math", "math", "explain", "compare", "apply", "apply"]},
-    "university": {"n": 8, "label": "University-level examination", "difficulty": "hard",
+    "university": {"n": 8, "label": "Prüfung auf Universitätsniveau", "difficulty": "hard",
                    "mix": ["open", "math", "math", "explain", "compare", "apply", "apply", "open"]},
-    "difficult": {"n": 8, "label": "Difficult examination", "difficulty": "hard",
+    "difficult": {"n": 8, "label": "Schwere Prüfung", "difficulty": "hard",
                   "mix": ["math", "apply", "apply", "compare", "open", "explain", "math", "mcq"]},
-    "revision": {"n": 8, "label": "Revision", "difficulty": "mixed", "mix": ["mcq", "explain", "definition", "apply"]},
-    "placement": {"n": 8, "label": "Placement test", "difficulty": "mixed",
+    "revision": {"n": 8, "label": "Wiederholung", "difficulty": "mixed", "mix": ["mcq", "explain", "definition", "apply"]},
+    "placement": {"n": 8, "label": "Einstufungstest", "difficulty": "mixed",
                   "mix": ["mcq", "mcq", "definition", "explain", "math", "apply", "compare", "open"]},
-    "practice": {"n": 6, "label": "Targeted practice", "difficulty": "mixed", "mix": ["explain", "math", "apply", "mcq", "definition", "compare"]},
+    "practice": {"n": 6, "label": "Gezielte Übung", "difficulty": "mixed", "mix": ["explain", "math", "apply", "mcq", "definition", "compare"]},
 }
 
 QTYPE_GUIDE = {
@@ -345,8 +345,8 @@ async def grade_answer(llm, q: dict, response: str, lang: str) -> dict:
         ok = chosen == correct
         opts = jloads(q["options"], [])
         return {"accuracy": 1.0 if ok else 0.0, "understanding": 1.0 if ok else 0.0, "overall": 1.0 if ok else 0.0,
-                "covered": [], "missing": [], "misconceptions": [] if ok or not (0 <= chosen < len(opts)) else [f"Chose: {opts[chosen]}"],
-                "feedback": ("Correct." if ok else f"The correct answer is: {opts[correct] if 0 <= correct < len(opts) else '?'}") +
+                "covered": [], "missing": [], "misconceptions": [] if ok or not (0 <= chosen < len(opts)) else [f"Gewählt: {opts[chosen]}"],
+                "feedback": ("Richtig." if ok else f"Die richtige Antwort ist: {opts[correct] if 0 <= correct < len(opts) else '?'}") +
                             ((" " + jloads(q["rubric"], {}).get("model_answer", "")) if jloads(q["rubric"], {}).get("model_answer") else "")}
     if not response.strip():
         return {"accuracy": 0, "completeness": 0, "reasoning": 0, "understanding": 0, "application": 0, "overall": 0,

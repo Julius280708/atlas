@@ -171,7 +171,7 @@ struct GraphView: View {
                 let s = screen(p)
                 let r = radius(n) * max(0.6, min(scale, 1.6))
                 let forced = selected?.id == n.id || hovered == n.id || (!q.isEmpty && n.label.lowercased().contains(q))
-                let label = plainLabel(n.label)
+                let label = n.type == "subject" ? Fmt.category(n.label) : plainLabel(n.label)
                 let size: CGFloat = n.type == "subject" ? 12 : n.type == "programme" ? 11 : 10
                 let w = min(CGFloat(label.count) * size * 0.62, 240) + 8
                 let box = CGRect(x: s.x - w / 2, y: s.y + r + 2, width: w, height: size + 5)
@@ -230,7 +230,7 @@ struct GraphView: View {
             }
             if let s = data?.stats {
                 Divider().frame(height: 10)
-                Text("\(s.concepts) Konzepte · \(s.bridges) Verbindungen").font(.system(size: 10)).foregroundStyle(Theme.ink3)
+                Text("\(s.concepts) Konzepte · \(s.bridges) vorgeschlagene Verbindungen").font(.system(size: 10)).foregroundStyle(Theme.ink3)
             }
         }
         .fixedSize()
@@ -416,7 +416,7 @@ struct NodeInspector: View {
                     Spacer()
                     Button { onClose() } label: { Image(systemName: "xmark") }.buttonStyle(.borderless)
                 }
-                Text(plainLabel(node.label)).font(Theme.title(19))
+                Text(node.type == "subject" ? Fmt.category(node.label) : plainLabel(node.label)).font(Theme.title(19))
                 if node.type == "concept" {
                     if let c = concept { conceptBody(c) } else { ProgressView() }
                 } else {

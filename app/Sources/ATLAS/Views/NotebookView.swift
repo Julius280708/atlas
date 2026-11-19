@@ -423,13 +423,16 @@ struct NoteEditor: View {
                     .menuStyle(.borderlessButton).fixedSize()
             }
             OrganisationBar(noteId: n.id)
-            HStack(spacing: 6) {
-                if let p = n.programmeTitle { Tag(text: p.count > 42 ? String(p.prefix(40)) + "…" : p, color: Theme.accent).help(p) }
-                ForEach(n.tags, id: \.self) { Tag(text: "#" + $0, color: Theme.info) }
-                if !n.pages.isEmpty { Tag(text: "\(n.pages.count) \(n.pages.count == 1 ? "Seite" : "Seiten")") }
-                statusTag(n)
-                Spacer()
+            HStack(alignment: .top, spacing: 6) {
+                // wrapping row: tags were squeezed and broken mid-word ("#Determinan te") in a single HStack
+                FlowLayout(spacing: 6) {
+                    if let p = n.programmeTitle { Tag(text: p.count > 42 ? String(p.prefix(40)) + "…" : p, color: Theme.accent).help(p) }
+                    ForEach(n.tags, id: \.self) { Tag(text: "#" + $0, color: Theme.info) }
+                    if !n.pages.isEmpty { Tag(text: "\(n.pages.count) \(n.pages.count == 1 ? "Seite" : "Seiten")") }
+                    statusTag(n)
+                }
                 Text("Bearbeitet \(Fmt.relative(n.updatedAt))").font(Theme.caption).foregroundStyle(Theme.ink3)
+                    .lineLimit(1).fixedSize()
             }
             if let job { JobProgress(job: job, fallback: "Arbeitet…") }
             if let error { ErrorBanner(message: error) }
@@ -441,7 +444,9 @@ struct NoteEditor: View {
     private func statusTag(_ n: NoteDetail) -> some View {
         switch n.status {
         case "processing": Tag(text: "In Verarbeitung", color: Theme.accent)
-        case "needs_review": Tag(text: "\(n.pages.filter { $0.needsReview != 0 }.count) Seite(n) zu prüfen", color: Theme.caution)
+        case "needs_review":
+            let k = n.pages.filter { $0.needsReview != 0 }.count
+            Tag(text: k == 1 ? "1 Seite zu prüfen" : "\(k) Seiten zu prüfen", color: Theme.caution)
         case "failed": Tag(text: "Fehlgeschlagen", color: Theme.bad)
         default: EmptyView()
         }

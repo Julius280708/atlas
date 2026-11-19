@@ -165,3 +165,20 @@ def test_notes_api_typed_note_and_search(fake_engine):
         assert tex.status_code == 200 and b"\\documentclass" in tex.content
         html = c.get(f"/notes/{nid}/export/overleaf").text
         assert "https://www.overleaf.com/docs" in html and "documentclass" in html
+
+
+def test_pdf_text_layer_keeps_title_and_undoes_hyphenation():
+    from pathlib import Path
+    import pymupdf as fitz
+    from atlas_engine.notebook.notes import _body_size, _page_text, _pdf_text_to_md
+    from atlas_engine.notebook import structure as S
+    f = Path(__file__).parent / "data/generated/organize/qm_mathematik.pdf"
+    if not f.exists():
+        import pytest
+        pytest.skip("generate with tests/data/make_organize_docs.py")
+    with fitz.open(f) as d:
+        md = _pdf_text_to_md(_page_text(d[0], _body_size(d)))
+    blocks = S.parse(md)
+    assert blocks[0]["type"] == "heading" and blocks[0]["text"] == "Mathematische Methoden der Quantenmechanik"
+    assert "Hilbertraum" in md and "Hil- bertraum" not in md
+    assert _pdf_text_to_md("Deutsch-\nFranzösischer Krieg") == "Deutsch-Französischer Krieg"

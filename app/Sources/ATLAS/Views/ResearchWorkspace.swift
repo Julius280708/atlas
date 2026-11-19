@@ -255,7 +255,7 @@ struct ResearchWorkspace: View {
         let status = v?["status"]?.string
         let (text, color): (String, Color) = {
             switch status {
-            case "ok": return ("\(count ?? v?["results"]?.int ?? 0) relevant · \(v?["results"]?.int ?? 0) Treffer", Theme.good)
+            case "ok": return ("\(v?["results"]?.int ?? 0) Suchtreffer · \(count ?? 0) relevante Titel im Bestand", Theme.good)
             case "partial": return ("teilweise erreichbar · \(v?["results"]?.int ?? 0) Treffer", Theme.caution)
             case "no_results": return ("keine Treffer", Theme.ink3)
             case "unavailable": return ("nicht erreichbar", Theme.bad)

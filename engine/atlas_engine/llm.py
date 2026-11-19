@@ -323,9 +323,19 @@ class LLM:
         for attempt in range(retries + 1):
             raw = await self.chat(role, messages, schema=schema, images=images, options=options, priority=priority)
             try:
-                return conform(parse_json(raw), schema)
+                out = conform(parse_json(raw), schema)
             except ValueError as e:
                 last_err = e
+            else:
+                # the model occasionally switches into Chinese mid-sentence ("…zwischen变化的 fields"); ask once
+                # more instead of storing that, unless the request itself contains such script
+                if attempt < retries and foreign_script(raw) and not any(foreign_script(str(m.get("content", ""))) for m in messages):
+                    messages = messages + [
+                        {"role": "assistant", "content": raw[:2000]},
+                        {"role": "user", "content": "Deine Antwort enthält chinesische/japanische/koreanische Zeichen. Schreibe "
+                                                    "dasselbe JSON-Objekt noch einmal, vollständig in der verlangten Sprache."}]
+                    continue
+                return out
                 messages = messages + [
                     {"role": "assistant", "content": raw[:2000]},
                     {"role": "user", "content": f"That was not valid JSON for the schema ({e}). Reply with only the corrected "
@@ -518,6 +528,13 @@ def conform(obj: Any, schema: dict | None) -> Any:
     elif want == "array" and not isinstance(obj, list):
         raise ValueError(f"expected a JSON list, got {type(obj).__name__}")
     return obj
+
+
+_FOREIGN = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")
+
+
+def foreign_script(text: str) -> bool:
+    return bool(_FOREIGN.search(text or ""))
 
 
 def parse_json(raw: str) -> Any:
