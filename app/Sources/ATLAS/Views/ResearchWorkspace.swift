@@ -164,9 +164,13 @@ struct ResearchWorkspace: View {
                 Toggle("Quellen und Belege zeigen", isOn: $showEvidence).toggleStyle(.checkbox).font(Theme.caption)
             }
             .padding(.bottom, 12)
-            if showEvidence { sourcesPanel(d).padding(.bottom, 14) }
+            if showEvidence { sourcesPanel(d).padding(.bottom, 14).id("evidence") }
             // the report's own "# title" line repeats the heading above — show it from the first section on
-            RichText(markdown: r.hasPrefix("# ") ? String(r.drop(while: { $0 != "\n" })) : r)
+            RichText(markdown: r.hasPrefix("# ") ? String(r.drop(while: { $0 != "\n" })) : r).id("report-body")
+                // inspection mode: "scroll/evidence" opens the evidence panel before scrolling to it
+                .onReceive(NotificationCenter.default.publisher(for: Notification.Name("atlasScrollTo"))) { n in
+                    if (n.object as? String) == "evidence" { showEvidence = true }
+                }
         }
     }
 

@@ -10,21 +10,22 @@ PAGE_TEXT = ("Die Einkommensteuer wurde in Preußen 1891 durch die Miquelsche St
 
 class ScriptLLM:
     """Answers by schema; can be told to fail at a stage."""
-    def __init__(self, fail_on=None, bad_quote=False):
+    def __init__(self, fail_on=None, bad_quote=False, treatment="lehrt", historical=True):
         self.fail_on, self.bad_quote, self.calls = fail_on, bad_quote, []
+        self.treatment, self.historical = treatment, historical
 
     async def chat_json(self, role, messages, schema, **k):
         self.calls.append(schema)
         if schema is report.PLAN_SCHEMA:
             return {"sub_questions": ["Wann wurde die Einkommensteuer eingeführt?", "Wie wirkte die Reform?"],
                     "keywords_de": ["Einkommensteuer", "Steuerreform"], "keywords_en": ["income tax"],
-                    "subjects_de": ["Einkommensteuer", "Geschichte"], "historical": True}
+                    "subjects_de": ["Einkommensteuer", "Geschichte"], "historical": self.historical}
         if self.fail_on == "extract":
             from atlas_engine.llm import OllamaUnavailable
             raise OllamaUnavailable("Ollama is not running.")
         quote = "frei erfundenes Zitat das nirgends steht und auch nicht vorkommt" if self.bad_quote else \
             "Die Einkommensteuer wurde in Preußen 1891 durch die Miquelsche Steuerreform eingeführt"
-        return {"relevant": True, "findings": [{"claim": "Preußen führte 1891 die Einkommensteuer ein.", "quote": quote,
+        return {"relevant": True, "treatment": self.treatment, "findings": [{"claim": "Preußen führte 1891 die Einkommensteuer ein.", "quote": quote,
                                                 "sub_question": 1}], "position": "Reform als Vorbild.", "limitations": ""}
 
     async def chat(self, role, messages, **k):
@@ -309,3 +310,14 @@ def test_volumes_merged_and_proceedings_never_primary():
     ranked = LR.rank({"books": vols + [text]})
     assert len(ranked["books"]) == 2
     assert report.recommend(ranked)["primary"]["title"].startswith("Künstliche Intelligenz")
+
+
+
+async def test_document_that_only_mentions_the_subject_is_not_used(fake_engine, libraries):
+    rid, r = await _run(fake_engine.db, ScriptLLM(treatment="erwaehnt", historical=False))
+    m = r["meta"]
+    assert m["counts"]["used"] == 0 and m["literature"]["status"] == "no_findings"
+    assert any(e["access"] == "read_mentions_only" for e in m["catalogue"])
+    # for a historical question the same source is material, not noise
+    rid, r = await _run(fake_engine.db, ScriptLLM(treatment="erwaehnt", historical=True))
+    assert r["meta"]["counts"]["used"] == 1

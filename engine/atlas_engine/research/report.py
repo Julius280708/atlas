@@ -44,6 +44,7 @@ EXTRACT_SCHEMA = {
     "type": "object",
     "properties": {
         "relevant": {"type": "boolean"},
+        "treatment": {"type": "string", "enum": ["lehrt", "behandelt", "erwaehnt"]},
         "findings": {
             "type": "array", "maxItems": 6,
             "items": {"type": "object", "properties": {
@@ -55,12 +56,13 @@ EXTRACT_SCHEMA = {
         "position": {"type": "string"},
         "limitations": {"type": "string"},
     },
-    "required": ["relevant", "findings", "position", "limitations"],
+    "required": ["relevant", "treatment", "findings", "position", "limitations"],
 }
 
 ACCESS_LABEL = {
     "read": "Volltext abgerufen und gelesen",
     "read_no_findings": "Volltext gelesen – nichts Relevantes zur Frage",
+    "read_mentions_only": "Volltext gelesen – erwähnt das Thema nur am Rande (nicht verwendet)",
     "available_not_read": "Freier Volltext vorhanden – nicht gelesen (Lesebudget dieses Berichts erschöpft)",
     "restricted": "Volltext zugangsbeschränkt (Lizenz / Anmeldung) – nicht abgerufen",
     "catalogue_only": "Nur Katalogeintrag – kein digitaler Volltext",
@@ -355,7 +357,10 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
                          "zumindest teilweise behandelt – es muss aber das Thema selbst betreffen und darf nicht nur dasselbe "
                          "Wort in anderer Bedeutung verwenden (die Satzung eines Vereins ist keine Staatsverfassung; ein "
                          "Amtsblatt ist eine Primärquelle – sag das). position: Standpunkt oder Argument des Autors in ein bis "
-                         "zwei deutschen Sätzen (leer, wenn keiner). Seitenköpfe und OCR-Fehler ignorieren."},
+                         "zwei deutschen Sätzen (leer, wenn keiner). treatment: lehrt = das Dokument stellt das Thema selbst dar "
+                         "(Lehrbuch, Monografie, Fachaufsatz zum Thema); behandelt = ein Teilaspekt wird ausführlich und "
+                         "fachlich besprochen; erwaehnt = das Thema kommt nur am Rande vor (Roman, Lyrik, Biografie, "
+                         "Literatur- oder Kulturgeschichte über das Thema, anderes Fach). Seitenköpfe und OCR-Fehler ignorieren."},
                         {"role": "user", "content": f"Teilfragen:\n{sub_list}\n\nDokument: {r.title} ({', '.join(r.authors[:2])}, "
                          f"{r.year or 'o. J.'})\n\"\"\"\n{clip(text, 9000)}\n\"\"\""},
                     ], EXTRACT_SCHEMA)
@@ -373,11 +378,17 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
                         f["page_kind"] = d["page_kind"]
                         good.append(f)
                 d["rejected"] = len(ex.get("findings", [])) - len(good)
-                if good and ex.get("relevant", True):
+                # a document that only mentions the subject (a literary study quoting Heisenberg for "Quantenmechanik")
+                # is not evidence for an explanation of the subject — unless the question is historical, where such
+                # sources are the material
+                d["treatment"] = ex.get("treatment")
+                mentions_only = ex.get("treatment") == "erwaehnt" and not plan.get("historical")
+                if good and ex.get("relevant", True) and not mentions_only:
                     d.update(findings=good, position=ex.get("position") or "", limitations=ex.get("limitations") or "")
                     read_ok.append(d)
                 else:
-                    entries.append(_record_dict(r, "read_no_findings", {"document_url": d["url"], "pages_read": [p for p, _ in d["pages"]]}))
+                    entries.append(_record_dict(r, "read_mentions_only" if (good and mentions_only) else "read_no_findings",
+                                                {"document_url": d["url"], "pages_read": [p for p, _ in d["pages"]]}))
             meta["counts"].update({"read": len(docs), "used": len(read_ok), "rejected_quotes": sum(d.get("rejected", 0) for d in docs)})
             _save_meta(db, report_id, meta)
             if not read_ok:
@@ -700,6 +711,7 @@ def _assemble2(query, body, read_ok, ranked, rec, entries, meta, invalid) -> str
               ("Katalogeinträge – kein digitaler Volltext", "catalogue_only"),
               ("Freier Volltext vorhanden, aber nicht gelesen", "available_not_read"),
               ("Gelesen, aber nichts Relevantes gefunden", "read_no_findings"),
+              ("Gelesen, erwähnt das Thema aber nur am Rande", "read_mentions_only"),
               ("Volltext konnte nicht abgerufen werden", "access_failed")]
     for title, key in groups:
         es = [e for e in entries if e["access"] == key]
