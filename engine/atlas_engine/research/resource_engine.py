@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 
 from ..db import Database, jdumps, jloads, now_iso
 from ..knowledge import concepts as C
@@ -90,7 +91,15 @@ async def find_for(db: Database, llm, programme_id: int, module_id: int | None, 
 
     step(0.10, "Bücher werden in Bibliothekskatalogen gesucht und geprüft", 1)
     try:
-        found += await books.find_books(llm, p["subject"] if not m else topic, pl["book_focus"], lang)
+        # German AND English: German subject names yield fewer verifiable textbook candidates than the English term
+        # (measured: 2 vs 4 verified books for "Quantenmechanik" / "quantum mechanics")
+        seen_b: set[str] = set()
+        for subj, lg in ((p["subject"] if not m else topic, lang), (pl["terms_en"][0], "en")):
+            for b in await books.find_books(llm, subj, pl["book_focus"], lg):
+                k = re.sub(r"\W+", "", (b.get("title") or "").lower())[:40]
+                if k not in seen_b:
+                    seen_b.add(k)
+                    found.append(b)
     except Exception as e:  # noqa: BLE001 - a failing connector must not sink the others
         progress(0.12, f"Büchersuche nicht verfügbar: {e}")
 

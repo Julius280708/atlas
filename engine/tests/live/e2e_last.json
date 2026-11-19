@@ -2,37 +2,37 @@
  [
   "01 Open ATLAS (engine healthy, local AI reachable)",
   true,
-  "data dir /var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/atlas-e2e-09buvp64"
+  "data dir /var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/atlas-e2e-w_qoivqa"
  ],
  [
   "02 Natural-language request understood",
   true,
-  "{\"intent\": \"learn_subject\", \"subject\": \"Quantenmechanik\", \"category\": \"Biology\", \"depth\": \"foundation\", \"language\": \"de\"}"
+  "{\"intent\": \"learn_subject\", \"subject\": \"Quantenmechanik\", \"category\": \"Physics\", \"depth\": \"foundation\", \"language\": \"de\"}"
  ],
  [
   "03 Learning roadmap",
   true,
-  "Quantenmechanik: Vom Klassischen zum Quantenhaften: 7 modules after 147s (rest continue in background): Das Ende der Klassik: Warum unsere Alltagserfahrung versagt | Die Teilchen-Welle-Dualität: Licht und Materie im neuen Licht | Der Zustandsvektor: Wahrscheinlichkeiten statt Bahnen | Der Operatoren-Kalender: Mathematik ohne Angst vor Matrizen | Das Harmonische Oszillator-Modell: Der Quantenharmoniker | Der Wasserstoffatom: Ein Blick ins Innere des Atoms | Spin und Verschränkung: Die letzten Puzzleteile zusammenfügen"
+  "Fundamente der Quantenphysik: Vom klassischen Weltbild zur Wellenfunktion: 7 modules after 143s (rest continue in background): Der Zusammenbruch der Klassik: Warum Newton nicht mehr reicht | Welle-Teilchen-Dualität: Die Natur der Materie und des Lichts | Der Zustand des Systems: Mathematik der Wellenfunktion ohne Angst vor Integralen | Der Hamilton-Operator: Energie als Generator der Zeitentwicklung | Zustandsüberlagerung und Verschränkung: Das Herzstück der Quantenlogik | Messprozesse: Von der Überlagerung zum definitiven Ergebnis | Zusammenhang herstellen: Quantenalgorithmen und moderne Anwendungen"
  ],
  [
   "04 High-quality books (catalogue-verified)",
-  true,
-  "Introduction to Quantum Mechanics (2nd Edition) — David Jeffrey Griffiths, Darrell F. Schroeter; The Principles of Quantum Mechanics — Paul Adrian Maurice Dirac"
+  false,
+  "Introduction to Quantum Mechanics (2nd Edition) — David Jeffrey Griffiths, Darrell F. Schroeter"
  ],
  [
   "05 YouTube lectures (oEmbed-verified)",
   true,
-  "The photoelectric effect [MIT OpenCourseWare]; 1. Quantum Mechanics—Historical Background, Photoe [MIT OpenCourseWare]; The Story of Photoelectric Effect by Prof Dr.H C V [Physics Lectures]; Quantum Mechanics by Prof. Dr. H C VERMA [Complete [Physics Lectures]"
+  "Lecture 3: The Wave Function [MIT OpenCourseWare]; 1. Wave Mechanics [MIT OpenCourseWare]; Lecture 1: Introduction to Superposition [MIT OpenCourseWare]; 1. Quantum Mechanics—Historical Background, Photoe [MIT OpenCourseWare]"
  ],
  [
   "06 TUM/LMU courses and material",
-  false,
-  " — 589s"
+  true,
+  "Theoretische Physik 3 (Quantenmechanik) (Technical University of Munich (TUM), enrolment, lecturer: Norbert Kaiser); Quantenmechanik (CH4108) (Technical University of Munich (TUM), enrolment, lecturer: Frank Ortmann); Quantenmechanik, Übung (CH4108) (Technical University of Munich (TUM), enrolment, lecturer: Frank Ortmann); Quantenmechanik 2 (Technical University of Munich (TUM), enrolment, lecturer: Andreas Weiler) — 625s"
  ],
  [
   "07 AI Professor teaches in context",
   true,
-  "5394 chars in 108s: 'Sehr gerne. Dies ist eine der wichtigsten Fragen, die wir uns in diesem Modul stellen müssen: **Warum versagte das klassische Weltbild?**\\n\\nUm diese Frage zu bea'"
+  "6231 chars in 87s: 'Willkommen zurück in unserem Modul **„Der Zusammenbruch der Klassik\"**. Das ist eine hervorragende Frage, die genau an den Rand des ersten großen Risses im Fund'"
  ],
  [
   "08 Upload handwritten notes (2 pages)",
@@ -42,12 +42,12 @@
  [
   "09 Converted into a structured academic document",
   true,
-  "title 'Linear Algebra - Lecture 7', block types ['definition', 'equation', 'example', 'heading', 'observation', 'remark', 'theorem'], 1 page(s) flagged for review, 153s"
+  "title 'Linear Algebra - Lecture 7', block types ['definition', 'equation', 'example', 'heading', 'observation', 'remark', 'theorem'], 1 page(s) flagged for review, 99s"
  ],
  [
   "10 Valid LaTeX (compiled locally)",
   true,
-  "validation {'ok': True, 'repairs': [], 'warnings': 0, 'compiler': 'latexmk/pdflatex', 'at': '2026-11-19T02:13:02+00:00'}"
+  "validation {'ok': True, 'repairs': [], 'warnings': 0, 'compiler': 'latexmk/pdflatex', 'at': '2026-11-19T02:45:16+00:00'}"
  ],
  [
   "11 Overleaf / ZIP export",
@@ -57,7 +57,7 @@
  [
   "12 Questions generated from the uploaded notes",
   true,
-  "[mcq] Welche Eigenschaft definiert eine lineare Abbildung? | [mcq] Welche Aussage über Determinanten ist korrekt? | [definition] Definieren Sie den Begriff 'Eigenvektoren' im Kontext der linearen Alg | [explain] Erklären Sie einem Studienanfänger: Warum ist die Erwartungswertbildun | [apply] Angenommen, Sie haben zwei Zufallsvariablen $X$ und $Y$, die stark kor (103s)"
+  "[mcq] Welche Eigenschaft definiert eine lineare Abbildung? | [mcq] Welche Aussage über die Linearität der Erwartungswertbildung ist korre | [definition] Definieren Sie den Begriff 'lineare Unabhängigkeit' im Kontext von Eig | [explain] Erklären Sie einem Studienanfänger den Unterschied zwischen der Linear | [apply] Angenommen, Sie haben zwei Zufallsvariablen $X$ und $Y$, die stark kor (79s)"
  ],
  [
   "13 Complete examination",
@@ -67,21 +67,21 @@
  [
   "14 Evaluation",
   true,
-  "overall 0.193, dimensions {'accuracy': 0.24, 'understanding': 0.133, 'completeness': 0.3, 'application': 0.0, 'reasoning': 0.0}, weaknesses ['lineare Abbildung', 'Determinante', 'Lineare Eigenschaften von Erwartungswert vs. Varianz', 'Lineare Eigenschaften in der Wahrscheinlichkeitstheorie'] (73s)"
+  "overall 0.518, dimensions {'accuracy': 0.52, 'understanding': 0.8, 'completeness': 0.2, 'application': 0.0, 'reasoning': 0.0}, weaknesses ['lineare Unabhängigkeit von Eigenvektoren', 'Unterschied Erwartungswert vs. Varianz', 'Linearität vs. Nicht-Linearität in der Statistik'] (103s)"
  ],
  [
   "15 Weak concepts scheduled for revision (FSRS)",
   true,
-  "5 cards; next: lineare Abbildung (2026-11-20), Determinante (2026-11-20), Lineare Eigenschaften von Erwartungswert vs. Varianz (2026-11-20), Lineare Eigenschaften in der Wahrscheinlichkeitstheorie (2026-11-20)"
+  "5 cards; next: lineare Unabhängigkeit von Eigenvektoren (2026-11-20), Unterschied Erwartungswert vs. Varianz (2026-11-20), Linearität vs. Nicht-Linearität in der Statistik (2026-11-20), lineare Abbildung (2026-12-05)"
  ],
  [
   "16 Concepts appear in the knowledge graph",
   true,
-  "65 nodes, 172 edges, 5 assessed concepts"
+  "66 nodes, 186 edges, 5 assessed concepts"
  ],
  [
   "17 Return later and continue where you left off",
   true,
-  "continue: Quantenmechanik: Vom Klassischen zum Quantenhaften → module {'id': 1, 'title': 'Das Ende der Klassik: Warum unsere Alltagserfahrung versagt', 'position': 1}; stats 1 assessments, 0.2 h"
+  "continue: Fundamente der Quantenphysik: Vom klassischen Weltbild zur Wellenfunktion → module {'id': 1, 'title': 'Der Zusammenbruch der Klassik: Warum Newton nicht mehr reicht', 'position': 1}; stats 1 assessments, 0.2 h"
  ]
 ]

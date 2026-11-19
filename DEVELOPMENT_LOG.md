@@ -541,3 +541,13 @@ switched to JSON with a schema; the English paper was then filed under "Wirtscha
 Manual reassignment (Reichsgründung → Geschichte › Deutsches Kaiserreich) survived re-classification and an engine
 restart. The imported German PDF now keeps its German title (it was previously rewritten in English). Not observed in
 these runs: medium/low confidence on real documents (all six were clear-cut); the policy is covered by unit tests.
+
+### Regression — 17-step workflow with ATLAS 2.0 (live)
+Run A (TUM catalogue not attached — test setup): 16/17, step 06 (TUM/LMU courses) failed because the catalogue was
+empty and web search was throttled; also found: "Quantenmechanik" classified as Biology (intent prompt never explained
+the field) → fixed. Run B (catalogue attached, after the fix): 16/17 — subject field Physics, TUM courses found
+(Theoretische Physik 3 (Quantenmechanik), Quantenmechanik CH4108), professor teaches in German, examination questions
+in German from English notes, FSRS, knowledge graph (66 nodes), LaTeX compiled, ZIP export, continue — but step 04
+found only one verified textbook: with the German subject name the model proposed fewer verifiable titles (measured 2
+German vs 4 English verified). Fixed by searching books with the German subject and the English term and merging;
+the full 17-step run was not repeated after this last fix. Every step passed in at least one of the two runs.

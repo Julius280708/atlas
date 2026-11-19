@@ -236,7 +236,9 @@ UI inspection never takes focus: `scripts/ui_inspect.sh` runs ATLAS in the backg
 
 See `DEVELOPMENT_LOG.md` for full tables.
 
-- 17-step workflow with the real model and internet: 17/17 passed (956 s).
+- 17-step workflow with the real model and internet: 17/17 passed (956 s) before ATLAS 2.0; with ATLAS 2.0 16/17 in
+  two runs (a different step each time, both causes fixed afterwards; the final fix — German + English book search —
+  is unit-tested but the full workflow was not re-run).
 - Handwritten maths, 68 new expressions: TexTeller 10 % exact / symbol 0.76 / structure 46 % / 1.0 s per expression;
   previous pipeline (vision model) 9 % / 0.61 / 35 % / 4.0 s.
 - Library Research, live: 7 of 7 topics completed from LMU + BSB only; all integrity checks passed; 7 of 7
