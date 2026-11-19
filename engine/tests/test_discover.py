@@ -48,3 +48,15 @@ async def test_chat_rows_accepts_umlaut_spellings_of_ascii_values():
     rows = await chat_rows(L(), "x", [{"role": "user", "content": "q"}], ["n", "reason", "completeness", "depth"],
                            {"completeness": ["vollstaendig", "teilweise"], "depth": ["umfassend", "oberflaechlich"]}, schema=None)
     assert rows and rows[0]["completeness"] == "vollstaendig" and rows[0]["depth"] == "oberflaechlich"
+
+
+def test_tolerant_rows_handle_echoed_labels_and_one_missing_value():
+    from atlas_engine.learning.discover import _tolerant_row
+    E = {"relevance": ["hoch", "mittel", "gering"], "depth": ["umfassend", "solide"], "difficulty": ["foundation", "advanced"],
+         "completeness": ["vollstaendig", "teilweise"]}
+    f = ["n", "reason", "relevance", "depth", "difficulty", "completeness"]
+    r = _tolerant_row(["1", "reason", "Erklärt Felder", "hoch", "solide", "solid/fortgeschritten", "vollständig"], f, E)
+    assert r == {"n": "1", "reason": "Erklärt Felder", "relevance": "hoch", "depth": "solide", "difficulty": "advanced", "completeness": "vollstaendig"}
+    r2 = _tolerant_row(["2", "Kurs", "hoch", "solide", "teilweise"], f, E)            # difficulty missing → None, not guessed
+    assert r2["difficulty"] is None and r2["completeness"] == "teilweise"
+    assert _tolerant_row(["3", "Kurs", "hoch"], f, E) is None                         # too much missing

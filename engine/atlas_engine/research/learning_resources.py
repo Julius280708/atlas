@@ -232,11 +232,13 @@ async def evaluate(llm, items: list[dict], topic: str, chat_rows) -> None:
     fields = ["n", "reason", "relevance", "quality", "depth", "teaching", "difficulty", "completeness", "practical"]
     for start in range(0, len(items), 10):
         batch = items[start:start + 10]
-        listing = "\n".join(
-            f"{i}. [{r['category']}/{r['kind']}] „{r['title']}“ — {r.get('institution') or ''}"
-            f"{' · ' + str((r.get('metadata') or {}).get('duration')) if (r.get('metadata') or {}).get('duration') else ''}"
-            f"{' · ' + str((r.get('metadata') or {}).get('videos')) + ' Videos' if (r.get('metadata') or {}).get('videos') else ''}"
-            f": {clip(r.get('description') or '', 260)}" for i, r in enumerate(batch))
+        def line(i, r):
+            meta = r.get("metadata") or {}
+            desc = re.sub(r"\s+", " ", clip(r.get("description") or "", 260))      # one line per item
+            return (f"{i}. [{r['category']}/{r['kind']}] „{r['title']}“ — {r.get('institution') or ''}"
+                    f"{' · ' + str(meta.get('duration')) if meta.get('duration') else ''}"
+                    f"{' · ' + str(meta.get('videos')) + ' Videos' if meta.get('videos') else ''}: {desc}")
+        listing = "\n".join(line(i, r) for i, r in enumerate(batch))
         msgs = [
             {"role": "system", "content": "Du bewertest Lernressourcen für jemanden, der ein Thema gründlich verstehen will. "
              "Urteile NUR aus den angegebenen Angaben; behaupte nichts, was dort nicht steht. relevance: behandelt die "
@@ -257,16 +259,16 @@ async def evaluate(llm, items: list[dict], topic: str, chat_rows) -> None:
                     continue
                 if 0 <= n < len(batch):
                     by_n.setdefault(n, x)
-        take(await chat_rows(llm, "evaluator", msgs, fields, CRITERIA, schema=None))
+        take(await chat_rows(llm, "evaluator", msgs, fields, CRITERIA, schema=None, tolerant=True))
         missing = [i for i in range(len(batch)) if i not in by_n]
         if missing:                      # re-ask only for malformed rows; never guess a judgement
-            sub = "\n".join(line for line in listing.splitlines() if int(line.split(".", 1)[0]) in missing)
+            sub = "\n".join(line(i, batch[i]) for i in missing)
             take(await chat_rows(llm, "evaluator", msgs[:-1] + [{"role": "user", "content": f"Thema: {topic}\nRessourcen:\n{sub}"}],
-                                 fields, CRITERIA, schema=None))
+                                 fields, CRITERIA, schema=None, tolerant=True))
         for i, r in enumerate(batch):
             x = by_n.get(i)
             if x:
-                r["evaluation"] = {k: x[k] for k in CRITERIA}
+                r["evaluation"] = {k: x[k] for k in CRITERIA if x.get(k)}
                 r["rationale"] = x["reason"]
             r["language"] = language_of(r)
 

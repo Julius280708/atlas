@@ -173,11 +173,55 @@ SYNONYMS = {"foundational": "grundlage", "foundation_topic": "grundlage", "prere
             "neighbouring": "nachbargebiet", "high": "hoch", "medium": "mittel", "low": "gering", "close": "eng",
             "loose": "lose", "suitable": "passend", "too_easy": "zu_leicht", "too_hard": "zu_schwer",
             "grundlagen": "foundation", "mittelstufe": "intermediate", "fortgeschritten": "advanced",
-            "sehr_hoch": "hoch", "very_high": "hoch", "very_advanced": "advanced", "beginner": "foundation"}
+            "sehr_hoch": "hoch", "very_high": "hoch", "very_advanced": "advanced", "beginner": "foundation",
+            "niedrig": "gering", "gut": "hoch", "schlecht": "gering", "sehr_gering": "gering", "einsteiger": "foundation",
+            "anfänger": "foundation", "anfaenger": "foundation", "mittel_": "mittel", "complete": "vollstaendig",
+            "partial": "teilweise", "single": "einzeln", "comprehensive": "umfassend", "solid": "solide", "superficial": "oberflaechlich"}
+
+
+def _enum_value(v: str, allowed: list[str]) -> str | None:
+    v = v.lower().strip(" .*").replace(" ", "_")
+    for cand in [v] + v.replace("|", "/").split("/"):
+        c = cand.strip("_")
+        if c in allowed:                 # a valid value is never re-mapped ("advanced" is a level, not "vertiefung")
+            return c
+        c = SYNONYMS.get(c, c)
+        if c not in allowed:
+            c = c.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+        if c in allowed:
+            return c
+    return None
+
+
+def _tolerant_row(parts: list[str], fields: list[str], enums: dict[str, list[str]]) -> dict | None:
+    """Free-text fields first (in order), then enum values matched to the enum fields in order; one enum field may
+    be missing (left None — never guessed). Echoed field names ('reason') are dropped."""
+    parts = [p for p in parts if p.strip().lower() not in fields]
+    free = [f for f in fields if f not in enums]
+    efs = [f for f in fields if f in enums]
+    if len(parts) < len(free):
+        return None
+    row = dict(zip(free, parts[: len(free)]))
+    vals = parts[len(free):]
+    i = 0
+    missing = 0
+    for k, f in enumerate(efs):
+        v = _enum_value(vals[i], enums[f]) if i < len(vals) else None
+        if v is not None:
+            row[f] = v
+            i += 1
+            continue
+        row[f] = None
+        missing += 1
+        nxt = efs[k + 1] if k + 1 < len(efs) else None
+        if i < len(vals) and not (nxt and _enum_value(vals[i], enums[nxt])):
+            i += 1                       # an invalid value for this field — skip it, do not shift the rest
+    return row if missing <= 1 and all(row.get(f) for f in free) else None
 
 
 async def chat_rows(llm, role: str, messages: list[dict], fields: list[str], enums: dict[str, list[str]],
-                    min_rows: int = 3, schema: dict | None = None, options: dict | None = None) -> list[dict]:
+                    min_rows: int = 3, schema: dict | None = None, options: dict | None = None,
+                    tolerant: bool = False) -> list[dict]:
     """Ask for one pipe-separated line per item instead of JSON: the same content in less than half the tokens
     (measured: 527 vs 1182 tokens, 36 s vs 80 s for 8 topics). Every row is validated; malformed rows are
     dropped, and if too few survive, the call is repeated as JSON with the schema."""
@@ -189,6 +233,11 @@ async def chat_rows(llm, role: str, messages: list[dict], fields: list[str], enu
     rows = []
     for line in raw.splitlines():
         parts = [p.strip() for p in line.strip().strip("|").split("|")]
+        if tolerant:
+            r = _tolerant_row(parts, fields, enums)
+            if r:
+                rows.append(r)
+            continue
         if len(parts) < len(fields):
             continue
         if len(parts) > len(fields) and fields[-1] in enums:      # free text containing '|' sits before the enums
@@ -200,10 +249,7 @@ async def chat_rows(llm, role: str, messages: list[dict], fields: list[str], enu
         row = dict(zip(fields, parts))
         ok = True
         for f, allowed in enums.items():
-            v = row.get(f, "").lower().strip(" .*").replace(" ", "_")
-            v = SYNONYMS.get(v, v)
-            if v not in allowed:            # "vollständig" for the ASCII value "vollstaendig"
-                v = v.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+            v = _enum_value(row.get(f, ""), allowed) or ""
             if v not in allowed:
                 ok = False
                 break

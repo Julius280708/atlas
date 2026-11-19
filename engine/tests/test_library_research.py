@@ -271,3 +271,21 @@ def test_required_sections_normalised_and_never_silently_missing():
         assert f"## {name}\n" in out + "\n"
     assert "### Theme" in out and "### ###" not in out
     assert "nicht geschrieben" in out
+
+
+async def test_resource_evaluation_reasks_missing_rows_with_multiline_descriptions():
+    from atlas_engine.research import learning_resources as LR
+    from atlas_engine.learning.discover import chat_rows
+
+    class L:
+        calls = 0
+
+        async def chat(self, role, messages, **k):
+            L.calls += 1
+            if L.calls == 1:
+                return "0 | gut | hoch | hoch | solide | hoch | foundation | vollständig | hoch"     # item 1 missing
+            return "1 | auch gut | mittel | hoch | solide | hoch | intermediate | teilweise | mittel"
+    items = [{"category": "lectures", "kind": "course", "title": "A", "description": "Zeile 1\nZeile 2 (Bilanzgleichungen)"},
+             {"category": "videos", "kind": "video", "title": "B", "description": "x\ny"}]
+    await LR.evaluate(L(), items, "Thema", chat_rows)
+    assert items[0]["evaluation"]["completeness"] == "vollstaendig" and items[1]["evaluation"]["relevance"] == "mittel"

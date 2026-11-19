@@ -1,9 +1,9 @@
 [
  {
   "topic": "Elektromagnetische Felder",
-  "report_id": 2,
+  "report_id": 6,
   "status": "completed",
-  "seconds": 669,
+  "seconds": 612,
   "error": null,
   "literature": {
    "status": "ok"
@@ -11,115 +11,49 @@
   "institutions": {
    "lmu": {
     "status": "ok",
-    "results": 15,
+    "results": 26,
     "errors": []
    },
    "bsb": {
     "status": "ok",
-    "results": 31,
+    "results": 33,
     "errors": []
    }
   },
   "counts": {
-   "found": 46,
-   "unique": 45,
-   "lmu": 15,
-   "bsb": 35,
-   "accessible": 18,
-   "restricted": 9,
-   "catalogue_only": 17,
+   "found": 59,
+   "unique": 58,
+   "lmu": 26,
+   "bsb": 37,
+   "accessible": 16,
+   "restricted": 26,
+   "catalogue_only": 16,
    "retrieved": 7,
    "read": 7,
-   "used": 6,
-   "rejected_quotes": 1,
-   "resources_found": 46,
-   "resources_kept": 4,
+   "used": 4,
+   "rejected_quotes": 2,
+   "resources_found": 44,
+   "resources_kept": 0,
    "removed_citations": 0
   },
   "resource_search": {
-   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "6 Treffer",
-   "MIT OpenCourseWare / MITx": "6 Treffer",
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "4 Treffer",
+   "MIT OpenCourseWare / MITx": "8 Treffer",
    "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
-   "YouTube": "19 geprüfte Videos/Playlists",
+   "YouTube": "17 geprüfte Videos/Playlists",
    "Simulationen & offene Lehrbücher (PhET, OpenStax)": "3 Treffer"
   },
   "resources": {
    "lectures": [],
-   "online_courses": [
-    [
-     "R1",
-     "Electricity and Magnetism: Electrostatics",
-     "Massachusetts Institute of Technology (MIT)",
-     "Kostenlos online",
-     "Englisch",
-     {
-      "Relevanz": "hoch",
-      "Qualität": "hoch",
-      "Tiefe": "solide",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Mittelstufe",
-      "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "gering"
-     }
-    ],
-    [
-     "R2",
-     "Electricity and Magnetism: Magnetic Fields and Forces",
-     "Massachusetts Institute of Technology (MIT)",
-     "Kostenlos online",
-     "Englisch",
-     {
-      "Relevanz": "hoch",
-      "Qualität": "hoch",
-      "Tiefe": "solide",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Mittelstufe",
-      "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "mittel"
-     }
-    ]
-   ],
-   "videos": [
-    [
-     "R3",
-     "Experimente Elektromagnetismus",
-     "Physik - Experimente & Formeln - Matthias Kohl",
-     "Kostenlos online",
-     "unbekannt",
-     {
-      "Relevanz": "hoch",
-      "Qualität": "mittel",
-      "Tiefe": "solide",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Mittelstufe",
-      "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "hoch"
-     }
-    ],
-    [
-     "R4",
-     "Elektromagnetische Wellen",
-     "Think Logic",
-     "Kostenlos online",
-     "unbekannt",
-     {
-      "Relevanz": "hoch",
-      "Qualität": "mittel",
-      "Tiefe": "solide",
-      "Lehrqualität": "mittel",
-      "Schwierigkeit": "Mittelstufe",
-      "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "mittel"
-     }
-    ]
-   ],
+   "online_courses": [],
+   "videos": [],
    "extras": [],
    "books": []
   },
   "recommendation": {
    "primary": null,
-   "lecture": "Electricity and Magnetism: Electrostatics",
-   "video": "Experimente Elektromagnetismus",
+   "lecture": null,
+   "video": null,
    "practice": null
   },
   "prohibited_literature_calls": [],
@@ -127,7 +61,7 @@
    "categories_searched": true,
    "both_libraries_queried": true,
    "german_report": true,
-   "has_recommendation": true,
+   "has_recommendation": false,
    "no_prohibited_literature_source": true
   }
  }
