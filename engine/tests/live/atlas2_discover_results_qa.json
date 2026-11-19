@@ -2008,5 +2008,815 @@
    "no_wikipedia": true,
    "loose_filtered": true
   }
+ },
+ {
+  "query": "Philosophie",
+  "seconds": 109,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Epistemologie",
+    "topic_en": "Epistemology",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Philosophie“. Semantische Nähe 0,59, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Psychology and epistemology (Jean Piaget).",
+    "similarity": 0.589,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Epistemologie analysiert direkt den Ursprung und die Struktur von menschlichem Wissen.",
+    "sources": [
+     [
+      "book",
+      "Psychology and epistemology",
+      "Jean Piaget",
+      "https://openlibrary.org/works/OL1303737W",
+      {
+       "query": 0.606,
+       "topic": 0.865
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Seelenphilosophie",
+    "topic_en": "Philosophy of Mind",
+    "relevance": "hoch",
+    "relation": "vertiefung",
+    "group": "verwandt",
+    "group_reason": "Vertiefung – fachlich mit „Philosophie“ verbunden. Semantische Nähe 0,51, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Philosophy of mind (Jaegwon Kim).",
+    "similarity": 0.514,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Seelenphilosophie analysiert Bewusstsein und Geist als Voraussetzung für subjektive Erfahrungssuche.",
+    "sources": [
+     [
+      "book",
+      "Philosophy of mind",
+      "Jaegwon Kim",
+      "https://openlibrary.org/works/OL1903912W",
+      {
+       "query": 0.564,
+       "topic": 0.868
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Logik",
+    "topic_en": "Logic",
+    "relevance": "hoch",
+    "relation": "grundlage",
+    "group": "voraussetzung",
+    "group_reason": "Grundlage, die man für „Philosophie“ braucht. Semantische Nähe 0,43, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Logik (IN2049) (Technische Universität München (TUM)).",
+    "similarity": 0.431,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Logik liefert die formale Grundlage für korrektes Schlussfolgern in der Suche nach Argumenten.",
+    "sources": [
+     [
+      "course",
+      "Logik (IN2049)",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950878470?$ctx=design=ca;lang=de",
+      {
+       "query": 0.417,
+       "topic": 0.878
+      }
+     ],
+     [
+      "book",
+      "Wissenschaft der Logik",
+      "Georg Wilhelm Friedrich Hegel",
+      "https://openlibrary.org/works/OL678564W",
+      {
+       "query": 0.512,
+       "topic": 0.894
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Metaphysik",
+    "topic_en": "Metaphysics",
+    "relevance": "ergaenzend",
+    "relation": "kernthema",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,62, fachlicher Bezug eng, Lernwert gering. Geprüft an: Problems of Philosophy (MIT).",
+    "similarity": 0.624,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "gering",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Philosophie ist zu allgemein und deckt alle Bereiche ab ohne Fokus auf die Suche nach Wissen.",
+    "sources": [
+     [
+      "course",
+      "Problems of Philosophy",
+      "MIT",
+      "https://ocw.mit.edu/courses/24-00-problems-of-philosophy-fall-2019/",
+      {
+       "query": 0.619,
+       "topic": 0.786
+      }
+     ],
+     [
+      "book",
+      "Introduction to metaphysics",
+      "Martin Heidegger, Gregory Fried",
+      "https://openlibrary.org/works/OL77595W",
+      {
+       "query": 0.627,
+       "topic": 0.87
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Ethik",
+    "topic_en": "Ethics",
+    "relevance": "ergaenzend",
+    "relation": "kernthema",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,49, fachlicher Bezug deutlich, Lernwert mittel. Geprüft an: Ethik (Dietrich Bonhoeffer).",
+    "similarity": 0.494,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_leicht"
+    },
+    "reason": "Ethik untersucht Werte, aber nicht primär das epistemologische Problem der Suche nach Wahrheit.",
+    "sources": [
+     [
+      "book",
+      "Ethik",
+      "Dietrich Bonhoeffer",
+      "https://openlibrary.org/works/OL15031471W",
+      {
+       "query": 0.51,
+       "topic": 0.965
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Sprachphilosophie",
+    "topic_en": "Philosophy of Language",
+    "relevance": "ergaenzend",
+    "relation": "kernthema",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,49, fachlicher Bezug deutlich, Lernwert hoch. Geprüft an: Sprachphilosophie (Elisabeth Leiss).",
+    "similarity": 0.491,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Sprachphilosophie untersucht den Zusammenhang von Sprache, Welt und Gedanken direkt relevant.",
+    "sources": [
+     [
+      "book",
+      "Sprachphilosophie",
+      "Elisabeth Leiss",
+      "https://openlibrary.org/works/OL16654224W",
+      {
+       "query": 0.524,
+       "topic": 0.935
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Wahrnehmungstheorie",
+    "topic_en": "Theory of Perception",
+    "relevance": "ergaenzend",
+    "relation": "nachbargebiet",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,44, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Literatur Im Kontext Phänomenologischer Wahrnehmungstheorie (Carmina Peter).",
+    "similarity": 0.438,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Wahrnehmungstheorie verbindet Philosophie mit Kognitionswissenschaft zur Erforschung sinnlicher Erfahrung.",
+    "sources": [
+     [
+      "book",
+      "Literatur Im Kontext Phänomenologischer Wahrnehmungstheorie",
+      "Carmina Peter",
+      "https://openlibrary.org/works/OL27076462W",
+      {
+       "query": 0.495,
+       "topic": 0.733
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Politische Philosophie",
+    "similarity": 0.601,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "lose",
+     "academic": "mittel",
+     "learning_value": "gering",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (semantisch zu fern: Suche 0.439, Thema 0.669): Beethoven und Schiller: Musik und politische Philosophie",
+     "Quelle verworfen (semantisch zu fern: Suche 0.512, Thema 0.792): Rousseaus politische Philosophie"
+    ]
+   },
+   {
+    "topic": "Ästhetik",
+    "similarity": 0.368,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "lose",
+     "academic": "gering",
+     "learning_value": "gering",
+     "difficulty_fit": "zu_leicht"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Aesthetics': 6 Treffer",
+     "Open Library 'aesthetics art beauty taste': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Wahrheitsbegriff",
+    "similarity": 0.337,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": true,
+    "log": [
+     "MIT Learn 'truth correspondence coherence pragmatic theory': 0 Treffer",
+     "Open Library 'Wahrheitsbegriff': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Gerechtigkeitslehre",
+    "similarity": 0.422,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "mittel",
+     "academic": "gering",
+     "learning_value": "gering",
+     "difficulty_fit": "zu_leicht"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Verteilungsgerechtigkeit': 6 Treffer",
+     "Quelle verworfen (semantisch zu fern: Suche 0.44, Thema 0.663): (POL10400) Politische Theorie - Aufbau: Theorien der Gerechtigkeit (Seminar 2)"
+    ]
+   },
+   {
+    "topic": "Religionsphilosophie",
+    "similarity": 0.506,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Religionsphilosophie': 6 Treffer",
+     "Quelle verworfen (semantisch zu fern: Suche 0.537, Thema 0.762): Griechische Religionsphilosophie"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 1,
+   "verwandt": 1,
+   "voraussetzung": 1,
+   "ergaenzend": 4
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ },
+ {
+  "query": "Künstliche Intelligenz",
+  "seconds": 267,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Deep Learning",
+    "topic_en": "Deep Learning",
+    "relevance": "sehr_hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Künstliche Intelligenz“. Semantische Nähe 0,68, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Machine Learning with Python: from Linear Models to Deep Learning (MIT).",
+    "similarity": 0.683,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Deep Learning erweitert neuronale Netze für komplexe Datenhierarchien.",
+    "sources": [
+     [
+      "course",
+      "Machine Learning with Python: from Linear Models to Deep Learning",
+      "MIT",
+      "https://learn.mit.edu/courses/course-v1:MITxT+6.86x",
+      {
+       "query": 0.547,
+       "topic": 0.856
+      }
+     ],
+     [
+      "book",
+      "Deep Learning",
+      "Ian Goodfellow, Yoshua Bengio",
+      "https://openlibrary.org/works/OL17801809W",
+      {
+       "query": 0.613,
+       "topic": 0.971
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Generative KI",
+    "topic_en": "Generative AI",
+    "relevance": "sehr_hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Künstliche Intelligenz“. Semantische Nähe 0,60, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Lehren und Lernen mit Generativer KI (Technische Universität München (TUM)).",
+    "similarity": 0.602,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Generative KI erzeugt neue Inhalte und stellt einen modernen Hauptzweig der KI dar.",
+    "sources": [
+     [
+      "course",
+      "Lehren und Lernen mit Generativer KI",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950938446?$ctx=design=ca;lang=de",
+      {
+       "query": 0.581,
+       "topic": 0.824
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Natural Language Processing",
+    "topic_en": "Natural Language Processing (NLP)",
+    "relevance": "sehr_hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Künstliche Intelligenz“. Semantische Nähe 0,60, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Natural Language Processing (IN2361) (Technische Universität München (TUM)).",
+    "similarity": 0.6,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "NLP ist ein spezifischer, aber zentraler Anwendungszweig der KI.",
+    "sources": [
+     [
+      "course",
+      "Natural Language Processing (IN2361)",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950943031?$ctx=design=ca;lang=de",
+      {
+       "query": 0.508,
+       "topic": 0.857
+      }
+     ],
+     [
+      "book",
+      "Natural language processing and information retrieval",
+      "Tanveer Siddiqui, U. S. Tiwary",
+      "https://openlibrary.org/works/OL13650817W",
+      {
+       "query": 0.471,
+       "topic": 0.865
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Computer Vision",
+    "topic_en": "Computer Vision",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Künstliche Intelligenz“. Semantische Nähe 0,57, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Deep Learning (MIT).",
+    "similarity": 0.573,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Computer Vision ermöglicht KI die Interpretation visueller Informationen.",
+    "sources": [
+     [
+      "course",
+      "Deep Learning",
+      "MIT",
+      "https://ocw.mit.edu/courses/6-7960-deep-learning-fall-2024/",
+      {
+       "query": 0.613,
+       "topic": 0.795
+      }
+     ],
+     [
+      "book",
+      "Computer vision",
+      "David Forsyth, David A. Forsyth",
+      "https://openlibrary.org/works/OL6025415W",
+      {
+       "query": 0.461,
+       "topic": 0.966
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Reinforcement Learning",
+    "topic_en": "Reinforcement Learning (RL)",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Künstliche Intelligenz“. Semantische Nähe 0,50, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Reinforcement Learning (Richard S. Sutton).",
+    "similarity": 0.499,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Reinforcement Learning definiert einen eigenständigen Lernparadigma-Typus für KI.",
+    "sources": [
+     [
+      "book",
+      "Reinforcement Learning",
+      "Richard S. Sutton",
+      "https://openlibrary.org/works/OL19899345W",
+      {
+       "query": 0.479,
+       "topic": 0.946
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Neuronale Netze",
+    "topic_en": "Artificial Neural Networks (ANN)",
+    "relevance": "sehr_hoch",
+    "relation": "grundlage",
+    "group": "voraussetzung",
+    "group_reason": "Grundlage, die man für „Künstliche Intelligenz“ braucht. Semantische Nähe 0,65, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Master-Seminar-Grundlagen und Modelle neuronaler Netze im Maschinellen Sehen (IN2107, IN45156) (Technische Universität München (TUM)).",
+    "similarity": 0.654,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Neuronale Netze sind mathematische Kerne moderner KI-Systeme.",
+    "sources": [
+     [
+      "course",
+      "Master-Seminar-Grundlagen und Modelle neuronaler Netze im Maschinellen Sehen (IN2107, IN45156)",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950974680?$ctx=design=ca;lang=de",
+      {
+       "query": 0.563,
+       "topic": 0.721
+      }
+     ],
+     [
+      "book",
+      "Engineering Cotton Yarns with Artificial Neural Networking (ANN)",
+      "Tasnim N. Shaikh, Sweety A. Agrawal",
+      "https://openlibrary.org/works/OL27798666W",
+      {
+       "query": 0.475,
+       "topic": 0.755
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Maschinelles Lernen",
+    "topic_en": "Machine Learning",
+    "relevance": "sehr_hoch",
+    "relation": "grundlage",
+    "group": "voraussetzung",
+    "group_reason": "Grundlage, die man für „Künstliche Intelligenz“ braucht. Semantische Nähe 0,63, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Maschinelles Lernen auf der atomaren Skala (Technische Universität München (TUM)).",
+    "similarity": 0.633,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "KI ist das übergeordnete Konzept; ML ist die technische Grundlage dafür.",
+    "sources": [
+     [
+      "course",
+      "Maschinelles Lernen auf der atomaren Skala",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950883603?$ctx=design=ca;lang=de",
+      {
+       "query": 0.506,
+       "topic": 0.795
+      }
+     ],
+     [
+      "course",
+      "AI and ML: Leading Business Growth",
+      "MIT",
+      "https://professional.mit.edu/course-catalog/ai-and-ml-leading-business-growth",
+      {
+       "query": 0.536,
+       "topic": 0.706
+      }
+     ],
+     [
+      "book",
+      "Maschinelles Lernen",
+      "Ethem Alpaydin",
+      "https://openlibrary.org/works/OL20981845W",
+      {
+       "query": 0.611,
+       "topic": 0.987
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Ethik und Governance",
+    "topic_en": "AI Ethics and Governance",
+    "relevance": "hoch",
+    "relation": "grundlage",
+    "group": "voraussetzung",
+    "group_reason": "Grundlage, die man für „Künstliche Intelligenz“ braucht. Semantische Nähe 0,52, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Ethik für Nerds (INHN0030) Campus Heilbronn (Technische Universität München (TUM)).",
+    "similarity": 0.515,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Ethik und Governance ist unverzichtbare Grundlage für verantwortungsvolle KI-Nutzung.",
+    "sources": [
+     [
+      "course",
+      "Ethik für Nerds (INHN0030) Campus Heilbronn",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950944357?$ctx=design=ca;lang=de",
+      {
+       "query": 0.276,
+       "topic": 0.681
+      }
+     ],
+     [
+      "course",
+      "A New Imperative for AI Governance and Ethics: Winning the AI Race Without Losing Control",
+      "MIT",
+      "https://xpro.mit.edu/courses/course-v1:PRO+AIGE/",
+      {
+       "query": 0.438,
+       "topic": 0.86
+      }
+     ],
+     [
+      "book",
+      "Schlussbericht der Enquete-Kommission Recht und Ethik der Modernen Medizin",
+      "Enquete Kommission",
+      "https://openlibrary.org/works/OL19017463W",
+      {
+       "query": 0.223,
+       "topic": 0.652
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Unüberwachtes Lernen",
+    "topic_en": "Unsupervised Learning",
+    "relevance": "hoch",
+    "relation": "grundlage",
+    "group": "voraussetzung",
+    "group_reason": "Grundlage, die man für „Künstliche Intelligenz“ braucht. Semantische Nähe 0,50, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Unsupervised Machine Learning: Unlocking the Potential of Data (MIT).",
+    "similarity": 0.502,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Unüberwachtes Lernen ist eine fundamentale Kategorie des maschinellen Lernens in der KI.",
+    "sources": [
+     [
+      "course",
+      "Unsupervised Machine Learning: Unlocking the Potential of Data",
+      "MIT",
+      "https://executive.mit.edu/course/a054v00000qmi8sAAA.html",
+      {
+       "query": 0.475,
+       "topic": 0.882
+      }
+     ],
+     [
+      "book",
+      "Unsupervised learning",
+      "Terrence J. Sejnowski",
+      "https://openlibrary.org/works/OL19237807W",
+      {
+       "query": 0.452,
+       "topic": 0.916
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Feature Engineering",
+    "topic_en": "Feature Engineering",
+    "relevance": "ergaenzend",
+    "relation": "grundlage",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,46, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Feature Engineering and Selection (Max Kuhn, Kjell Johnson).",
+    "similarity": 0.455,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Feature Engineering ist eine unverzichtbare Praxis für die Vorbereitung von Daten in KI-Modellen.",
+    "sources": [
+     [
+      "book",
+      "Feature Engineering and Selection",
+      "Max Kuhn, Kjell Johnson",
+      "https://openlibrary.org/works/OL21652663W",
+      {
+       "query": 0.353,
+       "topic": 0.902
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Zeitreihenanalyse",
+    "topic_en": "Time Series Analysis",
+    "relevance": "ergaenzend",
+    "relation": "grundlage",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,42, fachlicher Bezug deutlich, Lernwert mittel. Geprüft an: Time Series Analysis [CIT413072] (Technische Universität München (TUM)).",
+    "similarity": 0.423,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Zeitreihenanalyse nutzt statistische und neuronale Methoden zur Vorhersage, ein Teilbereich von ML/KI.",
+    "sources": [
+     [
+      "course",
+      "Time Series Analysis [CIT413072]",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950975481?$ctx=design=ca;lang=de",
+      {
+       "query": 0.354,
+       "topic": 0.815
+      }
+     ],
+     [
+      "course",
+      "Learning Time Series with Interventions",
+      "MIT",
+      "https://learn.mit.edu/courses/course-v1:MITxT+IDS.S24x",
+      {
+       "query": 0.316,
+       "topic": 0.771
+      }
+     ],
+     [
+      "book",
+      "Angewandte Zeitreihenanalyse Mit R",
+      "Rainer Schlittgen, Cristina Sattarhoff",
+      "https://openlibrary.org/works/OL21686644W",
+      {
+       "query": 0.271,
+       "topic": 0.818
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Explainable AI",
+    "similarity": 0.534,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Explainable AI': 6 Treffer",
+     "Open Library 'Explainable AI (XAI)': 2 Treffer"
+    ]
+   },
+   {
+    "topic": "Robotik",
+    "similarity": 0.438,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (semantisch zu fern: Suche 0.365, Thema 0.885): Robotics Essentials",
+     "Quelle verworfen (semantisch zu fern: Suche 0.497, Thema 0.772): Ethik der Robotik und der Kuenstlichen Intelligenz"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 5,
+   "verwandt": 0,
+   "voraussetzung": 4,
+   "ergaenzend": 2
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
  }
 ]

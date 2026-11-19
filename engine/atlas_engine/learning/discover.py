@@ -422,6 +422,38 @@ def classify(j: dict | None, sim: float | None, verified: bool, has_query: bool,
     return None
 
 
+_EN_WORDS = re.compile(r"\b(theory|analysis|algebra|learning|methods|equations|processing|history|policy|the|and|of)\b", re.I)
+
+
+def _looks_english(de: str, en: str) -> bool:
+    de, en = (de or "").strip(), (en or "").strip()
+    return bool(de) and (de.lower() == en.lower() or (bool(_EN_WORDS.search(de)) and not re.search(r"[äöüß]|ung\b|ik\b|ie\b", de.lower())))
+
+
+async def _german_titles(llm, rows: list[dict]) -> list[dict]:
+    """title_de must be the German term ("Zahlentheorie", not "Number Theory"); re-ask only for the English ones."""
+    bad = [i for i, c in enumerate(rows) if _looks_english(c.get("title_de", ""), c.get("title_en", ""))]
+    if not bad:
+        return rows
+    listing = "\n".join(f"{n}. {rows[i]['title_en']}" for n, i in enumerate(bad))
+    try:
+        got = await chat_rows(llm, "research", [
+            {"role": "system", "content": "Gib für jeden englischen Fachbegriff den üblichen deutschen Fachbegriff an, wie er "
+             "in deutschen Vorlesungsverzeichnissen steht (z. B. Number Theory → Zahlentheorie, Linear Algebra → Lineare "
+             "Algebra). Englische Begriffe, die im Deutschen üblich sind (Deep Learning), bleiben."},
+            {"role": "user", "content": listing}], ["n", "title_de"], {}, min_rows=1, schema=None)
+        for x in got:
+            try:
+                n = int(str(x["n"]).strip(". "))
+            except (ValueError, KeyError):
+                continue
+            if 0 <= n < len(bad) and x.get("title_de"):
+                rows[bad[n]]["title_de"] = x["title_de"].strip()
+    except Exception:  # noqa: BLE001 — keep the model's original titles
+        pass
+    return rows
+
+
 async def _semantic_source_check(llm, qtext: str, cands: list[dict], sources: list[list[dict]], logs: list[list],
                                  query: str = "") -> list[list[dict]]:
     """Drop verifying sources that only share a keyword with the search.
@@ -446,10 +478,12 @@ async def _semantic_source_check(llm, qtext: str, cands: list[dict], sources: li
             sq, st = round(cosine(qv, tv[s["title"]]), 3), round(cosine(cv[i], tv[s["title"]]), 3)
             s["match"] = {"query": sq, "topic": st}
             other_field = cands[i].get("relation") in ("grundlage", "nachbargebiet")
-            if sq >= SRC_MIN_QUERY or (st >= SRC_SAME_TOPIC and (sq >= SRC_FIELD_FLOOR or other_field)):
-                row.append((s, True))
-            elif st >= SRC_MIN_TOPIC and (sq >= SRC_FIELD_FLOOR or other_field):
-                row.append((s, None))                 # ambiguous: ask
+            clear = sq >= SRC_MIN_QUERY or (st >= SRC_SAME_TOPIC and (sq >= SRC_FIELD_FLOOR or other_field))
+            if clear or (st >= SRC_MIN_TOPIC and (sq >= SRC_FIELD_FLOOR or other_field)):
+                # every source that passes the numbers is still checked by the model: high similarity did not
+                # stop "Engineering Cotton Yarns with Artificial Neural Networks" from verifying "Neuronale Netze"
+                s["_clear"] = clear
+                row.append((s, None))
                 ask.append((i, s))
             else:
                 row.append((s, False))
@@ -461,9 +495,10 @@ async def _semantic_source_check(llm, qtext: str, cands: list[dict], sources: li
         try:
             rows = await chat_rows(llm, "evaluator", [
                 {"role": "system", "content": "Prüfe für jede Zeile, ob die Quelle (Lehrveranstaltung oder Buch) das Thema "
-                 f"im Fachgebiet „{query}“ tatsächlich behandelt. passt = sie lehrt oder behandelt genau dieses Thema; "
-                 "passt_nicht = sie teilt nur ein Wort, ist ein Roman/Essay, gehört zu einem anderen Fach oder behandelt "
-                 "etwas anderes. grund: ein kurzer deutscher Satz."},
+                 f"im Fachgebiet „{query}“ tatsächlich lehrt. passt = eine Lehrveranstaltung oder ein Lehrbuch genau zu "
+                 "diesem Thema; passt_nicht = teilt nur ein Wort, wendet das Thema in einem anderen Fach an (z. B. "
+                 "neuronale Netze für Baumwollgarne, maschinelles Lernen in der Atomphysik), ist Didaktik, ein "
+                 "Roman/Essay oder behandelt etwas anderes. grund: ein kurzer deutscher Satz."},
                 {"role": "user", "content": listing}], ["n", "urteil", "grund"], {"urteil": ["passt", "passt_nicht"]},
                 min_rows=1, schema=None)
             for x in rows:
@@ -471,16 +506,17 @@ async def _semantic_source_check(llm, qtext: str, cands: list[dict], sources: li
                     verdict[int(str(x["n"]).strip(". "))] = x.get("urteil") == "passt"
                 except (ValueError, KeyError):
                     continue
-        except Exception:  # noqa: BLE001 — undecided sources are dropped, never accepted unchecked
-            pass
+        except Exception:  # noqa: BLE001 — model unavailable: only numerically clear sources stay
+            verdict = {n: bool(s.get("_clear")) for n, (_, s) in enumerate(ask)}
     out = []
     k = 0
     for i, row in enumerate(decided):
         keep = []
         for s, ok in row:
             if ok is None:
-                ok = verdict.get(k, False)
+                ok = verdict.get(k, False)       # no verdict for this row: not accepted
                 s["match"]["judged"] = ok
+                s.pop("_clear", None)
                 k += 1
             if ok:
                 keep.append(s)
@@ -577,6 +613,7 @@ async def suggest(db: Database, llm, *, count: int = 8, category: str | None = N
                                "description"], {"relation": RELATIONS}, schema=QUERY_CANDIDATE_SCHEMA, options={"temperature": 0.2})
     else:
         rows = (await llm.chat_json("research", cand_messages, CANDIDATE_SCHEMA, options={"temperature": 0.9})).get("candidates", [])
+    rows = await _german_titles(llm, rows) if language == "de" else rows
     cands, keys = [], set()
     for c in rows:
         for f in ("search_de", "search_en"):          # one catalogue term, not a list

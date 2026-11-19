@@ -132,3 +132,16 @@ async def test_ambiguous_sources_are_judged_and_undecided_ones_dropped():
             raise RuntimeError("model down")
     out = await D._semantic_source_check(Down([]), "Q", cands, srcs(), [[], []], "Geldpolitik")
     assert out == [[], []]                                     # never accepted unchecked
+
+
+async def test_english_titles_are_replaced_by_german_terms():
+    from atlas_engine.learning import discover as D
+
+    class L:
+        async def chat(self, role, messages, **k):
+            assert "Number Theory" in messages[-1]["content"] and "Maxwell" not in messages[-1]["content"]
+            return "0 | Zahlentheorie"
+    rows = [{"title_de": "Number Theory", "title_en": "Number Theory"},
+            {"title_de": "Maxwell-Gleichungen", "title_en": "Maxwell equations"}]
+    out = await D._german_titles(L(), rows)
+    assert [r["title_de"] for r in out] == ["Zahlentheorie", "Maxwell-Gleichungen"]
