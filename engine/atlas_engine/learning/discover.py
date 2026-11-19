@@ -148,7 +148,7 @@ SRC_MIN_TOPIC = 0.65
 # (topic 0.96, search 0.51) — verifies it if it is still in the search's field; measured keyword-only matches stay
 # below: "Gut symmetries" topic 0.82 / search 0.51, "A history of modern psychology" 0.80
 SRC_SAME_TOPIC = 0.85
-SRC_FIELD_FLOOR = 0.45
+SRC_FIELD_FLOOR = 0.40          # "Introduction to Quantum Optics" for Quantenoptik: search 0.42, topic 0.88
 
 
 # ---------------------------------------------------------------------------- helpers
@@ -357,6 +357,12 @@ async def verify(db: Database, cand: dict, log: list | None = None) -> list[dict
     mq = cand.get("search_en") if cand.get("search_en") in titles else titles[1]
     mit = await mitlearn.search(mq, limit=5)
     log.append(f"MIT Learn '{mq}': {len(mit)} Treffer")
+    if cand.get("_canonical_en") and cand["_canonical_en"].lower() != mq.lower():
+        # the field's main courses ("Quantum Physics I") — they verify a subtopic only through their own
+        # description (tunnelling, spin … listed there), checked below
+        main = await mitlearn.search(cand["_canonical_en"], limit=5)
+        log.append(f"MIT Learn '{cand['_canonical_en']}': {len(main)} Treffer")
+        mit += [m for m in main if m["url"] not in {x["url"] for x in mit}]
     for m in mit:
         head = m["title"] + " " + " ".join(m.get("topics") or [])
         if not in_domain(head):
@@ -505,8 +511,9 @@ async def suggest(db: Database, llm, *, count: int = 8, category: str | None = N
                   "Schlage 10–12 akademische Themen vor, die jemand studieren sollte, der dieses Thema wirklich verstehen "
                   "will: das Kernthema selbst, seine Teilgebiete, zwei bis drei notwendige Grundlagen ('grundlage'), "
                   "Vertiefungen und wichtige Anwendungen – in dieser Reihenfolge der Wichtigkeit. ")
-               + "Nur Themen mit echtem fachlichem Bezug; kein Thema, das nur ein Wort teilt. relation: wie das Thema "
-               "zur Suche steht.")
+               + "Jedes Thema so breit wie ein Vorlesungskapitel oder eine eigene Lehrveranstaltung (z. B. 'Drehimpuls "
+               "und Spin', nicht 'Spin-1/2-Systeme'; 'Störungstheorie', nicht 'Entartete Störungstheorie'). Nur Themen "
+               "mit echtem fachlichem Bezug; kein Thema, das nur ein Wort teilt. relation: wie das Thema zur Suche steht.")
     else:
         ask = (f"Schlage {count + 4} konkrete, gehaltvolle Studienthemen aus diesen Fachgebieten vor: {', '.join(cats)}. "
                "Mische Grundlagenfächer, überraschende Spezialgebiete und interdisziplinäre Brücken. relation: "
@@ -615,6 +622,7 @@ async def suggest(db: Database, llm, *, count: int = 8, category: str | None = N
                       + ((expansion or {}).get("field_terms") or []))
     for c in cands:
         c["_query_terms"] = qterms
+        c["_canonical_en"] = (expansion or {}).get("canonical_en")
     sources = await asyncio.gather(*(ver(i, c) for i, c in enumerate(cands)))
     if query:
         sources = await _semantic_source_check(llm, qtext, cands, list(sources), logs)

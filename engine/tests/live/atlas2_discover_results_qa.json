@@ -1,0 +1,568 @@
+[
+ {
+  "query": "Elektromagnetische Felder",
+  "seconds": 203,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Maxwell-Gleichungen",
+    "topic_en": "Maxwell's Equations",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Elektromagnetische Felder“. Semantische Nähe 0,61, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Electricity and Magnetism: Maxwell’s Equations (MIT).",
+    "similarity": 0.613,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Maxwell-Gleichungen bilden das fundamentale theoretische Kernstück des Themas.",
+    "sources": [
+     [
+      "course",
+      "Electricity and Magnetism: Maxwell’s Equations",
+      "MIT",
+      "https://openlearninglibrary.mit.edu/courses/course-v1:MITx+8.02.3x+1T2019/about",
+      {
+       "query": 0.641,
+       "topic": 0.885
+      }
+     ],
+     [
+      "book",
+      "Die Maxwell'schen Gleichungen",
+      "Jürgen Donnevert",
+      "https://openlibrary.org/works/OL21164728W",
+      {
+       "query": 0.564,
+       "topic": 0.954
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Elektromagnetische Induktion",
+    "topic_en": "Electromagnetic Induction",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Elektromagnetische Felder“. Semantische Nähe 0,52, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Electromagnetic Theory (MIT).",
+    "similarity": 0.52,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Elektromagnetische Induktion ist ein zentrales Phänomen innerhalb elektromagnetischer Felder.",
+    "sources": [
+     [
+      "course",
+      "Electromagnetic Theory",
+      "MIT",
+      "https://ocw.mit.edu/courses/8-311-electromagnetic-theory-spring-2004/",
+      {
+       "query": 0.623,
+       "topic": 0.78
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Elektromagnetische Wellen",
+    "topic_en": "Electromagnetic Waves",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Elektromagnetische Felder“. Semantische Nähe 0,50, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Electromagnetic Fields and Waves (Technische Universität München (TUM)).",
+    "similarity": 0.503,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Elektromagnetische Wellen sind ein direktes Teilgebiet der Suche ohne neue Konzepte.",
+    "sources": [
+     [
+      "course",
+      "Electromagnetic Fields and Waves",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950946145?$ctx=design=ca;lang=de",
+      {
+       "query": 0.606,
+       "topic": 0.848
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Magnetostatik und das Biot-Savart-Gesetz",
+    "topic_en": "Magnetostatics and the Biot-Savart Law",
+    "relevance": "hoch",
+    "relation": "grundlage",
+    "group": "voraussetzung",
+    "group_reason": "Grundlage, die man für „Elektromagnetische Felder“ braucht. Semantische Nähe 0,60, fachlicher Bezug deutlich, Lernwert mittel. Geprüft an: Electromagnetism II (MIT).",
+    "similarity": 0.599,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_leicht"
+    },
+    "reason": "Magnetostatik beschreibt konstante Ströme und magnetische Felder als Grundlage.",
+    "sources": [
+     [
+      "course",
+      "Electromagnetism II",
+      "MIT",
+      "https://ocw.mit.edu/courses/8-07-electromagnetism-ii-fall-2012/",
+      {
+       "query": 0.577,
+       "topic": 0.807
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Elektrostatik und das Coulomb-Gesetz",
+    "topic_en": "Electrostatics and Coulomb's Law",
+    "relevance": "ergaenzend",
+    "relation": "grundlage",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,47, fachlicher Bezug deutlich, Lernwert mittel. Geprüft an: Electricity and Magnetism: Electrostatics (MIT).",
+    "similarity": 0.473,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_leicht"
+    },
+    "reason": "Elektrostatik behandelt ruhende Ladungen, die Basis für das Verständnis von Feldern.",
+    "sources": [
+     [
+      "course",
+      "Electricity and Magnetism: Electrostatics",
+      "MIT",
+      "https://openlearninglibrary.mit.edu/courses/course-v1:MITx+8.02.1x+1T2019/about",
+      {
+       "query": 0.561,
+       "topic": 0.841
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Gaußsches Gesetz für das elektrische Feld",
+    "similarity": 0.563,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Gauss's Law for Electric Fields': 6 Treffer",
+     "Open Library 'Gaußsches Gesetz': 1 Treffer"
+    ]
+   },
+   {
+    "topic": "Gaußsches Magnetisches Gesetz",
+    "similarity": 0.491,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_leicht"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Magnetic Gauss's Law': 6 Treffer",
+     "Open Library 'magnetischer Monopol': 2 Treffer"
+    ]
+   },
+   {
+    "topic": "Elektromagnetisches Impuls-Momentum-Theorem",
+    "similarity": 0.561,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Electromagnetic Momentum and Energy Theorems': 4 Treffer",
+     "Open Library 'Poynting vector energy flux density radiation pressure': 1 Treffer"
+    ]
+   },
+   {
+    "topic": "Randbedingungen an Grenzflächen",
+    "similarity": 0.315,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Boundary Conditions at Interfaces': 6 Treffer",
+     "Open Library 'boundary conditions tangential fields normal flux densities refraction laws': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Elektromagnetische Schwingkreise und Resonanz",
+    "similarity": 0.39,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_leicht"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Electromagnetic LC Circuits and Resonance': 6 Treffer",
+     "Open Library 'Schwingkreis': 5 Treffer"
+    ]
+   },
+   {
+    "topic": "Wellenausbreitung in Leitern (Skin-Effekt)",
+    "similarity": 0.315,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Wave Propagation in Conductors and Skin Effect': 5 Treffer",
+     "Open Library 'high frequency conductors skin depth surface resistance': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Antennenstrahlung und Strahlungsdiagramme",
+    "similarity": 0.342,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_leicht"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Antenna Radiation and Radiation Patterns': 6 Treffer",
+     "Quelle verworfen (semantisch zu fern: Suche 0.397, Thema 0.751): Electromagnetic on-aircraft antenna radiation in the presence of composite plates"
+    ]
+   },
+   {
+    "topic": "Faseroptik und Lichtwellenleiter",
+    "similarity": 0.273,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "lose",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Fiber Optics and Optical Waveguides': 6 Treffer",
+     "Quelle verworfen (semantisch zu fern: Suche 0.193, Thema 0.696): Modern Optics Project Laboratory"
+    ]
+   },
+   {
+    "topic": "Plasmaphysik und kollektive Ladungsträgerbewegung",
+    "similarity": 0.366,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "lose",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_leicht"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Plasma Physics and Collective Charge Carrier Motion': 0 Treffer",
+     "Open Library 'plasma physics collective charge carrier motion Debye shielding plasma frequency drift velocity': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Relativistische Elektrodynamik (Lorentz-Invarianz)",
+    "similarity": 0.46,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Relativistic Electrodynamics and Lorentz Invariance': 3 Treffer",
+     "Open Library 'four-vector covariant formulation time dilation in fields': 0 Treffer"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 3,
+   "verwandt": 0,
+   "voraussetzung": 1,
+   "ergaenzend": 1
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ },
+ {
+  "query": "Quantenmechanik",
+  "seconds": 185,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Schrödingergleichung",
+    "topic_en": "Schrödinger equation",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Quantenmechanik“. Semantische Nähe 0,70, fachlicher Bezug eng, Lernwert hoch. Geprüft an: A Student's Guide to the Schrödinger Equation (Daniel A. Fleisch).",
+    "similarity": 0.703,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Sehr direkter Bezug zum Kernthema Quantenmechanik als fundamentale Bewegungsgleichung.",
+    "sources": [
+     [
+      "book",
+      "A Student's Guide to the Schrödinger Equation",
+      "Daniel A. Fleisch",
+      "https://openlibrary.org/works/OL23654893W",
+      {
+       "query": 0.567,
+       "topic": 0.791
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Energieeigenzustände",
+    "similarity": 0.366,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Energieeigenzustände': 2 Treffer",
+     "Open Library 'Energy eigenstates': 2 Treffer"
+    ]
+   },
+   {
+    "topic": "Dreidimensionaler Harmonischer Oszillator",
+    "similarity": 0.384,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Dreidimensionaler Harmonischer Oszillator': 2 Treffer",
+     "Open Library '3D Quantum harmonic oscillator': 5 Treffer"
+    ]
+   },
+   {
+    "topic": "Kugelsymmetrische Potentiale",
+    "similarity": 0.321,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Kugelsymmetrische Potentiale': 0 Treffer",
+     "Open Library 'Spherically symmetric potentials': 3 Treffer"
+    ]
+   },
+   {
+    "topic": "Tunnelphänomenen",
+    "similarity": 0.268,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Tunnelphänomenen': 0 Treffer",
+     "Open Library 'Tunneling phenomena': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Spin-1/2 Systeme",
+    "similarity": 0.411,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Spin-1/2 systems': 6 Treffer",
+     "Quelle verworfen (semantisch zu fern: Suche 0.512, Thema 0.764): Aktuelle Themen zur Physik funktionaler Spinsysteme"
+    ]
+   },
+   {
+    "topic": "Störungstheorie erster Ordnung",
+    "similarity": 0.332,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'First-order perturbation theory': 6 Treffer",
+     "Open Library 'small perturbations': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Entartete Störungstheorie",
+    "similarity": 0.32,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": true,
+    "log": [
+     "Open Library 'Degenerate perturbation theory': 6 Treffer",
+     "Open Library 'lifting degeneracy': 1 Treffer"
+    ]
+   },
+   {
+    "topic": "Zweikörperproblem und Reduktion auf Relativbewegung",
+    "similarity": 0.384,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Two-body problem and reduction to relative motion': 6 Treffer",
+     "Open Library 'Massenreduktion': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Identische Teilchen und Statistik",
+    "similarity": 0.537,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Identical particles and statistics': 6 Treffer",
+     "Open Library 'bosons fermions pauli exclusion principle': 1 Treffer"
+    ]
+   },
+   {
+    "topic": "Festkörperphysik Grundlagen",
+    "similarity": 0.376,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": true,
+    "log": [
+     "Open Library 'Festkörperphysik Grundlagen': 6 Treffer",
+     "Open Library 'Solid state physics basics': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Quantenoptik Einführung",
+    "similarity": 0.372,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (semantisch zu fern: Suche 0.419, Thema 0.854): Introduction to Quantum Optics and Applications",
+     "Quelle verworfen (semantisch zu fern: Suche 0.431, Thema 0.881): Introduction to Quantum Optics"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 1,
+   "verwandt": 0,
+   "voraussetzung": 0,
+   "ergaenzend": 0
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": false,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ }
+]
