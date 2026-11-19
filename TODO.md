@@ -27,3 +27,10 @@
 - [ ] LMU LSF connector for use inside the MWN (cannot be developed from outside the network)
 - [ ] VoiceOver audit of icon-only buttons; Dynamic Type for reading views
 - [ ] Signed/notarised distribution build; install to /Applications (deliberately not done yet)
+
+## ATLAS 2.0 — open items (2026-11-19)
+- [ ] Final live verification still running/pending: Research 2.0 on 5 topics + programme from research, 17-step regression,
+      Discover rerun with domain-anchored verification, note-organisation rerun (scripts in engine/tests/live/atlas2_live.py)
+- [ ] Visual inspection of the German UI, Discover v2, Research 2.0 and the notebook organisation (display was asleep)
+- [ ] ui_smoke.sh light/dark with the new German expectations
+- [ ] Rebuild bundle (scripts/build_app.sh) after the final runs; README/DEVELOPMENT_LOG results sections for 2.0
