@@ -422,9 +422,13 @@ def classify(j: dict | None, sim: float | None, verified: bool, has_query: bool,
     return None
 
 
-async def _semantic_source_check(llm, qtext: str, cands: list[dict], sources: list[list[dict]], logs: list[list]) -> list[list[dict]]:
-    """Drop verifying sources that only share a keyword with the search: the source's own title must be close to the
-    search (or, for a prerequisite / neighbouring field, very close to that topic itself)."""
+async def _semantic_source_check(llm, qtext: str, cands: list[dict], sources: list[list[dict]], logs: list[list],
+                                 query: str = "") -> list[list[dict]]:
+    """Drop verifying sources that only share a keyword with the search.
+    Clear cases are decided by measured similarity of the source title to the search and to the topic; the
+    ambiguous zone — close to the topic but not clearly to the search — is judged by the local model in one batch
+    call, because the numbers alone do not separate them: "Financial Stability and Interest-Rate Policy" for
+    Zinspolitik (search 0.50, topic 0.81) and the novel "Gut symmetries" for Symmetrien (0.51 / 0.82)."""
     titles = sorted({s["title"] for ss in sources for s in ss})
     if not titles:
         return sources
@@ -434,17 +438,55 @@ async def _semantic_source_check(llm, qtext: str, cands: list[dict], sources: li
     except Exception:  # noqa: BLE001 — without the embedding model the lexical checks alone apply
         return sources
     qv, cv, tv = vecs[0], vecs[1:1 + len(cands)], dict(zip(titles, vecs[1 + len(cands):]))
-    out = []
+    decided: list[list[tuple[dict, bool | None]]] = []
+    ask: list[tuple[int, dict]] = []
     for i, ss in enumerate(sources):
-        keep = []
+        row = []
         for s in ss:
             sq, st = round(cosine(qv, tv[s["title"]]), 3), round(cosine(cv[i], tv[s["title"]]), 3)
             s["match"] = {"query": sq, "topic": st}
             other_field = cands[i].get("relation") in ("grundlage", "nachbargebiet")
-            if sq >= SRC_MIN_QUERY or (other_field and st >= SRC_MIN_TOPIC) or (st >= SRC_SAME_TOPIC and sq >= SRC_FIELD_FLOOR):
+            if sq >= SRC_MIN_QUERY or (st >= SRC_SAME_TOPIC and (sq >= SRC_FIELD_FLOOR or other_field)):
+                row.append((s, True))
+            elif st >= SRC_MIN_TOPIC and (sq >= SRC_FIELD_FLOOR or other_field):
+                row.append((s, None))                 # ambiguous: ask
+                ask.append((i, s))
+            else:
+                row.append((s, False))
+        decided.append(row)
+    verdict: dict[int, bool] = {}
+    if ask:
+        listing = "\n".join(f"{n}. Thema „{cands[i]['title_de']}“ – Quelle: „{s['title']}“ ({s.get('kind')}, "
+                            f"{s.get('institution') or s.get('source') or ''})" for n, (i, s) in enumerate(ask))
+        try:
+            rows = await chat_rows(llm, "evaluator", [
+                {"role": "system", "content": "Prüfe für jede Zeile, ob die Quelle (Lehrveranstaltung oder Buch) das Thema "
+                 f"im Fachgebiet „{query}“ tatsächlich behandelt. passt = sie lehrt oder behandelt genau dieses Thema; "
+                 "passt_nicht = sie teilt nur ein Wort, ist ein Roman/Essay, gehört zu einem anderen Fach oder behandelt "
+                 "etwas anderes. grund: ein kurzer deutscher Satz."},
+                {"role": "user", "content": listing}], ["n", "urteil", "grund"], {"urteil": ["passt", "passt_nicht"]},
+                min_rows=1, schema=None)
+            for x in rows:
+                try:
+                    verdict[int(str(x["n"]).strip(". "))] = x.get("urteil") == "passt"
+                except (ValueError, KeyError):
+                    continue
+        except Exception:  # noqa: BLE001 — undecided sources are dropped, never accepted unchecked
+            pass
+    out = []
+    k = 0
+    for i, row in enumerate(decided):
+        keep = []
+        for s, ok in row:
+            if ok is None:
+                ok = verdict.get(k, False)
+                s["match"]["judged"] = ok
+                k += 1
+            if ok:
                 keep.append(s)
             else:
-                logs[i].append(f"Quelle verworfen (semantisch zu fern: Suche {sq}, Thema {st}): {s['title']}")
+                logs[i].append(f"Quelle verworfen (Suche {s['match']['query']}, Thema {s['match']['topic']}"
+                               f"{', vom Modell geprüft' if 'judged' in s['match'] else ''}): {s['title']}")
         out.append(keep)
     return out
 
@@ -625,7 +667,7 @@ async def suggest(db: Database, llm, *, count: int = 8, category: str | None = N
         c["_canonical_en"] = (expansion or {}).get("canonical_en")
     sources = await asyncio.gather(*(ver(i, c) for i, c in enumerate(cands)))
     if query:
-        sources = await _semantic_source_check(llm, qtext, cands, list(sources), logs)
+        sources = await _semantic_source_check(llm, qtext, cands, list(sources), logs, query)
 
     results, hidden = [], []
     for i, c in enumerate(cands):

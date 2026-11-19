@@ -109,3 +109,26 @@ def test_low_learning_value_is_at_most_supplementary():
     from atlas_engine.learning import discover as D
     j = {"direct": "hoch", "conceptual": "eng", "academic": "hoch", "learning_value": "gering", "difficulty_fit": "passend"}
     assert D.classify(j, 0.70, True, True, "teilgebiet") == "ergaenzend"
+
+
+async def test_ambiguous_sources_are_judged_and_undecided_ones_dropped():
+    from atlas_engine.learning import discover as D
+
+    class L:
+        def __init__(self, verdicts): self.verdicts = verdicts
+        async def embed(self, texts):
+            v = {"Q": [1, 0], "Zinspolitik (interest rate policy)": [0.95, 0.31], "Symmetrien (symmetries)": [0.95, 0.31],
+                 "Financial Stability and Interest-Rate Policy": [0.5, 0.866], "Gut symmetries": [0.51, 0.86]}
+            return [v[t] for t in texts], None
+        async def chat(self, role, messages, **k):
+            return "\n".join(f"{n} | {v} | Grund" for n, v in enumerate(self.verdicts))
+    cands = [{"title_de": "Zinspolitik", "title_en": "interest rate policy", "relation": "teilgebiet"},
+             {"title_de": "Symmetrien", "title_en": "symmetries", "relation": "teilgebiet"}]
+    srcs = lambda: [[{"title": "Financial Stability and Interest-Rate Policy"}], [{"title": "Gut symmetries"}]]
+    out = await D._semantic_source_check(L(["passt", "passt_nicht"]), "Q", cands, srcs(), [[], []], "Geldpolitik")
+    assert [len(x) for x in out] == [1, 0] and out[0][0]["match"]["judged"] is True
+    class Down(L):
+        async def chat(self, *a, **k):
+            raise RuntimeError("model down")
+    out = await D._semantic_source_check(Down([]), "Q", cands, srcs(), [[], []], "Geldpolitik")
+    assert out == [[], []]                                     # never accepted unchecked

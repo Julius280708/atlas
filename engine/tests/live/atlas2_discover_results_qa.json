@@ -564,5 +564,1449 @@
    "no_wikipedia": true,
    "loose_filtered": true
   }
+ },
+ {
+  "query": "Mathematik",
+  "seconds": 130,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Analysis",
+    "topic_en": "Mathematical Analysis",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Mathematik“. Semantische Nähe 0,66, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Mathematical Data Analysis [MA5098] (Technische Universität München (TUM)).",
+    "similarity": 0.661,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Mathematik ist das Kernthema selbst und nicht nur ein verwandtes Gebiet.",
+    "sources": [
+     [
+      "course",
+      "Mathematical Data Analysis [MA5098]",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950937585?$ctx=design=ca;lang=de",
+      {
+       "query": 0.63,
+       "topic": 0.726
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Linear Algebra",
+    "topic_en": "Linear Algebra",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Mathematik“. Semantische Nähe 0,58, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Linear Algebra (MIT).",
+    "similarity": 0.581,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Lineare Algebra ist eine unverzichtbare Grundlage für fast alle mathematischen Anwendungen.",
+    "sources": [
+     [
+      "course",
+      "Linear Algebra",
+      "MIT",
+      "https://openlearninglibrary.mit.edu/courses/course-v1:OCW+18.06SC+2T2019/about",
+      {
+       "query": 0.583,
+       "topic": 0.955
+      }
+     ],
+     [
+      "book",
+      "Elementary linear algebra",
+      "Howard Anton, Chris Rorres",
+      "https://openlibrary.org/works/OL485862W",
+      {
+       "query": 0.586,
+       "topic": 0.885
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Number Theory",
+    "topic_en": "Number Theory",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Mathematik“. Semantische Nähe 0,58, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Elementary Number Theory [CIT413074] (Technische Universität München (TUM)).",
+    "similarity": 0.581,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Zahlentheorie ist ein klassisches, eigenständiges Teilgebiet der reinen Mathematik.",
+    "sources": [
+     [
+      "course",
+      "Elementary Number Theory [CIT413074]",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/951007067?$ctx=design=ca;lang=de",
+      {
+       "query": 0.567,
+       "topic": 0.855
+      }
+     ],
+     [
+      "course",
+      "Number Theory I",
+      "MIT",
+      "https://ocw.mit.edu/courses/18-785-number-theory-i-fall-2021/",
+      {
+       "query": 0.57,
+       "topic": 0.924
+      }
+     ],
+     [
+      "book",
+      "Elementary Number Theory and Its Applications",
+      "Kenneth H. Rosen",
+      "https://openlibrary.org/works/OL21540582W",
+      {
+       "query": 0.576,
+       "topic": 0.903
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Graph Theory",
+    "topic_en": "Graph Theory",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Mathematik“. Semantische Nähe 0,54, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Graph theory (Ronald Gould).",
+    "similarity": 0.538,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Graphentheorie analysiert kombinatorische Strukturen und Netzwerke, ein Kernbereich der diskreten Mathematik.",
+    "sources": [
+     [
+      "book",
+      "Graph theory",
+      "Ronald Gould",
+      "https://openlibrary.org/works/OL4617810W",
+      {
+       "query": 0.494,
+       "topic": 0.962
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Algebraic Structures",
+    "topic_en": "Algebraic Structures",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Mathematik“. Semantische Nähe 0,53, fachlicher Bezug eng, Lernwert hoch. Geprüft an: An introduction to algebraic structures (Joseph Landin).",
+    "similarity": 0.531,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Algebraische Strukturen sind ein fundamentales Teilgebiet der reinen Mathematik.",
+    "sources": [
+     [
+      "book",
+      "An introduction to algebraic structures",
+      "Joseph Landin",
+      "https://openlibrary.org/works/OL4619704W",
+      {
+       "query": 0.554,
+       "topic": 0.929
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Probability Theory",
+    "topic_en": "Probability Theory",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Mathematik“. Semantische Nähe 0,50, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Probability Theory [MA2409] (Technische Universität München (TUM)).",
+    "similarity": 0.497,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Wahrscheinlichkeitstheorie bildet die Basis für das Verständnis von Zufall und Statistik in der Mathematik.",
+    "sources": [
+     [
+      "course",
+      "Probability Theory [MA2409]",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950941204?$ctx=design=ca;lang=de",
+      {
+       "query": 0.59,
+       "topic": 0.852
+      }
+     ],
+     [
+      "book",
+      "An introduction to probability theory and its applications",
+      "William Feller, William Feller",
+      "https://openlibrary.org/works/OL146759W",
+      {
+       "query": 0.569,
+       "topic": 0.88
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Real Analysis",
+    "topic_en": "Real Analysis",
+    "relevance": "sehr_hoch",
+    "relation": "vertiefung",
+    "group": "verwandt",
+    "group_reason": "Vertiefung – fachlich mit „Mathematik“ verbunden. Semantische Nähe 0,64, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Real Analysis (MIT).",
+    "similarity": 0.637,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Reelle Analysis vertieft die Grundlagen des Rechnens mit reellen Zahlen und Funktionenräumen.",
+    "sources": [
+     [
+      "course",
+      "Real Analysis",
+      "MIT",
+      "https://ocw.mit.edu/courses/18-100b-real-analysis-spring-2025/",
+      {
+       "query": 0.559,
+       "topic": 0.966
+      }
+     ],
+     [
+      "book",
+      "Real Analysis",
+      "H. L. Royden, Patrick Fitzpatrick",
+      "https://openlibrary.org/works/OL5278477W",
+      {
+       "query": 0.559,
+       "topic": 0.966
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Complex Analysis",
+    "topic_en": "Complex Analysis",
+    "relevance": "hoch",
+    "relation": "vertiefung",
+    "group": "verwandt",
+    "group_reason": "Vertiefung – fachlich mit „Mathematik“ verbunden. Semantische Nähe 0,53, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Complex Analysis 2 [MA5005] (Technische Universität München (TUM)).",
+    "similarity": 0.525,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Komplexe Analysis ist eine vertiefte, spezialisierte Disziplin innerhalb des mathematischen Kerns.",
+    "sources": [
+     [
+      "course",
+      "Complex Analysis 2 [MA5005]",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950936647?$ctx=design=ca;lang=de",
+      {
+       "query": 0.515,
+       "topic": 0.861
+      }
+     ],
+     [
+      "course",
+      "Complex Variables with Applications ",
+      "MIT",
+      "https://ocw.mit.edu/courses/18-04-complex-variables-with-applications-spring-2018/",
+      {
+       "query": 0.561,
+       "topic": 0.851
+      }
+     ],
+     [
+      "book",
+      "Real and complex analysis",
+      "Walter Rudin, Walter Rudin",
+      "https://openlibrary.org/works/OL1295435W",
+      {
+       "query": 0.57,
+       "topic": 0.899
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Optimization Methods",
+    "topic_en": "Optimization Methods",
+    "relevance": "ergaenzend",
+    "relation": "anwendung",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,50, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Optimization methods in operations research and systems analysis (K. V. Mital).",
+    "similarity": 0.496,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Optimierungsmethoden wenden mathematische Verfahren zur Lösung von Extremalproblemen an.",
+    "sources": [
+     [
+      "book",
+      "Optimization methods in operations research and systems analysis",
+      "K. V. Mital",
+      "https://openlibrary.org/works/OL1074484W",
+      {
+       "query": 0.473,
+       "topic": 0.883
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Differential Equations",
+    "topic_en": "Differential Equations",
+    "relevance": "ergaenzend",
+    "relation": "kernthema",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,46, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Differential Equations (MIT).",
+    "similarity": 0.463,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Differentialgleichungen sind ein zentrales Werkzeug zur Beschreibung dynamischer Systeme in der Mathematik.",
+    "sources": [
+     [
+      "course",
+      "Differential Equations",
+      "MIT",
+      "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/",
+      {
+       "query": 0.531,
+       "topic": 0.957
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Functional Analysis",
+    "topic_en": "Functional Analysis",
+    "relevance": "ergaenzend",
+    "relation": "kernthema",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,45, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Functional Analysis [MA3001] (Technische Universität München (TUM)).",
+    "similarity": 0.453,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Funktionale Analyse behandelt unendlichdimensionale Räume als fortgeschrittenes mathematisches Gebiet.",
+    "sources": [
+     [
+      "course",
+      "Functional Analysis [MA3001]",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950940653?$ctx=design=ca;lang=de",
+      {
+       "query": 0.56,
+       "topic": 0.827
+      }
+     ],
+     [
+      "course",
+      "Introduction to Functional Analysis",
+      "MIT",
+      "https://ocw.mit.edu/courses/18-102-introduction-to-functional-analysis-spring-2021/",
+      {
+       "query": 0.523,
+       "topic": 0.925
+      }
+     ],
+     [
+      "book",
+      "Functional analysis",
+      "P. K Jain, P. K. Jain",
+      "https://openlibrary.org/works/OL11948217W",
+      {
+       "query": 0.529,
+       "topic": 0.948
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Topology",
+    "topic_en": "Topology",
+    "relevance": "ergaenzend",
+    "relation": "nachbargebiet",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,42, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Algebraic Topology [CIT413039] (Technische Universität München (TUM)).",
+    "similarity": 0.422,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Topologie untersucht abstrakte räumliche Eigenschaften und gehört zum theoretischen Mathematik-Kern.",
+    "sources": [
+     [
+      "course",
+      "Algebraic Topology [CIT413039]",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950976167?$ctx=design=ca;lang=de",
+      {
+       "query": 0.523,
+       "topic": 0.768
+      }
+     ],
+     [
+      "course",
+      "Geometry and Topology in the Plane",
+      "MIT",
+      "https://ocw.mit.edu/courses/18-900-geometry-and-topology-in-the-plane-spring-2023/",
+      {
+       "query": 0.546,
+       "topic": 0.779
+      }
+     ],
+     [
+      "book",
+      "Introduction to Topology",
+      "Theodore W. Gamelin, Robert Everist Greene",
+      "https://openlibrary.org/works/OL118137W",
+      {
+       "query": 0.488,
+       "topic": 0.844
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [],
+  "groups": {
+   "direkt": 6,
+   "verwandt": 2,
+   "voraussetzung": 0,
+   "ergaenzend": 4
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": null
+  }
+ },
+ {
+  "query": "Europäische Geschichte",
+  "seconds": 200,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Mittelalterliche Geschichte",
+    "topic_en": "Medieval History",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Europäische Geschichte“. Semantische Nähe 0,71, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Europa Im Mittelalter (Karl Bosl).",
+    "similarity": 0.71,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Mittelalterliche Geschichte ist ein Kernbereich europäischer Geschichte.",
+    "sources": [
+     [
+      "book",
+      "Europa Im Mittelalter",
+      "Karl Bosl",
+      "https://openlibrary.org/works/OL31209797W",
+      {
+       "query": 0.618,
+       "topic": 0.864
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Neuzeitgeschichte",
+    "topic_en": "Early Modern History",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Europäische Geschichte“. Semantische Nähe 0,68, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Writing Early Modern History (Writing History) (Garthine Walker).",
+    "similarity": 0.68,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Neuzeitgeschichte behandelt zentrale Epochen Europas direkt und umfassend.",
+    "sources": [
+     [
+      "book",
+      "Writing Early Modern History (Writing History)",
+      "Garthine Walker",
+      "https://openlibrary.org/works/OL8324827W",
+      {
+       "query": 0.561,
+       "topic": 0.821
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Europäische Wirtschaftsgeschichte",
+    "topic_en": "Economic History of Europe",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Europäische Geschichte“. Semantische Nähe 0,57, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Europäische Wirtschaftsgeschichte Spaniens im 16. und 17. Jahrhundert (Jacob van Klaveren).",
+    "similarity": 0.568,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Wirtschaftsgeschichte beleuchtet ökonomische Strukturen in Europa historisch.",
+    "sources": [
+     [
+      "book",
+      "Europäische Wirtschaftsgeschichte Spaniens im 16. und 17. Jahrhundert",
+      "Jacob van Klaveren",
+      "https://openlibrary.org/works/OL7317109W",
+      {
+       "query": 0.581,
+       "topic": 0.663
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Europäische Sozialgeschichte",
+    "topic_en": "European Social History",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Europäische Geschichte“. Semantische Nähe 0,56, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Sozialgeschichte der europäischen Arbeiterbewegung (Wolfgang Abendroth).",
+    "similarity": 0.565,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Sozialgeschichte untersucht spezifische Aspekte der europäischen Entwicklung.",
+    "sources": [
+     [
+      "book",
+      "Sozialgeschichte der europäischen Arbeiterbewegung",
+      "Wolfgang Abendroth",
+      "https://openlibrary.org/works/OL4890238W",
+      {
+       "query": 0.496,
+       "topic": 0.85
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Europäische Umweltgeschichte",
+    "topic_en": "Environmental History of Europe",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Europäische Geschichte“. Semantische Nähe 0,56, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Environmental History of Medieval Europe (Richard Hoffmann).",
+    "similarity": 0.562,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Umweltgeschichte untersucht Wechselwirkungen zwischen Mensch und Natur.",
+    "sources": [
+     [
+      "book",
+      "Environmental History of Medieval Europe",
+      "Richard Hoffmann",
+      "https://openlibrary.org/works/OL21066028W",
+      {
+       "query": 0.62,
+       "topic": 0.775
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Politische Geschichte Europas",
+    "topic_en": "Political History of Europe",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Europäische Geschichte“. Semantische Nähe 0,54, fachlicher Bezug eng, Lernwert hoch. Geprüft an: A Political History of Europe, Since 1814 (Charles Seignobos).",
+    "similarity": 0.538,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Politische Geschichte fokussiert auf Herrschaftsformen und Staatenbildung.",
+    "sources": [
+     [
+      "book",
+      "A Political History of Europe, Since 1814",
+      "Charles Seignobos",
+      "https://openlibrary.org/works/OL24418520W",
+      {
+       "query": 0.558,
+       "topic": 0.931
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Europäische Religionsgeschichte",
+    "topic_en": "Religious History of Europe",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Europäische Geschichte“. Semantische Nähe 0,53, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Europäische Religionsgeschichte (Helmut Zander).",
+    "similarity": 0.532,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Religionsgeschichte untersucht prägende Faktoren der europäischen Entwicklung.",
+    "sources": [
+     [
+      "book",
+      "Europäische Religionsgeschichte",
+      "Helmut Zander",
+      "https://openlibrary.org/works/OL25692630W",
+      {
+       "query": 0.581,
+       "topic": 0.969
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Alte Geschichte",
+    "topic_en": "Ancient History",
+    "relevance": "hoch",
+    "relation": "grundlage",
+    "group": "voraussetzung",
+    "group_reason": "Grundlage, die man für „Europäische Geschichte“ braucht. Semantische Nähe 0,56, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Einführung in die alte Geschichte (Hermann Bengtson).",
+    "similarity": 0.56,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_leicht"
+    },
+    "reason": "Alte Geschichte bildet unverzichtbare Grundlage für europäische Zivilisationen.",
+    "sources": [
+     [
+      "book",
+      "Einführung in die alte Geschichte",
+      "Hermann Bengtson",
+      "https://openlibrary.org/works/OL1412101W",
+      {
+       "query": 0.494,
+       "topic": 0.904
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Moderne Geschichte",
+    "similarity": 0.788,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (semantisch zu fern: Suche 0.36, Thema 0.669): Visualizing Japan (1850s- 1930s): Westernization, Protest, Modernity",
+     "Quelle verworfen (semantisch zu fern: Suche 0.435, Thema 0.703): A history of modern psychology"
+    ]
+   },
+   {
+    "topic": "Quellenkunde und Historiographie",
+    "similarity": 0.333,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Source Criticism and Historiography': 6 Treffer",
+     "Open Library 'Quellenanalyse Geschichtswissenschaft': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Kultur- und Mentalitätsgeschichte",
+    "similarity": 0.293,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Europäische Kulturgeschichte': 6 Treffer",
+     "Quelle verworfen (semantisch zu fern: Suche 0.467, Thema 0.823): European Thought and Culture"
+    ]
+   },
+   {
+    "topic": "Geschichte des Nationalstaats in Europa",
+    "similarity": 0.476,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Rise of the Nation State in Europe': 6 Treffer",
+     "Open Library 'Entstehung Nationalstaaten Europa': 2 Treffer"
+    ]
+   },
+   {
+    "topic": "Europäische Kolonialgeschichte",
+    "similarity": 0.563,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_schwer"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'European Colonial History': 6 Treffer",
+     "Open Library 'Europäische Expansion Übersee': 1 Treffer"
+    ]
+   },
+   {
+    "topic": "Geschichte des europäischen Widerstands",
+    "similarity": 0.51,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'History of European Resistance': 6 Treffer",
+     "Open Library 'Europäischer Widerstandskampf': 4 Treffer"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 7,
+   "verwandt": 0,
+   "voraussetzung": 1,
+   "ergaenzend": 0
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ },
+ {
+  "query": "Volkswirtschaftslehre",
+  "seconds": 142,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Arbeitsmarkttheorie",
+    "topic_en": "Labor Economics",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Volkswirtschaftslehre“. Semantische Nähe 0,57, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Labor Economics I (MIT).",
+    "similarity": 0.572,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Arbeitsmarkttheorie analysiert Angebot/Nachfrage nach Arbeit, ein Kernbereich der VWL.",
+    "sources": [
+     [
+      "course",
+      "Labor Economics I",
+      "MIT",
+      "https://ocw.mit.edu/courses/14-661-labor-economics-i-fall-2024/",
+      {
+       "query": 0.556,
+       "topic": 0.869
+      }
+     ],
+     [
+      "book",
+      "Labor Economics",
+      "George J. Borjas",
+      "https://openlibrary.org/works/OL2929144W",
+      {
+       "query": 0.521,
+       "topic": 0.869
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Makroökonomische Gleichgewichte",
+    "topic_en": "Macroeconomic Equilibria",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Volkswirtschaftslehre“. Semantische Nähe 0,56, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Principles of Macroeconomics (MIT).",
+    "similarity": 0.564,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Makroökonomische Gleichgewichte sind zentral für das Verständnis von Volkswirtschaftslehre.",
+    "sources": [
+     [
+      "course",
+      "Principles of Macroeconomics",
+      "MIT",
+      "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/",
+      {
+       "query": 0.584,
+       "topic": 0.821
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Wachstumstheorie",
+    "topic_en": "Growth Theory",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Volkswirtschaftslehre“. Semantische Nähe 0,53, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Wachstumstheorie (Eric Christian Meyer, Karl-Wilhelm Müller-Siebers).",
+    "similarity": 0.531,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Wachstumstheorie erklärt langfristige Entwicklung und ist essenziell für Volkswirtschaftslehre.",
+    "sources": [
+     [
+      "book",
+      "Wachstumstheorie",
+      "Eric Christian Meyer, Karl-Wilhelm Müller-Siebers",
+      "https://openlibrary.org/works/OL27366957W",
+      {
+       "query": 0.515,
+       "topic": 0.975
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Entwicklungsökonomik",
+    "topic_en": "Development Economics",
+    "relevance": "hoch",
+    "relation": "anwendung",
+    "group": "verwandt",
+    "group_reason": "Anwendung – fachlich mit „Volkswirtschaftslehre“ verbunden. Semantische Nähe 0,55, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Development Economics  (MIT).",
+    "similarity": 0.547,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Entwicklungsökonomik analysiert Strategien für nachhaltiges Wachstum in Entwicklungsländern.",
+    "sources": [
+     [
+      "course",
+      "Development Economics ",
+      "MIT",
+      "https://ocw.mit.edu/courses/14-771-development-economics-fall-2021/",
+      {
+       "query": 0.453,
+       "topic": 0.912
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Ökonometrie",
+    "topic_en": "Econometrics",
+    "relevance": "hoch",
+    "relation": "vertiefung",
+    "group": "verwandt",
+    "group_reason": "Vertiefung – fachlich mit „Volkswirtschaftslehre“ verbunden. Semantische Nähe 0,50, fachlicher Bezug deutlich, Lernwert mittel. Geprüft an: Econometrics (MIT).",
+    "similarity": 0.504,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_schwer"
+    },
+    "reason": "Ökonometrie bietet methodische Werkzeuge zur empirischen Überprüfung ökonomischer Theorien.",
+    "sources": [
+     [
+      "course",
+      "Econometrics",
+      "MIT",
+      "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/",
+      {
+       "query": 0.453,
+       "topic": 0.911
+      }
+     ],
+     [
+      "book",
+      "Theory of econometrics",
+      "A. Koutsoyiannis",
+      "https://openlibrary.org/works/OL6444505W",
+      {
+       "query": 0.529,
+       "topic": 0.884
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Mikroökonomische Grundlagen",
+    "topic_en": "Microeconomic Foundations",
+    "relevance": "hoch",
+    "relation": "grundlage",
+    "group": "voraussetzung",
+    "group_reason": "Grundlage, die man für „Volkswirtschaftslehre“ braucht. Semantische Nähe 0,50, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Microeconomics foundations of employment and inflation theory (Edmund S. Phelps).",
+    "similarity": 0.498,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "zu_leicht"
+    },
+    "reason": "Mikroökonomische Grundlagen bilden die konzeptionelle Basis für individuelle Entscheidungen.",
+    "sources": [
+     [
+      "book",
+      "Microeconomics foundations of employment and inflation theory",
+      "Edmund S. Phelps",
+      "https://openlibrary.org/works/OL8014901W",
+      {
+       "query": 0.592,
+       "topic": 0.846
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Inflationstheorien",
+    "topic_en": "Inflation Theories",
+    "relevance": "ergaenzend",
+    "relation": "vertiefung",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,45, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Microeconomics foundations of employment and inflation theory (Edmund S. Phelps).",
+    "similarity": 0.446,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Inflationstheorien gehören zum Kernbereich der makroökonomischen Analyse.",
+    "sources": [
+     [
+      "book",
+      "Microeconomics foundations of employment and inflation theory",
+      "Edmund S. Phelps",
+      "https://openlibrary.org/works/OL8014901W",
+      {
+       "query": 0.592,
+       "topic": 0.787
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Wohlfahrtsökonomik",
+    "topic_en": "Welfare Economics",
+    "relevance": "ergaenzend",
+    "relation": "anwendung",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,44, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Principles of Microeconomics  (MIT).",
+    "similarity": 0.442,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Wohlfahrtsökonomik bewertet Allokationsergebnisse unter Effizienz- und Gerechtigkeitsaspekten.",
+    "sources": [
+     [
+      "course",
+      "Principles of Microeconomics ",
+      "MIT",
+      "https://ocw.mit.edu/courses/14-01-principles-of-microeconomics-fall-2023/",
+      {
+       "query": 0.557,
+       "topic": 0.779
+      }
+     ],
+     [
+      "book",
+      "Welfare economics",
+      "Yew-Kwang Ng",
+      "https://openlibrary.org/works/OL4546844W",
+      {
+       "query": 0.543,
+       "topic": 0.923
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Offene Volkswirtschaften",
+    "similarity": 0.502,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Offene Volkswirtschaften': 6 Treffer",
+     "Open Library 'Open Economies': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Fiskalpolitik",
+    "similarity": 0.318,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Fiscal Policy': 6 Treffer",
+     "Quelle verworfen (semantisch zu fern: Suche 0.537, Thema 0.699): Macro and International Economics"
+    ]
+   },
+   {
+    "topic": "Geldtheorie",
+    "similarity": 0.404,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Money Theory': 6 Treffer",
+     "Quelle verworfen (semantisch zu fern: Suche 0.544, Thema 0.827): The general theory of employment, interest and money"
+    ]
+   },
+   {
+    "topic": "Spieltheorie in der Ökonomie",
+    "similarity": 0.442,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (semantisch zu fern: Suche 0.421, Thema 0.915): Economic Applications of Game Theory ",
+     "Quelle verworfen (semantisch zu fern: Suche 0.385, Thema 0.88): A primer in game theory"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 3,
+   "verwandt": 2,
+   "voraussetzung": 1,
+   "ergaenzend": 2
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": false,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ },
+ {
+  "query": "Geldpolitik",
+  "seconds": 101,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Geldmarktoperationen",
+    "topic_en": "Open Market Operations",
+    "relevance": "ergaenzend",
+    "relation": "grundlage",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,58, fachlicher Bezug eng, Lernwert gering. Geprüft an: Open Market Operations and Financial Markets (David Mayes, Jan Toporowski).",
+    "similarity": 0.579,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "gering",
+     "difficulty_fit": "zu_leicht"
+    },
+    "reason": "Geldmarktoperationen sind die grundlegenden Instrumente zur Umsetzung geldpolitischer Ziele.",
+    "sources": [
+     [
+      "book",
+      "Open Market Operations and Financial Markets",
+      "David Mayes, Jan Toporowski",
+      "https://openlibrary.org/works/OL21261881W",
+      {
+       "query": 0.389,
+       "topic": 0.856
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Inflationszielregime",
+    "topic_en": "Inflation Targeting",
+    "relevance": "ergaenzend",
+    "relation": "kernthema",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,45, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Inflation targeting regimes (Alina Carare).",
+    "similarity": 0.446,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Inflationszielregime definiert das moderne Hauptsteuerungsziel und ist fachlich zentral.",
+    "sources": [
+     [
+      "book",
+      "Inflation targeting regimes",
+      "Alina Carare",
+      "https://openlibrary.org/works/OL12970726W",
+      {
+       "query": 0.487,
+       "topic": 0.936
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Internationale Koordination",
+    "topic_en": "International Coordination",
+    "relevance": "ergaenzend",
+    "relation": "nachbargebiet",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,44, fachlicher Bezug deutlich, Lernwert mittel. Geprüft an: Applied Macro- and International Economics (MIT).",
+    "similarity": 0.438,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Internationale Koordination verbindet nationale Maßnahmen mit globalen Faktoren, was relevant ist.",
+    "sources": [
+     [
+      "course",
+      "Applied Macro- and International Economics",
+      "MIT",
+      "https://ocw.mit.edu/courses/15-012-applied-macro-and-international-economics-spring-2011/",
+      {
+       "query": 0.343,
+       "topic": 0.654
+      }
+     ],
+     [
+      "book",
+      "Internationaler Steuerwettbewerb und Koordination der Steuersysteme",
+      "Felix Brosius",
+      "https://openlibrary.org/works/OL10056646W",
+      {
+       "query": 0.25,
+       "topic": 0.733
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Monetäre Zielsetzung",
+    "similarity": 0.497,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Monetary Objectives': 6 Treffer",
+     "Quelle verworfen (semantisch zu fern: Suche 0.424, Thema 0.761): Optimal Simple Objectives for Monetary Policy When Banks Matter"
+    ]
+   },
+   {
+    "topic": "Zinspolitik",
+    "similarity": 0.664,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Interest Rate Policy': 6 Treffer",
+     "Quelle verworfen (semantisch zu fern: Suche 0.5, Thema 0.814): Financial Stability and Interest-Rate Policy"
+    ]
+   },
+   {
+    "topic": "Geldmengensteuerung",
+    "similarity": 0.548,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Money Supply Control': 6 Treffer",
+     "Quelle verworfen (semantisch zu fern: Suche 0.416, Thema 0.861): Controlling the Money Supply (Routledge Revivals)"
+    ]
+   },
+   {
+    "topic": "Quantitative Lockerung",
+    "similarity": 0.54,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Quantitative Easing': 6 Treffer",
+     "Quelle verworfen (semantisch zu fern: Suche 0.421, Thema 0.813): Quantitative Easing and Credit Rating Agencies"
+    ]
+   },
+   {
+    "topic": "Forward Guidance",
+    "similarity": 0.402,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Forward Guidance': 6 Treffer",
+     "Open Library 'Communicating Interest Rate Expectations': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Finanzstabilität",
+    "similarity": 0.353,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Finanzstabilität': 5 Treffer",
+     "Open Library 'Financial Stability': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Zinskurve-Steuerung",
+    "similarity": 0.433,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Yield Curve Control': 6 Treffer",
+     "Open Library 'Setting Bond Yields': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Geldpolitik in Krisen",
+    "similarity": 0.616,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Geldpolitik in Krisen': 0 Treffer",
+     "Open Library 'Monetary Policy in Crises': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Strukturwandel der Banken",
+    "similarity": 0.387,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Banking Sector Transformation': 6 Treffer",
+     "Open Library 'Schattenbanken': 3 Treffer"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 0,
+   "verwandt": 0,
+   "voraussetzung": 0,
+   "ergaenzend": 3
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
  }
 ]
