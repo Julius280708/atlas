@@ -1,0 +1,408 @@
+[
+ {
+  "query": "Elektromagnetische Felder",
+  "seconds": 210,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Maxwell-Gleichungen",
+    "topic_en": "Maxwell's Equations",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Elektromagnetische Felder“. Semantische Nähe 0,69, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Electromagnetism II (MIT).",
+    "similarity": 0.688,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Fundamentale Gleichungen beschreiben direkt elektrische und magnetische Felder sowie Quellen.",
+    "sources": [
+     [
+      "course",
+      "Electromagnetism II",
+      "MIT",
+      "https://ocw.mit.edu/courses/8-07-electromagnetism-ii-fall-2012/",
+      {
+       "query": 0.577,
+       "topic": 0.796,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Die Maxwell'schen Gleichungen",
+      "Jürgen Donnevert",
+      "https://openlibrary.org/works/OL21164728W",
+      {
+       "query": 0.564,
+       "topic": 0.954,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Elektrostatik",
+    "topic_en": "Electrostatics",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Elektromagnetische Felder“. Semantische Nähe 0,54, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Physics II: Electricity & Magnetism with an Experimental Focus (MIT).",
+    "similarity": 0.542,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Untersuchung ruhender Ladungen liefert die statischen elektrischen Komponente der Felder.",
+    "sources": [
+     [
+      "course",
+      "Physics II: Electricity & Magnetism with an Experimental Focus",
+      "MIT",
+      "https://ocw.mit.edu/courses/8-02x-physics-ii-electricity-magnetism-with-an-experimental-focus-spring-2005/",
+      {
+       "query": 0.505,
+       "topic": 0.744,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Magnetostatik",
+    "topic_en": "Magnetostatics",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Elektromagnetische Felder“. Semantische Nähe 0,53, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Electromagnetism II (MIT).",
+    "similarity": 0.531,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Analyse stationärer Ströme beschreibt direkt das Erzeugen magnetischer Felder.",
+    "sources": [
+     [
+      "course",
+      "Electromagnetism II",
+      "MIT",
+      "https://ocw.mit.edu/courses/8-07-electromagnetism-ii-fall-2012/",
+      {
+       "query": 0.577,
+       "topic": 0.818,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Principles of Magnetostatics",
+      "Richard C. Fernow",
+      "https://openlibrary.org/works/OL25785960W",
+      {
+       "query": 0.574,
+       "topic": 0.878,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Elektromagnetische Wellen",
+    "topic_en": "Electromagnetic Waves",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Elektromagnetische Felder“. Semantische Nähe 0,52, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Electromagnetic Fields and Waves (Technische Universität München (TUM)).",
+    "similarity": 0.518,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Sehr direkter Bezug zum Kernthema elektromagnetischer Wellen als Ausbreitung von Feldstörungen.",
+    "sources": [
+     [
+      "course",
+      "Electromagnetic Fields and Waves",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950946145?$ctx=design=ca;lang=de",
+      {
+       "query": 0.606,
+       "topic": 0.848,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Electromagnetic waves and radiating systems",
+      "Edward Conrad Jordan",
+      "https://openlibrary.org/works/OL153446W",
+      {
+       "query": 0.46,
+       "topic": 0.825,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Relativistische Elektrodynamik",
+    "topic_en": "Relativistic Electrodynamics",
+    "relevance": "hoch",
+    "relation": "vertiefung",
+    "group": "verwandt",
+    "group_reason": "Vertiefung – fachlich mit „Elektromagnetische Felder“ verbunden. Semantische Nähe 0,54, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Electromagnetism II (MIT).",
+    "similarity": 0.543,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "zu_schwer"
+    },
+    "reason": "Vereinheitlicht Elektrizitätslehre und Magnetismus durch Raumzeit-Symmetrie für tieferes Verständnis.",
+    "sources": [
+     [
+      "course",
+      "Electromagnetism II",
+      "MIT",
+      "https://ocw.mit.edu/courses/8-07-electromagnetism-ii-fall-2012/",
+      {
+       "query": 0.577,
+       "topic": 0.759,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Induktion und Wechselstromkreise",
+    "topic_en": "Induction and AC Circuits",
+    "relevance": "ergaenzend",
+    "relation": "kernthema",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,49, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Electromagnetic Theory (MIT).",
+    "similarity": 0.49,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Zeitlich veränderliche Magnetfelder erzeugen elektrische Felder, Kern der Dynamik.",
+    "sources": [
+     [
+      "course",
+      "Electromagnetic Theory",
+      "MIT",
+      "https://ocw.mit.edu/courses/8-311-electromagnetic-theory-spring-2004/",
+      {
+       "query": 0.623,
+       "topic": 0.709,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Plasmaphysik in Feldern",
+    "topic_en": "Plasma Physics in Fields",
+    "relevance": "ergaenzend",
+    "relation": "nachbargebiet",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,48, fachlicher Bezug deutlich, Lernwert mittel. Geprüft an: Fundamentals of plasma physics (J. A. Bittencourt).",
+    "similarity": 0.483,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_schwer"
+    },
+    "reason": "Verhalten ionisierter Gase unter elektromagnetischen Kräften ist ein spezielles Anwendungsfeld.",
+    "sources": [
+     [
+      "book",
+      "Fundamentals of plasma physics",
+      "J. A. Bittencourt",
+      "https://openlibrary.org/works/OL5257120W",
+      {
+       "query": 0.343,
+       "topic": 0.845,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Strahlungsdynamik",
+    "topic_en": "Radiation Dynamics",
+    "relevance": "ergaenzend",
+    "relation": "anwendung",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,48, fachlicher Bezug deutlich, Lernwert mittel. Geprüft an: Dynamics of Charged Particles and Their Radiation Field (Herbert Spohn).",
+    "similarity": 0.477,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Analyse von Abstrahlung verbindet Felder mit Energieübertragung über Wellen.",
+    "sources": [
+     [
+      "book",
+      "Dynamics of Charged Particles and Their Radiation Field",
+      "Herbert Spohn",
+      "https://openlibrary.org/works/OL25658681W",
+      {
+       "query": 0.495,
+       "topic": 0.805,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Astrophysik und Kosmologie Felder",
+    "topic_en": "Astrophysics and Cosmic Fields",
+    "relevance": "ergaenzend",
+    "relation": "nachbargebiet",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,46, fachlicher Bezug lose, Lernwert mittel. Geprüft an: Accretion disks and magnetic fields in astrophysics (G. Belvedere).",
+    "similarity": 0.455,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "lose",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Rolle elektromagnetischer Prozesse in astrophysikalischen Objekten ist ein weites Nachbargebiet.",
+    "sources": [
+     [
+      "book",
+      "Accretion disks and magnetic fields in astrophysics",
+      "G. Belvedere",
+      "https://openlibrary.org/works/OL19400008W",
+      {
+       "query": 0.336,
+       "topic": 0.719,
+       "judged": true
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Festkörperphysik und Bandstruktur",
+    "similarity": 0.383,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'crystal lattice bands': 6 Treffer",
+     "Quelle verworfen (Suche 0.298, Thema 0.766, vom Modell geprüft): Physics for Solid-State Applications"
+    ]
+   },
+   {
+    "topic": "Quantenelektrodynamik (QED) Grundlagen",
+    "similarity": 0.48,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "zu_schwer"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Quantum Electrodynamics Basics': 6 Treffer",
+     "Quelle verworfen (Suche 0.215, Thema 0.569): Atomic and Optical Physics I"
+    ]
+   },
+   {
+    "topic": "Numerische Elektrodynamik",
+    "similarity": 0.532,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Numerical Electrodynamics': 6 Treffer",
+     "Quelle verworfen (Suche 0.25, Thema 0.48): Optics"
+    ]
+   },
+   {
+    "topic": "Biophysik und Bioelektromagnetismus",
+    "similarity": 0.447,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_schwer"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Biophysik und Bioelektromagnetismus': 0 Treffer",
+     "Open Library 'Biophysics and Bioelectromagnetics': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Technische Hochfrequenztechnik",
+    "similarity": 0.25,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_schwer"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Technische Hochfrequenztechnik': 3 Treffer",
+     "Open Library 'Technical High-Frequency Engineering': 6 Treffer"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 4,
+   "verwandt": 1,
+   "voraussetzung": 0,
+   "ergaenzend": 4
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ }
+]

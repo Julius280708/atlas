@@ -1,0 +1,42 @@
+{
+ "machine": "Apple M1 Pro, 16 GB",
+ "app_start": {
+  "engine_spawned_s": 3.03,
+  "engine_ready_s": 3.76,
+  "app_rss_mb": 85.9,
+  "engine_rss_mb": 28.6
+ },
+ "texteller": {
+  "cold_load_plus_first_formula_s": 5.61,
+  "warm_formula_s": 1.65,
+  "rss_before_mb": 54.2,
+  "rss_loaded_mb": 1025.9,
+  "rss_after_unload_mb": 355.9,
+  "peak_rss_mb": 1326.7,
+  "latex": "E=mc^{ \\wedge}2+ \\int f \\left( x \\right) dx"
+ },
+ "responsiveness_ms": {
+  "idle_median": {
+   "/notes": 12,
+   "/programmes": 12,
+   "/graph": 15
+  },
+  "during_discover_median": {
+   "/notes": 14.0,
+   "/programmes": 13.5,
+   "/graph": 16.0
+  },
+  "during_discover_max": {
+   "/notes": 14,
+   "/programmes": 14,
+   "/graph": 20
+  }
+ },
+ "ollama_loaded": [
+  {
+   "name": "qwen3.5:9b",
+   "gb": 6.59,
+   "ctx": 16384
+  }
+ ]
+}

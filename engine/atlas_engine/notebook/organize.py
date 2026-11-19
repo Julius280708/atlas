@@ -343,6 +343,10 @@ def related(db: Database, note_id: int, limit: int = 6) -> list[dict]:
 
 # ---------------------------------------------------------------------------- knowledge graph
 CONCEPT_FIELDS = ["begriff", "textstelle"]
+# JSON fallback when the compact rows cannot be read (the model sometimes drops the separator)
+CONCEPT_SCHEMA = {"type": "object", "properties": {"items": {"type": "array", "maxItems": 8, "items": {
+    "type": "object", "properties": {"begriff": {"type": "string"}, "textstelle": {"type": "string"}},
+    "required": ["begriff", "textstelle"]}}}, "required": ["items"]}
 
 
 async def link_concepts(db: Database, llm, note_id: int) -> list[dict]:
@@ -350,7 +354,10 @@ async def link_concepts(db: Database, llm, note_id: int) -> list[dict]:
     from ..knowledge import concepts as C
     from ..learning.discover import chat_rows
 
-    text = note_text(db, note_id, 5000)
+    # without the document's block markup (":::: definition … :::"): the model copied it instead of the row
+    # format and no concept could be read (English Kant notes, econometrics lecture)
+    text = re.sub(r"[ \t]*:{3,}[ \t]*[A-Za-zäöü]*", " ", note_text(db, note_id, 5000))
+    text = re.sub(r"[ \t]{2,}", " ", text)
     if len(text) < 80:
         return []
     rows = await chat_rows(llm, "document", [
@@ -359,7 +366,7 @@ async def link_concepts(db: Database, llm, note_id: int) -> list[dict]:
          "wörtliches Zitat (5–20 Wörter) aus dem Dokument, in dem der Begriff vorkommt oder erklärt wird – exakt kopiert "
          "in der Sprache des Dokuments, NICHT übersetzt (bei einem englischen Dokument also ein englisches Zitat)."},
         {"role": "user", "content": f"\"\"\"\n{text}\n\"\"\""},
-    ], CONCEPT_FIELDS, {}, min_rows=1, schema=None)
+    ], CONCEPT_FIELDS, {}, min_rows=1, schema=CONCEPT_SCHEMA)
     from ..research.report import quote_supported
     note = db.one("SELECT subject, programme_id FROM notes WHERE id=?", (note_id,))
     linked = []

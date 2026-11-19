@@ -289,7 +289,17 @@ def _page_text(pg, body: float | None = None) -> str:
                 out.append("")                       # block boundary = paragraph boundary
             # larger AND bold, or much larger: a 12-pt licence notice above a 10-pt paper is not a heading
             heading = (sz >= body * 1.4 or (sz >= body * 1.15 and bold)) and len(t) <= 120 and not t.endswith((".", ",", ";"))
-            if heading and out and re.fullmatch(r"# (\d+(\.\d+)*\.?|[IVX]+\.)", out[-2] if len(out) > 1 and out[-1] == "" else out[-1]):
+            prev_h = out[-2] if len(out) > 1 and out[-1] == "" else (out[-1] if out else "")
+            if heading and prev_h.startswith("# ") and blk == prev_block and not re.fullmatch(r"# (\d+(\.\d+)*\.?|[IVX]+\.)", prev_h):
+                # a heading set over two lines ("… Das lineare Regres-" / "sionsmodell") is one heading
+                if out[-1] == "":
+                    out.pop()
+                joined = out[-1][:-1] + t if out[-1].endswith("-") and t[:1].islower() else out[-1] + " " + t
+                out[-1] = joined
+                out.append("")
+                prev_block = blk
+                continue
+            if heading and out and re.fullmatch(r"# (\d+(\.\d+)*\.?|[IVX]+\.)", prev_h):
                 # "1" and "Introduction" are separate lines in the PDF: one heading "1 Introduction"
                 if out[-1] == "":
                     out.pop()

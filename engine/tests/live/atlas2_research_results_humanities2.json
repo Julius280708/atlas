@@ -968,5 +968,2483 @@
    "has_recommendation": true,
    "no_prohibited_literature_source": true
   }
+ },
+ {
+  "topic": "Wirtschaftsgeschichte",
+  "report_id": 19,
+  "status": "completed",
+  "seconds": 664,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 18,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 55,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 73,
+   "unique": 65,
+   "lmu": 12,
+   "bsb": 58,
+   "accessible": 14,
+   "restricted": 13,
+   "catalogue_only": 32,
+   "retrieved": 7,
+   "read": 7,
+   "used": 6,
+   "rejected_quotes": 3,
+   "resources_found": 54,
+   "resources_kept": 25,
+   "removed_citations": 0
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "1 Treffer",
+   "MIT OpenCourseWare / MITx": "11 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "24 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "6 Treffer"
+  },
+  "resources": {
+   "lectures": [
+    [
+     "R9",
+     "Economic History",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R10",
+     "Economic History",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R11",
+     "The Economic History of Work and Family",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R12",
+     "Medieval Economic History in Comparative Perspective",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R13",
+     "Economic History of Financial Crises",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R14",
+     "Technology and the Global Economy, 1000-2000",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R15",
+     "Games for Social Change",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R16",
+     "Media in Transition",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "online_courses": [
+    [
+     "R17",
+     "Frontiers of Applied Economics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "videos": [
+    [
+     "R18",
+     "Economic History of Latin America Open Online Course by the Penn Initiative for the Study of Markets",
+     "Penn Initiative for the Study of Markets",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R19",
+     "\"Von Diokletian bis Bernanke: Eine kurze Geschichte der Finanzkrisen\"",
+     "ZAZH - Universität Zürich",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R20",
+     "Geld, Kaufkraft und Vermögen: Deutsche Wirtschaftsgeschichte",
+     "Spurensuche",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R21",
+     "Deutsche Wirtschaftsgeschichte",
+     "Stefan Strauss (Dr. phil.)",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R22",
+     "Economic History",
+     "Vinson Centre, University of Buckingham",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R23",
+     "Die Wirtschaftsgeschichte und der Sowjetunion - Was war der Kommunismus?",
+     "Bundesstiftung Aufarbeitung Brand",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R24",
+     "Die Geschiche des Geldes (Michael North) [Ringvorlesung Geld- und Finanzsystem #2]",
+     "Plurale Ökonomik",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R25",
+     "Deutsche Wirtschaftsgeschichte einfach erklärt",
+     "Dossier Doku",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ],
+   "extras": [],
+   "books": [
+    [
+     "R1",
+     "Französische Wirtschaftsgeschichte. 1",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R2",
+     "Probleme der Wirtschaftsgeschichte : eine Einführung in das Studium der Wirtschaftsgeschichte",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R3",
+     "Made in Dresden : die Dresdner Industrie- und Wirtschaftsgeschichte",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R4",
+     "Die sozialgeschichtliche Erforschung der mittelalterlichen deutschrechtlichen Siedlung auf polnischem Boden",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R5",
+     "Deutsche Wirtschaftsgeschichte : von der Urzeit bis zur Gegenwart. 2",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R6",
+     "Die Wirtschaftsgeschichte des Memelgebiets. 1",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R7",
+     "Allgemeine Wirtschaftsgeschichte des Mittelalters und der Neuzeit. 2, Die Neuzeit : mit Register zu Band I - II",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R8",
+     "Grundriß der deutschen Wirtschaftsgeschichte",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Probleme der Wirtschaftsgeschichte : eine Einführung in das Studium der Wirtschaftsgeschichte",
+   "lecture": "Economic History",
+   "video": "Economic History of Latin America Open Online Course by the Penn Initiative for the Study of Markets",
+   "practice": null
+  },
+  "evidence": {
+   "Economic History": "Economic History",
+   "The Economic History of Work and Family": "The Economic History of Work and Family This course will explore the relation of women and men in both pre-industrial and modern societies to the changing map of public and private (household) work…",
+   "Medieval Economic History in Comparative Perspective": "Medieval Economic History in Comparative Perspective This course will survey the conditions of material life and changing social and economic conditions in medieval Europe with reference to the…",
+   "Economic History of Financial Crises": "Economic History of Financial Crises This course gives a historical perspective on financial panics.",
+   "Technology and the Global Economy, 1000-2000": "Technology and the Global Economy, 1000-2000 This seminar examines the global history of the last millennium, including technological change, commodity exchange, systems of production, and economic…",
+   "Games for Social Change": "Games for Social Change Run as a workshop, students collaborate in teams to design and prototype games for social change and civic engagement.",
+   "Media in Transition": "Readings are in cultural and social history and historiographic method.",
+   "Frontiers of Applied Economics": "Frontiers of Applied Economics Develop a strong foundation in economic theories and cutting-edge methods essential for understanding a wide range of policy issues, from digital transformation to…",
+   "Economic History of Latin America Open Online Course by the Penn Initiative for the Study of Markets": "Economic History of Latin America Open Online Course by the Penn Initiative for the Study of Markets",
+   "\"Von Diokletian bis Bernanke: Eine kurze Geschichte der Finanzkrisen\"": "\"Von Diokletian bis Bernanke: Eine kurze Geschichte der Finanzkrisen\" Lecture by Prof.",
+   "Geld, Kaufkraft und Vermögen: Deutsche Wirtschaftsgeschichte": "Geld, Kaufkraft und Vermögen: Deutsche Wirtschaftsgeschichte",
+   "Deutsche Wirtschaftsgeschichte": "Deutsche Wirtschaftsgeschichte",
+   "Die Wirtschaftsgeschichte und der Sowjetunion - Was war der Kommunismus?": "Die Wirtschaftsgeschichte und der Sowjetunion - Was war der Kommunismus?",
+   "Die Geschiche des Geldes (Michael North) [Ringvorlesung Geld- und Finanzsystem #2]": "Die Geschiche des Geldes (Michael North) [Ringvorlesung Geld- und Finanzsystem #2] Prof.",
+   "Deutsche Wirtschaftsgeschichte einfach erklärt": "Deutsche Wirtschaftsgeschichte einfach erklärt",
+   "Französische Wirtschaftsgeschichte. 1": "Französische Wirtschaftsgeschichte.",
+   "Probleme der Wirtschaftsgeschichte : eine Einführung in das Studium der Wirtschaftsgeschichte": "Probleme der Wirtschaftsgeschichte : eine Einführung in das Studium der Wirtschaftsgeschichte Below, Georg von, 1858-1927 (1926), Mohr.",
+   "Made in Dresden : die Dresdner Industrie- und Wirtschaftsgeschichte": "Made in Dresden : die Dresdner Industrie- und Wirtschaftsgeschichte Körner, Ines (2026), C90 Studio.",
+   "Die sozialgeschichtliche Erforschung der mittelalterlichen deutschrechtlichen Siedlung auf polnischem Boden": "Die sozialgeschichtliche Erforschung der mittelalterlichen deutschrechtlichen Siedlung auf polnischem Boden Schmid, Heinrich Felix (1928).",
+   "Deutsche Wirtschaftsgeschichte : von der Urzeit bis zur Gegenwart. 2": "Deutsche Wirtschaftsgeschichte : von der Urzeit bis zur Gegenwart.",
+   "Die Wirtschaftsgeschichte des Memelgebiets. 1": "Die Wirtschaftsgeschichte des Memelgebiets.",
+   "Allgemeine Wirtschaftsgeschichte des Mittelalters und der Neuzeit. 2, Die Neuzeit : mit Register zu Band I - II": "Allgemeine Wirtschaftsgeschichte des Mittelalters und der Neuzeit.",
+   "Grundriß der deutschen Wirtschaftsgeschichte": "Grundriß der deutschen Wirtschaftsgeschichte Borchardt, Knut, 1929-2023 (1978), Vandenhoeck & Ruprecht."
+  },
+  "plan_broader": [
+   [
+    "Wirtschaftsgeschichte",
+    "Sozialgeschichte",
+    "Geschichtswissenschaft"
+   ],
+   [
+    "economic history",
+    "social history",
+    "history of economic thought"
+   ]
+  ],
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ },
+ {
+  "topic": "Europäische Geschichte",
+  "report_id": 20,
+  "status": "completed",
+  "seconds": 720,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 26,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 57,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 83,
+   "unique": 80,
+   "lmu": 25,
+   "bsb": 64,
+   "accessible": 9,
+   "restricted": 17,
+   "catalogue_only": 34,
+   "retrieved": 7,
+   "read": 7,
+   "used": 6,
+   "rejected_quotes": 2,
+   "resources_found": 58,
+   "resources_kept": 23,
+   "removed_citations": 2
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "5 Treffer",
+   "MIT OpenCourseWare / MITx": "13 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "24 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "4 Treffer"
+  },
+  "resources": {
+   "lectures": [
+    [
+     "R9",
+     "(POL24100) Vertiefungsmodul Internationale Beziehungen - Europäische Integration",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R10",
+     "(SOT87016, POL70007, POL70008, POL70024) Seminar in IB: Die EU und ihre Geschichte",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R11",
+     "(SOT87016, POL70002, POL70024) Seminar in ZG: Die EU und ihre Geschichte",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R12",
+     "Renaissance To Revolution: Europe, 1300-1800",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R13",
+     "The Emergence of Europe: 500-1300",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R14",
+     "The Renaissance, 1300-1600",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ],
+   "online_courses": [],
+   "videos": [
+    [
+     "R15",
+     "Geschichte Mittelalter Stuart Jenks",
+     "Reinhart Grimm",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R16",
+     "22. Vikings / The European Prospect, 1000",
+     "YaleCourses",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R17",
+     "Tans Lecture | How Europe Went to War in 1914 | Christopher Clark | 2014",
+     "Studium Generale Maastricht University",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R18",
+     "Der Untergang der Templer - von Mythen, Verschwörungen und Justizirrtümern",
+     "Freie Universität Berlin",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R19",
+     "19. The Early Middle Ages, 284--1000: Charlemagne",
+     "YaleCourses",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R20",
+     "Hörbücher Geschichte",
+     "Chris Heidenreich",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R21",
+     "3 - Vorlesung Mittelalter (Herrschaft der Franken)",
+     "e ed",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "extras": [
+    [
+     "R22",
+     "World History, Volume 1: to 1500",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R23",
+     "World History, Volume 2: from 1400",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "books": [
+    [
+     "R1",
+     "Limits of Europeanness : Contested Notions of Difference and Belonging (Seventeenth to Twenty-First Centuries)",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R2",
+     "Der Traum von der Großmacht : Frankreich: Deutschlands schwieriger Nachbar",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R3",
+     "Geschichte der europäischen Integration",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R4",
+     "Margins for Manoeuvre, Advisors and Actors in Europe : Integration Decisions in Periods of Crisis, 1950–2025",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R5",
+     "The government and politics of the European Union",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R6",
+     "Sociology of Europeanization",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R7",
+     "Cultur-Geschichte des christlichen Europa. Erster Band, Das christliche Westeuropa",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R8",
+     "Cultur-Geschichte des christlichen Europa. Zweiter Band, Das christliche Osteuropa",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Limits of Europeanness : Contested Notions of Difference and Belonging (Seventeenth to Twenty-First Centuries)",
+   "lecture": "(POL24100) Vertiefungsmodul Internationale Beziehungen - Europäische Integration",
+   "video": "Geschichte Mittelalter Stuart Jenks",
+   "practice": null
+  },
+  "evidence": {
+   "(POL24100) Vertiefungsmodul Internationale Beziehungen - Europäische Integration": "(POL24100) Vertiefungsmodul Internationale Beziehungen - Europäische Integration Im Seminar „Europäische Integration“ steht dabei die Europäische Union (EU) bzw.",
+   "(SOT87016, POL70007, POL70008, POL70024) Seminar in IB: Die EU und ihre Geschichte": "(SOT87016, POL70007, POL70008, POL70024) Seminar in IB: Die EU und ihre Geschichte Weitere Informationen (ECTS, Beschreibung der Prüfungsleistung, etc.) sind in der Modulbeschreibung in TUMonline zu…",
+   "(SOT87016, POL70002, POL70024) Seminar in ZG: Die EU und ihre Geschichte": "(SOT87016, POL70002, POL70024) Seminar in ZG: Die EU und ihre Geschichte",
+   "Renaissance To Revolution: Europe, 1300-1800": "Renaissance To Revolution: Europe, 1300-1800 This course provides an introduction to major political, social, cultural and intellectual changes in Europe from the beginnings of the Renaissance in…",
+   "The Emergence of Europe: 500-1300": "The Emergence of Europe: 500-1300 This course surveys the social, cultural, and political development of western Europe between 500 and 1350.",
+   "The Renaissance, 1300-1600": "The Renaissance, 1300-1600 The “Renaissance” as a phenomenon in European history is best understood as a series of social, political, and cultural responses to an intellectual trend which began in…",
+   "Geschichte Mittelalter Stuart Jenks": "Geschichte Mittelalter Stuart Jenks",
+   "22. Vikings / The European Prospect, 1000": "Vikings / The European Prospect, 1000 The Early Middle Ages, 284--1000 (HIST 210) In the first part of this lecture, Professor Freedman discusses the emergence of the ...",
+   "Tans Lecture | How Europe Went to War in 1914 | Christopher Clark | 2014": "Tans Lecture | How Europe Went to War in 1914 | Christopher Clark | 2014 Christopher Clark is Professor of Modern European History at the University of Cambridge and a Fellow of St.",
+   "Der Untergang der Templer - von Mythen, Verschwörungen und Justizirrtümern": "Ralf Lützelschwab im Rahmen de Ringvorlesung \"Geschichte als Waffe.",
+   "19. The Early Middle Ages, 284--1000: Charlemagne": null,
+   "Hörbücher Geschichte": "Hörbücher Geschichte",
+   "3 - Vorlesung Mittelalter (Herrschaft der Franken)": null,
+   "World History, Volume 1: to 1500": "World History, Volume 1: to 1500 Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "World History, Volume 2: from 1400": "World History, Volume 2: from 1400 Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "Limits of Europeanness : Contested Notions of Difference and Belonging (Seventeenth to Twenty-First Centuries)": "Limits of Europeanness : Contested Notions of Difference and Belonging (Seventeenth to Twenty-First Centuries) Birke, Dorothee;",
+   "Der Traum von der Großmacht : Frankreich: Deutschlands schwieriger Nachbar": "Schlagwörter: Außenpolitik, Großmachtpolitik, Europäische Integration, Deutschland, Frankreich, Geschichte 1894-2025",
+   "Geschichte der europäischen Integration": "Geschichte der europäischen Integration Thiemeyer, Guido (2023), Vandenhoeck & Ruprecht.",
+   "Margins for Manoeuvre, Advisors and Actors in Europe : Integration Decisions in Periods of Crisis, 1950–2025": "Schlagwörter: Europäische Integration, Geschichte 1948-2025",
+   "The government and politics of the European Union": "The government and politics of the European Union Nugent, Neill;",
+   "Sociology of Europeanization": "Sociology of Europeanization Büttner, Sebastian M.;",
+   "Cultur-Geschichte des christlichen Europa. Erster Band, Das christliche Westeuropa": "Cultur-Geschichte des christlichen Europa.",
+   "Cultur-Geschichte des christlichen Europa. Zweiter Band, Das christliche Osteuropa": "Cultur-Geschichte des christlichen Europa."
+  },
+  "plan_broader": [
+   [
+    "Geschichte Europas",
+    "Politische Entwicklungsgeschichte"
+   ],
+   [
+    "European history",
+    "Political development"
+   ]
+  ],
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ },
+ {
+  "topic": "Philosophie",
+  "report_id": 21,
+  "status": "completed",
+  "seconds": 751,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 27,
+    "errors": []
+   },
+   "bsb": {
+    "status": "partial",
+    "results": 48,
+    "errors": [
+     "Bayerische Staatsbibliothek: Katalog nicht erreichbar (OPACplus: HTTP error (502) for https://opacplus.bsb-muenchen.de/primaws/rest/pub/pnxs?q=any%2Ccontains%2CPhilosophie+Ethik&vid=49BVB_BSB%3ANDE&tab=LibraryCatalog&scope=MyInstitution&limit=10&offset=0&lang=de&inst=49BVB_BSB&pcAvailability=false&getMore=0&conVoc=true&skipDelivery=Y&sort=rank&qInclude=facet_tlevel%2Cexact%2Copen_access)"
+    ]
+   }
+  },
+  "counts": {
+   "found": 75,
+   "unique": 73,
+   "lmu": 25,
+   "bsb": 57,
+   "accessible": 16,
+   "restricted": 17,
+   "catalogue_only": 27,
+   "retrieved": 7,
+   "read": 7,
+   "used": 6,
+   "rejected_quotes": 2,
+   "resources_found": 68,
+   "resources_kept": 32,
+   "removed_citations": 0
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "8 Treffer",
+   "MIT OpenCourseWare / MITx": "23 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "23 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "2 Treffer"
+  },
+  "resources": {
+   "lectures": [
+    [
+     "R9",
+     "Wissen, Erkenntnis, Irrtum. Eine Einführung in die Philosophie der menschlichen  Fehlbarkeit",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R10",
+     "Was bedeutet das alles? Eine ganz kurze Einführung in die Philosophie",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "oberflächlich",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R11",
+     "Philosophie der KI (MGT001390)",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R12",
+     "Wissenschaftstheorie und Umweltethik",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R13",
+     "History and Philosophy of Mechanics: Newton's Principia Mathematica",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R14",
+     "The Emergence of Europe: 500-1300",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R15",
+     "Problems of Philosophy",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "online_courses": [
+    [
+     "R16",
+     "Problems of Philosophy",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R17",
+     "Minds and Machines",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R18",
+     "Introduction to Philosophy: God, Knowledge and Consciousness",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R19",
+     "Introduction to Ethics: Moral Problems and the Good Life",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R20",
+     "Paradox and Infinity",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R21",
+     "Paradox and Infinity",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R22",
+     "Moral Problems and the Good Life",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R23",
+     "Compass: Exploring Value, Truth, and Knowledge",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "videos": [
+    [
+     "R24",
+     "Philosophie: Politische Philosophie",
+     "Dietmar Hübner",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R25",
+     "Einführung in die Theoretische Philosophie",
+     "Paul Hoyningen-Huene",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R26",
+     "Philosophie: Praktische Philosophie",
+     "Dietmar Hübner",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R27",
+     "Geschichte der Philosophie Vorlesung",
+     "Karl-Hans Graf",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R28",
+     "Consciousness as a Problem in Philosophy & Neurobiology (John Searle)",
+     "Philosophy Overdose",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R29",
+     "Erkenntnistheorie 2020 - Vorlesung",
+     "Dominik Finkelde - Hochschule f. Philosophie",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R30",
+     "Vorlesung \"Antike Philosophie\" (Prof.. Dr. Peter Adamson)",
+     "PhiloCast",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R31",
+     "Philosophy Lecture: Justice (Harvard University)",
+     "insaintman",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ],
+   "extras": [
+    [
+     "R32",
+     "Introduction to Philosophy",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "books": [
+    [
+     "R1",
+     "System der speculativen Ethik : eine Encyclopädie der gesammten Disciplinen der practischen Philosophie. 2, Concrete Ethik",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R2",
+     "Abhandlung von dem Ursprung der Ungleichheit unter den Menschen",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R3",
+     "Lehrbuch der Philosophie. 3, Ethik, Social- und Rechtsphilosophie",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R4",
+     "System der Philosophie. 2. Teil, Ethik des reinen Willens",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R5",
+     "Vermischte Schriften zur Philosophie, Theologie und Ethik. 1",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R6",
+     "Gott - Gebote - Ideale : analytische Philosophie und theologische Ethik",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R7",
+     "Allgemeine praktische Philosophie : Ethik",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R8",
+     "Lehrbuch der Philosophie. 2, Metaphysik, Ethik, Social- und Rechtsphilosophie",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Lehrbuch der Philosophie. 3, Ethik, Social- und Rechtsphilosophie",
+   "lecture": "Wissenschaftstheorie und Umweltethik",
+   "video": "Philosophie: Politische Philosophie",
+   "practice": "Compass: Exploring Value, Truth, and Knowledge"
+  },
+  "evidence": {
+   "Wissen, Erkenntnis, Irrtum. Eine Einführung in die Philosophie der menschlichen  Fehlbarkeit": "Wissen, Erkenntnis, Irrtum.",
+   "Was bedeutet das alles? Eine ganz kurze Einführung in die Philosophie": "Eine ganz kurze Einführung in die Philosophie Inhaltliche und textliche Grundlage dieser Einführung in die Philosophie ist das Werk des US-amerikanischen Philosophen Thomas Nagel „What Does It All…",
+   "Philosophie der KI (MGT001390)": "Philosophie der KI (MGT001390) Das Modul befasst sich aus philosophischer Perspektive mit den vielfältigen Problemen der Künstlichen Intelligenz (KI).",
+   "Wissenschaftstheorie und Umweltethik": "Wissenschaftstheorie und Umweltethik Die Vorlesung bildet zusammen mit dem Seminar \"Angewandte Philosophie und Umweltethik für Naturschutz, Landschafts- und Umweltplanung: Einführung\" das Modul WZ…",
+   "History and Philosophy of Mechanics: Newton's Principia Mathematica": "History and Philosophy of Mechanics: Newton's Principia Mathematica This course focuses on an in-depth reading of Principia Mathematica Philosophiae Naturalis by Isaac Newton, as well as several…",
+   "The Emergence of Europe: 500-1300": "A number of topics are incorporated into the broad chronological sweep of the course, including: the Germanic conquest of the ancient Mediterranean world;",
+   "Problems of Philosophy": "Problems of Philosophy A tour through the big questions of philosophy.",
+   "Minds and Machines": "Minds and Machines An introduction to philosophy of mind, exploring consciousness, reality, AI, and more.",
+   "Introduction to Philosophy: God, Knowledge and Consciousness": "Introduction to Philosophy: God, Knowledge and Consciousness Learn how to ask and answer big questions.",
+   "Introduction to Ethics: Moral Problems and the Good Life": "Introduction to Ethics: Moral Problems and the Good Life This course has two goals.",
+   "Paradox and Infinity": "Paradox and Infinity This is a class about awe-inspiring issues at the intersection between philosophy and mathematics.",
+   "Moral Problems and the Good Life": "Moral Problems and the Good Life A rigorous introduction to ethics.",
+   "Compass: Exploring Value, Truth, and Knowledge": "Learn critical thinking skills for interpreting information, drawing valid inferences, and navigating difficult decisions using tools from philosophy, history, economics, and data science.",
+   "Philosophie: Politische Philosophie": "Philosophie: Politische Philosophie",
+   "Einführung in die Theoretische Philosophie": "Einführung in die Theoretische Philosophie",
+   "Philosophie: Praktische Philosophie": "Philosophie: Praktische Philosophie",
+   "Geschichte der Philosophie Vorlesung": "Geschichte der Philosophie Vorlesung",
+   "Consciousness as a Problem in Philosophy & Neurobiology (John Searle)": "Consciousness as a Problem in Philosophy & Neurobiology (John Searle) A main intellectual scandal today is that we do not have, in philosophy or neurobiology, a generally accepted account of ...",
+   "Erkenntnistheorie 2020 - Vorlesung": "Erkenntnistheorie 2020 - Vorlesung",
+   "Vorlesung \"Antike Philosophie\" (Prof.. Dr. Peter Adamson)": "Vorlesung \"Antike Philosophie\" (Prof..",
+   "Philosophy Lecture: Justice (Harvard University)": "Philosophy Lecture: Justice (Harvard University)",
+   "Introduction to Philosophy": "Introduction to Philosophy Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "System der speculativen Ethik : eine Encyclopädie der gesammten Disciplinen der practischen Philosophie. 2, Concrete Ethik": "System der speculativen Ethik : eine Encyclopädie der gesammten Disciplinen der practischen Philosophie.",
+   "Abhandlung von dem Ursprung der Ungleichheit unter den Menschen": "Schlagwörter: Philosophische Anthropologie, Aufklärung, Naturzustand, Ungleichheit, Soziale Ungleichheit, Menschenrecht",
+   "Lehrbuch der Philosophie. 3, Ethik, Social- und Rechtsphilosophie": "Lehrbuch der Philosophie.",
+   "System der Philosophie. 2. Teil, Ethik des reinen Willens": "System der Philosophie.",
+   "Vermischte Schriften zur Philosophie, Theologie und Ethik. 1": "Vermischte Schriften zur Philosophie, Theologie und Ethik.",
+   "Gott - Gebote - Ideale : analytische Philosophie und theologische Ethik": "Gott - Gebote - Ideale : analytische Philosophie und theologische Ethik Löhr, Gebhard, 1958- (1991), Vandenhoeck und Ruprecht.",
+   "Allgemeine praktische Philosophie : Ethik": "Allgemeine praktische Philosophie : Ethik Nahlowsky, Joseph W (1871), Leipzig : Pernitzsch.",
+   "Lehrbuch der Philosophie. 2, Metaphysik, Ethik, Social- und Rechtsphilosophie": "Lehrbuch der Philosophie."
+  },
+  "plan_broader": [
+   [
+    "Philosophiegeschichte",
+    "Ethiktheorie",
+    "Logik und Erkenntnistheorie"
+   ],
+   [
+    "history of philosophy",
+    "ethics theory",
+    "logic and epistemology"
+   ]
+  ],
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ },
+ {
+  "topic": "Politische Theorie",
+  "report_id": 22,
+  "status": "completed",
+  "seconds": 893,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 15,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 51,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 66,
+   "unique": 61,
+   "lmu": 13,
+   "bsb": 51,
+   "accessible": 16,
+   "restricted": 34,
+   "catalogue_only": 10,
+   "retrieved": 7,
+   "read": 7,
+   "used": 6,
+   "rejected_quotes": 9,
+   "resources_found": 61,
+   "resources_kept": 23,
+   "removed_citations": 2
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "11 Treffer",
+   "MIT OpenCourseWare / MITx": "10 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "24 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "4 Treffer"
+  },
+  "resources": {
+   "lectures": [
+    [
+     "R9",
+     "[POL21100] Specialization Module Political Theory 1",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R10",
+     "Grundlagenmodul Politikwissenschaft (Politikwissenschaft)",
+     "Technical University of Munich (TUM)",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R11",
+     "Cities in Conflict: Theory and Practice",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "online_courses": [
+    [
+     "R12",
+     "Foundations of Development Policy",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R13",
+     "Data Analysis for Social Scientists",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R14",
+     "Evaluación de Impacto de Programas Sociales",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "videos": [
+    [
+     "R15",
+     "Was ist politische Theorie? | Vorlesung 1 Moderne politische Theorie | Prof. Ladwig",
+     "Bernd Ladwig",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R16",
+     "Philosophie: Politische Philosophie",
+     "Dietmar Hübner",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R17",
+     "Politische Theorie und Ideengeschichte",
+     "Bernd Ladwig",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R18",
+     "Politische Philosophie 5: Neuzeit - Machiavelli, Bodin, Grotius, Pufendorf",
+     "Dietmar Hübner",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R19",
+     "Politische Philosophie 3: Antike 3 - Polybios, Cicero",
+     "Dietmar Hübner",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R20",
+     "Introduction to Political Philosophy with Steven B. Smith",
+     "YaleCourses",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R21",
+     "Grundkurs Politische Systeme - 14 Vorlesungen von Prof. Dr. Werner J. Patzelt",
+     "MOOC PolSys",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R22",
+     "moderne politische theorie",
+     "Frido Wicke",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ],
+   "extras": [
+    [
+     "R23",
+     "Introduction to Political Science",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "books": [
+    [
+     "R1",
+     "Politische Theorie : Einführung",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R2",
+     "Rechtstheorie und politische Theorie im Industriekapitalismus",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R3",
+     "Das Rätsel Clausewitz : politische Theorie des Krieges im Widerstreit",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R4",
+     "Der Raum des Politischen : politische Theorie im Zeichen der Kontingenz",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R5",
+     "Die Politische Theorie in der Neuen Musik : Karl Amadeus Hartmann und Hannah Arendt",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R6",
+     "\"Totalitarismus\" und \"politische Religionen\" : Konzepte des Diktaturvergleichs. 3, Deutungsgeschichte und Theorie",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R7",
+     "Caesarism in the post-revolutionary age : crisis, populace and leadership",
+     "UB der LMU",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R8",
+     "Politische Theorie nach dem Eurozentrismus : Ansätze zur comparative political theory",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Politische Theorie : Einführung",
+   "lecture": "[POL21100] Specialization Module Political Theory 1",
+   "video": "Philosophie: Politische Philosophie",
+   "practice": null
+  },
+  "evidence": {
+   "[POL21100] Specialization Module Political Theory 1": "[POL21100] Specialization Module Political Theory 1 Der Kurs ist ein Spezialisierungsmodul zur Politischen Theorie im Rahmen des Bachelorstudiums Politikwissenschaft an der TUM.",
+   "Grundlagenmodul Politikwissenschaft (Politikwissenschaft)": "Grundlagenmodul Politikwissenschaft (Politikwissenschaft) Das Modul vermittelt die Systematik der Politikwissenschaft sowie Grundlagen in den Teilbereichen Politische Systeme, Politische Theorie und…",
+   "Cities in Conflict: Theory and Practice": "Cities in Conflict: Theory and Practice This course’s aims are two-fold: to offer students the theoretical and practical tools to understand how and why cities become torn by ethnic, religious,…",
+   "Foundations of Development Policy": "Data Science, Data Science, Analytics & Computer Technology, Economics, International Development, Policy and Administration, Political Science",
+   "Data Analysis for Social Scientists": "Data Analysis for Social Scientists Learn methods for harnessing and analyzing data to answer questions of cultural, social, economic, and policy interest.",
+   "Evaluación de Impacto de Programas Sociales": "Evaluación de Impacto de Programas Sociales Aprende cómo las evaluaciones de impacto ayudan a diseñar e implementar programas y políticas que realmente funcionan.",
+   "Was ist politische Theorie? | Vorlesung 1 Moderne politische Theorie | Prof. Ladwig": "Was ist politische Theorie?",
+   "Philosophie: Politische Philosophie": "Philosophie: Politische Philosophie",
+   "Politische Theorie und Ideengeschichte": "Politische Theorie und Ideengeschichte",
+   "Politische Philosophie 5: Neuzeit - Machiavelli, Bodin, Grotius, Pufendorf": "Politische Philosophie 5: Neuzeit - Machiavelli, Bodin, Grotius, Pufendorf http://www.dietmar-huebner.de",
+   "Politische Philosophie 3: Antike 3 - Polybios, Cicero": "Politische Philosophie 3: Antike 3 - Polybios, Cicero http://www.dietmar-huebner.de",
+   "Introduction to Political Philosophy with Steven B. Smith": "Introduction to Political Philosophy with Steven B.",
+   "Grundkurs Politische Systeme - 14 Vorlesungen von Prof. Dr. Werner J. Patzelt": "Grundkurs Politische Systeme - 14 Vorlesungen von Prof.",
+   "moderne politische theorie": "moderne politische theorie",
+   "Introduction to Political Science": "Introduction to Political Science Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "Politische Theorie : Einführung": "Politische Theorie : Einführung Nitschke, Peter;",
+   "Rechtstheorie und politische Theorie im Industriekapitalismus": "Rechtstheorie und politische Theorie im Industriekapitalismus Maus, Ingeborg, 1937-2024 (1986), Fink.",
+   "Das Rätsel Clausewitz : politische Theorie des Krieges im Widerstreit": "Das Rätsel Clausewitz : politische Theorie des Krieges im Widerstreit Herberg-Rothe, Andreas, 1954- (2001), Fink.",
+   "Der Raum des Politischen : politische Theorie im Zeichen der Kontingenz": "Der Raum des Politischen : politische Theorie im Zeichen der Kontingenz Holzinger, Markus (2006), Fink.",
+   "Die Politische Theorie in der Neuen Musik : Karl Amadeus Hartmann und Hannah Arendt": "Die Politische Theorie in der Neuen Musik : Karl Amadeus Hartmann und Hannah Arendt Woebs, Raphael, 1969- (2010), Fink.",
+   "\"Totalitarismus\" und \"politische Religionen\" : Konzepte des Diktaturvergleichs. 3, Deutungsgeschichte und Theorie": "\"Totalitarismus\" und \"politische Religionen\" : Konzepte des Diktaturvergleichs.",
+   "Caesarism in the post-revolutionary age : crisis, populace and leadership": "Schlagwörter: Political science, Democracy, Dictatorship, Bonapartismus, Politisches Denken, Rezeption",
+   "Politische Theorie nach dem Eurozentrismus : Ansätze zur comparative political theory": "Politische Theorie nach dem Eurozentrismus : Ansätze zur comparative political theory Folkerts, Joshua;"
+  },
+  "plan_broader": [
+   [
+    "Politikwissenschaft",
+    "Philosophie des Geistes",
+    "Sozialtheorie"
+   ],
+   [
+    "Political Science",
+    "History of Political Thought",
+    "Social Theory"
+   ]
+  ],
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ },
+ {
+  "topic": "Rechtswissenschaft",
+  "report_id": 23,
+  "status": "completed",
+  "seconds": 738,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 10,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 55,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 65,
+   "unique": 55,
+   "lmu": 6,
+   "bsb": 50,
+   "accessible": 17,
+   "restricted": 20,
+   "catalogue_only": 18,
+   "retrieved": 7,
+   "read": 7,
+   "used": 6,
+   "rejected_quotes": 1,
+   "resources_found": 46,
+   "resources_kept": 16,
+   "removed_citations": 0
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "0 Treffer",
+   "MIT OpenCourseWare / MITx": "10 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "24 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "0 Treffer"
+  },
+  "resources": {
+   "lectures": [
+    [
+     "R5",
+     "Race, Crime, and Citizenship in American Law",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R6",
+     "Ethics and the Law on the Electronic Frontier",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R7",
+     "Law and Society in US History",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "online_courses": [
+    [
+     "R8",
+     "Law and Technology",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenpflichtig",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "videos": [
+    [
+     "R9",
+     "Verfassungsrecht",
+     "Georg Geisler",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R10",
+     "Einführung in die Methodenlehre der Rechtswissenschaft Dr Puppe 7 10 13",
+     "Thomas Grosse-Wilde",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R11",
+     "Vorlesung 1: Einführung in das Recht und die Rechtswissenschaft",
+     "Einführung in das Recht und die Rechtswissenschaft",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R12",
+     "Europarecht - Vorlesung im Wintersemester 2020/21",
+     "Humboldt-Universität zu Berlin",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R13",
+     "Vorlesung 2: Einführung in das Recht und die Rechtswissenschaft",
+     "Einführung in das Recht und die Rechtswissenschaft",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R14",
+     "Einführung in die Rechtswissenschaft",
+     "Martin Fries",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R15",
+     "Vorlesung Familienrecht",
+     "Martin Fries",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R16",
+     "Vorlesung Schuldrecht AT",
+     "Martin Fries",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "extras": [],
+   "books": [
+    [
+     "R1",
+     "Metaverse und Recht : Straftaten im Metaverse, AI-Act und europäische Plattformregulierung",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R2",
+     "Das Verbot der Doppelsicherung : Gesamtgrundpfandrecht, Grundpfandrecht und dingliches Recht in der Begriffsjurisprudenz",
+     "UB der LMU",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R3",
+     "Das Beschäftigungsverhältnis in der Werkstatt für behinderte Menschen und seine Vereinbarkeit mit dem Recht auf Arbeit nach Art. 27 Abs. 1 UN-BRK",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R4",
+     "Recht und Verfassung der alten Sachsen : In Verbindung mit einer kritischen Ausgabe der Lex. Saxonum",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Metaverse und Recht : Straftaten im Metaverse, AI-Act und europäische Plattformregulierung",
+   "lecture": "Race, Crime, and Citizenship in American Law",
+   "video": "Verfassungsrecht",
+   "practice": "Law and Technology"
+  },
+  "evidence": {
+   "Race, Crime, and Citizenship in American Law": null,
+   "Ethics and the Law on the Electronic Frontier": null,
+   "Law and Society in US History": "There is practically no issue of social significance in the American past that did not at some point end up in the nation’s courtrooms, yet much of the workings of the constitution remain obscure.",
+   "Law and Technology": null,
+   "Verfassungsrecht": "Verfassungsrecht",
+   "Einführung in die Methodenlehre der Rechtswissenschaft Dr Puppe 7 10 13": "Einführung in die Methodenlehre der Rechtswissenschaft Dr Puppe 7 10 13 Professor Dr.",
+   "Vorlesung 1: Einführung in das Recht und die Rechtswissenschaft": "Vorlesung 1: Einführung in das Recht und die Rechtswissenschaft Wintersemester 2021/2022 – Universität Leipzig – Juristenfakultät Einführung in das Recht und die Rechtswissenschaft Prof.",
+   "Europarecht - Vorlesung im Wintersemester 2020/21": "Europarecht - Vorlesung im Wintersemester 2020/21",
+   "Vorlesung 2: Einführung in das Recht und die Rechtswissenschaft": "Vorlesung 2: Einführung in das Recht und die Rechtswissenschaft Wintersemester 2021/2022 – Universität Leipzig – Juristenfakultät Einführung in das Recht und die Rechtswissenschaft Prof.",
+   "Einführung in die Rechtswissenschaft": "Einführung in die Rechtswissenschaft",
+   "Vorlesung Familienrecht": "Vorlesung Familienrecht",
+   "Vorlesung Schuldrecht AT": "Vorlesung Schuldrecht AT",
+   "Metaverse und Recht : Straftaten im Metaverse, AI-Act und europäische Plattformregulierung": "Metaverse und Recht : Straftaten im Metaverse, AI-Act und europäische Plattformregulierung Kleine-Kappenberg, Adrian (2026), Nomos.",
+   "Das Verbot der Doppelsicherung : Gesamtgrundpfandrecht, Grundpfandrecht und dingliches Recht in der Begriffsjurisprudenz": "Das Verbot der Doppelsicherung : Gesamtgrundpfandrecht, Grundpfandrecht und dingliches Recht in der Begriffsjurisprudenz Heukenkamp, Elisabeth (2026), Duncker & Humblot.",
+   "Das Beschäftigungsverhältnis in der Werkstatt für behinderte Menschen und seine Vereinbarkeit mit dem Recht auf Arbeit nach Art. 27 Abs. 1 UN-BRK": "Das Beschäftigungsverhältnis in der Werkstatt für behinderte Menschen und seine Vereinbarkeit mit dem Recht auf Arbeit nach Art.",
+   "Recht und Verfassung der alten Sachsen : In Verbindung mit einer kritischen Ausgabe der Lex. Saxonum": "Recht und Verfassung der alten Sachsen : In Verbindung mit einer kritischen Ausgabe der Lex."
+  },
+  "plan_broader": [
+   [
+    "Rechtswissenschaften",
+    "Verfassungsrecht"
+   ],
+   [
+    "law",
+    "constitutional law"
+   ]
+  ],
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
  }
 ]
