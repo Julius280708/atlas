@@ -404,5 +404,248 @@
    "no_wikipedia": true,
    "loose_filtered": true
   }
+ },
+ {
+  "query": "Quantenmechanik",
+  "seconds": 108,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Wellenfunktion und Schrödinger-Gleichung",
+    "topic_en": "Wave function and Schrödinger equation",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Quantenmechanik“. Semantische Nähe 0,66, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Regularity and approximability of electronic wave functions (Harry Yserentant).",
+    "similarity": 0.657,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Kernthema direkt und unverzichtbar für Quantenmechanik-Verständnis",
+    "sources": [
+     [
+      "book",
+      "Regularity and approximability of electronic wave functions",
+      "Harry Yserentant",
+      "https://openlibrary.org/works/OL16190298W",
+      {
+       "query": 0.499,
+       "topic": 0.686,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Pauli-Ausschlussprinzip",
+    "topic_en": "Pauli exclusion principle",
+    "relevance": "ergaenzend",
+    "relation": "kernthema",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,46, fachlicher Bezug eng, Lernwert hoch. Geprüft an: The Pauli Exclusion Principle (Ilya G. Kaplan).",
+    "similarity": 0.456,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Grundlegendes Prinzip für die Struktur der Materie, essenzielles Basiswissen",
+    "sources": [
+     [
+      "book",
+      "The Pauli Exclusion Principle",
+      "Ilya G. Kaplan",
+      "https://openlibrary.org/works/OL20225599W",
+      {
+       "query": 0.506,
+       "topic": 0.934,
+       "judged": true
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Heisenbergsche Unschärferelation",
+    "similarity": 0.599,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Unschärfeprinzip': 1 Treffer",
+     "Quelle verworfen (Suche 0.416, Thema 0.582): Vibrations and Waves"
+    ]
+   },
+   {
+    "topic": "Drehimpuls und Spin",
+    "similarity": 0.372,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_schwer"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.478, Thema 0.589): Classical Mechanics",
+     "Quelle verworfen (Suche 0.539, Thema 0.621): Calculation of exact eigenfunctions of spin and angular momentum using the projection operator method"
+    ]
+   },
+   {
+    "topic": "Störungstheorie",
+    "similarity": 0.325,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_leicht"
+    },
+    "verified": true,
+    "log": [
+     "Open Library 'Störungstheorie': 6 Treffer",
+     "Open Library 'Perturbation theory': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Variationsmethode",
+    "similarity": 0.347,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.264, Thema 0.642): Finite Element Analysis of Solids and Fluids II",
+     "Quelle verworfen (Suche 0.362, Thema 0.759): Energy Principles and Variational Methods in Applied Mechanics"
+    ]
+   },
+   {
+    "topic": "Entartete Störungstheorie",
+    "similarity": 0.337,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "gering",
+     "difficulty_fit": "zu_schwer"
+    },
+    "verified": true,
+    "log": [
+     "Open Library 'Entartete Störungstheorie': 0 Treffer",
+     "Open Library 'Degenerate perturbation theory': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Hydrogenatom und Coulomb-Potential",
+    "similarity": 0.353,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Hydrogen atom and Coulomb potential': 6 Treffer",
+     "Open Library 'Wasserstoffatom': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Harmonischer Oszillator",
+    "similarity": 0.369,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": true,
+    "log": [
+     "Open Library 'Harmonic oscillator': 6 Treffer",
+     "Quelle verworfen (Suche 0.546, Thema 0.541): Quantum Physics II"
+    ]
+   },
+   {
+    "topic": "Festkörperphysik: Bandstruktur",
+    "similarity": 0.341,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_leicht"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.294, Thema 0.662): Introduction to Solid-State Chemistry",
+     "Quelle verworfen (Suche 0.347, Thema 0.728): Statistik, Festkörper, Materialien"
+    ]
+   },
+   {
+    "topic": "Quantenoptik und Photonenstatistik",
+    "similarity": 0.394,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "lose",
+     "academic": "hoch",
+     "learning_value": "gering",
+     "difficulty_fit": "zu_schwer"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Quantum light': 6 Treffer",
+     "Quelle verworfen (Suche 0.309, Thema 0.668): Semiconductor Quantum Light Sources"
+    ]
+   },
+   {
+    "topic": "Tunneln durch Potentialbarrieren",
+    "similarity": 0.297,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Tunneln durch Potentialbarrieren': 0 Treffer",
+     "Open Library 'Tunneling through potential barriers': 5 Treffer"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 1,
+   "verwandt": 0,
+   "voraussetzung": 0,
+   "ergaenzend": 1
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": false,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
  }
 ]

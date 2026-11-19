@@ -454,8 +454,10 @@ async def _german_titles(llm, rows: list[dict]) -> list[dict]:
                 n = int(str(x["n"]).strip(". "))
             except (ValueError, KeyError):
                 continue
-            if 0 <= n < len(bad) and x.get("title_de"):
-                rows[bad[n]]["title_de"] = x["title_de"].strip()
+            t = (x.get("title_de") or "").strip()
+            # only a plausible term replaces the title (a malformed reply must not become a topic name)
+            if 0 <= n < len(bad) and t and "|" not in t and len(t) <= 80 and len(t.split()) <= 8:
+                rows[bad[n]]["title_de"] = t
     except Exception:  # noqa: BLE001 — keep the model's original titles
         pass
     return rows
