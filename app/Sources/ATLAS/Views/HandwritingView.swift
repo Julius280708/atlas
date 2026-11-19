@@ -152,6 +152,7 @@ struct HandwritingView: View {
     @State private var selection: Selection? = nil
     @State private var error: String?
     @State private var busyImport = false
+    @State private var showNotePicker = false
 
     enum Selection: Hashable { case doc(Int), profile }
 
@@ -172,6 +173,20 @@ struct HandwritingView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .task { await load(); await poll() }
+        .sheet(isPresented: $showNotePicker) {
+            HWNotePicker { nid in
+                showNotePicker = false
+                guard let nid, let api else { return }
+                Task {
+                    do {
+                        struct R: Decodable { let docId: Int; let jobId: Int? }
+                        let r: R = try await api.post("hw/documents/from-note", ["note_id": nid])
+                        await load()
+                        selection = .doc(r.docId)
+                    } catch { self.error = error.localizedDescription }
+                }
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name("atlasHWOpen"))) { n in
             if let id = n.object as? Int { selection = .doc(id) }
             if (n.object as? String) == "profile" { selection = .profile }
@@ -184,9 +199,13 @@ struct HandwritingView: View {
             HStack {
                 Text("Dokumente").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
                 Spacer()
-                Button { importFiles() } label: { Label("Importieren", systemImage: "square.and.arrow.down") }
+                Menu {
+                    Button("Dateien importieren…") { importFiles() }
+                    Button("Aus dem Notizbuch übernehmen…") { showNotePicker = true }
+                } label: { Label("Importieren", systemImage: "square.and.arrow.down") }
+                    .menuStyle(.borderlessButton).fixedSize()
                     .controlSize(.small).disabled(busyImport)
-                    .help("Handschriftliche PDF oder Bilder importieren und verarbeiten")
+                    .help("Handschriftliche PDF oder Bilder importieren – oder gescannte Seiten einer Notiz aus dem Notizbuch verwenden")
             }
             .padding(.horizontal, 12).padding(.vertical, 10)
             if let error { ErrorBanner(message: error).padding(.horizontal, 10) }
@@ -280,6 +299,47 @@ struct HandwritingView: View {
     }
 }
 
+// MARK: - Choosing an existing notebook note
+
+struct HWNotePicker: View {
+    var done: (Int?) -> Void
+    @Environment(\.api) private var api
+    @State private var notes: [Candidate] = []
+    @State private var loaded = false
+    @State private var choice: Int?
+
+    struct Candidate: Decodable, Identifiable, Hashable { let id: Int; let title: String; let pages: Int; let createdAt: String }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Notiz aus dem Notizbuch übernehmen").font(Theme.title(17))
+            Text("Die gescannten Seiten der Notiz werden kopiert und als handschriftliches Dokument verarbeitet. Die Notiz selbst bleibt unverändert.")
+                .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+            if loaded && notes.isEmpty {
+                Text("Im Notizbuch gibt es keine Notizen mit gescannten Seiten.").font(Theme.body).foregroundStyle(Theme.ink3)
+            }
+            List(notes, selection: $choice) { n in
+                HStack {
+                    Text(n.title).lineLimit(1)
+                    Spacer()
+                    Text(n.pages == 1 ? "1 Seite" : "\(n.pages) Seiten").font(Theme.caption).foregroundStyle(Theme.ink3)
+                }.tag(n.id)
+            }
+            .frame(minHeight: 220)
+            HStack {
+                Spacer()
+                Button("Abbrechen") { done(nil) }.keyboardShortcut(.cancelAction)
+                Button("Übernehmen und verarbeiten") { done(choice) }.keyboardShortcut(.defaultAction).disabled(choice == nil)
+            }
+        }
+        .padding(20).frame(width: 520, height: 420)
+        .task {
+            notes = (try? await api?.get("hw/notebook-candidates")) ?? []
+            loaded = true
+        }
+    }
+}
+
 // MARK: - Workspace
 
 struct HWWorkspace: View {
@@ -295,6 +355,7 @@ struct HWWorkspace: View {
     @State private var error: String?
     @State private var drafts = HWDrafts.shared
     @State private var showSource = true
+    @State private var confirmReprocess = false
 
     enum Tab: String, CaseIterable { case document = "Dokument", review = "Prüfen", figures = "Zeichnungen", pages = "Originalseiten" }
 
@@ -341,11 +402,25 @@ struct HWWorkspace: View {
             }
             .pickerStyle(.segmented).frame(width: 420).labelsHidden()
             Menu {
-                Button("Neu verarbeiten (Handschrift erneut lesen)") { Task { await reprocess() } }
+                Button("Neu verarbeiten (Handschrift erneut lesen)…") { confirmReprocess = true }
+                if let h = doc?.history, !h.isEmpty {
+                    Menu("Frühere Fassung wiederherstellen") {
+                        ForEach(h.prefix(15), id: \.self) { v in
+                            Button(versionLabel(v.name)) { Task { await restore(v.name) } }
+                        }
+                    }
+                }
+                Divider()
                 Button("PDF in Vorschau öffnen") { openExternally(pdf: true) }
                 Button("LaTeX-Datei im Finder zeigen") { openExternally(pdf: false) }
             } label: { Image(systemName: "ellipsis.circle") }
             .menuStyle(.borderlessButton).frame(width: 30)
+            .confirmationDialog("Handschrift neu lesen?", isPresented: $confirmReprocess) {
+                Button("Neu verarbeiten") { Task { await reprocess() } }
+                Button("Abbrechen", role: .cancel) {}
+            } message: {
+                Text("Der LaTeX-Quelltext wird aus der Handschrift neu erzeugt. Die bisherige Fassung (mit deinen Änderungen) bleibt unter „Frühere Fassung wiederherstellen“ erhalten.")
+            }
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
     }
@@ -494,6 +569,22 @@ struct HWWorkspace: View {
         drafts.text[docId] = nil
         await load()
         onChange()
+    }
+
+    private func versionLabel(_ name: String) -> String {
+        // 20261120-013005-123456-edit.tex → 20.11.2026 01:30:05 (Bearbeitung)
+        let parts = name.replacingOccurrences(of: ".tex", with: "").split(separator: "-")
+        guard parts.count >= 3, parts[0].count == 8, parts[1].count == 6 else { return name }
+        let d = parts[0], t = parts[1]
+        let reason = parts.count > 3 ? String(parts[3]) : ""
+        let why = ["edit": "Bearbeitung", "recognition": "vor Neuerkennung", "review": "vor Korrektur"][reason] ?? (reason.hasPrefix("review") ? "vor Korrektur" : reason)
+        return "\(d.suffix(2)).\(d.dropFirst(4).prefix(2)).\(d.prefix(4)) \(t.prefix(2)):\(t.dropFirst(2).prefix(2)):\(t.suffix(2)) (\(why))"
+    }
+
+    private func restore(_ name: String) async {
+        guard let api, let data = try? await api.raw("hw/documents/\(docId)/history/\(name)") else { return }
+        drafts.edit(docId, String(decoding: data, as: UTF8.self), api: api)
+        tab = .document
     }
 
     private func openExternally(pdf: Bool) {
@@ -655,6 +746,7 @@ struct HWReviewRow: View {
         Task {
             defer { busy = false }
             do {
+                await HWDrafts.shared.flush(docId, api: api)        // unsaved edits first, so the patch applies to them
                 struct R: Decodable { let ok: Bool; let sourceChanged: Bool? }
                 var body: [String: Any] = ["action": action]
                 if action == "correct" { body["text"] = text }

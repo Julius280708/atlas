@@ -156,7 +156,7 @@ def analyse_folder(folder: Path) -> dict:
         except Exception:  # noqa: BLE001
             continue
     sw = [f["stroke_width_px"] for f in feats if f.get("stroke_width_px")]
-    consistent = bool(sw) and (np.std(sw) / max(1e-6, np.mean(sw)) < 0.35)
+    consistent = bool(sw) and bool(np.std(sw) / max(1e-6, np.mean(sw)) < 0.35)
     subj = Counter(i["subject"] or "unbekannt" for i in out_files)
     return {"folder": str(folder), "files": out_files, "formats": dict(formats), "pages": pages_total,
             "scanned_pages": scanned, "text_layer_pages": text_pages, "transcriptions": transcripts,

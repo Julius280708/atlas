@@ -73,6 +73,25 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         job = _start(did) if process else None
         return {"doc_id": did, "job_id": job}
 
+    @app.get("/hw/notebook-candidates")
+    async def hw_notebook_candidates():
+        """Notebook notes with page images (scans, photos) that can be turned into a LaTeX document here."""
+        return db.q("SELECT n.id, n.title, n.created_at, COUNT(p.id) AS pages FROM notes n JOIN note_pages p ON p.note_id=n.id "
+                    "WHERE p.image_path IS NOT NULL AND p.kind IN ('pdf_scan','image') GROUP BY n.id ORDER BY n.created_at DESC LIMIT 200")
+
+    @app.post("/hw/documents/from-note")
+    async def hw_from_note(body: dict[str, Any]):
+        nid = int(body.get("note_id") or 0)
+        note = db.one("SELECT id, title FROM notes WHERE id=?", (nid,))
+        if not note:
+            raise HTTPException(404, "Notiz nicht gefunden")
+        imgs = [Path(r["image_path"]) for r in db.q("SELECT image_path FROM note_pages WHERE note_id=? AND image_path IS NOT NULL "
+                                                    "ORDER BY page_no", (nid,)) if Path(r["image_path"]).exists()]
+        if not imgs:
+            raise HTTPException(400, "Diese Notiz hat keine Seitenbilder.")
+        did = S.create(db, paths, imgs, title=note["title"], subject=body.get("subject"))
+        return {"doc_id": did, "job_id": _start(did) if body.get("process", True) else None}
+
     @app.post("/hw/documents/{did}/process")
     async def hw_process(did: int):
         _doc(did)

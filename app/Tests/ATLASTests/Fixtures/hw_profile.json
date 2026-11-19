@@ -1,0 +1,26 @@
+{
+ "by": [
+  {
+   "status": "confirmed",
+   "kind": "word",
+   "origin": "correction",
+   "n": 1
+  }
+ ],
+ "confirmed": 1,
+ "pending": 0,
+ "rejected": 0,
+ "vocabulary": 1,
+ "misreadings": [
+  {
+   "machine": "kontroll",
+   "confirmed": "konkret",
+   "count": 1
+  }
+ ],
+ "symbol_notes": [],
+ "examples": [
+  1
+ ],
+ "evaluations": []
+}

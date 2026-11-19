@@ -1,0 +1,155 @@
+{
+ "id": 1,
+ "title": "Kräfte 01-10-2026",
+ "name": "Krafte_01-10-2026",
+ "subject": "Physik",
+ "lang": "de",
+ "doc_date": "01.10.2026",
+ "dir": "handwritten/0001-Krafte_01-10-2026",
+ "source_files": [
+  "Kraefte 01-10-2026.png"
+ ],
+ "page_count": 1,
+ "status": "ready",
+ "stage": null,
+ "confidence": 0.951,
+ "review_open": 1,
+ "figure_count": 1,
+ "figures_reconstructed": 1,
+ "compile_ok": 1,
+ "compile_errors": [],
+ "compiled_at": "2026-11-19T23:56:27+00:00",
+ "source_edited_at": null,
+ "note_id": 1,
+ "meta": {},
+ "created_at": "2026-11-19T23:56:16+00:00",
+ "updated_at": "2026-11-19T23:56:27+00:00",
+ "items": [
+  {
+   "id": 1,
+   "doc_id": 1,
+   "page": 1,
+   "kind": "word",
+   "reading": "kontroll",
+   "alternatives": [
+    "konkret"
+   ],
+   "crop": "review/item-p1-b0-0.png",
+   "bbox": [
+    0.1,
+    0.2,
+    0.4,
+    0.5
+   ],
+   "status": "corrected",
+   "corrected": "konkret",
+   "meta": {
+    "marker": "\\unsicher[konkret]{kontroll}",
+    "source": "reader"
+   },
+   "created_at": "2026-11-19T23:56:22+00:00",
+   "updated_at": "2026-11-19T23:56:22+00:00"
+  },
+  {
+   "id": 2,
+   "doc_id": 1,
+   "page": 1,
+   "kind": "figure",
+   "reading": "Kräfte am Block",
+   "alternatives": [],
+   "crop": "figures/fig-1-original.jpg",
+   "bbox": null,
+   "status": "open",
+   "corrected": null,
+   "meta": {
+    "figure": 1,
+    "status": "doubtful",
+    "problems": [],
+    "preview": "figures/fig-1-r0.png"
+   },
+   "created_at": "2026-11-19T23:56:22+00:00",
+   "updated_at": null
+  }
+ ],
+ "recognition": {
+  "model": "fake-model",
+  "profile_confirmed_samples": 0,
+  "profile_examples": [],
+  "pages": [
+   {
+    "page": 1,
+    "seconds": 0.2,
+    "figures": [
+     {
+      "n": 1,
+      "box": [
+       752,
+       1042,
+       968,
+       1458
+      ],
+      "kind": "force_diagram",
+      "description": "Kräfte"
+     }
+    ],
+    "bands": [
+     {
+      "band": 0,
+      "y": [
+       129,
+       584
+      ],
+      "mean_p": 0.9185714285714285,
+      "profile_actions": [],
+      "flagged": 1
+     },
+     {
+      "band": 2,
+      "y": [
+       907,
+       1460
+      ],
+      "mean_p": 0.9833333333333334,
+      "profile_actions": [],
+      "flagged": 0
+     }
+    ]
+   }
+  ],
+  "started": "2026-11-19T23:56:16+00:00",
+  "figures": [
+   {
+    "n": 1,
+    "page": 1,
+    "status": "doubtful",
+    "score": 10.0,
+    "similarity": 0.029,
+    "kind": "force_diagram",
+    "rounds": 0,
+    "problems": [],
+    "preview": "fig-1-r0.png"
+   }
+  ],
+  "finished": "2026-11-19T23:56:22+00:00",
+  "seconds": 6.3,
+  "compile": {
+   "ok": true,
+   "errors": [],
+   "seconds": 5.1
+  },
+  "repaired_bands": 0,
+  "failed_bands": 0
+ },
+ "pages": [
+  "page-001.png"
+ ],
+ "tex_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmpj7ycinf_/data/handwritten/0001-Krafte_01-10-2026/Krafte_01-10-2026.tex",
+ "pdf_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmpj7ycinf_/data/handwritten/0001-Krafte_01-10-2026/Krafte_01-10-2026.pdf",
+ "history": [
+  {
+   "name": "20261120-005622-807293-review-1.tex",
+   "size": 7412
+  }
+ ],
+ "job": null
+}

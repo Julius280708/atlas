@@ -137,4 +137,28 @@ final class ScreenContractTests: XCTestCase {
         XCTAssertFalse(p.modules.isEmpty)
         _ = try decode([ProgrammeSummary].self, "programmes")
     }
+
+    // MARK: Handwritten notes
+
+    func testHandwrittenDocuments() throws {
+        let docs = try decode([HWDocSummary].self, "hw_documents")
+        XCTAssertEqual(docs.first?.status, "ready")
+        let d = try decode(HWDocDetail.self, "hw_document")
+        XCTAssertEqual(d.compileOk, 1)
+        XCTAssertTrue(d.items.contains { $0.kind == "word" && $0.status == "corrected" })
+        XCTAssertEqual(d.recognition?.figures?.first?.n, 1)
+        XCTAssertFalse(d.history.isEmpty, "the version before the correction must be kept")
+        XCTAssertEqual(d.pages, ["page-001.png"])
+    }
+
+    func testHandwrittenCompileErrorAndProfile() throws {
+        let r = try decode(HWCompileResult.self, "hw_compile_failed")
+        XCTAssertFalse(r.ok)
+        XCTAssertNotNil(r.errors.first?.line)
+        let prof = try decode(HWProfileStats.self, "hw_profile")
+        XCTAssertEqual(prof.confirmed, 1)
+        XCTAssertEqual(prof.misreadings.first?.machine, "kontroll")
+        let samples = try decode([HWSample].self, "hw_samples")
+        XCTAssertEqual(samples.first?.origin, "correction")
+    }
 }

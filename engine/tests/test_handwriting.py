@@ -346,3 +346,65 @@ def test_api_import_edit_compile(fake_engine, tmp_path):
         assert d["pages"] == ["page-001.png"] and d["compile_ok"] == 0
         prof = c.get("/hw/profile").json()
         assert prof["confirmed"] == 0
+
+
+# ---- robustness ---------------------------------------------------------------------------------------------------------
+
+def test_unwrap_undefined_command():
+    err = {"message": "Undefined control sequence.", "context": "l.42 \\nexample{Bsp.: $f(x)$}{Parameter}"}
+    assert PL._undefined_command(err) == "\\nexample"
+    assert PL._unwrap_command("A \\nexample{Bsp.: $f(x)$}{Parameter} B \\nexamples", "\\nexample") == \
+        "A Bsp.: $f(x)$ Parameter B \\nexamples"
+
+
+def test_refine_box_does_not_swallow_neighbouring_text():
+    import numpy as np
+    from atlas_engine.handwriting import pages as P
+    m = np.zeros((400, 400), dtype=bool)
+    m[100:300, 200] = True                      # drawing: vertical axis
+    m[200, 120:330] = True                      # horizontal axis (leaves the detected box slightly)
+    m[205:215, 20:110] = True                   # handwriting just left of the drawing
+    box = P.refine_box(m, 1.0, (130, 90, 320, 310))
+    assert box[0] > 100                          # the text at x < 110 stays outside
+
+
+def test_figure_decision_rules():
+    empty = {"kind": "function_graph", "axes": {"x_min": -1, "x_max": 1, "y_min": -1, "y_max": 1}, "functions": [], "elements": []}
+    assert TZ._decide({"score": 10, "problems": []}, empty) == "flagged"          # an empty coordinate system is never ok
+    assert TZ._decide({"score": 9, "problems": []}, FORCE, similarity=0.2) == "doubtful"
+    assert TZ._decide({"score": 9, "problems": []}, FORCE, similarity=0.6) == "ok"
+    assert TZ._decide({"score": 4, "problems": []}, FORCE, similarity=0.6) == "flagged"
+    assert TZ._decide(None, FORCE) == "flagged"
+
+
+@needs_tex
+def test_long_document_tables_figures_references(tmp_path):
+    parts = []
+    for s in range(1, 7):
+        parts.append(f"\\originalseite{{{s}}}\n\\nsection{{{s}.}}{{Abschnitt {s}: Größen, Maße und Übungen}}")
+        parts.append("Text mit Umlauten äöüÄÖÜß, Sonderzeichen 50\\,\\% \\& \\#3 \\_x, Anführungen \\enquote{Spannung}. " * 6)
+        parts.append("\\begin{align}\n" + " \\\\\n".join(
+            f"\\sigma_{{{k}}} &= \\frac{{F_{{{k}}}}}{{A_{{{k}}}}} = \\int_0^{{l}} \\frac{{\\partial u(x,t)}}{{\\partial x}}\\,\\mathrm{{d}}x + \\sum_{{i=1}}^{{n}} \\lambda_i^{{{k}}} \\label{{eq:s{s}k{k}}}"
+            for k in range(1, 9)) + "\n\\end{align}")
+        parts.append(f"Nach \\cref{{eq:s{s}k3}} und \\cref{{fig:s{s}}} folgt die Behauptung.")
+        parts.append("\\begin{figure}[htbp]\\centering\n" + TZ.generate(FORCE if s % 2 else GRAPH, (800, 600), 7) +
+                     f"\n\\caption{{Skizze {s}}}\\label{{fig:s{s}}}\\end{{figure}}")
+        parts.append("\\begin{matrix}a\\end{matrix}" if False else "$\\begin{pmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\end{pmatrix}$")
+        if s == 3:
+            rows = " \\\\\n".join(f"{i} & {i * 0.25:.2f} & Werkstoff {i} äö & $\\varepsilon_{{{i}}}$" for i in range(60))
+            parts.append("\\begin{longtable}{rrll}\\toprule Nr & Wert & Bezeichnung & Dehnung \\\\ \\midrule\\endhead\n" + rows +
+                         " \\\\ \\bottomrule\\end{longtable}")
+        parts.append("\\clearpage" if s == 4 else "")
+    body = "\n\n".join(parts)
+    p = tmp_path / "lang.tex"
+    p.write_text(T.document(title="Technische Mechanik – Zusammenfassung", subtitle="Mechanik", body=body))
+    r = C.compile_document(p, timeout=400)
+    assert r["ok"], r["errors"][:3]
+    import pymupdf
+    d = pymupdf.open(r["pdf"])
+    text = "".join(pg.get_text() for pg in d)
+    assert d.page_count >= 8
+    assert "Inhaltsverzeichnis" in text                       # ≥3 sections → table of contents
+    assert "??" not in text                                   # every reference resolved
+    assert "Werkstoff 59" in text and "äö" in text
+    assert not [w for w in r["warnings"] if "nicht definiert" in w]
