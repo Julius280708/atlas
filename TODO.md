@@ -31,8 +31,14 @@
 ## ATLAS 2.0 — open items (2026-11-19)
 - [x] Live verification: Research 2.0 on 5 topics + programme from research, Discover (2 runs), note organisation (2 runs),
       17-step regression (16/17 without TUM catalogue; rerun with catalogue see DEVELOPMENT_LOG)
-- [ ] Visual inspection of the German UI, Discover v2, Research 2.0 and the notebook organisation (display was asleep)
-- [ ] ui_smoke.sh light/dark with the new German expectations
+- [x] Visual inspection of all ten screens, light and dark; ui_smoke.sh 8/8 light, 8/8 dark (2026-11-19)
+- [x] 17-step workflow 17/17 in three consecutive runs
+- [ ] Inspect the separate module window (capture failed during QA)
 - [x] Bundle rebuilt (not installed); README/DEVELOPMENT_LOG results for 2.0
-- [ ] Research 2.0: course connectors for economics and humanities (e.g. LMU/TUM WiSo catalogues, OPEN vhb economics)
-- [ ] Discover: better recall for broad subjects without weakening verification
+- [x] Research 2.0: economics/humanities coverage (broader course names, textbook query, evaluator fixes)
+- [ ] Research: law (German) — no suitable course source reachable; LMU LSF only inside the MWN
+- [ ] Research: survey textbook for broad history topics (main text is often a specialised study)
+- [ ] Discover: fetch OCW syllabus pages so chapter-level physics topics can be verified (Quantenmechanik recall)
+- [ ] Discover: remaining loosely fitting sources after the model check; occasional English title
+- [ ] Re-run Research VWL live after the last textbook-query change (unit-tested only)
+- [ ] Organisation: real (not generated) difficult notes from the user

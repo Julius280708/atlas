@@ -236,15 +236,19 @@ UI inspection never takes focus: `scripts/ui_inspect.sh` runs ATLAS in the backg
 
 See `DEVELOPMENT_LOG.md` for full tables.
 
-- 17-step workflow with the real model and internet: 17/17 passed (956 s) before ATLAS 2.0; with ATLAS 2.0 16/17 in
-  two runs (a different step each time, both causes fixed afterwards; the final fix — German + English book search —
-  is unit-tested but the full workflow was not re-run).
+- 17-step workflow with the real model and internet: 17/17 in three consecutive runs with ATLAS 2.0 (1203 s,
+  1356 s, 1385 s; 2026-11-19), including the bilingual book search.
+- Visual inspection of all ten screens in light and dark (by eye) and ui_smoke.sh 8/8 light, 8/8 dark (2026-11-19).
+- Discover: 8 queries, 2–9 verified suggestions each, grouped into Direkte Treffer / Fachlich verwandte Themen /
+  Sinnvolle Voraussetzungen / Ergänzende Themen with a fact-based reason per item.
+- Note organisation: 10 difficult documents (handwriting, scan without text layer, English, ambiguous terms,
+  fragments, duplicate) — all filed correctly or, for the one-line note, left unassigned.
 - Handwritten maths, 68 new expressions: TexTeller 10 % exact / symbol 0.76 / structure 46 % / 1.0 s per expression;
   previous pipeline (vision model) 9 % / 0.61 / 35 % / 4.0 s.
 - Library Research, live: 7 of 7 topics completed from LMU + BSB only; all integrity checks passed; 7 of 7
   outage/restart/retry scenarios passed.
 - Live reliability: engine killed mid-curriculum resumed on restart; window closed mid-exam finished the work.
-- Visual smoke test: 8/8 screens in light and 8/8 in dark (before ATLAS 2.0; not yet re-run with the German interface).
+- Visual smoke test: 8/8 screens in light and 8/8 in dark (re-run with the German interface on 2026-11-19).
 - ATLAS 2.0 (2026-11-19, live): Discover — 6/6 queries German, every recommendation verified against a real course or
   textbook, no Wikipedia; Research 2.0 — 5/5 topics completed with books, lectures, online courses, videos and a
   recommendation, programme from research with resources attached to 6 of 7 modules; note organisation — 6/6
@@ -260,17 +264,20 @@ See `DEVELOPMENT_LOG.md` for full tables.
 
 ## Limitations (measured, not assumed)
 
-- **ATLAS 2.0 interface not yet visually re-inspected.** The German interface, Discover v2, Research 2.0 and the
-  notebook organisation were built and contract-tested (Swift decoding of real engine JSON), but the display was asleep
-  during the final session, so the rendered screens have not been looked at and the OCR smoke test has not been re-run.
-- **Discover precision vs. recall.** Verification requires a source from the searched domain, which removed bogus
-  evidence but leaves broad subjects with few recommendations (e.g. 2 for "Europäische Geschichte"); some supporting
-  sources are only loosely fitting research monographs. A Discover query takes about 1–1.5 minutes.
-- **Research 2.0 coverage is uneven.** Course and lecture connectors are strong for natural sciences and computer science
-  (MIT, TUM catalogue) and weak for economics and humanities — "Geldpolitik" found no lectures, online courses or
-  exercises (the report says so). A report takes 7–11 minutes; a programme from research about 20 minutes.
-- **Note classification** was correct for all six test documents after fixes, but the test documents were clear-cut;
-  ambiguous real notes will more often end up as suggestions or under "Noch nicht zugeordnet".
+- **Memory on 16 GB.** The 9B model needs 6.6 GB; with other large applications open the Mac swaps and long jobs
+  slow down sharply (one research step took 90 min under such load). Close other large apps for research reports.
+- **Discover** shows only verified suggestions; for narrow physics topics (Quantenmechanik: 2) chapter-level
+  subjects are rarely named in course titles and the MIT catalogue descriptions are short, so recall stays low. A few
+  loosely fitting sources still pass the model's check. One query took up to 5.5 minutes.
+- **Research coverage** is good for economics (MIT, TUM economics courses) and philosophy, weaker for broad history
+  (the main text tends to be a specialised study) and weakest for law (German law; reachable course sources are
+  mostly American). Exercise collections are often missing outside the sciences — the report says so. Open Yale
+  Courses refuses automated clients and LMU's LSF is only reachable inside the Munich network; neither is worked
+  around.
+- **Note classification** is tested on 16 generated documents (6 simple, 10 difficult); real notes may be messier.
+  Secondary subjects are sometimes questionable ("Mathematik › Algebra" for lecture fragments with one formula).
+- **TexTeller** keeps about 350 MB of the engine resident after unloading.
+- **Not inspected:** the separate module window (capture failed).
 
 - **Handwritten mathematics is still the weakest part.** On 68 newly composed handwritten expressions TexTeller
   3.0 reads 10 % exactly (symbol accuracy 0.76, structure 46 %); the vision model 9 % (0.61). No reader got a

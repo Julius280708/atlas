@@ -1,0 +1,481 @@
+{
+ "seconds": 495,
+ "timing": {
+  "hw_mathe_integrale.jpg": 79,
+  "hw_physik_oszillator.jpg": 91,
+  "oekonometrie_regression.pdf": 52,
+  "kant_ethics_en.pdf": 36,
+  "vl3_stichpunkte.txt": 27,
+  "scan_zellbiologie.pdf": 73,
+  "ringe_koerper.pdf": 43,
+  "spannung_drama.pdf": 37,
+  "notiz_kurz.txt": 12,
+  "Kopie von hw_mathe_integrale (2).jpg": 46
+ },
+ "documents": {
+  "hw_mathe_integrale.jpg": {
+   "note_id": 1,
+   "what": "handwritten mathematics with formulas",
+   "fach": "Mathematik",
+   "teilgebiet": "Analysis",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.586,
+    "best_alternative": 0.0,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Mathematik › Analysis",
+   "secondary": [],
+   "duplicates": [],
+   "reason": "Das Dokument behandelt zentrale Konzepte der Analysis wie Integrale, Stammfunktionen und den Hauptsatz sowie Techniken zur Berechnung von Integralen.",
+   "concepts_with_evidence": [
+    [
+     "Hauptsatz",
+     "Ist $f$ stetig und $F$ eine Stammfunktion, so gilt $\\int_{\\text{von } a \\text{ b"
+    ],
+    [
+     "Partielle Integration",
+     "Partielle Integration: $\\int u v' dx = uv - \\int u'v dx$"
+    ],
+    [
+     "Substitution",
+     "Substitution: $x=g(t), dx=g'(t) dt$"
+    ],
+    [
+     "Uneigentliches Integral",
+     "Uneigentliches Integral: $\\int_{\\text{von } 1 \\text{ bis } \\infty} \\frac{1}{x^2}"
+    ]
+   ],
+   "checks": {
+    "primary": true,
+    "subtopic": true,
+    "secondary": null,
+    "confidence_handling": true,
+    "graph_links": true
+   }
+  },
+  "hw_physik_oszillator.jpg": {
+   "note_id": 2,
+   "what": "handwritten physics derivation (harmonic oscillator, ODE)",
+   "fach": "Physik",
+   "teilgebiet": "Mechanik",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.435,
+    "best_alternative": 0.36,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Physik › Mechanik",
+   "secondary": [
+    "Mathematik › Differentialgleichungen"
+   ],
+   "duplicates": [],
+   "reason": "Das Dokument behandelt den harmonischen Oszillator, Federkräfte und Energieerhaltungssätze als physikalische Systeme.",
+   "concepts_with_evidence": [
+    [
+     "Energieerhaltungssatz",
+     "Energie: $E=\\frac{1}{2}mv^2+\\frac{1}{2}kx^2=\\frac{1}{2}kA^2$ ist erhalten."
+    ],
+    [
+     "Federkraftgesetz",
+     "Feder: $F=-kx$. Newton: $mx''=-kx \\Rightarrow x''+\\omega^2x=0$ mit $\\omega=\\sqrt"
+    ],
+    [
+     "Gedämpfte Schwingung",
+     "Gedämpft: $mx''+yx'+kx=0$, charakteristische Gleichung $\\lambda^2+(\\gamma/m)\\lam"
+    ],
+    [
+     "Harmonischer Oszillator",
+     "Harmonischer Oszillator – Herleitung"
+    ]
+   ],
+   "checks": {
+    "primary": true,
+    "subtopic": true,
+    "secondary": true,
+    "confidence_handling": true,
+    "graph_links": true
+   }
+  },
+  "oekonometrie_regression.pdf": {
+   "note_id": 3,
+   "what": "two subjects: econometrics = economics + statistics",
+   "fach": "Wirtschaft",
+   "teilgebiet": "Ökonometrie",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.494,
+    "best_alternative": 0.378,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Wirtschaft › Ökonometrie",
+   "secondary": [
+    "Mathematik › Stochastik"
+   ],
+   "duplicates": [],
+   "reason": "Das Dokument behandelt explizit das lineare Regressionsmodell, den Ordinary Least Squares (KQ)-Schätzer sowie Inferenzmethoden wie t-Tests und Instrumentvariablen im Kontext ökonomischer Anwendungen.",
+   "concepts_with_evidence": [],
+   "checks": {
+    "primary": true,
+    "subtopic": true,
+    "secondary": true,
+    "confidence_handling": true,
+    "graph_links": false
+   }
+  },
+  "kant_ethics_en.pdf": {
+   "note_id": 4,
+   "what": "English philosophy notes",
+   "fach": "Philosophie",
+   "teilgebiet": "Ethik",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.429,
+    "best_alternative": 0.237,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Philosophie › Ethik",
+   "secondary": [],
+   "duplicates": [],
+   "reason": "Das Dokument behandelt Kants moralische Philosophie, den kategorischen Imperativ und die Abgrenzung zur Utilitarismus-Lehre Mill.",
+   "concepts_with_evidence": [],
+   "checks": {
+    "primary": true,
+    "subtopic": true,
+    "secondary": null,
+    "confidence_handling": true,
+    "graph_links": false
+   }
+  },
+  "vl3_stichpunkte.txt": {
+   "note_id": 5,
+   "what": "poorly structured fragments with abbreviations",
+   "fach": "Wirtschaft",
+   "teilgebiet": "Makroökonomische Theorie und Geldpolitik",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.599,
+    "best_alternative": 0.525,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Wirtschaft › Makroökonomische Theorie und Geldpolitik",
+   "secondary": [
+    "Mathematik › Algebra"
+   ],
+   "duplicates": [],
+   "reason": "Das Dokument behandelt zentrale Konzepte der Makroökonomie wie BIP-Deflatoren, Inflation, Zinspolitik (Taylor-Regel), Quantitätsgleichung sowie den Transmissionsmechanismus und die Phillipskurve.",
+   "concepts_with_evidence": [
+    [
+     "BIP real vs nominal -> Deflator",
+     "BIP real vs nominal -> Deflator"
+    ],
+    [
+     "Geldmenge M1/M2/M3 ... Quantitätsgl. MV = PY",
+     "Geldmenge M1/M2/M3 ... Quantitätsgl. MV = PY"
+    ],
+    [
+     "Inflation ↑ => EZB Leitzins ↑ (Taylor-Regel?)",
+     "Inflation ↑ => EZB Leitzins ↑ (Taylor-Regel?)"
+    ],
+    [
+     "Phillipskurve kurzfr. vs langfr.??. nachlesen Blanchard Kap. 8",
+     "Phillipskurve kurzfr. vs langfr.??. nachlesen Blanchard Kap. 8"
+    ],
+    [
+     "Transmissionsmechanismus, Zinskanal, Kreditkanal",
+     "!! Klausur: Transmissionsmechanismus, Zinskanal, Kreditkanal"
+    ],
+    [
+     "i = r* + π + 0,5(π-π*) + 0,5(y-y*)",
+     "i = r* + π + 0,5(π-π*) + 0,5(y-y*)"
+    ]
+   ],
+   "checks": {
+    "primary": true,
+    "subtopic": true,
+    "secondary": null,
+    "confidence_handling": true,
+    "graph_links": true
+   }
+  },
+  "scan_zellbiologie.pdf": {
+   "note_id": 6,
+   "what": "image-only scanned PDF (no text layer)",
+   "fach": "Biologie",
+   "teilgebiet": "Zellbiologie",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.588,
+    "best_alternative": 0.405,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Biologie › Zellbiologie",
+   "secondary": [],
+   "duplicates": [],
+   "reason": "Das Dokument beschreibt den Prozess der Mitose, die Phasen der Kernteilung sowie deren biologische Bedeutung und Abgrenzung zur Meiose.",
+   "concepts_with_evidence": [
+    [
+     "Checkpoints",
+     "Kontrollpunkte (Checkpoints) verhindern Fehler; Ausfall kann zu Krebs führen. Im"
+    ],
+    [
+     "Chromosomen kondensieren",
+     "Prophase - Chromosomen kondensieren, Spindel bildet sich. Metaphase - Chromosome"
+    ],
+    [
+     "Mitose",
+     "Die Mitose ist die Kernteilung, bei der aus einer Zelle zwei genetisch identisch"
+    ]
+   ],
+   "checks": {
+    "primary": true,
+    "subtopic": true,
+    "secondary": null,
+    "confidence_handling": true,
+    "graph_links": true
+   }
+  },
+  "ringe_koerper.pdf": {
+   "note_id": 7,
+   "what": "ambiguous terms (Ring, Körper, Ideal) — algebra, not physics",
+   "fach": "Mathematik",
+   "teilgebiet": "Algebra",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.441,
+    "best_alternative": 0.453,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Mathematik › Algebra",
+   "secondary": [],
+   "duplicates": [],
+   "reason": "Das Dokument definiert fundamentale algebraische Strukturen wie Ringe, Körper und Ideale sowie deren Eigenschaften (Maximalität, Hauptidealringe), was den Kernbereich der Algebra bildet.",
+   "concepts_with_evidence": [
+    [
+     "Charakteristik",
+     "Die Charakteristik eines Körpers ist 0 oder prim."
+    ],
+    [
+     "Faktorring",
+     "Der Faktorring R/I ist genau dann ein Körper, wenn I ein maximales Ideal ist."
+    ],
+    [
+     "Hauptidealring",
+     "Der Polynomring K[x] über einem Körper ist ein Hauptidealring; K[x]/(f) ist ein "
+    ],
+    [
+     "Ideal",
+     "Eine Teilmenge I ⊆R heißt Ideal, wenn I eine Untergruppe ist und rI ⊆I für alle "
+    ],
+    [
+     "Körper",
+     "Ein Körper ist ein kommutativer Ring, in dem jedes Element̸ = 0 ein multiplikati"
+    ],
+    [
+     "Ring",
+     "Ein Ring (R, +, ·) ist eine abelsche Gruppe bezüglich + mit assoziativer, distri"
+    ],
+    [
+     "irreduzibel",
+     "Der Polynomring K[x] über einem Körper ist ein Hauptidealring; K[x]/(f) ist ein "
+    ],
+    [
+     "maximales Ideal",
+     "Der Faktorring R/I ist genau dann ein Körper, wenn I ein maximales Ideal ist."
+    ]
+   ],
+   "checks": {
+    "primary": true,
+    "subtopic": true,
+    "secondary": null,
+    "confidence_handling": true,
+    "graph_links": true
+   }
+  },
+  "spannung_drama.pdf": {
+   "note_id": 8,
+   "what": "ambiguous term 'Spannung' — literature, not electricity",
+   "fach": "Literaturwissenschaft",
+   "teilgebiet": "Dramenanalyse",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.493,
+    "best_alternative": 0.293,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Literaturwissenschaft › Dramenanalyse",
+   "secondary": [],
+   "duplicates": [],
+   "reason": "Das Dokument analysiert Lessings Drama 'Emilia Galotti' hinsichtlich seiner Figurenkonstellation, dramatischen Spannungsbögen nach Freytag sowie der Thematik des bürgerlichen Trauerspiels.",
+   "concepts_with_evidence": [
+    [
+     "Bürgerliches Trauerspiel",
+     "Emilia Galotti kritisiert die Willkür des Adels."
+    ],
+    [
+     "Figurenkonstellation",
+     "Der Prinz von Guastalla begehrt Emilia; sein Kammerherr Marinelli intrigiert, Od"
+    ]
+   ],
+   "checks": {
+    "primary": true,
+    "subtopic": true,
+    "secondary": null,
+    "confidence_handling": true,
+    "graph_links": true
+   }
+  },
+  "notiz_kurz.txt": {
+   "note_id": 9,
+   "what": "almost no text — must not be filed automatically",
+   "fach": "Mathematik",
+   "teilgebiet": "Analysis",
+   "confidence": "gering",
+   "model_confidence": "gering",
+   "check": {
+    "similarity": 0.236,
+    "best_alternative": 0.294,
+    "downgrade": true
+   },
+   "state": "unassigned",
+   "label": null,
+   "secondary": [],
+   "duplicates": [],
+   "reason": "Der Text enthält lediglich administrative Hinweise zu einem Termin und dem Mitbringen von Unterlagen, ohne jeglichen inhaltlichen Bezug zu mathematischen Konzepten oder Methoden.",
+   "concepts_with_evidence": [],
+   "checks": {
+    "primary": null,
+    "subtopic": null,
+    "secondary": null,
+    "confidence_handling": true,
+    "graph_links": null
+   }
+  },
+  "Kopie von hw_mathe_integrale (2).jpg": {
+   "note_id": 10,
+   "what": "duplicate under another name",
+   "fach": "Mathematik",
+   "teilgebiet": "Analysis",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.586,
+    "best_alternative": 0.59,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Mathematik › Analysis",
+   "secondary": [],
+   "duplicates": [
+    "Analysis 2 - Integrale"
+   ],
+   "reason": "Das Dokument behandelt fundamentale Konzepte der Analysis wie Integrale, den Hauptsatz der Differential- und Integralrechnung sowie Methoden zur Berechnung uneigener Integrale.",
+   "concepts_with_evidence": [
+    [
+     "Hauptsatz",
+     "Ist $f$ stetig und $F$ eine Stammfunktion, so gilt $\\int_{\\text{von } a \\text{ b"
+    ],
+    [
+     "Partielle Integration",
+     "Partielle Integration: $\\int u v' dx = uv - \\int u'v dx$"
+    ],
+    [
+     "Substitution",
+     "Substitution: $x=g(t), dx=g'(t) dt$"
+    ],
+    [
+     "Uneigentliches Integral",
+     "Uneigentliches Integral: $\\int_{\\text{von } 1 \\text{ bis } \\infty} \\frac{1}{x^2}"
+    ]
+   ],
+   "checks": {
+    "duplicate_detected": true
+   }
+  }
+ },
+ "graph": {
+  "nodes": 90,
+  "covers_edges": 88,
+  "covers_with_explanation": 31
+ },
+ "manual_reassignment": {
+  "after_restart": [
+   "Organisatorisches › Termine (user)"
+  ],
+  "kept": true
+ },
+ "tree": [
+  [
+   "Biologie",
+   1,
+   [
+    "Zellbiologie"
+   ]
+  ],
+  [
+   "Literaturwissenschaft",
+   1,
+   [
+    "Dramenanalyse"
+   ]
+  ],
+  [
+   "Mathematik",
+   6,
+   [
+    "Algebra",
+    "Analysis",
+    "Differentialgleichungen",
+    "Stochastik"
+   ]
+  ],
+  [
+   "Organisatorisches",
+   1,
+   [
+    "Termine"
+   ]
+  ],
+  [
+   "Philosophie",
+   1,
+   [
+    "Ethik"
+   ]
+  ],
+  [
+   "Physik",
+   1,
+   [
+    "Mechanik"
+   ]
+  ],
+  [
+   "Wirtschaft",
+   2,
+   [
+    "Makroökonomische Theorie und Geldpolitik",
+    "Ökonometrie"
+   ]
+  ]
+ ],
+ "unassigned": 0,
+ "originals_unchanged": true,
+ "stored_originals_identical": []
+}

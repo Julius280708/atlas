@@ -551,3 +551,134 @@ in German from English notes, FSRS, knowledge graph (66 nodes), LaTeX compiled, 
 found only one verified textbook: with the German subject name the model proposed fewer verifiable titles (measured 2
 German vs 4 English verified). Fixed by searching books with the German subject and the English term and merging;
 the full 17-step run was not repeated after this last fix. Every step passed in at least one of the two runs.
+
+## ATLAS 2.0 — final quality assurance (2026-11-19)
+
+All tests on scratch copies of data; nothing installed; the user's database untouched.
+
+### Visual inspection (actually looked at, light and dark)
+Captured by window ID in the non-intrusive inspection mode and inspected by eye: Start, Entdecken (incl. a live
+search with grouped results), Mein Studium (programme), KI-Professor (empty and with a conversation), Prüfungen
+(open and graded), Bibliothek, Recherche (report, recommendation, evidence panel, long report body), Notizbuch
+(organisation bar, tags, unassigned banner), Wissensgraph (with inspector), Einstellungen. The separate module
+window could not be captured (capture failed twice) — not inspected in this pass.
+Found and fixed: "0.0 Lernstunden" (→ German decimals everywhere), English "Quick test"/"Correct." in exams,
+English hardware line in Settings, truncated library filter "Vorlesungen & Vi…", "Lese ich" used as section and
+item, interrupted research shown as "Suche läuft" forever in inspection mode (now marked interrupted, German
+message), old English Discover suggestions mixed with checked ones (now collapsed "Ältere Vorschläge"), a physics
+programme labelled WIRTSCHAFT (subject now from the research topic), Chinese fragment "变化的" inside a module text
+(JSON answers with CJK script are asked again), note tags broken mid-word ("#Determinan te"), "1 Seite(n)",
+English subject node "Physics" in the graph, graph legend running into the zoom buttons, labels cut at the canvas
+edge, raw LaTeX in graph inspector / programme concept lines / note previews, imported PDFs titled by file name
+with hyphenated words ("Hil- bertraum") — headings now read from font sizes, hyphenation undone.
+ui_smoke.sh: light 8/8, dark 8/8 (OCR) after the fixes.
+
+### End-to-end workflow — three consecutive runs (17 steps, real model and internet)
+| Run | Result | Time |
+|---|---|---|
+| 1 | 17/17 | 1203 s |
+| 2 | 17/17 | 1356 s |
+| 3 | 17/17 | 1385 s |
+The two earlier 16/17 runs: step 06 failed because the test started without the TUM catalogue (a test-setup
+assumption — the app syncs it on first start; the harness now attaches it) and because "Quantenmechanik" was
+classified as Biology (prompt never explained the field — fixed); step 04 found only one textbook (model
+variability with the German subject name — fixed by searching German + English). All three final runs include
+the bilingual book search.
+
+### Discover — relevance and coverage (8 queries, three live runs)
+Run 1 (grouping, broad mode) gave many results but exposed keyword-only evidence ("Engineering Cotton Yarns with
+Artificial Neural Networks" for Neuronale Netze) and English titles for Mathematik. Run 2 (model check of every
+source) was too strict (EM 2, Geldpolitik 0). Run 3 (final: chapter-level topics, German titles enforced, a source
+counts if it teaches the topic as a chapter):
+
+| Query | Shown | Direkt / Verwandt / Voraussetzung / Ergänzend | Time |
+|---|---|---|---|
+| Elektromagnetische Felder | 9 | 4 / 1 / 0 / 4 | 210 s |
+| Quantenmechanik | 2 | 1 / 0 / 0 / 1 | 108 s |
+| Mathematik | 9 | 3 / 1 / 0 / 5 | 111 s |
+| Europäische Geschichte | 6 | 2 / 3 / 1 / 0 | 158 s |
+| Volkswirtschaftslehre | 7 | 3 / 1 / 2 / 1 | 329 s |
+| Geldpolitik | 5 | 2 / 3 / 0 / 0 | 175 s |
+| Philosophie | 8 | 3 / 0 / 0 / 5 | 154 s |
+| Künstliche Intelligenz | 6 | 4 / 0 / 1 / 1 | 218 s |
+(Before this QA: Europäische Geschichte 2, Philosophie 4.) Every shown item has a verified source and a
+fact-based reason ("Warum in dieser Kategorie"); no Wikipedia. Remaining weak spots: Quantenmechanik (chapter
+topics like "Wellenfunktion" are rarely named in course titles and the MIT catalogue descriptions are 250–550
+characters), a few loosely fitting sources survive the model check ("Beethoven und Schiller: Musik und politische
+…" for Politische Philosophie, a forward-exchange-market book for Zentralbank, a law course for KI-Grundlagen),
+one English title ("Mathematical Analysis").
+
+### Research — economics and humanities (7 topics, two live runs)
+Why science did better: the plan never searched the course names under which a subject is taught (Geldpolitik is
+taught in "Makroökonomik"/"Macroeconomics"), the resource evaluator dropped rows whose relevance column was lost
+(MIT "Economic History" vanished that way), history topics were not marked historical (all older books excluded,
+an OpenStax "U.S. History" became the main text), and catalogue searches did not ask for textbooks.
+Fixes: required broader course names, re-ask of rows without relevance, history topics historical, textbook query
+via the catalogue form heading "Lehrbuch" (LMU/BSB only), coverage criterion (eigens / Teil eines Kurses / nur am
+Rande), topic evidence quoted from the resource's own description, complete lecture series ranked above single
+clips, open textbooks only beat library books when highly relevant, documents that only mention the subject read
+but not used as evidence. Open Yale Courses was evaluated and dropped: it rejects automated clients (403 by
+connection fingerprint) and ATLAS does not work around access controls. LMU's course catalogue (LSF) returns 403
+outside the Munich network.
+
+| Topic | Run 1: lectures / courses — main text | Run 2 (fixes): lectures / courses — main text — exercises |
+|---|---|---|
+| Geldpolitik | 1 / 3 — Geldpolitik, Zins und Staatsverschuldung | 3 / 0 — Principles of macroeconomics — none found |
+| Volkswirtschaftslehre | 8 / 5 — Grundzüge der VWL | 8 / 4 — a methodology monograph (regression) — TUM Economics II exercise |
+| Wirtschaftsgeschichte | 0 / 0 — "U.S. History" (OpenStax) | 8 / 1 — Probleme der Wirtschaftsgeschichte: eine Einführung — none found |
+| Europäische Geschichte | 8 / 0 — Bulgarien und die Mächte 1913–1915 | 6 / 0 — Limits of Europeanness — none found |
+| Philosophie | 8 / 8 — a Schelling study | 7 / 8 — Lehrbuch der Philosophie 3 — MITx Compass |
+| Politische Theorie | 0 / 0 — Allgemeine Staatslehre: ein Studienbuch | 3 / 3 — Politische Theorie: Einführung — none found |
+| Rechtswissenschaft | 4 / 1 — a property-law monograph | 3 / 1 — Metaverse und Recht — MIT Law and Technology |
+All 14 reports: both libraries queried, all categories searched, German report, no prohibited literature source.
+Run-2 times 549–893 s per report. Where no exercise collection exists the report says so. After run 2 the
+textbook query also uses the topic's own term (the VWL plan's first subject heading was "Wissenschaftstheorie der
+Ökonomie") — unit-tested, not re-run live. Rechtswissenschaft remains weak (German law is jurisdiction-specific;
+reachable course sources are American or TUM's few law courses).
+
+### Difficult documents — note organisation (10 files, three live runs)
+Test set (tests/data/make_organize_hard.py): handwritten integrals, handwritten oscillator derivation,
+econometrics (economics + statistics), English Kant notes, unstructured lecture fragments, an image-only scanned
+PDF (no text layer), ambiguous "Ringe und Körper" (algebra), ambiguous "Spannung" (drama, not electricity), a
+one-line appointment note, a duplicate under another file name.
+Run 1: physics derivation filed as Mathematik, econometrics as Mathematik › Analysis, drama as "Philosophie ›
+Philosophie › Ethik", no secondary subjects, no graph links for the English notes. Causes: existing subjects
+listed before the document anchored the choice; no rules for derivations/econometrics/literature; subtopic field
+repeated the subject. Run 2 after the fixes:
+
+| Document | Result | State | Secondary |
+|---|---|---|---|
+| hw_mathe_integrale.jpg | Mathematik › Analysis | automatisch | – |
+| hw_physik_oszillator.jpg | Physik › Mechanik | automatisch | Mathematik › Differentialgleichungen |
+| oekonometrie_regression.pdf | Wirtschaft › Ökonometrie | automatisch | Mathematik › Stochastik |
+| kant_ethics_en.pdf | Philosophie › Ethik | automatisch | – |
+| vl3_stichpunkte.txt | Wirtschaft › Makroökonomische Theorie und Geldpolitik | automatisch | (Mathematik › Algebra — questionable) |
+| scan_zellbiologie.pdf | Biologie › Zellbiologie | automatisch | – |
+| ringe_koerper.pdf | Mathematik › Algebra | automatisch | – |
+| spannung_drama.pdf | Literaturwissenschaft › Dramenanalyse | automatisch | – |
+| notiz_kurz.txt | not filed (confidence gering) | Noch nicht zugeordnet | – |
+| Kopie von hw_mathe_integrale (2).jpg | duplicate of "Analysis 2 - Integrale" detected | – | – |
+Manual reassignment (Organisatorisches › Termine) kept after restart; original files byte-identical (SHA-256)
+before and after; graph: 88 note–concept links. Graph links were still missing for the English Kant notes and
+the econometrics PDF: the model imitated the note's ":::" block markup or dropped the row separator — fixed
+(markup removed, JSON fallback); verified on those two notes, run 3 below.
+Run 3 (final): all ten checks as in run 2, and graph links with a verified quote for all eight classifiable
+documents (Kant notes 2, econometrics 2, …); manual reassignment kept after restart; originals unchanged; graph
+92 nodes, 89 note–concept links. The appointment note is never filed and gets no concepts.
+
+### Performance and memory (MacBook Pro M1 Pro, 16 GB; tests/live/bench_atlas2.py, tests/live/mem_sampler.py)
+* App start → engine ready: 3.8 s (engine process spawned after 3.0 s); app 86 MB resident.
+* TexTeller: cold load + first formula 5.6 s, then 1.7 s per formula; engine +970 MB while loaded; after unload
+  356 MB stay resident (libraries remain loaded, the allocator does not return everything); unloads after 300 s idle.
+* Ollama: qwen3.5:9b with 16 k context 6.6 GB; embedding model 2.37 GB with Ollama's defaults → 1.18 GB after the
+  fix (context 2048, batch 512, measured no slower) and unloads after 1 min instead of 10.
+* Typical durations under load: Discover 108–329 s, research report 549–893 s (up to 7699 s while the Mac was
+  swapping — see below), programme from research ≈ 23 min (earlier run), note organisation 1–3 min per document,
+  17-step workflow 20–23 min.
+* Responsiveness: light API calls 12–15 ms idle, 14–20 ms (max) while a Discover job runs — background work does not
+  block the app.
+* Memory over 9.9 h of QA (3917 samples): main runner peaked at 7.6 GB, both models together 9.0 GB; minimum free
+  memory 0.04 GB, compressor up to 5.3 GB, swapping. Two models were loaded at the same time in 20 % of samples
+  before the embedding unload change and 10–13 % after. Other applications were running (a 1 GB whisper-server,
+  another app's 0.5 GB). With that background load a single research evaluation step once took 90 min: on a 16 GB
+  Mac ATLAS needs the 9B model to fit without other large processes.

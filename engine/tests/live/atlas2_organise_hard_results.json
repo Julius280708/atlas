@@ -1,16 +1,16 @@
 {
- "seconds": 495,
+ "seconds": 417,
  "timing": {
-  "hw_mathe_integrale.jpg": 79,
-  "hw_physik_oszillator.jpg": 91,
-  "oekonometrie_regression.pdf": 52,
-  "kant_ethics_en.pdf": 36,
-  "vl3_stichpunkte.txt": 27,
-  "scan_zellbiologie.pdf": 73,
-  "ringe_koerper.pdf": 43,
-  "spannung_drama.pdf": 37,
+  "hw_mathe_integrale.jpg": 52,
+  "hw_physik_oszillator.jpg": 58,
+  "oekonometrie_regression.pdf": 49,
+  "kant_ethics_en.pdf": 33,
+  "vl3_stichpunkte.txt": 30,
+  "scan_zellbiologie.pdf": 64,
+  "ringe_koerper.pdf": 39,
+  "spannung_drama.pdf": 36,
   "notiz_kurz.txt": 12,
-  "Kopie von hw_mathe_integrale (2).jpg": 46
+  "Kopie von hw_mathe_integrale (2).jpg": 43
  },
  "documents": {
   "hw_mathe_integrale.jpg": {
@@ -29,11 +29,11 @@
    "label": "Mathematik › Analysis",
    "secondary": [],
    "duplicates": [],
-   "reason": "Das Dokument behandelt zentrale Konzepte der Analysis wie Integrale, Stammfunktionen und den Hauptsatz sowie Techniken zur Berechnung von Integralen.",
+   "reason": "Das Dokument behandelt zentrale Konzepte der Analysis wie Integrale, Stammfunktionen und Integrationstechniken (Partielle Integration, Substitution), was eindeutig dem mathematischen Fachbereich zuzuordnen ist.",
    "concepts_with_evidence": [
     [
      "Hauptsatz",
-     "Ist $f$ stetig und $F$ eine Stammfunktion, so gilt $\\int_{\\text{von } a \\text{ b"
+     "Hauptsatz: Ist $f$ stetig und $F$ eine Stammfunktion, so gilt $\\int_{\\text{von }"
     ],
     [
      "Partielle Integration",
@@ -85,7 +85,7 @@
      "Feder: $F=-kx$. Newton: $mx''=-kx \\Rightarrow x''+\\omega^2x=0$ mit $\\omega=\\sqrt"
     ],
     [
-     "Gedämpfte Schwingung",
+     "Gedämpfte Schwingungsgleichung",
      "Gedämpft: $mx''+yx'+kx=0$, charakteristische Gleichung $\\lambda^2+(\\gamma/m)\\lam"
     ],
     [
@@ -109,8 +109,8 @@
    "confidence": "hoch",
    "model_confidence": "hoch",
    "check": {
-    "similarity": 0.494,
-    "best_alternative": 0.378,
+    "similarity": 0.512,
+    "best_alternative": 0.399,
     "downgrade": false
    },
    "state": "auto",
@@ -119,14 +119,23 @@
     "Mathematik › Stochastik"
    ],
    "duplicates": [],
-   "reason": "Das Dokument behandelt explizit das lineare Regressionsmodell, den Ordinary Least Squares (KQ)-Schätzer sowie Inferenzmethoden wie t-Tests und Instrumentvariablen im Kontext ökonomischer Anwendungen.",
-   "concepts_with_evidence": [],
+   "reason": "Das Dokument behandelt explizit das lineare Regressionsmodell, den KQ-Schätzer (OLS), das Gauß-Markov-Theorem sowie Anwendungen wie die Lohngleichung und Instrumentvariablen, was Kerninhalte der Ökonometrie sind.",
+   "concepts_with_evidence": [
+    [
+     "Gauß-Markov-Theorem",
+     "Unter Homoskedastie und Exogenität ist der KQ-Schätzer der beste lineare unverze"
+    ],
+    [
+     "omitted variable bias",
+     "Ein ausgelassener Faktor (Fähigkeit) verzerrt den Schätzer nach oben"
+    ]
+   ],
    "checks": {
     "primary": true,
     "subtopic": true,
     "secondary": true,
     "confidence_handling": true,
-    "graph_links": false
+    "graph_links": true
    }
   },
   "kant_ethics_en.pdf": {
@@ -146,13 +155,22 @@
    "secondary": [],
    "duplicates": [],
    "reason": "Das Dokument behandelt Kants moralische Philosophie, den kategorischen Imperativ und die Abgrenzung zur Utilitarismus-Lehre Mill.",
-   "concepts_with_evidence": [],
+   "concepts_with_evidence": [
+    [
+     "Hypothetische Imperative",
+     "Hypothetical imperatives depend on desires (if you want X, do Y); the categorica"
+    ],
+    [
+     "Kategorischer Imperativ",
+     "The categorical imperative. First formulation: act only according to that maxim "
+    ]
+   ],
    "checks": {
     "primary": true,
     "subtopic": true,
     "secondary": null,
     "confidence_handling": true,
-    "graph_links": false
+    "graph_links": true
    }
   },
   "vl3_stichpunkte.txt": {
@@ -188,11 +206,19 @@
      "Inflation ↑ => EZB Leitzins ↑ (Taylor-Regel?)"
     ],
     [
+     "Kreditkanal",
+     "!! Klausur: Transmissionsmechanismus, Zinskanal, Kreditkanal"
+    ],
+    [
      "Phillipskurve kurzfr. vs langfr.??. nachlesen Blanchard Kap. 8",
      "Phillipskurve kurzfr. vs langfr.??. nachlesen Blanchard Kap. 8"
     ],
     [
-     "Transmissionsmechanismus, Zinskanal, Kreditkanal",
+     "Transmissionsmechanismus",
+     "!! Klausur: Transmissionsmechanismus, Zinskanal, Kreditkanal"
+    ],
+    [
+     "Zinskanal",
      "!! Klausur: Transmissionsmechanismus, Zinskanal, Kreditkanal"
     ],
     [
@@ -224,19 +250,39 @@
    "label": "Biologie › Zellbiologie",
    "secondary": [],
    "duplicates": [],
-   "reason": "Das Dokument beschreibt den Prozess der Mitose, die Phasen der Kernteilung sowie deren biologische Bedeutung und Abgrenzung zur Meiose.",
+   "reason": "Das Dokument beschreibt den Prozess der Mitose, ihre Phasen und die biologischen Konsequenzen von Fehlern in diesem Vorgang.",
    "concepts_with_evidence": [
-    [
-     "Checkpoints",
-     "Kontrollpunkte (Checkpoints) verhindern Fehler; Ausfall kann zu Krebs führen. Im"
-    ],
     [
      "Chromosomen kondensieren",
      "Prophase - Chromosomen kondensieren, Spindel bildet sich. Metaphase - Chromosome"
     ],
     [
+     "Kernhüllen",
+     "Prophase - Chromosomen kondensieren, Spindel bildet sich. Metaphase - Chromosome"
+    ],
+    [
+     "Krebs",
+     "Kontrollpunkte (Checkpoints) verhindern Fehler; Ausfall kann zu Krebs führen. Im"
+    ],
+    [
      "Mitose",
      "Die Mitose ist die Kernteilung, bei der aus einer Zelle zwei genetisch identisch"
+    ],
+    [
+     "Schwesterchromatiden",
+     "Prophase - Chromosomen kondensieren, Spindel bildet sich. Metaphase - Chromosome"
+    ],
+    [
+     "Spindel",
+     "Prophase - Chromosomen kondensieren, Spindel bildet sich. Metaphase - Chromosome"
+    ],
+    [
+     "Zytokinese",
+     "Prophase - Chromosomen kondensieren, Spindel bildet sich. Metaphase - Chromosome"
+    ],
+    [
+     "Äquatorialebene",
+     "Prophase - Chromosomen kondensieren, Spindel bildet sich. Metaphase - Chromosome"
     ]
    ],
    "checks": {
@@ -266,16 +312,12 @@
    "reason": "Das Dokument definiert fundamentale algebraische Strukturen wie Ringe, Körper und Ideale sowie deren Eigenschaften (Maximalität, Hauptidealringe), was den Kernbereich der Algebra bildet.",
    "concepts_with_evidence": [
     [
-     "Charakteristik",
-     "Die Charakteristik eines Körpers ist 0 oder prim."
-    ],
-    [
      "Faktorring",
      "Der Faktorring R/I ist genau dann ein Körper, wenn I ein maximales Ideal ist."
     ],
     [
      "Hauptidealring",
-     "Der Polynomring K[x] über einem Körper ist ein Hauptidealring; K[x]/(f) ist ein "
+     "Der Polynomring K[x] über einem Körper ist ein Hauptidealring;"
     ],
     [
      "Ideal",
@@ -288,10 +330,6 @@
     [
      "Ring",
      "Ein Ring (R, +, ·) ist eine abelsche Gruppe bezüglich + mit assoziativer, distri"
-    ],
-    [
-     "irreduzibel",
-     "Der Polynomring K[x] über einem Körper ist ein Hauptidealring; K[x]/(f) ist ein "
     ],
     [
      "maximales Ideal",
@@ -314,23 +352,23 @@
    "confidence": "hoch",
    "model_confidence": "hoch",
    "check": {
-    "similarity": 0.493,
-    "best_alternative": 0.293,
+    "similarity": 0.473,
+    "best_alternative": 0.285,
     "downgrade": false
    },
    "state": "auto",
    "label": "Literaturwissenschaft › Dramenanalyse",
    "secondary": [],
    "duplicates": [],
-   "reason": "Das Dokument analysiert Lessings Drama 'Emilia Galotti' hinsichtlich seiner Figurenkonstellation, dramatischen Spannungsbögen nach Freytag sowie der Thematik des bürgerlichen Trauerspiels.",
+   "reason": "Das Dokument analysiert Lessings Drama 'Emilia Galotti' hinsichtlich seiner Figurenkonstellation, dramatischen Spannungsbögen nach Freytag und der Thematik des bürgerlichen Trauerspiels.",
    "concepts_with_evidence": [
     [
-     "Bürgerliches Trauerspiel",
-     "Emilia Galotti kritisiert die Willkür des Adels."
+     "Figurenkonstellation",
+     "Figurenkonstellation. Der Prinz von Guastalla begehrt Emilia; sein Kammerherr Ma"
     ],
     [
-     "Figurenkonstellation",
-     "Der Prinz von Guastalla begehrt Emilia; sein Kammerherr Marinelli intrigiert, Od"
+     "Freytags Pyramide",
+     "Lessing baut sie im Aufbau nach Freytags Pyramide auf: Exposition, steigende Han"
     ]
    ],
    "checks": {
@@ -357,7 +395,7 @@
    "label": null,
    "secondary": [],
    "duplicates": [],
-   "reason": "Der Text enthält lediglich administrative Hinweise zu einem Termin und dem Mitbringen von Unterlagen, ohne jeglichen inhaltlichen Bezug zu mathematischen Konzepten oder Methoden.",
+   "reason": "Der Text enthält lediglich administrative Hinweise zu einem Termin und dem Mitbringen von Unterlagen, ohne jeglichen inhaltlichen Bezug zu mathematischen Konzepten oder Themen.",
    "concepts_with_evidence": [],
    "checks": {
     "primary": null,
@@ -385,11 +423,11 @@
    "duplicates": [
     "Analysis 2 - Integrale"
    ],
-   "reason": "Das Dokument behandelt fundamentale Konzepte der Analysis wie Integrale, den Hauptsatz der Differential- und Integralrechnung sowie Methoden zur Berechnung uneigener Integrale.",
+   "reason": "Das Dokument behandelt grundlegende Konzepte der Integralrechnung, einschließlich des Hauptsatzes der Differential- und Integralrechnung sowie Methoden wie partielle Integration und Substitution.",
    "concepts_with_evidence": [
     [
      "Hauptsatz",
-     "Ist $f$ stetig und $F$ eine Stammfunktion, so gilt $\\int_{\\text{von } a \\text{ b"
+     "Hauptsatz: Ist $f$ stetig und $F$ eine Stammfunktion, so gilt $\\int_{\\text{von }"
     ],
     [
      "Partielle Integration",
@@ -410,9 +448,9 @@
   }
  },
  "graph": {
-  "nodes": 90,
-  "covers_edges": 88,
-  "covers_with_explanation": 31
+  "nodes": 92,
+  "covers_edges": 89,
+  "covers_with_explanation": 40
  },
  "manual_reassignment": {
   "after_restart": [
