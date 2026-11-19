@@ -1331,5 +1331,439 @@
    "has_recommendation": true,
    "no_prohibited_literature_source": true
   }
+ },
+ {
+  "topic": "Europäische Geschichte",
+  "report_id": 20,
+  "status": "completed",
+  "seconds": 800,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 20,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 57,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 77,
+   "unique": 74,
+   "lmu": 19,
+   "bsb": 65,
+   "accessible": 9,
+   "restricted": 19,
+   "catalogue_only": 32,
+   "retrieved": 7,
+   "read": 7,
+   "used": 7,
+   "rejected_quotes": 1,
+   "resources_found": 53,
+   "resources_kept": 20,
+   "removed_citations": 0
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "6 Treffer",
+   "MIT OpenCourseWare / MITx": "7 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "24 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "4 Treffer"
+  },
+  "resources": {
+   "lectures": [
+    [
+     "R3",
+     "(SOT87016, POL70002, POL70024) Seminar in ZG: Die EU und ihre Geschichte",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R4",
+     "(SOT87016, POL70007, POL70008, POL70024) Seminar in IB: Die EU und ihre Geschichte",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R5",
+     "Renaissance To Revolution: Europe, 1300-1800",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R6",
+     "Diskriminierung, Verfolgung und Vernichtung:  KZ-Gedenkstätte Dachau in Geschichte & Gegenwart",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R7",
+     "The Renaissance, 1300-1600",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R8",
+     "The Ancient World: Rome",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R9",
+     "(POL24100) Vertiefungsmodul Internationale Beziehungen - Europäische Integration",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R10",
+     "Diskriminierung, Verfolgung und Vernichtung: Die KZ-Gedenkstätte Dachau in Geschichte & Gegenwart",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "online_courses": [],
+   "videos": [
+    [
+     "R11",
+     "European History",
+     "CrashCourse",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "oberflächlich",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R12",
+     "Dr. Robert Tombs | Modern European History | Lecture 1 (Official)",
+     "Peterson Academy",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R13",
+     "Römische Geschichte – von den Anfängen bis zum Untergang",
+     "Historia Mundi",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R14",
+     "22. Vikings / The European Prospect, 1000",
+     "YaleCourses",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R15",
+     "Tans Lecture | How Europe Went to War in 1914 | Christopher Clark | 2014",
+     "Studium Generale Maastricht University",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R16",
+     "The Entire History of European Civilisation",
+     "This Is History",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R17",
+     "Der Untergang der Templer - von Mythen, Verschwörungen und Justizirrtümern",
+     "Freie Universität Berlin",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R18",
+     "European Civiliization (1648-1945) with John Merriman",
+     "YaleCourses",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "extras": [
+    [
+     "R19",
+     "World History, Volume 1: to 1500",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R20",
+     "World History, Volume 2: from 1400",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "books": [
+    [
+     "R1",
+     "Bulgarien und die Mächte 1913 - 1915 : ein Beitrag zur Weltkriegs- und Imperialismusgeschichte",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R2",
+     "Deutschland in Europa : Ergebnisse des European Social Survey 2002-2003",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "oberflächlich",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Bulgarien und die Mächte 1913 - 1915 : ein Beitrag zur Weltkriegs- und Imperialismusgeschichte",
+   "lecture": "Renaissance To Revolution: Europe, 1300-1800",
+   "video": "European History",
+   "practice": null
+  },
+  "evidence": {
+   "(SOT87016, POL70002, POL70024) Seminar in ZG: Die EU und ihre Geschichte": "(SOT87016, POL70002, POL70024) Seminar in ZG: Die EU und ihre Geschichte",
+   "(SOT87016, POL70007, POL70008, POL70024) Seminar in IB: Die EU und ihre Geschichte": "(SOT87016, POL70007, POL70008, POL70024) Seminar in IB: Die EU und ihre Geschichte Weitere Informationen (ECTS, Beschreibung der Prüfungsleistung, etc.) sind in der Modulbeschreibung in TUMonline zu…",
+   "Renaissance To Revolution: Europe, 1300-1800": "Renaissance To Revolution: Europe, 1300-1800 This course provides an introduction to major political, social, cultural and intellectual changes in Europe from the beginnings of the Renaissance in…",
+   "Diskriminierung, Verfolgung und Vernichtung:  KZ-Gedenkstätte Dachau in Geschichte & Gegenwart": "Diskriminierung, Verfolgung und Vernichtung:  KZ-Gedenkstätte Dachau in Geschichte & Gegenwart \"Nie wieder!“ Die Verbrechen des Nazi-Regimes sind eines der dunkelsten Kapitel der deutschen Geschichte.",
+   "The Renaissance, 1300-1600": "The Renaissance, 1300-1600 The “Renaissance” as a phenomenon in European history is best understood as a series of social, political, and cultural responses to an intellectual trend which began in…",
+   "The Ancient World: Rome": "The Ancient World: Rome This course covers the history of Rome from its humble beginnings to the 5th century A.D.",
+   "(POL24100) Vertiefungsmodul Internationale Beziehungen - Europäische Integration": "(POL24100) Vertiefungsmodul Internationale Beziehungen - Europäische Integration Im Seminar „Europäische Integration“ steht dabei die Europäische Union (EU) bzw.",
+   "Diskriminierung, Verfolgung und Vernichtung: Die KZ-Gedenkstätte Dachau in Geschichte & Gegenwart": "Diskriminierung, Verfolgung und Vernichtung: Die KZ-Gedenkstätte Dachau in Geschichte & Gegenwart \"Nie wieder!“ Die Verbrechen des Nazi-Regimes sind eines der dunkelsten Kapitel der deutschen…",
+   "European History": "European History",
+   "Dr. Robert Tombs | Modern European History | Lecture 1 (Official)": "Robert Tombs | Modern European History | Lecture 1 (Official) In Modern European History, an eight-hour course, Dr.",
+   "Römische Geschichte – von den Anfängen bis zum Untergang": "Römische Geschichte – von den Anfängen bis zum Untergang",
+   "22. Vikings / The European Prospect, 1000": "Vikings / The European Prospect, 1000 The Early Middle Ages, 284--1000 (HIST 210) In the first part of this lecture, Professor Freedman discusses the emergence of the ...",
+   "Tans Lecture | How Europe Went to War in 1914 | Christopher Clark | 2014": "Tans Lecture | How Europe Went to War in 1914 | Christopher Clark | 2014 Christopher Clark is Professor of Modern European History at the University of Cambridge and a Fellow of St.",
+   "The Entire History of European Civilisation": "The Entire History of European Civilisation europe #history #documentary CHECK OUT OUR MAP STORE HERE: https://www.redbubble.com/people/MapStory/shop ...",
+   "Der Untergang der Templer - von Mythen, Verschwörungen und Justizirrtümern": "Ralf Lützelschwab im Rahmen de Ringvorlesung \"Geschichte als Waffe.",
+   "European Civiliization (1648-1945) with John Merriman": "European Civiliization (1648-1945) with John Merriman",
+   "World History, Volume 1: to 1500": "World History, Volume 1: to 1500 Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "World History, Volume 2: from 1400": "World History, Volume 2: from 1400 Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "Bulgarien und die Mächte 1913 - 1915 : ein Beitrag zur Weltkriegs- und Imperialismusgeschichte": "Bulgarien und die Mächte 1913 - 1915 : ein Beitrag zur Weltkriegs- und Imperialismusgeschichte Friedrich, Wolfgang-Uwe, 1952-2023 (1985), Steiner.",
+   "Deutschland in Europa : Ergebnisse des European Social Survey 2002-2003": "Deutschland in Europa : Ergebnisse des European Social Survey 2002-2003 Deth, Jan W."
+  },
+  "plan_broader": [
+   [
+    "Geschichte der Neuzeit",
+    "Moderne Geschichtswissenschaft",
+    "Vergleichende Politikwissenschaft"
+   ],
+   [
+    "European history",
+    "Modern European studies",
+    "Comparative politics in Europe"
+   ]
+  ],
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
  }
 ]

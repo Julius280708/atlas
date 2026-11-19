@@ -211,10 +211,14 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
             lmu_q = [I.cql(subj[:1], "marcxml.subject")]
             if len(subj) >= 2:
                 lmu_q.append(I.cql(subj[:2], "marcxml.subject"))
+            # textbooks explicitly: the catalogue's form heading "Lehrbuch" (without it a narrow monograph became
+            # the main text for Europäische Geschichte; with it: "Einführung in die Wirtschaftsgeschichte",
+            # "Geldtheorie und Geldpolitik: Grundlagen")
+            lmu_q.append(I.cql(subj[:1] + ["Lehrbuch"], "marcxml.subject"))
             lmu_q.append(I.cql(kw_de[:1]))
             if kw_en:
                 lmu_q.append(I.cql(kw_en[:1]))
-            lmu_q = list(dict.fromkeys(q for q in lmu_q if q))[:4]
+            lmu_q = list(dict.fromkeys(q for q in lmu_q if q))[:5]
             bsb_q = list(dict.fromkeys([" ".join(kw_de[:3]), " ".join(kw_en[:2])]))
             mdz_q = " ".join(kw_de[:2] or subj[:2])
             meta["search_log"] = [
