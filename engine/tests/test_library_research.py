@@ -354,3 +354,26 @@ def test_evaluation_rules_evidence_coverage_series_and_textbook():
     rec = report.recommend({"books": [{"title": "Geldpolitik in der Eurozone 2015", "evaluation": hi},
                                       {"title": "Geldtheorie und Geldpolitik : Grundlagen", "evaluation": hi}]})
     assert rec["primary"]["title"].startswith("Geldtheorie")
+
+
+def test_open_textbook_needs_high_relevance_to_beat_old_library_books():
+    hi = {"relevance": "hoch", "quality": "mittel", "teaching": "hoch", "coverage": "direkt"}
+    old = {"title": "Lehrbuch der Handelsgeschichte", "evaluation": hi, "metadata": {"year": "1874"}}
+    us = {"title": "U.S. History", "kind": "book", "evaluation": {**hi, "relevance": "mittel"}}
+    assert report.recommend({"books": [old], "extras": [us]})["primary"] is old
+    us["evaluation"]["relevance"] = "hoch"
+    assert report.recommend({"books": [old], "extras": [us]})["primary"] is us
+
+
+async def test_rows_without_relevance_are_asked_again():
+    from atlas_engine.research import learning_resources as LR
+    from atlas_engine.learning.discover import chat_rows
+    answers = iter(["0 | Ein Kurs. | direkt | hoch | umfassend | mittel | foundation | vollstaendig | gering",
+                    "0 | Ein Kurs. | hoch | direkt | hoch | umfassend | mittel | foundation | vollstaendig | gering"])
+
+    class L:
+        async def chat(self, role, messages, **k):
+            return next(answers)
+    items = [{"category": "lectures", "kind": "course", "title": "Economic History", "description": "Economic history of Europe."}]
+    await LR.evaluate(L(), items, "Wirtschaftsgeschichte", chat_rows, terms=["economic history"])
+    assert items[0]["evaluation"]["relevance"] == "hoch"

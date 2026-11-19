@@ -3,7 +3,7 @@
   "topic": "Geldpolitik",
   "report_id": 17,
   "status": "completed",
-  "seconds": 7699,
+  "seconds": 746,
   "error": null,
   "literature": {
    "status": "ok"
@@ -30,106 +30,89 @@
    "catalogue_only": 24,
    "retrieved": 4,
    "read": 4,
-   "used": 2,
+   "used": 3,
    "rejected_quotes": 0,
-   "resources_found": 47,
-   "resources_kept": 12,
+   "resources_found": 53,
+   "resources_kept": 17,
    "removed_citations": 0
   },
   "resource_search": {
    "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "1 Treffer",
-   "MIT OpenCourseWare / MITx": "10 Treffer",
+   "MIT OpenCourseWare / MITx": "16 Treffer",
    "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
-   "Open Yale Courses": "nicht erreichbar (AttributeError)",
    "YouTube": "24 geprüfte Videos/Playlists",
    "Simulationen & offene Lehrbücher (PhET, OpenStax)": "0 Treffer"
   },
   "resources": {
-   "lectures": [],
-   "online_courses": [],
-   "videos": [
-    [
-     "R5",
-     "Lecture Series on Monetary Policy",
-     "Alexander Bechtel",
-     "Kostenlos online",
-     "Englisch",
-     {
-      "Relevanz": "hoch",
-      "Qualität": "hoch",
-      "Tiefe": "solide",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Mittelstufe",
-      "Vollständigkeit": "vollständiger Kurs",
-      "Praktischer Nutzen": "mittel",
-      "Themenabdeckung": "eigens zum Thema"
-     }
-    ],
+   "lectures": [
     [
      "R6",
-     "18. Monetary Policy",
-     "YaleCourses",
-     "Kostenlos online",
+     "Macroeconomic Theory I",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
      "Englisch",
      {
-      "Relevanz": "hoch",
+      "Relevanz": "mittel",
       "Qualität": "hoch",
       "Tiefe": "umfassend",
-      "Lehrqualität": "hoch",
-      "Vollständigkeit": "vollständiger Kurs",
-      "Praktischer Nutzen": "mittel",
-      "Themenabdeckung": "eigens zum Thema"
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
      }
-    ],
+    ]
+   ],
+   "online_courses": [
     [
      "R7",
-     "16. The Evolution and Perfection of Monetary Policy",
-     "YaleCourses",
+     "Foundations of Modern Finance I",
+     "Massachusetts Institute of Technology (MIT)",
      "Kostenlos online",
      "Englisch",
      {
-      "Relevanz": "hoch",
+      "Relevanz": "mittel",
       "Qualität": "hoch",
       "Tiefe": "solide",
-      "Lehrqualität": "hoch",
-      "Vollständigkeit": "vollständiger Kurs",
-      "Praktischer Nutzen": "mittel",
-      "Themenabdeckung": "eigens zum Thema"
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
      }
     ],
     [
      "R8",
-     "Monetary Policy by Abhijeet Sir",
-     "Abhijeet Biswas",
+     "Derivatives Markets: Advanced Modeling and Strategies",
+     "Massachusetts Institute of Technology (MIT)",
      "Kostenlos online",
-     "unbekannt",
+     "Englisch",
      {
-      "Relevanz": "hoch",
-      "Qualität": "gering",
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
       "Tiefe": "solide",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Einsteiger",
-      "Vollständigkeit": "vollständiger Kurs",
-      "Praktischer Nutzen": "mittel",
-      "Themenabdeckung": "eigens zum Thema"
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
      }
     ],
     [
      "R9",
-     "Monetary policy in perspective | LSE Event",
-     "LSE",
-     "Kostenlos online",
+     "AI and Finance",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenpflichtig",
      "Englisch",
      {
-      "Relevanz": "hoch",
+      "Relevanz": "mittel",
       "Qualität": "hoch",
-      "Tiefe": "solide",
-      "Lehrqualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
       "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "hoch",
-      "Themenabdeckung": "eigens zum Thema"
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
      }
-    ],
+    ]
+   ],
+   "videos": [
     [
      "R10",
      "VWL Geldpolitik (4. Semester)",
@@ -138,26 +121,26 @@
      "unbekannt",
      {
       "Relevanz": "hoch",
-      "Qualität": "mittel",
-      "Tiefe": "solide",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
       "Lehrqualität": "hoch",
-      "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
       "Themenabdeckung": "eigens zum Thema"
      }
     ],
     [
      "R11",
-     "Mrunal Monetary Policy",
-     "Bharat Saxena",
+     "18. Monetary Policy",
+     "YaleCourses",
      "Kostenlos online",
-     "unbekannt",
+     "Englisch",
      {
       "Relevanz": "hoch",
-      "Qualität": "mittel",
-      "Tiefe": "solide",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
       "Lehrqualität": "mittel",
-      "Vollständigkeit": "Teil eines Kurses",
+      "Vollständigkeit": "vollständiger Kurs",
       "Praktischer Nutzen": "mittel",
       "Themenabdeckung": "eigens zum Thema"
      }
@@ -170,11 +153,91 @@
      "Deutsch",
      {
       "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R13",
+     "Geldtheorie und -politik - SoSe 2022 - Kapitel 17: Unkonventionelle Geldpolitik",
+     "Michael Paetz",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R14",
+     "16. The Evolution and Perfection of Monetary Policy",
+     "YaleCourses",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R15",
+     "IS-LM-Modell | Gleichgewicht, Fiskalpolitik und Geldpolitik (Zinssteuerung und Geldmengensteuerung)",
+     "10 Minuten VWL",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
       "Qualität": "mittel",
       "Tiefe": "solide",
       "Lehrqualität": "hoch",
       "Vollständigkeit": "Einzelne Einheit",
-      "Praktischer Nutzen": "mittel",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R16",
+     "Chapter 29 - The Monetary System",
+     "DrAzevedoEcon",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R17",
+     "Geldpolitik",
+     "Steffen Habermalz",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "oberflächlich",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
       "Themenabdeckung": "eigens zum Thema"
      }
     ]
@@ -183,23 +246,6 @@
    "books": [
     [
      "R1",
-     "Grüne Geldpolitik : die Europäische Zentralbank in der Klimakrise",
-     "UB der LMU",
-     "Über die Bibliothek",
-     "Deutsch",
-     {
-      "Relevanz": "hoch",
-      "Qualität": "hoch",
-      "Tiefe": "solide",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Mittelstufe",
-      "Vollständigkeit": "vollständiger Kurs",
-      "Praktischer Nutzen": "mittel",
-      "Themenabdeckung": "eigens zum Thema"
-     }
-    ],
-    [
-     "R2",
      "Geldpolitik, Zins und Staatsverschuldung",
      "Bayerische Staatsbibliothek · UB der LMU",
      "Über die Bibliothek",
@@ -209,9 +255,24 @@
       "Qualität": "hoch",
       "Tiefe": "umfassend",
       "Lehrqualität": "hoch",
-      "Schwierigkeit": "Fortgeschritten",
       "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "gering",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R2",
+     "Grüne Geldpolitik : die Europäische Zentralbank in der Klimakrise",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "mittel",
       "Themenabdeckung": "eigens zum Thema"
      }
     ],
@@ -233,46 +294,1034 @@
     ],
     [
      "R4",
-     "Open economy macrodynamics : permanent and temporary policies in the case of adjustment costs",
+     "Finanzmärkte im Spannungsfeld von Globalisierung, Regulierung und Geldpolitik Johann-Heinrich-von-Thünen-Vorlesung : Werner Hildenbrand: Zur Relevanz mikroökonomischer Verhaltenshypothesen für die Modellierung der zeitlichen Entwicklung von Aggregaten. Jahrestagung des Vereins für Socialpolitik, Gesellschaft für Wirtschafts- und Sozialwissenschaften, in Bern 1997",
+     "UB der LMU",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R5",
+     "Finanzwissenschaftliche Makrotheorie : mikroökonomisch fundierte Makrosysteme mit finanzwirtschaftlichen Staatsaktivitäten",
      "Bayerische Staatsbibliothek · UB der LMU",
      "Über die Bibliothek",
-     "Englisch",
+     "unbekannt",
      {
       "Relevanz": "hoch",
       "Qualität": "mittel",
       "Tiefe": "umfassend",
       "Lehrqualität": "mittel",
       "Schwierigkeit": "Fortgeschritten",
-      "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "gering",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
       "Themenabdeckung": "Teil eines umfassenderen Kurses"
      }
     ]
    ]
   },
   "recommendation": {
-   "primary": "Grüne Geldpolitik : die Europäische Zentralbank in der Klimakrise",
-   "lecture": null,
-   "video": "Lecture Series on Monetary Policy",
+   "primary": "Geldpolitik, Zins und Staatsverschuldung",
+   "lecture": "Macroeconomic Theory I",
+   "video": "VWL Geldpolitik (4. Semester)",
    "practice": null
   },
   "evidence": {
-   "Lecture Series on Monetary Policy": "Lecture Series on Monetary Policy",
-   "18. Monetary Policy": "Monetary Policy Financial Markets (2011) (ECON 252) To begin the lecture, Professor Shiller explores the origins of central banking, from the ...",
-   "16. The Evolution and Perfection of Monetary Policy": "The Evolution and Perfection of Monetary Policy Financial Markets (ECON 252) Central Banks, originally created as bankers' banks, implement monetary policy using their ...",
-   "Monetary Policy by Abhijeet Sir": "Monetary Policy by Abhijeet Sir",
-   "Monetary policy in perspective | LSE Event": "Monetary policy in perspective | LSE Event Join Klaas Knot, who served as President of the Dutch Central Bank (DNB) for 14 years, as he reflects on his extensive ...",
+   "Macroeconomic Theory I": "Macroeconomic Theory I Introduction to the theories of economic growth.",
+   "Foundations of Modern Finance I": null,
+   "Derivatives Markets: Advanced Modeling and Strategies": null,
+   "AI and Finance": null,
    "VWL Geldpolitik (4. Semester)": "VWL Geldpolitik (4.",
-   "Mrunal Monetary Policy": "Mrunal Monetary Policy",
+   "18. Monetary Policy": "Monetary Policy Financial Markets (2011) (ECON 252) To begin the lecture, Professor Shiller explores the origins of central banking, from the ...",
    "Zins, Geldpolitik und Inflation: Österreichische Schule vs. Keynesianismus": "Zins, Geldpolitik und Inflation: Österreichische Schule vs.",
-   "Grüne Geldpolitik : die Europäische Zentralbank in der Klimakrise": "Grüne Geldpolitik : die Europäische Zentralbank in der Klimakrise Laudage, Gregor (2026), Mohr Siebeck.",
+   "Geldtheorie und -politik - SoSe 2022 - Kapitel 17: Unkonventionelle Geldpolitik": "Geldtheorie und -politik - SoSe 2022 - Kapitel 17: Unkonventionelle Geldpolitik Geldtheorie und -politik Online Vorlesung im Sommersemester 2022 an der Universität Hamburg Kapitel 17:…",
+   "16. The Evolution and Perfection of Monetary Policy": "The Evolution and Perfection of Monetary Policy Financial Markets (ECON 252) Central Banks, originally created as bankers' banks, implement monetary policy using their ...",
+   "IS-LM-Modell | Gleichgewicht, Fiskalpolitik und Geldpolitik (Zinssteuerung und Geldmengensteuerung)": "IS-LM-Modell | Gleichgewicht, Fiskalpolitik und Geldpolitik (Zinssteuerung und Geldmengensteuerung) Dieses Video erklärt, wie Fiskalpolitik und Geldpolitk, also z.B.",
+   "Chapter 29 - The Monetary System": "Chapter 29 - The Monetary System Barter 1:20 What is money?",
+   "Geldpolitik": "Geldpolitik Also gibt es wenige basis geht es sind relativ simple prozess hoffe ich dass sie das sehen kaufen verkaufen und somit geldpolitik ...",
    "Geldpolitik, Zins und Staatsverschuldung": "Geldpolitik, Zins und Staatsverschuldung Ehrlicher, Werner (2022), Duncker & Humblot GmbH.",
+   "Grüne Geldpolitik : die Europäische Zentralbank in der Klimakrise": "Grüne Geldpolitik : die Europäische Zentralbank in der Klimakrise Laudage, Gregor (2026), Mohr Siebeck.",
    "What Have We Learned? : Macroeconomic Policy after the Crisis": ": Macroeconomic Policy after the Crisis Akerlof, George A.;",
-   "Open economy macrodynamics : permanent and temporary policies in the case of adjustment costs": "Schlagwörter: Offene Volkswirtschaft, Preisänderung, Makroökonomisches Modell, Strukturanpassungspolitik, Dynamische Makroökonomie, Anpassungskosten"
+   "Finanzmärkte im Spannungsfeld von Globalisierung, Regulierung und Geldpolitik Johann-Heinrich-von-Thünen-Vorlesung : Werner Hildenbrand: Zur Relevanz mikroökonomischer Verhaltenshypothesen für die Modellierung der zeitlichen Entwicklung von Aggregaten. Jahrestagung des Vereins für Socialpolitik, Gesellschaft für Wirtschafts- und Sozialwissenschaften, in Bern 1997": "Finanzmärkte im Spannungsfeld von Globalisierung, Regulierung und Geldpolitik Johann-Heinrich-von-Thünen-Vorlesung : Werner Hildenbrand: Zur Relevanz mikroökonomischer Verhaltenshypothesen für die…",
+   "Finanzwissenschaftliche Makrotheorie : mikroökonomisch fundierte Makrosysteme mit finanzwirtschaftlichen Staatsaktivitäten": "Finanzwissenschaftliche Makrotheorie : mikroökonomisch fundierte Makrosysteme mit finanzwirtschaftlichen Staatsaktivitäten Rose, Manfred (1980), Vahlen."
   },
   "plan_broader": [
-   null,
-   null
+   [
+    "Geld und Kredit",
+    "Monetäre Ökonomie"
+   ],
+   [
+    "money and banking",
+    "macroeconomics"
+   ]
+  ],
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ },
+ {
+  "topic": "Volkswirtschaftslehre",
+  "report_id": 18,
+  "status": "completed",
+  "seconds": 1057,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "no_results",
+    "results": 0,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 49,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 49,
+   "unique": 49,
+   "lmu": 0,
+   "bsb": 49,
+   "accessible": 7,
+   "restricted": 21,
+   "catalogue_only": 19,
+   "retrieved": 5,
+   "read": 5,
+   "used": 5,
+   "rejected_quotes": 0,
+   "resources_found": 55,
+   "resources_kept": 27,
+   "removed_citations": 0
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "6 Treffer",
+   "MIT OpenCourseWare / MITx": "12 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "22 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "3 Treffer"
+  },
+  "resources": {
+   "lectures": [
+    [
+     "R4",
+     "Principles of Macroeconomics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R5",
+     "Volkswirtschaftslehre II / Macroeconomics (WI000023 / CS0067) am Campus Straubing",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R6",
+     "Economics II  (WI000023_E, englisch) (Macroeconomics)",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R7",
+     "Intermediate Macroeconomics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R8",
+     "Development Economics: Macroeconomics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R9",
+     "Macroeconomic Theory III",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R10",
+     "Macroeconomic Theory I",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R11",
+     "Übung zur Vorlesung Volkswirtschaftslehre II / Macroeconomics (WI000023 / CS0067) am Campus Straubing",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ],
+   "online_courses": [
+    [
+     "R12",
+     "Energy Economics and Policy",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R13",
+     "Energy Economics and Policy",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R14",
+     "AI and Finance",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenpflichtig",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R15",
+     "Frontiers of Applied Economics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R16",
+     "Good Economics for Hard Times",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "videos": [
+    [
+     "R17",
+     "Best Lectures on Mankiw Principles of Economics",
+     "Tanmay Verma",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R18",
+     "Introduction to Economics",
+     "You Will Love Economics",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R19",
+     "Einführung in die Volkswirtschaftslehre der komplette Kurs",
+     "VWLweb",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R20",
+     "Microeconomics Unit 1: Basic Economic Concepts",
+     "Jacob Clifford",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R21",
+     "Mentoriat \"Einführung in die Volkswirtschaftslehre\"",
+     "Niklas Lettow",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R22",
+     "Lecture 1: Introduction to Development Economics",
+     "MIT OpenCourseWare",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R23",
+     "Einführung in die Volkswirtschaftslehre - Alle Videos, besser sortiert auf www.thesimpleclub.de",
+     "Wirtschaft - simpleclub",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R24",
+     "(1) Einführung in die Österreichische Schule der Nationalökonomie, Vorlesung I., 25. Mai 2020",
+     "Thorsten Polleit",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ],
+   "extras": [
+    [
+     "R25",
+     "Principles of Economics 3e",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R26",
+     "Principles of Macroeconomics 3e",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R27",
+     "Principles of Microeconomics 3e",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "books": [
+    [
+     "R1",
+     "Grundzüge der Volkswirtschaftslehre : Makroökonomik und Mikroökonomik",
+     "Bayerische Staatsbibliothek",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R2",
+     "Volkswirtschaftslehre. 3, Makroökonomik",
+     "Bayerische Staatsbibliothek",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R3",
+     "Grundzüge der Volkswirtschaftslehre : Makroökonomik und Mikroökonomik mit dynamischen Abbildungen",
+     "Bayerische Staatsbibliothek",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Grundzüge der Volkswirtschaftslehre : Makroökonomik und Mikroökonomik",
+   "lecture": "Principles of Macroeconomics",
+   "video": "Best Lectures on Mankiw Principles of Economics",
+   "practice": "Volkswirtschaftslehre II / Macroeconomics (WI000023 / CS0067) am Campus Straubing"
+  },
+  "evidence": {
+   "Principles of Macroeconomics": "Principles of Macroeconomics What is a recession?",
+   "Volkswirtschaftslehre II / Macroeconomics (WI000023 / CS0067) am Campus Straubing": "Volkswirtschaftslehre II / Macroeconomics (WI000023 / CS0067) am Campus Straubing Dieses Modul bietet eine Einführung in grundlegende Konzepte der Makroökonomik.",
+   "Economics II  (WI000023_E, englisch) (Macroeconomics)": "Economics II  (WI000023_E, englisch) (Macroeconomics) The module provides an introduction to macroeconomics principles.",
+   "Intermediate Macroeconomics": "Intermediate Macroeconomics This course introduces you to modern macroeconomics and uses the tools of macroeconomics to investigate various macroeconomic issues in depth.",
+   "Development Economics: Macroeconomics": "Development Economics: Macroeconomics This course emphasizes dynamic models of growth and development.",
+   "Macroeconomic Theory III": "Macroeconomic Theory III This course covers issues in the theory of consumption, investment and asset prices.",
+   "Macroeconomic Theory I": "Macroeconomic Theory I Introduction to the theories of economic growth.",
+   "Übung zur Vorlesung Volkswirtschaftslehre II / Macroeconomics (WI000023 / CS0067) am Campus Straubing": "Übung zur Vorlesung Volkswirtschaftslehre II / Macroeconomics (WI000023 / CS0067) am Campus Straubing Dieses Modul bietet eine Einführung in grundlegende Konzepte der Makroökonomik.",
+   "Energy Economics and Policy": "Energy Economics and Policy Learn the economics of real-world energy markets, and how various polices can address the impact of rising global energy demand on the environment and climate.",
+   "AI and Finance": "AI and Finance Learn how artificial intelligence is reshaping financial analysis, investment strategies, and decision-making in modern markets.",
+   "Frontiers of Applied Economics": "Frontiers of Applied Economics Develop a strong foundation in economic theories and cutting-edge methods essential for understanding a wide range of policy issues, from digital transformation to…",
+   "Good Economics for Hard Times": "Good Economics for Hard Times Learn how applied economics uses data to tackle some of society’s toughest challenges through case studies from the United States and other high income countries.",
+   "Best Lectures on Mankiw Principles of Economics": "Best Lectures on Mankiw Principles of Economics",
+   "Introduction to Economics": "Introduction to Economics",
+   "Einführung in die Volkswirtschaftslehre der komplette Kurs": "Einführung in die Volkswirtschaftslehre der komplette Kurs",
+   "Microeconomics Unit 1: Basic Economic Concepts": "Microeconomics Unit 1: Basic Economic Concepts",
+   "Mentoriat \"Einführung in die Volkswirtschaftslehre\"": "Mentoriat \"Einführung in die Volkswirtschaftslehre\"",
+   "Lecture 1: Introduction to Development Economics": "Lecture 1: Introduction to Development Economics MIT 14.771 Development Economics, Fall 2021 Instructor: Esther Duflo View the complete course: ...",
+   "Einführung in die Volkswirtschaftslehre - Alle Videos, besser sortiert auf www.thesimpleclub.de": "Einführung in die Volkswirtschaftslehre - Alle Videos, besser sortiert auf www.thesimpleclub.de",
+   "(1) Einführung in die Österreichische Schule der Nationalökonomie, Vorlesung I., 25. Mai 2020": "(1) Einführung in die Österreichische Schule der Nationalökonomie, Vorlesung I., 25.",
+   "Principles of Economics 3e": "Principles of Economics 3e Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "Principles of Macroeconomics 3e": "Principles of Macroeconomics 3e Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "Principles of Microeconomics 3e": "Principles of Microeconomics 3e Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "Grundzüge der Volkswirtschaftslehre : Makroökonomik und Mikroökonomik": "Grundzüge der Volkswirtschaftslehre : Makroökonomik und Mikroökonomik Premer, Matthias, | author.",
+   "Volkswirtschaftslehre. 3, Makroökonomik": "Volkswirtschaftslehre.",
+   "Grundzüge der Volkswirtschaftslehre : Makroökonomik und Mikroökonomik mit dynamischen Abbildungen": "Grundzüge der Volkswirtschaftslehre : Makroökonomik und Mikroökonomik mit dynamischen Abbildungen Matthias Premer (2011), München : Oldenbourg Wissenschaftsverlag GmbH."
+  },
+  "plan_broader": [
+   [
+    "Volkswirtschaftslehre",
+    "Makroökonomik",
+    "Wachstumsanalyse"
+   ],
+   [
+    "economics",
+    "macroeconomics",
+    "growth analysis"
+   ]
+  ],
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ },
+ {
+  "topic": "Wirtschaftsgeschichte",
+  "report_id": 19,
+  "status": "completed",
+  "seconds": 1110,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "no_results",
+    "results": 0,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 49,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 49,
+   "unique": 49,
+   "lmu": 0,
+   "bsb": 49,
+   "accessible": 8,
+   "restricted": 7,
+   "catalogue_only": 33,
+   "retrieved": 7,
+   "read": 7,
+   "used": 7,
+   "rejected_quotes": 2,
+   "resources_found": 50,
+   "resources_kept": 19,
+   "removed_citations": 2
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "2 Treffer",
+   "MIT OpenCourseWare / MITx": "6 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "24 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "6 Treffer"
+  },
+  "resources": {
+   "lectures": [],
+   "online_courses": [],
+   "videos": [
+    [
+     "R9",
+     "12. Economic Expansion, 1560-1640",
+     "YaleCourses",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R10",
+     "Nobel laureate Joel Mokyr – The origins of economic prosperity",
+     "Economics. For Society.",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R11",
+     "\"Too much Maths, too little History: The problem of Economics\"",
+     "LSESU Economics Society",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R12",
+     "Geld, Kaufkraft und Vermögen: Deutsche Wirtschaftsgeschichte",
+     "Spurensuche",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R13",
+     "EHS Tawney Lecture 2026 - Historical Economics versus Economic History",
+     "Economic History Society",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R14",
+     "Deutsche Wirtschaftsgeschichte",
+     "Stefan Strauss (Dr. phil.)",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R15",
+     "Deutsche Wirtschaftsgeschichte einfach erklärt",
+     "Dossier Doku",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "gering",
+      "Tiefe": "oberflächlich",
+      "Lehrqualität": "gering",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R16",
+     "World Economic History before the Industrial Revolution, Spring 2009",
+     "UC Davis Academics",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "extras": [
+    [
+     "R17",
+     "U.S. History",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R18",
+     "World History, Volume 1: to 1500",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R19",
+     "World History, Volume 2: from 1400",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "books": [
+    [
+     "R1",
+     "Lehrbuch der Handelsgeschichte : auf Grundlage der Sozial- und Wirtschaftsgeschichte : mit einem bibliographischen Anhange",
+     "Bayerische Staatsbibliothek",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R2",
+     "Probleme der Wirtschaftsgeschichte : eine Einführung in das Studium der Wirtschaftsgeschichte",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R3",
+     "Französische Wirtschaftsgeschichte. 1",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R4",
+     "Skizze der nordamerikanischen Handelsgeschichte. 1, Vom Jahre 1496 - 1791",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R5",
+     "Handelsgeschichte der Griechen",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R6",
+     "Skizze der nordamerikanischen Handelsgeschichte. 2, Vom Jahre 1791 bis auf die neueste Zeit",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R7",
+     "Linguistisch-historische Forschungen zur Handelsgeschichte und Warenkunde. 1. Theil",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R8",
+     "Kaufleute in Europa : Handelshäuser und ihre Überlieferung in vor- und frühindustrieller Zeit ; Beiträge der Tagung im Westfälischen Wirtschaftsarchiv 9. bis 11. Mai 1996",
+     "Bayerische Staatsbibliothek",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "U.S. History",
+   "lecture": null,
+   "video": "Geld, Kaufkraft und Vermögen: Deutsche Wirtschaftsgeschichte",
+   "practice": null
+  },
+  "evidence": {
+   "12. Economic Expansion, 1560-1640": "Economic Expansion, 1560-1640 Economic History 04:05 - Chapter 2.",
+   "Nobel laureate Joel Mokyr – The origins of economic prosperity": "Nobel laureate Joel Mokyr – The origins of economic prosperity 2025 Nobel laureate and economic historian Joel Mokyr of @NorthwesternU takes us on a journey to the roots of economic ...",
+   "\"Too much Maths, too little History: The problem of Economics\"": "\"Too much Maths, too little History: The problem of Economics\" This is a recording of the debate hosted by the LSE Economic History Department, in collaboration with the LSESU Economic ...",
+   "Geld, Kaufkraft und Vermögen: Deutsche Wirtschaftsgeschichte": "Geld, Kaufkraft und Vermögen: Deutsche Wirtschaftsgeschichte",
+   "EHS Tawney Lecture 2026 - Historical Economics versus Economic History": "EHS Tawney Lecture 2026 - Historical Economics versus Economic History Speaker - Morgan Kelly The 2026 Conference was held at the CKK Building, London School of Economics, 10 - 12 April.",
+   "Deutsche Wirtschaftsgeschichte": "Deutsche Wirtschaftsgeschichte",
+   "Deutsche Wirtschaftsgeschichte einfach erklärt": "Deutsche Wirtschaftsgeschichte einfach erklärt",
+   "World Economic History before the Industrial Revolution, Spring 2009": "World Economic History before the Industrial Revolution, Spring 2009",
+   "U.S. History": "History Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "World History, Volume 1: to 1500": "World History, Volume 1: to 1500 Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "World History, Volume 2: from 1400": "World History, Volume 2: from 1400 Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "Lehrbuch der Handelsgeschichte : auf Grundlage der Sozial- und Wirtschaftsgeschichte : mit einem bibliographischen Anhange": "Lehrbuch der Handelsgeschichte : auf Grundlage der Sozial- und Wirtschaftsgeschichte : mit einem bibliographischen Anhange Mayr, Richard (1907), Wien : Alfred Hölder.",
+   "Probleme der Wirtschaftsgeschichte : eine Einführung in das Studium der Wirtschaftsgeschichte": "Probleme der Wirtschaftsgeschichte : eine Einführung in das Studium der Wirtschaftsgeschichte Below, Georg von, 1858-1927 (1926), Mohr.",
+   "Französische Wirtschaftsgeschichte. 1": "Französische Wirtschaftsgeschichte.",
+   "Skizze der nordamerikanischen Handelsgeschichte. 1, Vom Jahre 1496 - 1791": "Skizze der nordamerikanischen Handelsgeschichte.",
+   "Handelsgeschichte der Griechen": "Handelsgeschichte der Griechen Hüllmann, Karl Dietrich, 1765-1846 (1839), Marcus.",
+   "Skizze der nordamerikanischen Handelsgeschichte. 2, Vom Jahre 1791 bis auf die neueste Zeit": "Skizze der nordamerikanischen Handelsgeschichte.",
+   "Linguistisch-historische Forschungen zur Handelsgeschichte und Warenkunde. 1. Theil": "Linguistisch-historische Forschungen zur Handelsgeschichte und Warenkunde.",
+   "Kaufleute in Europa : Handelshäuser und ihre Überlieferung in vor- und frühindustrieller Zeit ; Beiträge der Tagung im Westfälischen Wirtschaftsarchiv 9. bis 11. Mai 1996": "Kaufleute in Europa : Handelshäuser und ihre Überlieferung in vor- und frühindustrieller Zeit ;"
+  },
+  "plan_broader": [
+   [
+    "Wirtschaftsgeschichte",
+    "Allgemeine Geschichte"
+   ],
+   [
+    "Economic History",
+    "General History"
+   ]
   ],
   "prohibited_literature_calls": [],
   "checks": {

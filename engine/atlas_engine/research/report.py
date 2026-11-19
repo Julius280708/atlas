@@ -193,6 +193,8 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
              "Elektromagnetische Felder → 'Elektrodynamik' / 'electromagnetism')."},
             {"role": "user", "content": f"Anfrage: {query}"},
         ], PLAN_SCHEMA)
+        if re.search(r"geschichte|history|historisch|historical", " ".join([query] + plan["subjects_de"]), re.I):
+            plan["historical"] = True     # a history topic: older sources are the material (the model once said no)
         subs = plan["sub_questions"]
         kw_de = [k for k in plan["keywords_de"] if k.strip()][:4]
         kw_en = [k for k in plan["keywords_en"] if k.strip()][:3]
@@ -526,8 +528,11 @@ def recommend(ranked: dict[str, list[dict]], historical: bool = False) -> dict[s
     books = ranked.get("books", [])
     # a title containing the search word is not enough for the main text: prefer books with evidence that they
     # teach the subject (catalogue form heading "Lehrbuch", Einführung/Grundlagen/Introduction/Principles …)
-    primary = best(books, lambda r: modern(r) and teaches_evidence(r)) or best(books, modern) \
-        or best(ranked.get("extras", []), lambda r: r.get("kind") == "book") or best(books)
+    # an open textbook from the supplementary materials beats an old library book only if it is itself judged highly
+    # relevant ("U.S. History" was once chosen for Wirtschaftsgeschichte over eight library books)
+    extra_book = next((r for r in ranked.get("extras", []) if r.get("kind") == "book"
+                       and (r.get("evaluation") or {}).get("relevance") == "hoch"), None)
+    primary = best(books, lambda r: modern(r) and teaches_evidence(r)) or best(books, modern) or extra_book or best(books)
     lecture = best(ranked.get("lectures", []), lambda r: (r.get("evaluation") or {}).get("completeness") == "vollstaendig") \
         or best(ranked.get("lectures", [])) or best(ranked.get("online_courses", []))
     video = best(ranked.get("videos", []), lambda r: r.get("kind") == "playlist") or best(ranked.get("videos", []))

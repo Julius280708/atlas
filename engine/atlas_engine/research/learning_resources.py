@@ -324,7 +324,9 @@ async def evaluate(llm, items: list[dict], topic: str, chat_rows, terms: list[st
                     n = int(str(x["n"]).strip(". "))
                 except (ValueError, KeyError):
                     continue
-                if 0 <= n < len(batch):
+                # relevance is the one judgement the ranking cannot do without: a row that lost it (the model
+                # shifted a column — "Economic History" for Wirtschaftsgeschichte was dropped that way) is re-asked
+                if 0 <= n < len(batch) and x.get("relevance"):
                     by_n.setdefault(n, x)
         take(await chat_rows(llm, "evaluator", msgs, fields, CRITERIA, schema=None, tolerant=True))
         missing = [i for i in range(len(batch)) if i not in by_n]
