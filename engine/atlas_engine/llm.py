@@ -400,8 +400,11 @@ class LLM:
                 try:
                     r = await c.post(
                         f"{self.base_url}/api/embed",
+                        # the configured context (2048) and a 512-token batch — with Ollama's defaults (4096 / 2048) the
+                        # 0.6B embedding model occupied 2.37 GB next to the 6.6 GB main model; measured 1.18 GB and no
+                        # slower (16 chunks: 0.75 s) on the M1 Pro 16 GB (chunks are ≤ 900 characters)
                         json={"model": cfg.model, "input": texts[i : i + batch], "keep_alive": cfg.keep_alive,
-                              "truncate": True},
+                              "truncate": True, "options": {"num_ctx": cfg.num_ctx, "num_batch": 512}},
                     )
                 except httpx.ConnectError as e:
                     raise OllamaUnavailable("Ollama läuft nicht.") from e
