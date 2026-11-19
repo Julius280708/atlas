@@ -59,7 +59,10 @@ DEFAULT_ROLE_PARAMS: dict[str, dict] = {
     "evaluator": {"temperature": 0.1, "num_ctx": 8192, "think": False},
     "document": {"temperature": 0.1, "num_ctx": 8192, "think": False},
     "vision": {"temperature": 0.0, "num_ctx": 8192, "think": False},
-    "embedding": {"temperature": 0.0, "num_ctx": 2048, "think": False},
+    # the embedding model is used in short bursts (indexing, Discover, organisation); keeping it loaded 10 minutes next
+    # to the 6.6 GB main model pushed a 16 GB Mac into swap (measured: main runner partly swapped out, one research
+    # evaluation step took 90 min). Reloading it costs ~2 s.
+    "embedding": {"temperature": 0.0, "num_ctx": 2048, "think": False, "keep_alive": "1m"},
 }
 
 

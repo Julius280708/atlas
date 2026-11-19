@@ -1,0 +1,286 @@
+[
+ {
+  "topic": "Geldpolitik",
+  "report_id": 17,
+  "status": "completed",
+  "seconds": 7699,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 32,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 49,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 81,
+   "unique": 73,
+   "lmu": 31,
+   "bsb": 50,
+   "accessible": 15,
+   "restricted": 21,
+   "catalogue_only": 24,
+   "retrieved": 4,
+   "read": 4,
+   "used": 2,
+   "rejected_quotes": 0,
+   "resources_found": 47,
+   "resources_kept": 12,
+   "removed_citations": 0
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "1 Treffer",
+   "MIT OpenCourseWare / MITx": "10 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "Open Yale Courses": "nicht erreichbar (AttributeError)",
+   "YouTube": "24 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "0 Treffer"
+  },
+  "resources": {
+   "lectures": [],
+   "online_courses": [],
+   "videos": [
+    [
+     "R5",
+     "Lecture Series on Monetary Policy",
+     "Alexander Bechtel",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R6",
+     "18. Monetary Policy",
+     "YaleCourses",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R7",
+     "16. The Evolution and Perfection of Monetary Policy",
+     "YaleCourses",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R8",
+     "Monetary Policy by Abhijeet Sir",
+     "Abhijeet Biswas",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "gering",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R9",
+     "Monetary policy in perspective | LSE Event",
+     "LSE",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R10",
+     "VWL Geldpolitik (4. Semester)",
+     "Jan Hepperle",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R11",
+     "Mrunal Monetary Policy",
+     "Bharat Saxena",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R12",
+     "Zins, Geldpolitik und Inflation: Österreichische Schule vs. Keynesianismus",
+     "Austrian Institute of Economics & Social Philosophy",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ],
+   "extras": [],
+   "books": [
+    [
+     "R1",
+     "Grüne Geldpolitik : die Europäische Zentralbank in der Klimakrise",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R2",
+     "Geldpolitik, Zins und Staatsverschuldung",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R3",
+     "What Have We Learned? : Macroeconomic Policy after the Crisis",
+     "UB der LMU",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R4",
+     "Open economy macrodynamics : permanent and temporary policies in the case of adjustment costs",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Grüne Geldpolitik : die Europäische Zentralbank in der Klimakrise",
+   "lecture": null,
+   "video": "Lecture Series on Monetary Policy",
+   "practice": null
+  },
+  "evidence": {
+   "Lecture Series on Monetary Policy": "Lecture Series on Monetary Policy",
+   "18. Monetary Policy": "Monetary Policy Financial Markets (2011) (ECON 252) To begin the lecture, Professor Shiller explores the origins of central banking, from the ...",
+   "16. The Evolution and Perfection of Monetary Policy": "The Evolution and Perfection of Monetary Policy Financial Markets (ECON 252) Central Banks, originally created as bankers' banks, implement monetary policy using their ...",
+   "Monetary Policy by Abhijeet Sir": "Monetary Policy by Abhijeet Sir",
+   "Monetary policy in perspective | LSE Event": "Monetary policy in perspective | LSE Event Join Klaas Knot, who served as President of the Dutch Central Bank (DNB) for 14 years, as he reflects on his extensive ...",
+   "VWL Geldpolitik (4. Semester)": "VWL Geldpolitik (4.",
+   "Mrunal Monetary Policy": "Mrunal Monetary Policy",
+   "Zins, Geldpolitik und Inflation: Österreichische Schule vs. Keynesianismus": "Zins, Geldpolitik und Inflation: Österreichische Schule vs.",
+   "Grüne Geldpolitik : die Europäische Zentralbank in der Klimakrise": "Grüne Geldpolitik : die Europäische Zentralbank in der Klimakrise Laudage, Gregor (2026), Mohr Siebeck.",
+   "Geldpolitik, Zins und Staatsverschuldung": "Geldpolitik, Zins und Staatsverschuldung Ehrlicher, Werner (2022), Duncker & Humblot GmbH.",
+   "What Have We Learned? : Macroeconomic Policy after the Crisis": ": Macroeconomic Policy after the Crisis Akerlof, George A.;",
+   "Open economy macrodynamics : permanent and temporary policies in the case of adjustment costs": "Schlagwörter: Offene Volkswirtschaft, Preisänderung, Makroökonomisches Modell, Strukturanpassungspolitik, Dynamische Makroökonomie, Anpassungskosten"
+  },
+  "plan_broader": [
+   null,
+   null
+  ],
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ }
+]
