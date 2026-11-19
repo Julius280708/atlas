@@ -68,6 +68,7 @@ struct DiscoverView: View {
             if !results.isEmpty {
                 let main = results.filter { $0.relevance == nil || $0.relevance == "sehr_hoch" || $0.relevance == "hoch" }
                 let extra = results.filter { $0.relevance == "ergaenzend" }
+                let grouped = results.contains { $0.assessment?["group"]?.string != nil }
                 SectionLabel(text: lastLabel).padding(.bottom, 4)
                 if results.contains(where: { $0.relevance != nil }) {
                     Text("Jede Empfehlung ist an einer Hochschulveranstaltung oder einem Lehrbuch geprüft. Die Relevanz folgt aus fachlichem Bezug, gemessener semantischer Nähe und Lernwert – Details beim Zeigen auf die Relevanzangabe.")
@@ -75,6 +76,21 @@ struct DiscoverView: View {
                 }
                 if main.isEmpty {
                     Text("Keine Themen mit hoher Relevanz konnten an einer Quelle geprüft werden.").font(Theme.body).foregroundStyle(Theme.ink2).padding(.bottom, 10)
+                } else if grouped {
+                    // Direkte Treffer · Fachlich verwandte Themen · Sinnvolle Voraussetzungen (Ergänzende Themen below)
+                    ForEach([("direkt", "Direkte Treffer", "Das Thema selbst und seine Teilgebiete."),
+                             ("verwandt", "Fachlich verwandte Themen", "Vertiefungen, Anwendungen und Nachbargebiete mit engem fachlichem Bezug."),
+                             ("voraussetzung", "Sinnvolle Voraussetzungen", "Grundlagen, die man für das Thema braucht.")], id: \.0) { key, title, sub in
+                        let items = main.filter { $0.assessment?["group"]?.string == key }
+                        if !items.isEmpty {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(title) (\(items.count))").font(Theme.heading)
+                                Text(sub).font(Theme.caption).foregroundStyle(Theme.ink3)
+                            }
+                            .padding(.bottom, 8)
+                            grid(items).padding(.bottom, 18)
+                        }
+                    }
                 } else {
                     grid(main).padding(.bottom, 18)
                 }

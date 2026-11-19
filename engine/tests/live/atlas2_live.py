@@ -87,7 +87,9 @@ async def research():
     eng = Engine()
     results = []
     first_completed = None
-    for q in RESEARCH:
+    topics = [t.strip() for t in os.environ.get("ATLAS_TOPICS", "").split(",") if t.strip()] or RESEARCH
+    suffix = os.environ.get("ATLAS_RESULTS_SUFFIX", "")
+    for q in topics:
         rid = report.create(eng.db, q)
         t = time.time()
         try:
@@ -105,6 +107,8 @@ async def research():
                "resources": {k: [(x["rid"], x["title"], x.get("institution"), x["access_label"], x["language_label"], x["evaluation"]) for x in v]
                              for k, v in res.items()},
                "recommendation": {k: rid_titles.get(v) for k, v in rec.items()},
+               "evidence": {x["title"]: x.get("topic_evidence") for v in res.values() for x in v},
+               "plan_broader": [(m.get("plan") or {}).get("broader_de"), (m.get("plan") or {}).get("broader_en")],
                "prohibited_literature_calls": list(touched),
                "checks": {"categories_searched": len(m.get("resource_search") or {}) >= 4,
                           "both_libraries_queried": set((m.get("institutions") or {})) == {"lmu", "bsb"},
@@ -117,9 +121,9 @@ async def research():
             first_completed = rid
         print(f"== {q}: {r['status']} in {out['seconds']} s · Ressourcen {[(k, len(v)) for k, v in res.items()]} · "
               f"Empfehlung {out['recommendation']} · {out['checks']}", flush=True)
-        (OUT / "atlas2_research_results.json").write_text(json.dumps(results, indent=1, ensure_ascii=False))
+        (OUT / f"atlas2_research_results{suffix}.json").write_text(json.dumps(results, indent=1, ensure_ascii=False))
     # programme from research
-    if first_completed:
+    if first_completed and not os.environ.get("ATLAS_SKIP_PROGRAMME"):
         q = report.get(eng.db, first_completed)["query"]
         pid = curriculum.create_programme_row(eng.db, f"Lernprogramm aus der Recherche „{q}“", q, "foundation", "de")
         t = time.time()

@@ -60,3 +60,41 @@ def test_tolerant_rows_handle_echoed_labels_and_one_missing_value():
     r2 = _tolerant_row(["2", "Kurs", "hoch", "solide", "teilweise"], f, E)            # difficulty missing → None, not guessed
     assert r2["difficulty"] is None and r2["completeness"] == "teilweise"
     assert _tolerant_row(["3", "Kurs", "hoch"], f, E) is None                         # too much missing
+
+
+def test_groups_prerequisites_and_reasons():
+    from atlas_engine.learning import discover as D
+    j = {"direct": "mittel", "conceptual": "mittel", "academic": "hoch", "learning_value": "hoch", "difficulty_fit": "passend"}
+    # a prerequisite with similarity 0.44 (Lineare Algebra for KI) is a recommendation, not noise ...
+    assert D.classify(j, 0.44, True, True, "grundlage") == "hoch"
+    assert D.group_of("hoch", "grundlage") == "voraussetzung"
+    # ... the same values for an application stay supplementary, and nothing unverified is ever shown
+    assert D.classify(j, 0.44, True, True, "anwendung") == "ergaenzend"
+    assert D.classify(j, 0.70, False, True, "teilgebiet") is None
+    # branches of a whole discipline get a slightly lower similarity floor
+    assert D.classify(j, 0.47, True, True, "teilgebiet", broad=True) == "hoch"
+    assert D.classify(j, 0.47, True, True, "teilgebiet", broad=False) == "ergaenzend"
+    assert [D.group_of(r, x) for r, x in (("sehr_hoch", "kernthema"), ("hoch", "vertiefung"), ("ergaenzend", "teilgebiet"))] == \
+        ["direkt", "verwandt", "ergaenzend"]
+    why = D.group_reason("voraussetzung", "grundlage", "Künstliche Intelligenz", 0.441, j,
+                         [{"title": "Lineare Algebra 2", "institution": "TUM"}])
+    assert "Grundlage, die man für „Künstliche Intelligenz“ braucht" in why and "0,44" in why and "Lineare Algebra 2" in why
+
+
+async def test_semantic_source_check_drops_keyword_only_sources():
+    from atlas_engine.learning import discover as D
+
+    class L:
+        async def embed(self, texts):
+            # 2-d toy vectors: the query and good sources point the same way, a keyword-only source does not
+            v = {"Q": [1, 0], "Operatorformalismus (operator formalism)": [0.9, 0.44], "Lineare Algebra (linear algebra)": [0.3, 0.95],
+                 "Quantum Physics I": [0.97, 0.2], "Beiträge zur Theorie positiver Operatoren": [0.45, 0.89],
+                 "Linear Algebra": [0.32, 0.95]}
+            return [v[t] for t in texts], None
+    cands = [{"title_de": "Operatorformalismus", "title_en": "operator formalism", "relation": "teilgebiet"},
+             {"title_de": "Lineare Algebra", "title_en": "linear algebra", "relation": "grundlage"}]
+    srcs = [[{"title": "Beiträge zur Theorie positiver Operatoren"}, {"title": "Quantum Physics I"}], [{"title": "Linear Algebra"}]]
+    logs = [[], []]
+    out = await D._semantic_source_check(L(), "Q", cands, srcs, logs)
+    assert [s["title"] for s in out[0]] == ["Quantum Physics I"] and "verworfen" in logs[0][0]
+    assert [s["title"] for s in out[1]] == ["Linear Algebra"]          # prerequisite: close to its own topic

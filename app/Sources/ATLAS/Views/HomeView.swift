@@ -283,8 +283,10 @@ struct DiscoveryCard: View {
                     Text(en).font(Theme.caption).foregroundStyle(Theme.ink3)
                 }
             }
+            // the category reason is assembled from measured and verified facts; the model's own sentence is marked as such
+            if let g = item.assessment?["groupReason"]?.string { labelled("Warum in dieser Kategorie", g) }
             if let why = item.whyInteresting, !why.isEmpty {
-                labelled(item.relevance != nil ? "Warum empfohlen" : "Warum es sich lohnt", why)
+                labelled(item.relevance != nil ? "Einschätzung (KI)" : "Warum es sich lohnt", why)
             }
             if let intro = item.introduction, !intro.isEmpty, (!compact || expanded) {
                 VStack(alignment: .leading, spacing: 2) {

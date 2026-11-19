@@ -40,6 +40,10 @@ RELATIONS = ["kernthema", "teilgebiet", "grundlage", "vertiefung", "anwendung", 
 RELATION_DE = {"kernthema": "Kernthema", "teilgebiet": "Teilgebiet", "grundlage": "Grundlage", "vertiefung": "Vertiefung",
                "anwendung": "Anwendung", "nachbargebiet": "Nachbargebiet"}
 RELEVANCE_DE = {"sehr_hoch": "Sehr hohe Relevanz", "hoch": "Hohe Relevanz", "ergaenzend": "Ergänzendes Thema"}
+# what kind of recommendation it is — shown as separate groups, each item with the reason it is in its group
+GROUP_DE = {"direkt": "Direkte Treffer", "verwandt": "Fachlich verwandte Themen",
+            "voraussetzung": "Sinnvolle Voraussetzungen", "ergaenzend": "Ergänzende Themen"}
+GROUP_ORDER = {"direkt": 0, "verwandt": 1, "voraussetzung": 2, "ergaenzend": 3}
 
 EXPAND_SCHEMA = {
     "type": "object",
@@ -49,6 +53,10 @@ EXPAND_SCHEMA = {
         "terms_de": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 4},
         "terms_en": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 4},
         "category": {"type": "string", "enum": CATEGORIES},
+        # a whole discipline ("Philosophie", "Volkswirtschaftslehre") or one topic within it ("Geldpolitik")
+        "breadth": {"type": "string", "enum": ["fach", "thema"]},
+        # names of the field and its main branches, German and English — the domain a verifying source must belong to
+        "field_terms": {"type": "array", "items": {"type": "string"}, "maxItems": 8},
     },
     "required": ["canonical_de", "canonical_en", "terms_de", "terms_en", "category"],
 }
@@ -85,7 +93,7 @@ QUERY_CANDIDATE_SCHEMA = {
     "type": "object",
     "properties": {
         "candidates": {
-            "type": "array", "minItems": 4, "maxItems": 10,
+            "type": "array", "minItems": 4, "maxItems": 14,
             "items": {
                 "type": "object",
                 "properties": {
@@ -130,6 +138,11 @@ JUDGE_SCHEMA = {
 SIM_VERY_HIGH = 0.60
 SIM_HIGH = 0.50
 SIM_SUPPLEMENT = 0.40
+# a verifying source must itself be close to the search (titles of good sources 0.60–0.79, keyword-only matches
+# such as "Measurement Problems in Criminal Justice" for Quantenmechanik 0.39–0.51); a prerequisite's source may be
+# from another field but must then match the prerequisite itself closely
+SRC_MIN_QUERY = 0.55
+SRC_MIN_TOPIC = 0.65
 
 
 # ---------------------------------------------------------------------------- helpers
@@ -314,6 +327,10 @@ async def verify(db: Database, cand: dict, log: list | None = None) -> list[dict
     # the source itself (title/topics) must belong to the searched domain — otherwise "Measurement Problems in
     # Criminal Justice" would verify "Messprozess und Dekohärenz" and "Gut symmetries" "Symmetrien der Quantentheorie"
     domain = set(_stems(cand.get("_query_terms") or ""))
+    if cand.get("relation") in ("grundlage", "nachbargebiet"):
+        # a prerequisite is taught in its own field (linear algebra for AI): its own name is its domain; the
+        # semantic check afterwards keeps such sources honest
+        domain |= set(_stems(cand["title_de"] + " " + cand["title_en"]))
 
     def in_domain(text: str) -> bool:
         if not domain:
@@ -347,6 +364,18 @@ async def verify(db: Database, cand: dict, log: list | None = None) -> list[dict
                                     + (" · Thema laut Kursbeschreibung" if in_desc else ""),
                           "access": "free_online" if m.get("free") else "paid", "source": "mit_learn"})
             break
+    # Open Yale Courses (complete lecture series; strong in economics, history, philosophy, politics)
+    try:
+        from ..research.learning_resources import open_yale_courses
+        for c in await open_yale_courses(db, titles, limit=3):
+            text = c["title"] + " " + (c.get("description") or "")
+            if supports(text, titles) and in_domain(text):
+                found.append({"kind": "course", "title": c["title"], "institution": "Yale University (Open Yale Courses)",
+                              "url": c["url"], "detail": f"Vollständige Vorlesungsreihe · {c['metadata'].get('course_number') or ''}".strip(" ·"),
+                              "access": "open", "source": "open_yale"})
+                break
+    except Exception as e:  # noqa: BLE001 — another source must still be able to verify
+        log.append(f"Open Yale: {type(e).__name__}")
     for q in list(dict.fromkeys(titles))[:3]:
         books = await _openlibrary_books(q)
         log.append(f"Open Library '{q}': {len(books)} Treffer")
@@ -362,8 +391,12 @@ async def verify(db: Database, cand: dict, log: list | None = None) -> list[dict
     return found
 
 
-def classify(j: dict | None, sim: float | None, verified: bool, has_query: bool) -> str | None:
-    """Relevance category from the judged criteria, the measured similarity and verification. None = not shown."""
+def classify(j: dict | None, sim: float | None, verified: bool, has_query: bool, relation: str | None = None,
+             broad: bool = False) -> str | None:
+    """Relevance category from the judged criteria, the measured similarity and verification. None = not shown.
+    Prerequisites are by nature less similar to the search than its subtopics (Lineare Algebra for KI), and the
+    branches of a whole discipline less similar to the discipline's name than a subtopic to a topic — both get a
+    lower similarity floor, never a lower bar for the judged criteria or for verification."""
     if not verified or j is None:
         return None
     if not has_query:
@@ -374,11 +407,71 @@ def classify(j: dict | None, sim: float | None, verified: bool, has_query: bool)
     # the measured similarity separates core topics well (calibration above); the judged criteria must not contradict it
     if j["conceptual"] == "eng" and j["direct"] != "gering" and s >= SIM_VERY_HIGH and j["academic"] != "gering":
         return "sehr_hoch"
-    if j["conceptual"] in ("eng", "mittel") and j["direct"] != "gering" and s >= SIM_HIGH and j["academic"] != "gering":
+    high_floor = SIM_HIGH - (0.05 if broad and relation == "teilgebiet" else 0.0)
+    if j["conceptual"] in ("eng", "mittel") and j["direct"] != "gering" and s >= high_floor and j["academic"] != "gering":
+        return "hoch"
+    if relation == "grundlage" and j["conceptual"] in ("eng", "mittel") and j["learning_value"] == "hoch" \
+            and j["academic"] != "gering" and s >= SIM_SUPPLEMENT:
         return "hoch"
     if (j["conceptual"] != "lose" or j["direct"] != "gering") and s >= SIM_SUPPLEMENT:
         return "ergaenzend"
     return None
+
+
+async def _semantic_source_check(llm, qtext: str, cands: list[dict], sources: list[list[dict]], logs: list[list]) -> list[list[dict]]:
+    """Drop verifying sources that only share a keyword with the search: the source's own title must be close to the
+    search (or, for a prerequisite / neighbouring field, very close to that topic itself)."""
+    titles = sorted({s["title"] for ss in sources for s in ss})
+    if not titles:
+        return sources
+    try:
+        texts = [qtext] + [f"{c['title_de']} ({c['title_en']})" for c in cands] + titles
+        vecs, _ = await llm.embed(texts)
+    except Exception:  # noqa: BLE001 — without the embedding model the lexical checks alone apply
+        return sources
+    qv, cv, tv = vecs[0], vecs[1:1 + len(cands)], dict(zip(titles, vecs[1 + len(cands):]))
+    out = []
+    for i, ss in enumerate(sources):
+        keep = []
+        for s in ss:
+            sq, st = round(cosine(qv, tv[s["title"]]), 3), round(cosine(cv[i], tv[s["title"]]), 3)
+            s["match"] = {"query": sq, "topic": st}
+            other_field = cands[i].get("relation") in ("grundlage", "nachbargebiet")
+            if sq >= SRC_MIN_QUERY or (other_field and st >= SRC_MIN_TOPIC):
+                keep.append(s)
+            else:
+                logs[i].append(f"Quelle verworfen (semantisch zu fern: Suche {sq}, Thema {st}): {s['title']}")
+        out.append(keep)
+    return out
+
+
+def group_of(relevance: str | None, relation: str | None) -> str | None:
+    if not relevance:
+        return None
+    if relevance == "ergaenzend":
+        return "ergaenzend"
+    if relation == "grundlage":
+        return "voraussetzung"
+    if relation in ("kernthema", "teilgebiet"):
+        return "direkt"
+    return "verwandt"
+
+
+def _dec(x: float | None) -> str:
+    return f"{x:.2f}".replace(".", ",") if x is not None else "–"
+
+
+def group_reason(group: str, relation: str | None, query: str, sim: float | None, j: dict | None, sources: list[dict]) -> str:
+    """Why an item is in its group — assembled from the measured and judged facts, not written by the model."""
+    rel = RELATION_DE.get(relation or "", relation or "")
+    head = {"direkt": f"{rel} von „{query}“", "verwandt": f"{rel} – fachlich mit „{query}“ verbunden",
+            "voraussetzung": f"Grundlage, die man für „{query}“ braucht",
+            "ergaenzend": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral"}[group]
+    crit = j or {}
+    bez = {"eng": "eng", "mittel": "deutlich", "lose": "lose"}.get(crit.get("conceptual") or "", "–")
+    src = sources[0] if sources else {}
+    return (f"{head}. Semantische Nähe {_dec(sim)}, fachlicher Bezug {bez}, Lernwert {crit.get('learning_value') or '–'}. "
+            f"Geprüft an: {src.get('title', '–')} ({src.get('institution') or src.get('source') or ''}).")
 
 
 # ---------------------------------------------------------------------------- main
@@ -395,18 +488,26 @@ async def suggest(db: Database, llm, *, count: int = 8, category: str | None = N
             {"role": "system", "content": "Du bist ein akademischer Studienberater. Bestimme für ein Thema den üblichen "
              "deutschen Fachbegriff (wie in deutschen Vorlesungsverzeichnissen), den englischen Fachbegriff und je 2–4 "
              "Suchbegriffe auf Deutsch und Englisch (Synonyme, zentrale Teilbegriffe, z. B. für 'Elektromagnetische "
-             "Felder': Elektromagnetisches Feld, Maxwell-Gleichungen / Electromagnetic fields, Electromagnetic field theory)."},
+             "Felder': Elektromagnetisches Feld, Maxwell-Gleichungen / Electromagnetic fields, Electromagnetic field theory). "
+             "breadth: 'fach' für ein ganzes Fach (Philosophie, Mathematik, Volkswirtschaftslehre, Europäische Geschichte), "
+             "sonst 'thema'. field_terms: 4–8 Namen des Fachgebiets und seiner Hauptteilgebiete, deutsch und englisch "
+             "gemischt (z. B. Philosophie → Philosophie, philosophy, Erkenntnistheorie, epistemology, Ethik, ethics, Logik, logic)."},
             {"role": "user", "content": f"Thema: {query}"},
         ], EXPAND_SCHEMA)
     cats = [category] if category else (choose_categories(db, 4) if not query else [])
     studied = [r["title"] for r in db.q("SELECT title FROM programmes ORDER BY updated_at DESC LIMIT 8")]
     pr(0.15, "Themenkandidaten werden erarbeitet", step=1, steps=5)
     if query:
+        broad = expansion.get("breadth") == "fach"
         ask = (f"Thema der Suche: „{expansion['canonical_de']}“ (englisch: {expansion['canonical_en']}; Suchbegriffe: "
-               f"{', '.join(expansion['terms_de'] + expansion['terms_en'])}).\nSchlage 8–10 akademische Themen vor, die "
-               "jemand studieren sollte, der dieses Thema wirklich verstehen will: das Kernthema selbst, seine Teilgebiete, "
-               "notwendige Grundlagen, Vertiefungen und wichtige Anwendungen – in dieser Reihenfolge der Wichtigkeit. "
-               "Nur Themen mit echtem fachlichem Bezug; kein Thema, das nur ein Wort teilt. relation: wie das Thema "
+               f"{', '.join(expansion['terms_de'] + expansion['terms_en'])}).\n"
+               + ("Das ist ein ganzes Fach. Schlage 12–14 akademische Themen vor: die zentralen Teilgebiete des Fachs "
+                  "(relation 'teilgebiet', mindestens sechs), zwei bis drei Grundlagen, die man vorher braucht ('grundlage'), "
+                  "und einige Nachbargebiete oder Anwendungen. " if broad else
+                  "Schlage 10–12 akademische Themen vor, die jemand studieren sollte, der dieses Thema wirklich verstehen "
+                  "will: das Kernthema selbst, seine Teilgebiete, zwei bis drei notwendige Grundlagen ('grundlage'), "
+                  "Vertiefungen und wichtige Anwendungen – in dieser Reihenfolge der Wichtigkeit. ")
+               + "Nur Themen mit echtem fachlichem Bezug; kein Thema, das nur ein Wort teilt. relation: wie das Thema "
                "zur Suche steht.")
     else:
         ask = (f"Schlage {count + 4} konkrete, gehaltvolle Studienthemen aus diesen Fachgebieten vor: {', '.join(cats)}. "
@@ -445,6 +546,7 @@ async def suggest(db: Database, llm, *, count: int = 8, category: str | None = N
 
     # semantic similarity (measured, local embedding model)
     sims: list[float | None] = [None] * len(cands)
+    qtext = ""
     if query:
         pr(0.35, "Semantische Nähe wird gemessen", step=2, steps=5)
         qtext = f"{query} – {expansion['canonical_de']} ({expansion['canonical_en']}): " + ", ".join(expansion["terms_de"] + expansion["terms_en"])
@@ -511,15 +613,19 @@ async def suggest(db: Database, llm, *, count: int = 8, category: str | None = N
             except Exception as e:  # noqa: BLE001
                 logs[i].append(f"Fehler: {type(e).__name__}: {e}")
                 return []
-    qterms = " ".join([query or ""] + ((expansion or {}).get("terms_de") or []) + ((expansion or {}).get("terms_en") or []))
+    qterms = " ".join([query or ""] + ((expansion or {}).get("terms_de") or []) + ((expansion or {}).get("terms_en") or [])
+                      + ((expansion or {}).get("field_terms") or []))
     for c in cands:
         c["_query_terms"] = qterms
     sources = await asyncio.gather(*(ver(i, c) for i, c in enumerate(cands)))
+    if query:
+        sources = await _semantic_source_check(llm, qtext, cands, list(sources), logs)
 
     results, hidden = [], []
     for i, c in enumerate(cands):
         j = by_n.get(i)
-        rel = classify(j, sims[i], bool(sources[i]), bool(query))
+        rel = classify(j, sims[i], bool(sources[i]), bool(query), c.get("relation"), bool(query) and (expansion or {}).get("breadth") == "fach")
+        grp = group_of(rel, c.get("relation")) if query else None
         item = {
             "topic": c["title_de"], "topic_en": c["title_en"], "relation": c["relation"],
             "relation_label": RELATION_DE.get(c["relation"], c["relation"]), "category": c["category"],
@@ -529,6 +635,8 @@ async def suggest(db: Database, llm, *, count: int = 8, category: str | None = N
             "relevance": rel, "relevance_label": RELEVANCE_DE.get(rel or "", None),
             "assessment": {"similarity": sims[i], "criteria": {k: (j or {}).get(k) for k in
                            ("direct", "conceptual", "academic", "learning_value", "difficulty_fit")},
+                           "group": grp, "group_label": GROUP_DE.get(grp or ""),
+                           "group_reason": group_reason(grp, c.get("relation"), query, sims[i], j, sources[i]) if grp else None,
                            "method": "Kriterienbewertung durch das lokale Modell + gemessene semantische Ähnlichkeit "
                                      "(Embedding) + Prüfung an realen Quellen"},
             "sources": sources[i],
@@ -540,7 +648,8 @@ async def suggest(db: Database, llm, *, count: int = 8, category: str | None = N
             item.update(_search_de=c.get("search_de"), _search_en=c.get("search_en"), _log=logs[i])
         (results if rel else hidden).append(item)
     order = {"sehr_hoch": 0, "hoch": 1, "ergaenzend": 2}
-    results.sort(key=lambda x: (order[x["relevance"]], -(x["assessment"]["similarity"] or 0)))
+    results.sort(key=lambda x: (GROUP_ORDER.get(x["assessment"].get("group") or "", 0), order[x["relevance"]],
+                                -(x["assessment"]["similarity"] or 0)))
     if not query:
         results = results[:count]
     pr(0.95, "Ergebnisse werden gesichert")
