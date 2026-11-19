@@ -272,7 +272,9 @@ async def restructure(db: Database, llm, note_id: int) -> dict:
         import logging
         logging.getLogger("atlas").warning("note %s classification failed: %s", note_id, e)
     first_heading = next((b["text"] for b in blocks if b["type"] == "heading"), None)
-    if note["origin"] == "import" and (not meta.get("title") or meta.get("title") == note["title"]) and first_heading:
+    if note["origin"] == "import" and first_heading:
+        # the document's own first heading is its title (verbatim, in its own language — the model once turned
+        # "Analysis I – Vorlesung 5: Folgen und Grenzwerte" into an English title)
         meta["title"] = first_heading
     cov = S.coverage(source, blocks)
     blocks = _merge_extras(blocks, extra)

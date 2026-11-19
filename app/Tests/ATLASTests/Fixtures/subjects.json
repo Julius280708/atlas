@@ -1,0 +1,40 @@
+{
+ "tree": [
+  {
+   "id": 3,
+   "name": "Mathematik",
+   "parent_id": null,
+   "notes": 0,
+   "children": [
+    {
+     "id": 4,
+     "name": "Funktionalanalysis",
+     "parent_id": 3,
+     "notes": 1,
+     "children": [],
+     "total": 1
+    }
+   ],
+   "total": 1
+  },
+  {
+   "id": 1,
+   "name": "Physik",
+   "parent_id": null,
+   "notes": 0,
+   "children": [
+    {
+     "id": 2,
+     "name": "Quantenmechanik",
+     "parent_id": 1,
+     "notes": 1,
+     "children": [],
+     "total": 1
+    }
+   ],
+   "total": 1
+  }
+ ],
+ "unassigned": 1,
+ "suggested": 0
+}

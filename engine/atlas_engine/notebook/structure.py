@@ -300,7 +300,8 @@ async def classify(llm, blocks: list[dict], hint_title: str = "") -> dict:
          "any content. For each numbered paragraph choose its role: definition (defines a term), theorem/lemma/"
          "corollary/proposition (a stated result), proof, example (worked example or illustration), remark, "
          "observation (an empirical or noted fact), or paragraph (ordinary explanation). title: the defined term or "
-         "result name if obvious, else empty. Also give a short document title in the notes' language, the academic "
+         "result name if obvious, else empty. Also give a short document title in the SAME language as the notes "
+         "(German notes → German title; never translate), the academic "
          "subject, the language, and the key concepts (names as written in the notes)."},
         {"role": "user", "content": f"Existing title (may be empty): {hint_title}\nHeadings: {headings}\nBeginning: {first}\n\n"
          f"Paragraphs:\n{listing or '(none)'}"},

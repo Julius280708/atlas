@@ -94,17 +94,20 @@
   {
    "source": "n1",
    "target": "c2",
-   "type": "covers"
+   "type": "covers",
+   "explanation": null
   },
   {
    "source": "n2",
    "target": "c3",
-   "type": "covers"
+   "type": "covers",
+   "explanation": null
   },
   {
    "source": "n2",
    "target": "c4",
-   "type": "covers"
+   "type": "covers",
+   "explanation": null
   },
   {
    "source": "p1",

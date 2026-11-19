@@ -19,7 +19,7 @@ final class ScreenContractTests: XCTestCase {
     func testNotebookList() throws {
         let notes = try decode([NoteSummary].self, "notes")
         XCTAssertEqual(notes.count, 2)
-        XCTAssertTrue(notes.contains { $0.tags == ["qm"] })
+        XCTAssertTrue(notes.contains { $0.tags.contains("qm") })
         XCTAssertFalse(notes.contains { ($0.preview ?? "").contains(":::") }, "previews must not show Markdown markers")
     }
 
@@ -31,7 +31,7 @@ final class ScreenContractTests: XCTestCase {
         XCTAssertEqual(imported.pages.count, 12)
         XCTAssertEqual(imported.pages.first?.transcriptionSource, "pdf_text")
         let checks = imported.pages.first?.mathChecks?.array ?? []
-        XCTAssertEqual(checks.map { EquationStatus($0["status"]?.string).label }, ["readers agree", "correction required", "confirmed by you"])
+        XCTAssertEqual(checks.map { EquationStatus($0["status"]?.string).label }, ["Leser stimmen überein", "Korrektur nötig", "von dir bestätigt"])
         XCTAssertEqual(checks[1]["formulaReader"]?.string, "texteller-3.0")
     }
 
@@ -80,7 +80,7 @@ final class ScreenContractTests: XCTestCase {
     func testLibraryAndResourceInspector() throws {
         let lib = try decode(LibraryPayload.self, "library")
         XCTAssertEqual(lib.resources.count, 4)
-        XCTAssertTrue(lib.resources.contains { $0.asResource.accessLabel?.0 == "University enrolment required" })
+        XCTAssertTrue(lib.resources.contains { $0.asResource.accessLabel?.0 == "Immatrikulation erforderlich" })
         _ = try decode(LibraryResource.self, "resource")
         let pr = try decode(ResourceList.self, "programme_resources")
         XCTAssertEqual(pr.resources.count, 4)
@@ -101,6 +101,32 @@ final class ScreenContractTests: XCTestCase {
         let f = try decode(ReportDetail.self, "research_report_failed")
         XCTAssertEqual(f.meta?["failure"]?["stage"]?.string, "analysing")
         XCTAssertEqual(f.meta?["catalogue"]?.array.count, 2)
+    }
+
+    // MARK: ATLAS 2.0
+
+    func testDiscoverV2AndResearchV2() throws {
+        let d = try decode([Discovery].self, "discover_history")
+        let m = try XCTUnwrap(d.first { $0.relevance != nil })
+        XCTAssertEqual(m.relevance, "sehr_hoch")
+        XCTAssertEqual(m.topicEn, "Maxwell's equations")
+        XCTAssertEqual(m.sources?.array.first?["institution"]?.string, "MIT")
+        XCTAssertEqual(m.assessment?["criteria"]?["learningValue"]?.string, "hoch")
+        let r = try decode(ReportDetail.self, "research_report_v2")
+        XCTAssertEqual(r.meta?["recommendation"]?["lecture"]?.string, "R2")
+        XCTAssertEqual(r.meta?["resources"]?["lectures"]?.array.first?["accessLabel"]?.string, "Frei zugänglich")
+        XCTAssertEqual(r.meta?["resources"]?["lectures"]?.array.first?["evaluation"]?["Vollständigkeit"]?.string, "vollständiger Kurs")
+    }
+
+    func testSubjectsAndOrganisation() throws {
+        let t = try decode(SubjectTree.self, "subjects")
+        let physik = try XCTUnwrap(t.tree.first { $0.name == "Physik" })
+        XCTAssertEqual(physik.children.first?.name, "Quantenmechanik")
+        let o = try decode(JSONValue.self, "note_organisation")
+        XCTAssertEqual(o["subjects"]?.array.first?["label"]?.string, "Physik › Quantenmechanik")
+        XCTAssertEqual(o["subjects"]?.array.first?["state"]?.string, "auto")
+        let notes = try decode([NoteSummary].self, "notes_by_subject")
+        XCTAssertTrue(notes.contains { $0.subjectPath == "Quantenmechanik" })
     }
 
     // MARK: Other screens used by the workflow

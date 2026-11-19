@@ -33,20 +33,20 @@ check() {   # name, nav-command, expected text (all must be read back from the r
   for want in "$@"; do [[ $text == *${(L)want}* ]] || missing+=("$want"); done
   if (( ${#missing} )); then echo "FAIL $name: not on screen: ${missing[*]}"; fail=1; else echo "ok   $name ($*)"; fi
 }
-check notebook "notebook/note/$nid" "Hilbertraum" "Definition" "Document" "LaTeX"
-check exam-open "exams/exam/$oid" "Question 1" "Completeness with an inner product" "Finite dimension only" "How sure are you"
-check exam-graded "exams/exam/$eid" "By concept" "Answers and feedback" "Accuracy"
-check revision "exams/review" "Revision" "Spaced repetition"
-check graph "graph/concept/$cid" "Concept" "Explain" "Feynman"
-check library "library" "Introduction to Quantum Mechanics" "University enrolment required" "Open access"
-check research "library/research" "Reports" "How does X work?"
+check notebook "notebook/note/$nid" "Hilbertraum" "Definition" "Dokument" "LaTeX" "Physik"
+check exam-open "exams/exam/$oid" "Frage 1" "Completeness with an inner product" "Finite dimension only" "Wie sicher bist du"
+check exam-graded "exams/exam/$eid" "Nach Konzept" "Antworten und Rückmeldung" "Genauigkeit"
+check revision "exams/review" "Wiederholung" "Verteilte Wiederholung"
+check graph "graph/concept/$cid" "Konzept" "Erklären" "Feynman"
+check library "library" "Introduction to Quantum Mechanics" "Immatrikulation erforderlich" "Open Access"
+check research "library/research" "Berichte" "Elektromagnetische Felder" "Recherche"
 $I quit
 # offline state: the engine cannot reach Ollama → a banner explains what still works
 pkill -x ATLAS 2>/dev/null || true; sleep 1
 ATLAS_INSPECT=1 ATLAS_NO_BACKGROUND=1 ATLAS_DATA_DIR=$DATA ATLAS_APPEARANCE=$MODE ATLAS_OLLAMA_URL=http://127.0.0.1:9 \
   $ROOT/app/.build/debug/ATLAS >>/tmp/atlas-ui.log 2>&1 &
 sleep 10
-check offline "home" "is not running" "Start Ollama" "Check Again"
+check offline "home" "läuft nicht" "Ollama starten" "Erneut prüfen"
 $I quit
 if grep -q "decode error" /tmp/atlas-ui.log; then echo "FAIL: decode errors:"; grep "decode error" /tmp/atlas-ui.log; fail=1; fi
 rm -rf $DATA

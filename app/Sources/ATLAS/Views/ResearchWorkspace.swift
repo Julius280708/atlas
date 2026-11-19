@@ -52,6 +52,7 @@ struct ResearchWorkspace: View {
     @State private var error: String?
     @State private var showEvidence = false
     @State private var showDiagnostics = false
+    @State private var creatingProgramme = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -139,6 +140,9 @@ struct ResearchWorkspace: View {
             failure(d)
         } else if let r = d.report {
             institutionPanel(d).padding(.bottom, 12)
+            if d.meta?["recommendation"] != nil {
+                recommendationCard(d).padding(.bottom, 14)
+            }
             if d.sources.count < 3 {
                 Label(d.sources.count == 1 ? "Beruht auf einem einzigen gelesenen Dokument – die Schlussfolgerungen sind vorläufig."
                       : "Beruht auf nur \(d.sources.count) gelesenen Dokumenten – die Schlussfolgerungen sind vorläufig.",
@@ -146,6 +150,15 @@ struct ResearchWorkspace: View {
                     .font(Theme.caption).foregroundStyle(Theme.caution).padding(.bottom, 12)
             }
             HStack {
+                if d.meta?["resources"] != nil {
+                    if let pid = d.meta?["programmeId"]?.int {
+                        Button("Lernprogramm öffnen") { model.open(.learning, .programme(pid)) }.controlSize(.small)
+                    } else {
+                        Button(creatingProgramme ? "Wird erstellt…" : "Lernprogramm aus Recherche erstellen") { createProgramme(d) }
+                            .controlSize(.small).buttonStyle(.borderedProminent).disabled(creatingProgramme)
+                            .help("Baut Module aus den hier gefundenen Büchern, Vorlesungen, Videos und Übungen – mit Lernzielen, Lernzeiten und Übungen.")
+                    }
+                }
                 Button("Im Notizbuch sichern") { saveToNotebook(d) }.controlSize(.small)
                 Button("Markdown kopieren") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(r, forType: .string) }.controlSize(.small)
                 Toggle("Quellen und Belege zeigen", isOn: $showEvidence).toggleStyle(.checkbox).font(Theme.caption)
@@ -157,6 +170,56 @@ struct ResearchWorkspace: View {
         }
     }
 
+    private func resource(_ d: ReportDetail, _ rid: String?) -> JSONValue? {
+        guard let rid else { return nil }
+        for (_, items) in d.meta?["resources"]?.object ?? [:] {
+            if let r = items.array.first(where: { $0["rid"]?.string == rid }) { return r }
+        }
+        return nil
+    }
+
+    /// "Wenn ich dieses Thema wirklich verstehen möchte …" — the resources to start with, chosen from what was found.
+    private func recommendationCard(_ d: ReportDetail) -> some View {
+        let rec = d.meta?["recommendation"]
+        let roles: [(String, String)] = [("primary", "Hauptquelle"), ("lecture", "Vorlesung / Kurs"), ("video", "Videoreihe"), ("practice", "Übungen")]
+        return Panel(padding: 14) {
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Wenn du dieses Thema wirklich verstehen möchtest, beginne hiermit", systemImage: "star")
+                    .font(Theme.heading).foregroundStyle(Theme.accent)
+                ForEach(roles, id: \.0) { key, label in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(label).font(Theme.caption.weight(.semibold)).foregroundStyle(Theme.ink3).frame(width: 110, alignment: .leading)
+                        if let r = resource(d, rec?[key]?.string) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                if let u = r["url"]?.string.flatMap(URL.init(string:)) {
+                                    AtlasLink(destination: u) { Text(r["title"]?.string ?? "").font(Theme.body.weight(.medium)) }
+                                } else { Text(r["title"]?.string ?? "").font(Theme.body.weight(.medium)) }
+                                Text([r["institution"]?.string, r["accessLabel"]?.string, r["languageLabel"]?.string].compactMap { $0 }.joined(separator: " · "))
+                                    .font(Theme.caption).foregroundStyle(Theme.ink3)
+                                if let why = r["rationale"]?.string { Text(why).font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true) }
+                            }
+                        } else {
+                            Text("Keine geeignete Ressource gefunden").font(Theme.caption).foregroundStyle(Theme.ink3)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func createProgramme(_ d: ReportDetail) {
+        guard let api else { return }
+        creatingProgramme = true
+        Task {
+            defer { creatingProgramme = false }
+            struct R: Decodable { let programmeId: Int; let jobId: Int }
+            if let r: R = try? await api.post("research/\(d.id)/programme", ["depth": "foundation"]) {
+                model.flash("Lernprogramm wird aus der Recherche erstellt")
+                model.open(.learning, .programme(r.programmeId))
+            }
+        }
+    }
+
     /// Per-institution status and counts — the same view while running and after completion.
     private func institutionPanel(_ d: ReportDetail) -> some View {
         let inst = d.meta?["institutions"]
@@ -165,14 +228,23 @@ struct ResearchWorkspace: View {
             VStack(alignment: .leading, spacing: 8) {
                 institutionRow("Universitätsbibliothek der LMU", inst?["lmu"], count: counts?["lmu"]?.int, running: ResearchStage.active(d.status))
                 institutionRow("Bayerische Staatsbibliothek", inst?["bsb"], count: counts?["bsb"]?.int, running: ResearchStage.active(d.status))
+                ForEach(Array((d.meta?["resourceSearch"]?.object ?? [:]).sorted { $0.key < $1.key }), id: \.key) { k, v in
+                    HStack {
+                        Image(systemName: "checkmark.circle").foregroundStyle(Theme.ink3).font(.system(size: 12))
+                        Text(k).font(Theme.caption)
+                        Spacer()
+                        Text(v.string ?? "").font(Theme.caption).foregroundStyle(Theme.ink3)
+                    }
+                }
                 if let c = counts, !c.object.isEmpty {
                     Divider()
                     HStack(spacing: 18) {
                         stat("relevante Einträge", c["unique"]?.int)
                         stat("freie Volltexte", c["accessible"]?.int)
-                        stat("retrieved", c["retrieved"]?.int)
-                        stat("read", c["read"]?.int)
-                        stat("used", c["used"]?.int)
+                        stat("abgerufen", c["retrieved"]?.int)
+                        stat("gelesen", c["read"]?.int)
+                        stat("verwendet", c["used"]?.int)
+                        stat("Lernressourcen", c["resourcesKept"]?.int)
                     }
                 }
             }
@@ -259,6 +331,32 @@ struct ResearchWorkspace: View {
                         ForEach(Array(s["findings"]?.array.enumerated() ?? [].enumerated()), id: \.offset) { _, f in
                             Text("• \(f["claim"]?.string ?? "") — „\(f["quote"]?.string ?? "")“\(pageText(f))")
                                 .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                let order: [(String, String)] = [("books", "Wissenschaftliche Bücher (LMU/BSB)"), ("lectures", "Universitäre Vorlesungen"),
+                                                 ("onlineCourses", "Online-Kurse"), ("videos", "Lehrvideos"), ("extras", "Ergänzende Materialien")]
+                ForEach(order, id: \.0) { key, title in
+                    let items = d.meta?["resources"]?[key]?.array ?? []
+                    if !items.isEmpty {
+                        Divider()
+                        Text("\(title) (\(items.count))").font(Theme.heading)
+                        ForEach(Array(items.enumerated()), id: \.offset) { _, r in
+                            VStack(alignment: .leading, spacing: 3) {
+                                HStack(alignment: .firstTextBaseline) {
+                                    Text("[\(r["rid"]?.string ?? "")] \(r["title"]?.string ?? "")").font(Theme.body.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                                    Spacer()
+                                    if let u = r["url"]?.string.flatMap(URL.init(string:)) { AtlasLink(destination: u) { Text("Öffnen").font(Theme.caption) } }
+                                }
+                                Text([r["institution"]?.string, r["accessLabel"]?.string, r["languageLabel"]?.string].compactMap { $0 }.joined(separator: " · "))
+                                    .font(Theme.caption).foregroundStyle(Theme.ink3)
+                                FlowLayout(spacing: 4) {
+                                    ForEach(Array((r["evaluation"]?.object ?? [:]).sorted { $0.key < $1.key }), id: \.key) { k, v in
+                                        Tag(text: "\(k): \(v.string ?? "")", color: v.string == "hoch" || v.string == "vollständiger Kurs" || v.string == "umfassend" ? Theme.good : Theme.ink2)
+                                    }
+                                }
+                                if let why = r["rationale"]?.string { Text(why).font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true) }
+                            }
                         }
                     }
                 }

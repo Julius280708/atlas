@@ -1,5 +1,8 @@
 # ATLAS — a personal university on your Mac
 
+**ATLAS ist durchgehend deutschsprachig** (Oberfläche, Lernprogramme, Professor, Prüfungen, Berichte); gesucht wird
+auf Deutsch und Englisch, Originaltitel bleiben unverändert.
+
 ATLAS is a native macOS application for serious, self-directed study. It designs
 curricula, finds and verifies real learning resources (with a focus on TUM, LMU and
 the Bavarian universities), teaches through a local AI professor, turns handwritten
@@ -162,9 +165,28 @@ Alternatives offered in Settings: `gemma4:12b` (excellent explanations, tight on
 - **Knowledge Graph** — subjects, programmes, concepts (coloured by mastery), notes and
   resources, with model-suggested cross-subject links (e.g. linear algebra ↔ quantum
   mechanics) drawn separately. Click any node to inspect it.
+- **Entdecken (Discover)** — relevance-ranked subject recommendations. A query is expanded into German and English
+  terms; candidate subjects are judged on named criteria (direct relevance, conceptual relationship, academic
+  relevance, learning value, difficulty) together with a measured semantic similarity, and every recommendation is
+  checked against a real university course (TUM catalogue, MIT OpenCourseWare/MITx) or an established textbook —
+  not Wikipedia. Shown as *Sehr hohe Relevanz*, *Hohe Relevanz* and (collapsed) *Ergänzende Themen*, each with the
+  reason, the verified sources and the AI explanation labelled as such.
+- **Notizbuch-Organisation** — every imported or written document is assigned to a subject and subtopic
+  (Fach › Teilgebiet) with secondary subjects and tags: high confidence is filed automatically, medium is offered as a
+  suggestion, low stays under *Noch nicht zugeordnet*. Your own assignments always win; nothing is moved or deleted.
+  Duplicates, related documents, programme links and knowledge-graph links (with the passage from the note as
+  evidence) are found automatically.
 - **Library** — everything found plus what you add (links, DOIs, PDFs): collections,
   tags, favourites, reading status, annotations.
-- **Library → Research** — literature research in exactly two institutions, the
+- **Library → Recherche (Research 2.0)** — finds the *best* resources for learning a subject: scientific books and
+  documents (only from the two libraries below), university lectures and course material (TUM, LMU, HM, OPEN vhb,
+  MIT OpenCourseWare, lecture notes of ETH, Cambridge, Oxford, Stanford, Harvard), complete online courses (MITx,
+  LMU/TUM MOOCs), lecture recordings and educational video series (YouTube, German and English), and supplementary
+  material (PhET simulations, OpenStax). Every resource is judged on relevance, quality, depth, teaching quality,
+  difficulty, completeness, accessibility, language and practical value (categories, not invented numbers); the
+  report ends with *Wenn ich dieses Thema wirklich verstehen möchte …* — 3–5 resources chosen from what was actually
+  found. **Lernprogramm aus Recherche erstellen** turns a report into a programme whose modules use those resources.
+  Academic literature comes from exactly two institutions, the
   **LMU University Library** and the **Bayerische Staatsbibliothek**:
 
   | Institution | Interface used | What it provides |

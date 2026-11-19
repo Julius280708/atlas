@@ -48,17 +48,17 @@
     "catalogue_links": [
      {
       "institution": "lmu",
-      "label": "LMU catalogue (search by BV number)",
+      "label": "LMU-Katalog (Suche nach BV-Nummer)",
       "url": "https://opac.ub.lmu.de/Search/Results?lookfor=BV000000002&type=AllFields"
      },
      {
       "institution": "bvb",
-      "label": "Gateway Bayern record (holdings)",
+      "label": "Gateway Bayern (Bestände)",
       "url": "https://gateway-bayern.de/BV000000002"
      }
     ],
     "access": "restricted",
-    "access_label": "Full text restricted (licensed / login) — not accessed",
+    "access_label": "Volltext zugangsbeschränkt (Lizenz / Anmeldung) – nicht abgerufen",
     "document_url": null,
     "licence": null,
     "relevance": 0.0
@@ -77,17 +77,17 @@
     "catalogue_links": [
      {
       "institution": "bsb",
-      "label": "BSB OPACplus record",
+      "label": "BSB-Katalog (OPACplus)",
       "url": "https://opacplus.bsb-muenchen.de/title/BV000000003"
      },
      {
       "institution": "bvb",
-      "label": "Gateway Bayern record (holdings)",
+      "label": "Gateway Bayern (Bestände)",
       "url": "https://gateway-bayern.de/BV000000003"
      }
     ],
     "access": "catalogue_only",
-    "access_label": "Catalogue entry only — no digital full text",
+    "access_label": "Nur Katalogeintrag – kein digitaler Volltext",
     "document_url": null,
     "licence": null,
     "relevance": 0.0

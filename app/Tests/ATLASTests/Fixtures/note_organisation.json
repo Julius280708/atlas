@@ -1,0 +1,37 @@
+{
+ "classification": {
+  "status": "ok",
+  "fach": "Physik",
+  "teilgebiet": "Quantenmechanik",
+  "confidence": "hoch",
+  "reason": "Hilbertraum"
+ },
+ "subjects": [
+  {
+   "subject_id": 2,
+   "role": "primary",
+   "state": "auto",
+   "confidence": 0.9,
+   "reason": "Hilbertraum",
+   "label": "Physik › Quantenmechanik"
+  },
+  {
+   "subject_id": 4,
+   "role": "secondary",
+   "state": "auto",
+   "confidence": null,
+   "reason": "Nebenfach laut Inhaltsanalyse",
+   "label": "Mathematik › Funktionalanalysis"
+  }
+ ],
+ "duplicate_of": null,
+ "duplicate_title": null,
+ "related": [],
+ "concepts": [
+  {
+   "id": 2,
+   "name": "Hilbertraum",
+   "evidence": null
+  }
+ ]
+}

@@ -13,11 +13,12 @@ class LLM:
     def __init__(self, conf="hoch", fach="Physik", teil="Quantenmechanik"):
         self.conf, self.fach, self.teil = conf, fach, teil
 
+    async def chat_json(self, role, messages, schema, **k):
+        return {"fach": self.fach, "teilgebiet": self.teil, "konfidenz": self.conf, "begruendung": "Behandelt die Schrödinger-Gleichung.",
+                "nebenfaecher": [{"fach": "Mathematik", "teilgebiet": "Lineare Algebra"}],
+                "schlagwoerter": ["Schrödinger-Gleichung", "Hamilton-Operator", "Hilbertraum"]}
+
     async def chat(self, role, messages, **k):
-        sysmsg = messages[0]["content"]
-        if "Fächerstruktur" in sysmsg:
-            return (f"{self.fach} | {self.teil} | {self.conf} | Behandelt die Schrödinger-Gleichung. | "
-                    "Mathematik › Lineare Algebra | Schrödinger-Gleichung; Hamilton-Operator; Hilbertraum")
         return ("Schrödinger-Gleichung | Die Schrödinger-Gleichung beschreibt die Zeitentwicklung eines Quantenzustands\n"
                 "Erfundener Begriff | dieser Satz steht nirgends im Dokument")
 

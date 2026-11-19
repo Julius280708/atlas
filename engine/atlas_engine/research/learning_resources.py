@@ -247,13 +247,22 @@ async def evaluate(llm, items: list[dict], topic: str, chat_rows) -> None:
              "reason: ein deutscher Satz (höchstens 25 Wörter), was man mit dieser Ressource lernt."},
             {"role": "user", "content": f"Thema: {topic}\nRessourcen:\n{listing}"},
         ]
-        rows = await chat_rows(llm, "evaluator", msgs, fields, CRITERIA, schema=None)
-        by_n = {}
-        for x in rows:
-            try:
-                by_n[int(str(x["n"]).strip(". "))] = x
-            except (ValueError, KeyError):
-                continue
+        by_n: dict[int, dict] = {}
+
+        def take(rows):
+            for x in rows:
+                try:
+                    n = int(str(x["n"]).strip(". "))
+                except (ValueError, KeyError):
+                    continue
+                if 0 <= n < len(batch):
+                    by_n.setdefault(n, x)
+        take(await chat_rows(llm, "evaluator", msgs, fields, CRITERIA, schema=None))
+        missing = [i for i in range(len(batch)) if i not in by_n]
+        if missing:                      # re-ask only for malformed rows; never guess a judgement
+            sub = "\n".join(line for line in listing.splitlines() if int(line.split(".", 1)[0]) in missing)
+            take(await chat_rows(llm, "evaluator", msgs[:-1] + [{"role": "user", "content": f"Thema: {topic}\nRessourcen:\n{sub}"}],
+                                 fields, CRITERIA, schema=None))
         for i, r in enumerate(batch):
             x = by_n.get(i)
             if x:

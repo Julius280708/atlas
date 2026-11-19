@@ -1,0 +1,47 @@
+[
+ {
+  "id": 1,
+  "day": "2026-11-19",
+  "topic": "Maxwell-Gleichungen",
+  "key": "maxwell gleichungen",
+  "category": "Physics",
+  "introduction": "Grundgleichungen der Elektrodynamik.",
+  "why_interesting": "Mathematisches Fundament der Feldtheorie.",
+  "what_you_learn": "",
+  "applications": "",
+  "estimated_hours": null,
+  "difficulty": "intermediate",
+  "starting_resource": {},
+  "evidence": {},
+  "reason": "x",
+  "status": "suggested",
+  "created_at": "2026-11-19T00:00:00+00:00",
+  "query": "Elektromagnetische Felder",
+  "topic_en": "Maxwell's equations",
+  "relation": "grundlage",
+  "relevance": "sehr_hoch",
+  "assessment": {
+   "similarity": 0.72,
+   "criteria": {
+    "direct": "hoch",
+    "conceptual": "eng",
+    "academic": "hoch",
+    "learning_value": "hoch",
+    "difficulty_fit": "passend"
+   }
+  },
+  "sources": [
+   {
+    "kind": "course",
+    "title": "Electricity and Magnetism: Maxwell’s Equations",
+    "institution": "MIT",
+    "url": "https://learn.mit.edu/x",
+    "detail": "MITx Online",
+    "access": "free_online",
+    "source": "mit_learn"
+   }
+  ],
+  "relevance_label": "Sehr hohe Relevanz",
+  "relation_label": "Grundlage"
+ }
+]

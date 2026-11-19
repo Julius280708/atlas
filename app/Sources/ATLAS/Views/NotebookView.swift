@@ -18,6 +18,34 @@ struct NoteSummary: Decodable, Identifiable, Hashable {
     let pageCount: Int
     let reviewCount: Int
     let tags: [String]
+    var docType: String? = nil
+    var duplicateOf: Int? = nil
+    var subjectPath: String? = nil
+    var subjectState: String? = nil
+}
+
+struct SubjectNode: Decodable, Identifiable, Hashable {
+    let id: Int
+    let name: String
+    let parentId: Int?
+    let notes: Int
+    let total: Int
+    let children: [SubjectNode]
+}
+
+struct SubjectTree: Decodable { let tree: [SubjectNode]; let unassigned: Int; let suggested: Int }
+
+/// What the note list shows.
+enum NoteScope: Hashable {
+    case all, recent, unassigned, subject(Int, String)
+    var label: String {
+        switch self {
+        case .all: return "Alle Notizen"
+        case .recent: return "Zuletzt hinzugefügt"
+        case .unassigned: return "Noch nicht zugeordnet"
+        case .subject(_, let n): return n
+        }
+    }
 }
 
 struct NotePage: Decodable, Identifiable, Hashable {
@@ -65,6 +93,10 @@ struct NotebookView: View {
     @State private var selected: Int?
     @State private var query = ""
     @State private var grouping = "date"
+    @State private var scope: NoteScope = .all
+    @State private var subjects: SubjectTree?
+    @State private var docType = ""
+    @State private var period = 0
     @State private var importJob: Job?
     @State private var error: String?
     @State private var dropTargeted = false
@@ -109,10 +141,18 @@ struct NotebookView: View {
             .padding(.horizontal, 10).padding(.vertical, 7)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 7))
             .padding(10)
+            scopeBar.padding(.horizontal, 10).padding(.bottom, 6)
             Picker("", selection: $grouping) {
                 Text("Datum").tag("date"); Text("Fach").tag("subject"); Text("Lernprogramm").tag("programme")
             }
             .pickerStyle(.segmented).labelsHidden().padding(.horizontal, 10).padding(.bottom, 6)
+            if let s = subjects, s.unassigned > 0, scope != .unassigned {
+                Button { scope = .unassigned; Task { await load() } } label: {
+                    Label("\(s.unassigned) \(s.unassigned == 1 ? "Notiz" : "Notizen") noch nicht zugeordnet" + (s.suggested > 0 ? " · \(s.suggested) mit Vorschlag" : ""),
+                          systemImage: "tray").font(Theme.caption)
+                }
+                .buttonStyle(.atlasLink).padding(.horizontal, 12).padding(.bottom, 4).frame(maxWidth: .infinity, alignment: .leading)
+            }
             if let job = importJob {
                 JobProgress(job: job, fallback: "Wird verarbeitet…").font(Theme.caption).padding(10)
             }
@@ -131,12 +171,59 @@ struct NotebookView: View {
         }
     }
 
+    private var scopeBar: some View {
+        HStack(spacing: 6) {
+            Menu {
+                Button("Alle Notizen") { setScope(.all) }
+                Button("Zuletzt hinzugefügt") { setScope(.recent) }
+                Button("Noch nicht zugeordnet\(subjects.map { " (\($0.unassigned))" } ?? "")") { setScope(.unassigned) }
+                if let tree = subjects?.tree, !tree.isEmpty {
+                    Divider()
+                    ForEach(tree) { f in
+                        if f.children.isEmpty {
+                            Button("\(f.name) (\(f.total))") { setScope(.subject(f.id, f.name)) }
+                        } else {
+                            Menu("\(f.name) (\(f.total))") {
+                                Button("Alle in \(f.name)") { setScope(.subject(f.id, f.name)) }
+                                Divider()
+                                ForEach(f.children) { t in Button("\(t.name) (\(t.total))") { setScope(.subject(t.id, "\(f.name) › \(t.name)")) } }
+                            }
+                        }
+                    }
+                }
+            } label: {
+                Label(scope.label, systemImage: scope == .unassigned ? "tray" : (scope == .all || scope == .recent) ? "books.vertical" : "folder")
+                    .font(Theme.caption).lineLimit(1)
+            }
+            .menuStyle(.borderlessButton).help("Fächer und Teilgebiete durchsuchen")
+            Spacer()
+            Menu {
+                Picker("Dokumenttyp", selection: $docType) {
+                    Text("Alle Typen").tag(""); Text("Handschrift").tag("handwritten"); Text("PDF").tag("pdf")
+                    Text("Notiz").tag("typed"); Text("Recherchebericht").tag("research")
+                }
+                Picker("Zeitraum", selection: $period) {
+                    Text("Beliebig").tag(0); Text("Letzte 7 Tage").tag(7); Text("Letzte 30 Tage").tag(30); Text("Letztes Jahr").tag(365)
+                }
+            } label: {
+                Image(systemName: docType.isEmpty && period == 0 ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+            }
+            .menuStyle(.borderlessButton).fixedSize().help("Nach Dokumenttyp und Zeitraum filtern")
+            .onChange(of: docType) { Task { await load() } }
+            .onChange(of: period) { Task { await load() } }
+        }
+    }
+
+    private func setScope(_ s: NoteScope) { scope = s; Task { await load() } }
+
     private func row(_ n: NoteSummary) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
                 if n.origin == "import" { Image(systemName: "pencil.and.scribble").font(.system(size: 10)).foregroundStyle(Theme.ink3) }
                 Text(n.title).font(Theme.body.weight(.medium)).lineLimit(1)
+                if n.duplicateOf != nil { Image(systemName: "doc.on.doc").font(.system(size: 10)).foregroundStyle(Theme.caution).help("Mögliche Dublette") }
             }
+            if let sp = n.subjectPath { Text(sp).font(.system(size: 10.5)).foregroundStyle(Theme.accent).lineLimit(1) }
             HStack(spacing: 4) {
                 Text(Fmt.short(n.updatedAt)).font(Theme.caption).foregroundStyle(Theme.ink3)
                 if n.status == "processing" { Text("· wird verarbeitet").font(Theme.caption).foregroundStyle(Theme.accent) }
@@ -154,7 +241,10 @@ struct NotebookView: View {
     private var groups: [(String, [NoteSummary])] {
         switch grouping {
         case "subject":
-            let d = Dictionary(grouping: notes) { $0.subject?.isEmpty == false ? $0.subject! : "Kein Fach" }
+            let d = Dictionary(grouping: notes) { n -> String in
+                if let p = n.subjectPath { return p }
+                return n.subjectState == "suggested" ? "Vorschlag offen" : "Noch nicht zugeordnet"
+            }
             return d.keys.sorted().map { ($0, d[$0]!) }
         case "programme":
             let d = Dictionary(grouping: notes) { $0.programmeTitle ?? "Keinem Lernprogramm zugeordnet" }
@@ -187,7 +277,16 @@ struct NotebookView: View {
         guard let api else { return }
         var q: [String: String] = [:]
         if !query.isEmpty { q["q"] = query }
+        switch scope {
+        case .all: break
+        case .recent: q["since"] = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-14 * 86400))
+        case .unassigned: q["unassigned"] = "true"
+        case .subject(let id, _): q["subject_id"] = String(id)
+        }
+        if !docType.isEmpty { q["doc_type"] = docType }
+        if period > 0 { q["since"] = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-Double(period) * 86400)) }
         do { notes = try await api.get("notes", query: q); error = nil } catch { self.error = error.localizedDescription }
+        subjects = try? await api.get("subjects")
     }
 
     private func newNote() {
@@ -323,8 +422,8 @@ struct NoteEditor: View {
                 } label: { Image(systemName: "ellipsis.circle") }
                     .menuStyle(.borderlessButton).fixedSize()
             }
+            OrganisationBar(noteId: n.id)
             HStack(spacing: 6) {
-                if let s = n.subject { Tag(text: s) }
                 if let p = n.programmeTitle { Tag(text: p.count > 42 ? String(p.prefix(40)) + "…" : p, color: Theme.accent).help(p) }
                 ForEach(n.tags, id: \.self) { Tag(text: "#" + $0, color: Theme.info) }
                 if !n.pages.isEmpty { Tag(text: "\(n.pages.count) \(n.pages.count == 1 ? "Seite" : "Seiten")") }
@@ -842,6 +941,139 @@ struct EquationReview: View {
                 let r: R = try await api.post("notes/pages/\(pageId)/equations/\(index)", ["latex": latex])
                 done(r.jobId)
             } catch { self.error = error.localizedDescription; saving = false }
+        }
+    }
+}
+
+
+// MARK: - Automatic organisation
+
+struct OrganisationBar: View {
+    let noteId: Int
+    @Environment(\.api) private var api
+    @Environment(AppModel.self) private var model
+    @State private var info: JSONValue?
+    @State private var editing = false
+    @State private var showRelated = false
+
+    var body: some View {
+        let subs = info?["subjects"]?.array ?? []
+        let primary = subs.first { $0["role"]?.string == "primary" }
+        let secondary = subs.filter { $0["role"]?.string == "secondary" }
+        let c = info?["classification"]
+        HStack(spacing: 8) {
+            Image(systemName: "folder").font(.system(size: 11)).foregroundStyle(Theme.ink3)
+            if let p = primary, p["state"]?.string != "suggested" {
+                Text(p["label"]?.string ?? "").font(Theme.caption.weight(.medium))
+                Text(p["state"]?.string == "user" ? "von dir zugeordnet" : "automatisch · \(conf(c))")
+                    .font(Theme.caption).foregroundStyle(Theme.ink3)
+                    .help(c?["reason"]?.string ?? "")
+                ForEach(Array(secondary.enumerated()), id: \.offset) { _, s in Tag(text: s["label"]?.string ?? "") }
+            } else if let p = primary {
+                Text("Vorschlag: \(p["label"]?.string ?? "")").font(Theme.caption.weight(.medium)).foregroundStyle(Theme.caution)
+                    .help(c?["reason"]?.string ?? "")
+                Button("Übernehmen") { Task { info = try? await api?.post("notes/\(noteId)/subjects/accept"); model.flash("Zuordnung übernommen") } }
+                    .controlSize(.small)
+            } else if c?["status"] != nil {
+                Text("Noch nicht zugeordnet").font(Theme.caption).foregroundStyle(Theme.ink2)
+                    .help(c?["reason"]?.string ?? "")
+            } else {
+                Text("Wird nach dem Speichern automatisch einem Fach zugeordnet").font(Theme.caption).foregroundStyle(Theme.ink3)
+            }
+            Button(primary == nil ? "Zuordnen…" : "Ändern…") { editing = true }.buttonStyle(.atlasLink).font(Theme.caption)
+            if let d = info?["duplicateTitle"]?.string {
+                Label("Mögliche Dublette von „\(d)“", systemImage: "doc.on.doc").font(Theme.caption).foregroundStyle(Theme.caution)
+            }
+            Spacer()
+            let rel = info?["related"]?.array ?? []
+            if !rel.isEmpty {
+                Button("Verwandte Dokumente (\(rel.count))") { showRelated.toggle() }.buttonStyle(.atlasLink).font(Theme.caption)
+                    .popover(isPresented: $showRelated, arrowEdge: .bottom) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Verwandte Dokumente").font(Theme.heading)
+                            ForEach(Array(rel.enumerated()), id: \.offset) { _, r in
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Button(r["title"]?.string ?? "") { showRelated = false; model.open(.notebook, .note(r["noteId"]?.int ?? 0)) }
+                                        .buttonStyle(.atlasLink).font(Theme.body)
+                                    Text(r["reasons"]?.strings.joined(separator: " · ") ?? "").font(Theme.caption).foregroundStyle(Theme.ink3)
+                                }
+                            }
+                        }
+                        .padding(14).frame(width: 360)
+                    }
+            }
+        }
+        .task(id: noteId) { await load() }
+        .onReceive(NotificationCenter.default.publisher(for: .atlasNoteChanged)) { obj in
+            if (obj.object as? Int) == noteId { Task { try? await Task.sleep(for: .seconds(1)); await load() } }
+        }
+        .sheet(isPresented: $editing) {
+            SubjectEditor(noteId: noteId, current: primary?["label"]?.string, secondary: secondary.compactMap { $0["label"]?.string }) { v in
+                info = v; editing = false
+            }
+        }
+    }
+
+    private func conf(_ c: JSONValue?) -> String {
+        switch c?["confidence"]?.string { case "hoch": return "hohe Konfidenz"; case "mittel": return "mittlere Konfidenz"; default: return "geringe Konfidenz" }
+    }
+
+    private func load() async { info = try? await api?.get("notes/\(noteId)/organisation") }
+}
+
+struct SubjectEditor: View {
+    let noteId: Int
+    let current: String?
+    let secondary: [String]
+    var done: (JSONValue?) -> Void
+    @Environment(\.api) private var api
+    @State private var fach = ""
+    @State private var teil = ""
+    @State private var second = ""
+    @State private var tree: [SubjectNode] = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Fach zuordnen").font(Theme.title(18))
+            Text("Deine Zuordnung hat Vorrang: ATLAS ändert sie bei späteren Analysen nicht mehr. Das Dokument selbst bleibt unverändert.")
+                .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+            HStack {
+                TextField("Fach (z. B. Physik)", text: $fach).textFieldStyle(.roundedBorder)
+                Menu("Vorhandene") {
+                    ForEach(tree) { f in
+                        Button(f.name) { fach = f.name; teil = "" }
+                        ForEach(f.children) { t in Button("   \(f.name) › \(t.name)") { fach = f.name; teil = t.name } }
+                    }
+                }.fixedSize()
+            }
+            TextField("Teilgebiet (optional, z. B. Elektrodynamik)", text: $teil).textFieldStyle(.roundedBorder)
+            TextField("Weitere Fächer (optional, z. B. Mathematik › Lineare Algebra; …)", text: $second).textFieldStyle(.roundedBorder)
+            HStack {
+                Button("Abbrechen") { done(nil) }.keyboardShortcut(.cancelAction)
+                Spacer()
+                Button("Zuordnen") { save() }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+                    .disabled(fach.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        .padding(20).frame(width: 460)
+        .task {
+            if let cur = current {
+                let parts = cur.components(separatedBy: " › ")
+                fach = parts.first ?? ""; teil = parts.count > 1 ? parts[1] : ""
+            }
+            second = secondary.joined(separator: "; ")
+            tree = ((try? await api?.get("subjects", as: SubjectTree.self))?.tree) ?? []
+        }
+    }
+
+    private func save() {
+        let sec: [[String: String]] = second.split(separator: ";").map { s in
+            let p = s.components(separatedBy: "›").map { $0.trimmingCharacters(in: .whitespaces) }
+            return ["fach": p.first ?? "", "teilgebiet": p.count > 1 ? p[1] : ""]
+        }.filter { !($0["fach"] ?? "").isEmpty }
+        Task {
+            let v: JSONValue? = try? await api?.put("notes/\(noteId)/subjects", ["primary": ["fach": fach, "teilgebiet": teil], "secondary": sec])
+            done(v)
         }
     }
 }

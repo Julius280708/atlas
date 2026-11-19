@@ -1,0 +1,169 @@
+{
+ "seconds": 299,
+ "documents": {
+  "analysis_folgen.pdf": {
+   "note_id": 1,
+   "expected": "Mathematik",
+   "fach": null,
+   "teilgebiet": null,
+   "confidence": "gering",
+   "model_confidence": null,
+   "check": null,
+   "state": null,
+   "label": null,
+   "secondary": [],
+   "tags": null,
+   "duplicates": [],
+   "concepts": [
+    "Cauchy-Folge",
+    "Monotonieprinzip",
+    "Satz von Bolzano–Weierstraß",
+    "geometrische Reihe",
+    "harmonische Reihe",
+    "konvergente Folge"
+   ],
+   "reason": "Das lokale Modell lieferte keine verwertbare Zuordnung.",
+   "correct_primary": false
+  },
+  "physik_mechanik.jpg": {
+   "note_id": 2,
+   "expected": "Physik",
+   "fach": null,
+   "teilgebiet": null,
+   "confidence": "gering",
+   "model_confidence": null,
+   "check": null,
+   "state": null,
+   "label": null,
+   "secondary": [],
+   "tags": null,
+   "duplicates": [],
+   "concepts": [
+    "Drehimpuls",
+    "Energieerhaltung",
+    "Newtonsche Axiome"
+   ],
+   "reason": "Das lokale Modell lieferte keine verwertbare Zuordnung.",
+   "correct_primary": false
+  },
+  "reichsgruendung.pdf": {
+   "note_id": 3,
+   "expected": "Geschichte",
+   "fach": null,
+   "teilgebiet": null,
+   "confidence": "gering",
+   "model_confidence": null,
+   "check": null,
+   "state": null,
+   "label": null,
+   "secondary": [],
+   "tags": null,
+   "duplicates": [],
+   "concepts": [
+    "Deutsch-Dänischer Krieg",
+    "Deutsch-Französischer Krieg",
+    "Deutscher Krieg",
+    "Reichsverfassung vom 16. April 1871",
+    "Revolutions von oben",
+    "kleindeutsche Lösung"
+   ],
+   "reason": "Das lokale Modell lieferte keine verwertbare Zuordnung.",
+   "correct_primary": false
+  },
+  "attention_paper.pdf": {
+   "note_id": 4,
+   "expected": "Informatik",
+   "fach": null,
+   "teilgebiet": null,
+   "confidence": "gering",
+   "model_confidence": null,
+   "check": null,
+   "state": null,
+   "label": null,
+   "secondary": [],
+   "tags": null,
+   "duplicates": [],
+   "concepts": [
+    "Attention mechanism",
+    "Encoder-decoder architectures",
+    "Parallelization",
+    "Recurrent neural networks",
+    "Transformer",
+    "self-attention"
+   ],
+   "reason": "Das lokale Modell lieferte keine verwertbare Zuordnung.",
+   "correct_primary": false
+  },
+  "qm_mathematik.pdf": {
+   "note_id": 5,
+   "expected": "Physik",
+   "fach": null,
+   "teilgebiet": null,
+   "confidence": "gering",
+   "model_confidence": null,
+   "check": null,
+   "state": null,
+   "label": null,
+   "secondary": [],
+   "tags": null,
+   "duplicates": [],
+   "concepts": [
+    "Bornsche Regel",
+    "Heisenbergsche Unschärferelation",
+    "Hilbertraum",
+    "Schrödinger-Gleichung",
+    "Spektralsatz",
+    "Tensorprodukte",
+    "selbstadjungierter Operator"
+   ],
+   "reason": "Das lokale Modell lieferte keine verwertbare Zuordnung.",
+   "correct_primary": false
+  },
+  "analysis_folgen_kopie.pdf": {
+   "note_id": 6,
+   "expected": "Mathematik",
+   "fach": null,
+   "teilgebiet": null,
+   "confidence": "gering",
+   "model_confidence": null,
+   "check": null,
+   "state": null,
+   "label": null,
+   "secondary": [],
+   "tags": null,
+   "duplicates": [
+    {
+     "note_id": 1,
+     "title": "Analysis I – Lecture 5: Sequences and Limits",
+     "kind": "identisch",
+     "similarity": 1.0
+    }
+   ],
+   "concepts": [
+    "Cauchy-Folge",
+    "Monotonieprinzip",
+    "Satz von Bolzano–Weierstraß",
+    "geometrische Reihe",
+    "konvergente Folge"
+   ],
+   "reason": "Das lokale Modell lieferte keine verwertbare Zuordnung.",
+   "correct_primary": false
+  }
+ },
+ "manual_reassignment": {
+  "after_restart": [
+   "Geschichte › Deutsches Kaiserreich (user)"
+  ],
+  "kept": true
+ },
+ "tree": [
+  [
+   "Geschichte",
+   1,
+   [
+    "Deutsches Kaiserreich"
+   ]
+  ]
+ ],
+ "unassigned": 5
+}

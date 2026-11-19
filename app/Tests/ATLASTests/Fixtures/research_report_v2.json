@@ -1,0 +1,154 @@
+{
+ "id": 4,
+ "query": "Elektromagnetische Felder",
+ "programme_id": null,
+ "status": "completed",
+ "report": "# Elektromagnetische Felder\n\n## 1. Zusammenfassung des Themas\n\nText [R2].",
+ "sources": [],
+ "error": null,
+ "created_at": "2026-11-19T00:00:00+00:00",
+ "finished_at": "2026-11-19T00:09:00+00:00",
+ "meta": {
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 12,
+    "errors": []
+   },
+   "bsb": {
+    "status": "partial",
+    "results": 20,
+    "errors": [
+     "Bayerische Staatsbibliothek: digital collections unavailable (network error)"
+    ]
+   }
+  },
+  "counts": {
+   "found": 32,
+   "unique": 18,
+   "lmu": 9,
+   "bsb": 12,
+   "accessible": 3,
+   "retrieved": 2,
+   "read": 2,
+   "used": 1
+  },
+  "catalogue": [
+   {
+    "title": "Steuern im Kaiserreich",
+    "authors": [],
+    "year": null,
+    "publisher": null,
+    "bv": "BV000000002",
+    "institutions": [
+     "lmu"
+    ],
+    "found_via": [],
+    "medium": null,
+    "catalogue_links": [
+     {
+      "institution": "lmu",
+      "label": "LMU-Katalog (Suche nach BV-Nummer)",
+      "url": "https://opac.ub.lmu.de/Search/Results?lookfor=BV000000002&type=AllFields"
+     },
+     {
+      "institution": "bvb",
+      "label": "Gateway Bayern (Bestände)",
+      "url": "https://gateway-bayern.de/BV000000002"
+     }
+    ],
+    "access": "restricted",
+    "access_label": "Volltext zugangsbeschränkt (Lizenz / Anmeldung) – nicht abgerufen",
+    "document_url": null,
+    "licence": null,
+    "relevance": 0.0
+   },
+   {
+    "title": "Steuerreform Preußen",
+    "authors": [],
+    "year": null,
+    "publisher": null,
+    "bv": "BV000000003",
+    "institutions": [
+     "bsb"
+    ],
+    "found_via": [],
+    "medium": null,
+    "catalogue_links": [
+     {
+      "institution": "bsb",
+      "label": "BSB-Katalog (OPACplus)",
+      "url": "https://opacplus.bsb-muenchen.de/title/BV000000003"
+     },
+     {
+      "institution": "bvb",
+      "label": "Gateway Bayern (Bestände)",
+      "url": "https://gateway-bayern.de/BV000000003"
+     }
+    ],
+    "access": "catalogue_only",
+    "access_label": "Nur Katalogeintrag – kein digitaler Volltext",
+    "document_url": null,
+    "licence": null,
+    "relevance": 0.0
+   }
+  ],
+  "search_log": [],
+  "version": 2,
+  "resources": {
+   "lectures": [
+    {
+     "rid": "R2",
+     "title": "Electromagnetic Fields and Waves",
+     "url": "https://ocw.mit.edu/x",
+     "kind": "course",
+     "category": "lectures",
+     "institution": "MIT",
+     "source": "mit_learn",
+     "access": "open",
+     "access_label": "Frei zugänglich",
+     "language": "en",
+     "language_label": "Englisch",
+     "evaluation": {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch"
+     },
+     "evaluation_raw": {
+      "relevance": "hoch",
+      "quality": "hoch",
+      "depth": "umfassend",
+      "teaching": "hoch",
+      "difficulty": "intermediate",
+      "completeness": "vollstaendig",
+      "practical": "hoch"
+     },
+     "rationale": "Vollständiger Kurs mit Übungen.",
+     "duration": null,
+     "videos": null,
+     "detail": null,
+     "verification": null
+    }
+   ],
+   "videos": [],
+   "books": []
+  },
+  "recommendation": {
+   "primary": null,
+   "lecture": "R2",
+   "video": null,
+   "practice": "R2"
+  },
+  "resource_search": {
+   "MIT OpenCourseWare / MITx": "6 Treffer"
+  },
+  "literature": {
+   "status": "no_fulltext",
+   "message": "x"
+  }
+ }
+}

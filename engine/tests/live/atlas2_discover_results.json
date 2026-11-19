@@ -1,0 +1,1274 @@
+[
+ {
+  "query": "Elektromagnetische Felder",
+  "seconds": 183,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Maxwell-Gleichungen im Frequenzbereich",
+    "topic_en": "Frequency Domain Maxwell's Equations",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "similarity": 0.622,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Direkte mathematische Formulierung der fundamentalen Gesetze für elektromagnetische Felder.",
+    "sources": [
+     [
+      "book",
+      "Die Maxwell'schen Gleichungen",
+      "Jürgen Donnevert",
+      "https://openlibrary.org/works/OL21164728W"
+     ]
+    ]
+   },
+   {
+    "topic": "Elektromagnetische Wellen",
+    "topic_en": "Electromagnetic Waves",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "similarity": 0.512,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "zu spezifisch auf Wellenausbreitung fokussiert statt allgemeiner Feldkonzepte",
+    "sources": [
+     [
+      "course",
+      "Electromagnetic Fields and Waves",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950946145?$ctx=design=ca;lang=de"
+     ],
+     [
+      "course",
+      "Physics III: Vibrations and Waves",
+      "MIT",
+      "https://ocw.mit.edu/courses/8-03sc-physics-iii-vibrations-and-waves-fall-2016/"
+     ],
+     [
+      "book",
+      "Electromagnetic waves and radiating systems",
+      "Edward Conrad Jordan",
+      "https://openlibrary.org/works/OL153446W"
+     ]
+    ]
+   },
+   {
+    "topic": "Relativistische Elektrodynamik",
+    "topic_en": "Relativistic Electrodynamics",
+    "relevance": "hoch",
+    "relation": "vertiefung",
+    "similarity": 0.51,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_schwer"
+    },
+    "reason": "Relativistische Elektrodynamik vertieft das Verständnis der Feldquellen, ist aber nicht zentral für Grundlagen",
+    "sources": [
+     [
+      "course",
+      "Electromagnetism II",
+      "MIT",
+      "https://ocw.mit.edu/courses/8-07-electromagnetism-ii-fall-2012/"
+     ]
+    ]
+   },
+   {
+    "topic": "Gaußsches Gesetz und Faradaysches Induktionsgesetz",
+    "topic_en": "Gauss's Law and Faraday's Law of Induction",
+    "relevance": "ergaenzend",
+    "relation": "grundlage",
+    "similarity": 0.489,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "ideale fundamentale Basis, aber nur Teilaspekt des gesamten elektromagnetischen Feldes",
+    "sources": [
+     [
+      "course",
+      "Electricity and Magnetism: Magnetic Fields and Forces",
+      "MIT",
+      "https://learn.mit.edu/courses/course-v1:MITxT+8.02.2x"
+     ]
+    ]
+   },
+   {
+    "topic": "Plasmaphysik und Magnetohydrodynamik",
+    "topic_en": "Plasma Physics and Magnetohydrodynamics",
+    "relevance": "ergaenzend",
+    "relation": "nachbargebiet",
+    "similarity": 0.429,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Wichtige Anwendung der Elektrodynamik, aber spezifisch auf ionisierte Gase beschränkt.",
+    "sources": [
+     [
+      "course",
+      "Introduction to Plasma Physics I",
+      "MIT",
+      "https://ocw.mit.edu/courses/22-611j-introduction-to-plasma-physics-i-fall-2006/"
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Vektor- und Skalarpotentiale",
+    "similarity": 0.649,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "lose",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false
+   },
+   {
+    "topic": "Lorentzkraft und Bewegung geladener Teilchen",
+    "similarity": 0.398,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false
+   },
+   {
+    "topic": "Dipolstrahlung und Antennen",
+    "similarity": 0.321,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": true
+   },
+   {
+    "topic": "Wellenausbreitung in dispersiven Medien",
+    "similarity": 0.225,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": true
+   },
+   {
+    "topic": "Quantenelektrodynamik (QED) Basics",
+    "similarity": 0.384,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": true
+   }
+  ],
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ },
+ {
+  "query": "Quantenmechanik",
+  "seconds": 152,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Quantenmechanik I: Grundlagen und Wellenfunktion",
+    "topic_en": "Quantum Mechanics I: Fundamentals and Wave Function",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "similarity": 0.691,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Quantenmechanik I ist das direkte Kernthema und unverzichtbare Grundlage.",
+    "sources": [
+     [
+      "course",
+      "Quantenmechanik 2",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950940943?$ctx=design=ca;lang=de"
+     ],
+     [
+      "course",
+      "Mastering Quantum Mechanics",
+      "MIT",
+      "https://learn.mit.edu/courses/course-v1:MITxT+8.05x"
+     ],
+     [
+      "book",
+      "Quantenmechanik",
+      "Walter Greiner, Berndt Müller",
+      "https://openlibrary.org/works/OL2686142W"
+     ]
+    ]
+   },
+   {
+    "topic": "Quantenmechanik II: Zeitentwicklung und Störungstheorie",
+    "topic_en": "Quantum Mechanics II: Dynamics and Perturbation Theory",
+    "relevance": "hoch",
+    "relation": "vertiefung",
+    "similarity": 0.574,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Quantenmechanik II vertieft direkt die Suche nach dynamischen Systemen.",
+    "sources": [
+     [
+      "course",
+      "Quantenmechanik 2",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950940943?$ctx=design=ca;lang=de"
+     ],
+     [
+      "course",
+      "Mastering Quantum Mechanics",
+      "MIT",
+      "https://learn.mit.edu/courses/course-v1:MITxT+8.05x"
+     ],
+     [
+      "book",
+      "Quantenmechanik",
+      "Walter Greiner, Berndt Müller",
+      "https://openlibrary.org/works/OL2686142W"
+     ]
+    ]
+   },
+   {
+    "topic": "Lineare Algebra für die Quantenphysik",
+    "topic_en": "Linear Algebra for Quantum Physics",
+    "relevance": "hoch",
+    "relation": "grundlage",
+    "similarity": 0.552,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Lineare Algebra ist eine notwendige mathematische Grundlage für das Thema.",
+    "sources": [
+     [
+      "course",
+      "Lineare Algebra für Physik  [CIT513016]",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950940635?$ctx=design=ca;lang=de"
+     ],
+     [
+      "course",
+      "Linear Algebra",
+      "MIT",
+      "https://openlearninglibrary.mit.edu/courses/course-v1:OCW+18.06SC+2T2019/about"
+     ],
+     [
+      "book",
+      "Elementary linear algebra",
+      "Howard Anton, Chris Rorres",
+      "https://openlibrary.org/works/OL485862W"
+     ]
+    ]
+   },
+   {
+    "topic": "Symmetrien in der Quantentheorie",
+    "topic_en": "Symmetries in Quantum Theory",
+    "relevance": "ergaenzend",
+    "relation": "vertiefung",
+    "similarity": 0.48,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Symmetrien vertiefen den Kern direkt und konzeptionell eng verbunden.",
+    "sources": [
+     [
+      "book",
+      "Gut symmetries",
+      "Jeanette Winterson",
+      "https://openlibrary.org/works/OL1918829W"
+     ]
+    ]
+   },
+   {
+    "topic": "Messprozess und Dekohärenz",
+    "topic_en": "Measurement Process and Decoherence",
+    "relevance": "ergaenzend",
+    "relation": "vertiefung",
+    "similarity": 0.447,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Messprozess und Dekohärenz behandeln direkt den Übergang zur klassischen Welt.",
+    "sources": [
+     [
+      "book",
+      "Measurement Problems in Criminal Justice Research",
+      "National Research Council, Division of Behavioral and Social Sciences and Education",
+      "https://openlibrary.org/works/OL29347746W"
+     ]
+    ]
+   },
+   {
+    "topic": "Relativistische Quantenfeldtheorie-Einführung",
+    "topic_en": "Introduction to Relativistic QFT",
+    "relevance": "ergaenzend",
+    "relation": "vertiefung",
+    "similarity": 0.441,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Vereinigt Relativitätstheorie und Quantenmechanik für Teilchenphysik.",
+    "sources": [
+     [
+      "course",
+      "Quantenfeldtheorie",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950940946?$ctx=design=ca;lang=de"
+     ],
+     [
+      "book",
+      "Von der Quantenfeldtheorie Zum Standardmodell",
+      "Gernot Münster",
+      "https://openlibrary.org/works/OL25784034W"
+     ]
+    ]
+   },
+   {
+    "topic": "Quanteninformationstheorie: Qubits und Verschränkung",
+    "topic_en": "Quantum Information Theory: Qubits and Entanglement",
+    "relevance": "ergaenzend",
+    "relation": "vertiefung",
+    "similarity": 0.436,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Nutzt Quantenkorrelationen für Informationsverarbeitung und Kryptographie.",
+    "sources": [
+     [
+      "course",
+      "Fortgeschrittene Themen in der Quanteninformationstheorie",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950883223?$ctx=design=ca;lang=de"
+     ],
+     [
+      "course",
+      "Quantum Information Science II",
+      "MIT",
+      "https://ocw.mit.edu/courses/8-371x-quantum-information-science-ii-spring-2018/"
+     ],
+     [
+      "book",
+      "Quantum processes, systems, and information",
+      "Benjamin Schumacher",
+      "https://openlibrary.org/works/OL15568141W"
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Quantenoptik: Photonen und Kohärenz",
+    "similarity": 0.357,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": true
+   },
+   {
+    "topic": "Festkörperphysik und Vielteilchenquantensysteme",
+    "similarity": 0.388,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": true
+   },
+   {
+    "topic": "Quantentunneln und Resonanzphänomene",
+    "similarity": 0.393,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": true
+   }
+  ],
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": false
+  }
+ },
+ {
+  "query": "Lineare Algebra",
+  "seconds": 89,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Lineare Algebra",
+    "topic_en": "Linear Algebra",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "similarity": 0.729,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Kernthema ohne Abstraktion",
+    "sources": [
+     [
+      "course",
+      "Lineare Algebra 2 LG [MA1106]",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950880900?$ctx=design=ca;lang=de"
+     ],
+     [
+      "course",
+      "Linear Algebra",
+      "MIT",
+      "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/"
+     ],
+     [
+      "book",
+      "Elementary linear algebra",
+      "Howard Anton, Chris Rorres",
+      "https://openlibrary.org/works/OL485862W"
+     ]
+    ]
+   },
+   {
+    "topic": "Lineare Optimierung (Simplex-Verfahren)",
+    "topic_en": "Linear Optimization (Simplex Method)",
+    "relevance": "hoch",
+    "relation": "anwendung",
+    "similarity": 0.555,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Angewandte Disziplin mit eigenem Fokus",
+    "sources": [
+     [
+      "course",
+      "Introduction to Mathematical Programming",
+      "MIT",
+      "https://ocw.mit.edu/courses/6-251j-introduction-to-mathematical-programming-fall-2009/"
+     ]
+    ]
+   },
+   {
+    "topic": "Lineare Regression in der Statistik",
+    "topic_en": "Linear Regression in Statistics",
+    "relevance": "ergaenzend",
+    "relation": "anwendung",
+    "similarity": 0.483,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Statistisches Werkzeug basierend auf LA-Konzepten",
+    "sources": [
+     [
+      "course",
+      "Machine Learning with Python: from Linear Models to Deep Learning",
+      "MIT",
+      "https://learn.mit.edu/courses/course-v1:MITxT+6.86x"
+     ],
+     [
+      "book",
+      "Regression & Linear Modeling",
+      "Jason W. Osborne",
+      "https://openlibrary.org/works/OL19636454W"
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Grundlagen der Mengenlehre und Analysis I",
+    "similarity": 0.557,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_leicht"
+    },
+    "verified": false
+   },
+   {
+    "topic": "Eigenwerte und Eigenvektoren",
+    "similarity": 0.627,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false
+   }
+  ],
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ },
+ {
+  "query": "Geldpolitik",
+  "seconds": 127,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Geldmengensteuerung",
+    "topic_en": "Money Supply Control",
+    "relevance": "sehr_hoch",
+    "relation": "vertiefung",
+    "similarity": 0.611,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Geldmengensteuerung ist ein Kernmechanismus der Geldpolitik und unverzichtbar zum Verständnis.",
+    "sources": [
+     [
+      "book",
+      "Controlling the Money Supply (Routledge Revivals)",
+      "David H. Gowland",
+      "https://openlibrary.org/works/OL21258221W"
+     ]
+    ]
+   },
+   {
+    "topic": "Monetäre Politik I",
+    "topic_en": "Monetary Policy Fundamentals",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "similarity": 0.595,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Kernthema zur Steuerung von Inflation und Wachstum durch Zentralbanken",
+    "sources": [
+     [
+      "book",
+      "Irish University Press Series of British Parliamentary Papers: Monetary Policy",
+      "Rand McNally",
+      "https://openlibrary.org/works/OL14900620W"
+     ]
+    ]
+   },
+   {
+    "topic": "Zinspolitik und Zinsstrukturkurve",
+    "topic_en": "Interest Rate Policy and Yield Curve",
+    "relevance": "hoch",
+    "relation": "vertiefung",
+    "similarity": 0.541,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Untersuchung von Übertragungseffekten Zentralbankzinsen auf Anleihen und Kredite",
+    "sources": [
+     [
+      "book",
+      "Negative Monetary Policy Rates and Portfolio Rebalancing",
+      "Margherita Bottero, Camelia Minoiu",
+      "https://openlibrary.org/works/OL28681152W"
+     ]
+    ]
+   },
+   {
+    "topic": "Finanzmarktstress und Liquiditätsmanagement",
+    "topic_en": "Financial Market Stress and Liquidity Management",
+    "relevance": "hoch",
+    "relation": "nachbargebiet",
+    "similarity": 0.531,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Finanzmarktstress zeigt die Grenzen klassischer Geldpolitik und ihre Krisenrolle auf.",
+    "sources": [
+     [
+      "course",
+      "Financial Crises",
+      "MIT",
+      "https://ocw.mit.edu/courses/14-09-financial-crises-january-iap-2016/"
+     ],
+     [
+      "book",
+      "Financial crises",
+      "Brenda Spotton Visano",
+      "https://openlibrary.org/works/OL5830681W"
+     ]
+    ]
+   },
+   {
+    "topic": "Internationale Währungskooperation",
+    "topic_en": "International Monetary Cooperation",
+    "relevance": "ergaenzend",
+    "relation": "nachbargebiet",
+    "similarity": 0.487,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Erweitert den Kontext, bleibt aber thematisch eng verbunden.",
+    "sources": [
+     [
+      "course",
+      "Principles of Macroeconomics",
+      "MIT",
+      "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/"
+     ],
+     [
+      "book",
+      "National monetary policies and international monetary cooperation",
+      "Donald R. Hodgman",
+      "https://openlibrary.org/works/OL6450216W"
+     ]
+    ]
+   },
+   {
+    "topic": "Quantitative Lockerungen",
+    "topic_en": "Quantitative Easing",
+    "relevance": "ergaenzend",
+    "relation": "vertiefung",
+    "similarity": 0.472,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Direkte Vertiefung der Suche mit essenziellen Instrumenten.",
+    "sources": [
+     [
+      "book",
+      "Quantitative Easing and Credit Rating Agencies",
+      "Nordine Abidi, Matteo Falagiarda",
+      "https://openlibrary.org/works/OL28441463W"
+     ]
+    ]
+   },
+   {
+    "topic": "Inflationszielregime",
+    "topic_en": "Inflation Targeting Regimes",
+    "relevance": "ergaenzend",
+    "relation": "vertiefung",
+    "similarity": 0.448,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Bewertung von Strategien zum Ankopplung an Inflationsindikatoren und Ankerwirkung",
+    "sources": [
+     [
+      "course",
+      "Macro and International Economics",
+      "MIT",
+      "https://ocw.mit.edu/courses/15-015-macro-and-international-economics-fall-2011/"
+     ],
+     [
+      "book",
+      "Inflation targeting regimes",
+      "Alina Carare",
+      "https://openlibrary.org/works/OL12970726W"
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Zentralbanksystematik",
+    "similarity": 0.398,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": true
+   }
+  ],
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": false,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": false
+  }
+ },
+ {
+  "query": "Künstliche Intelligenz",
+  "seconds": 84,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Tiefe Lernverfahren",
+    "topic_en": "Deep Learning",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "similarity": 0.599,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Tiefe Lernverfahren sind das technische Kernstück moderner KI-Systeme.",
+    "sources": [
+     [
+      "course",
+      "Modernes Deep Learning in der Physik",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950882702?$ctx=design=ca;lang=de"
+     ],
+     [
+      "course",
+      "Designing Efficient Deep Learning Systems",
+      "MIT",
+      "https://professional.mit.edu/course-catalog/designing-efficient-deep-learning-systems"
+     ],
+     [
+      "book",
+      "Deep Learning",
+      "Ian Goodfellow, Yoshua Bengio",
+      "https://openlibrary.org/works/OL17801809W"
+     ]
+    ]
+   },
+   {
+    "topic": "Maschinelles Lernen",
+    "topic_en": "Machine Learning",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "similarity": 0.571,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Thematische Kernkomponente von KI ohne Abstraktion",
+    "sources": [
+     [
+      "course",
+      "Maschinelles Lernen auf der atomaren Skala",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950883603?$ctx=design=ca;lang=de"
+     ],
+     [
+      "course",
+      "Designing and Building AI Products, Services, and Agentic Solutions",
+      "MIT",
+      "https://xpro.mit.edu/courses/course-v1:xPRO+MO_AIPB/"
+     ],
+     [
+      "book",
+      "Maschinelles Lernen",
+      "Ethem Alpaydin",
+      "https://openlibrary.org/works/OL20981845W"
+     ]
+    ]
+   },
+   {
+    "topic": "Neuronale Netze",
+    "topic_en": "Neural Networks",
+    "relevance": "ergaenzend",
+    "relation": "vertiefung",
+    "similarity": 0.482,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Wichtige Architektur innerhalb des ML-Bereichs",
+    "sources": [
+     [
+      "course",
+      "Master-Seminar-Grundlagen und Modelle neuronaler Netze im Maschinellen Sehen (IN2107, IN45156)",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950974680?$ctx=design=ca;lang=de"
+     ],
+     [
+      "course",
+      "Deep Learning: Mastering Neural Networks",
+      "MIT",
+      "https://xpro.mit.edu/courses/course-v1:xPRO+DLx/"
+     ],
+     [
+      "book",
+      "Neural networks",
+      "Berndt Müller, Berndt Müller",
+      "https://openlibrary.org/works/OL2937699W"
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Statistik und Wahrscheinlichkeitstheorie",
+    "similarity": 0.342,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": true
+   },
+   {
+    "topic": "Lineare Algebra",
+    "similarity": 0.321,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": true
+   },
+   {
+    "topic": "Optimierungstheorie",
+    "similarity": 0.36,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": true
+   },
+   {
+    "topic": "Zeitreihenanalyse",
+    "similarity": 0.299,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "lose",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_leicht"
+    },
+    "verified": true
+   },
+   {
+    "topic": "NLP und Computer Vision",
+    "similarity": 0.396,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": true
+   }
+  ],
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ },
+ {
+  "query": "Europäische Geschichte",
+  "seconds": 157,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Europäische Geschichte",
+    "topic_en": "European History",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "similarity": 0.694,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Bietet breites Fundament für spezifischere historische Analysen.",
+    "sources": [
+     [
+      "course",
+      "(SOT87016, POL70002, POL70024) Seminar in ZG: Die EU und ihre Geschichte",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950940880?$ctx=design=ca;lang=de"
+     ],
+     [
+      "course",
+      "Medieval Economic History in Comparative Perspective",
+      "MIT",
+      "https://ocw.mit.edu/courses/21h-134j-medieval-economic-history-in-comparative-perspective-spring-2012/"
+     ],
+     [
+      "book",
+      "Regensburg und die europäische Geschichte",
+      "Ernst Emmerig",
+      "https://openlibrary.org/works/OL5385563W"
+     ]
+    ]
+   },
+   {
+    "topic": "Mittelalterliche Geschichte",
+    "topic_en": "Medieval History",
+    "relevance": "sehr_hoch",
+    "relation": "grundlage",
+    "similarity": 0.627,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Klare chronologische Spezialisierung mit gutem fachlichem Bezug.",
+    "sources": [
+     [
+      "course",
+      "Early Music",
+      "MIT",
+      "https://ocw.mit.edu/courses/21m-220-early-music-fall-2010/"
+     ],
+     [
+      "book",
+      "The shorter Cambridge medieval history",
+      "Charles William Previté-Orton",
+      "https://openlibrary.org/works/OL11746345W"
+     ]
+    ]
+   },
+   {
+    "topic": "Sozialgeschichte Europas",
+    "topic_en": "European Social History",
+    "relevance": "sehr_hoch",
+    "relation": "teilgebiet",
+    "similarity": 0.605,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Spezifischer sozialer Fokus verbessert die Suchpräzision",
+    "sources": [
+     [
+      "course",
+      "Gender: Historical Perspectives",
+      "MIT",
+      "https://ocw.mit.edu/courses/21h-983j-gender-historical-perspectives-fall-2020/"
+     ]
+    ]
+   },
+   {
+    "topic": "Geschichte der europäischen Integration",
+    "topic_en": "History of European Integration",
+    "relevance": "hoch",
+    "relation": "vertiefung",
+    "similarity": 0.598,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Vertieft Verständnis politischer Dynamiken innerhalb Europas.",
+    "sources": [
+     [
+      "course",
+      "(SOT87016, POL70002, POL70024) Seminar in ZG: Die EU und ihre Geschichte",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950940880?$ctx=design=ca;lang=de"
+     ],
+     [
+      "book",
+      "History of European Integration",
+      "Ivan T. Berend",
+      "https://openlibrary.org/works/OL21278901W"
+     ]
+    ]
+   },
+   {
+    "topic": "Vergleichende europäische Geschichte",
+    "topic_en": "Comparative European History",
+    "relevance": "hoch",
+    "relation": "vertiefung",
+    "similarity": 0.598,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Fördert analytisches Denken durch methodischen Vergleich.",
+    "sources": [
+     [
+      "course",
+      "Medieval Economic History in Comparative Perspective",
+      "MIT",
+      "https://ocw.mit.edu/courses/21h-134j-medieval-economic-history-in-comparative-perspective-spring-2012/"
+     ],
+     [
+      "book",
+      "Comparative European party systems",
+      "Alan Siaroff",
+      "https://openlibrary.org/works/OL455014W"
+     ]
+    ]
+   },
+   {
+    "topic": "Europäische Politikgeschichte",
+    "topic_en": "European Political History",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "similarity": 0.578,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Spezifischer Blickwinkel auf Machtstrukturen und internationale Beziehungen.",
+    "sources": [
+     [
+      "book",
+      "European political history 1870-1913",
+      "Benjamin Ziemann, Thomas Mergel",
+      "https://openlibrary.org/works/OL19113339W"
+     ]
+    ]
+   },
+   {
+    "topic": "Moderne Geschichte",
+    "topic_en": "Modern History",
+    "relevance": "hoch",
+    "relation": "grundlage",
+    "similarity": 0.577,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Deckt kritische Übergangsphase ab, relevant für Suchverständnis.",
+    "sources": [
+     [
+      "course",
+      "Visualizing Japan (1850s- 1930s): Westernization, Protest, Modernity",
+      "MIT",
+      "https://learn.mit.edu/courses/course-v1:MITxT+VJx"
+     ],
+     [
+      "book",
+      "A history of modern psychology",
+      "Duane P. Schultz",
+      "https://openlibrary.org/works/OL513161W"
+     ]
+    ]
+   },
+   {
+    "topic": "Neuzeitliche Geschichte",
+    "topic_en": "Early Modern History",
+    "relevance": "hoch",
+    "relation": "grundlage",
+    "similarity": 0.565,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Solider Zeitraum, der wichtige Umbrüche abdeckt und erklärt.",
+    "sources": [
+     [
+      "book",
+      "Writing Early Modern History (Writing History)",
+      "Garthine Walker",
+      "https://openlibrary.org/works/OL8324827W"
+     ]
+    ]
+   },
+   {
+    "topic": "Wirtschaftsgeschichte Europas",
+    "topic_en": "European Economic History",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "similarity": 0.555,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Wirtschaftliche Perspektive ist essenziell für ein vollständiges Bild.",
+    "sources": [
+     [
+      "book",
+      "Documents of European economic history",
+      "Sidney Pollard, Colin Holmes",
+      "https://openlibrary.org/works/OL18989374W"
+     ]
+    ]
+   },
+   {
+    "topic": "Kulturgeschichte Europas",
+    "topic_en": "European Cultural History",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "similarity": 0.545,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Kulturgeschichte bietet klaren fachlichen Bezug zum Kernthema",
+    "sources": [
+     [
+      "book",
+      "The intellectual history of Europe",
+      "Friedrich Heer",
+      "https://openlibrary.org/works/OL1336410W"
+     ]
+    ]
+   }
+  ],
+  "hidden": [],
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": null
+  }
+ }
+]

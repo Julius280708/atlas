@@ -26,27 +26,27 @@
    "catalogue_links": [
     {
      "institution": "bsb",
-     "label": "BSB OPACplus record",
+     "label": "BSB-Katalog (OPACplus)",
      "url": "https://opacplus.bsb-muenchen.de/title/BV012345678"
     },
     {
      "institution": "lmu",
-     "label": "LMU catalogue (search by BV number)",
+     "label": "LMU-Katalog (Suche nach BV-Nummer)",
      "url": "https://opac.ub.lmu.de/Search/Results?lookfor=BV012345678&type=AllFields"
     },
     {
      "institution": "bvb",
-     "label": "Gateway Bayern record (holdings)",
+     "label": "Gateway Bayern (Bestände)",
      "url": "https://gateway-bayern.de/BV012345678"
     },
     {
      "institution": "bsb",
-     "label": "BSB digital collection (MDZ)",
-     "url": "https://www.digitale-sammlungen.de/en/view/bsb10000001"
+     "label": "Digitale Sammlungen der BSB (MDZ)",
+     "url": "https://www.digitale-sammlungen.de/view/bsb10000001"
     }
    ],
    "access": "read",
-   "access_label": "Full text accessed and read",
+   "access_label": "Volltext abgerufen und gelesen",
    "document_url": "https://www.digitale-sammlungen.de/en/view/bsb10000001",
    "licence": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
    "relevance": 0.0,
@@ -113,17 +113,17 @@
     "catalogue_links": [
      {
       "institution": "lmu",
-      "label": "LMU catalogue (search by BV number)",
+      "label": "LMU-Katalog (Suche nach BV-Nummer)",
       "url": "https://opac.ub.lmu.de/Search/Results?lookfor=BV000000002&type=AllFields"
      },
      {
       "institution": "bvb",
-      "label": "Gateway Bayern record (holdings)",
+      "label": "Gateway Bayern (Bestände)",
       "url": "https://gateway-bayern.de/BV000000002"
      }
     ],
     "access": "restricted",
-    "access_label": "Full text restricted (licensed / login) — not accessed",
+    "access_label": "Volltext zugangsbeschränkt (Lizenz / Anmeldung) – nicht abgerufen",
     "document_url": null,
     "licence": null,
     "relevance": 0.0
@@ -142,17 +142,17 @@
     "catalogue_links": [
      {
       "institution": "bsb",
-      "label": "BSB OPACplus record",
+      "label": "BSB-Katalog (OPACplus)",
       "url": "https://opacplus.bsb-muenchen.de/title/BV000000003"
      },
      {
       "institution": "bvb",
-      "label": "Gateway Bayern record (holdings)",
+      "label": "Gateway Bayern (Bestände)",
       "url": "https://gateway-bayern.de/BV000000003"
      }
     ],
     "access": "catalogue_only",
-    "access_label": "Catalogue entry only — no digital full text",
+    "access_label": "Nur Katalogeintrag – kein digitaler Volltext",
     "document_url": null,
     "licence": null,
     "relevance": 0.0

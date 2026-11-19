@@ -101,8 +101,37 @@ async def build(eng):
          "machine_status": "needs_correction", "chosen": "\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}", "crop": "/nonexistent.png"},
         {"segment": 2, "page_reading": "y", "second_reading": "y", "formula_ocr": "y", "formula_reader": "texteller-3.0",
          "formula_confidence": 0.99, "distance": 0.0, "status": "confirmed", "machine_status": "consistent", "chosen": "y", "user_latex": "y"}]), page))
+    # Research 2.0: resources by category + recommendation (shape produced by learning_resources.describe)
+    from atlas_engine.research import learning_resources as LR
+    lr = {"category": "lectures", "kind": "course", "title": "Electromagnetic Fields and Waves", "url": "https://ocw.mit.edu/x",
+          "institution": "MIT", "access": "open", "language": "en", "source": "mit_learn", "rid": "R2",
+          "evaluation": {"relevance": "hoch", "quality": "hoch", "depth": "umfassend", "teaching": "hoch", "difficulty": "intermediate",
+                         "completeness": "vollstaendig", "practical": "hoch"}, "rationale": "Vollständiger Kurs mit Übungen."}
+    m2 = dict(meta, version=2, resources={"lectures": [{"rid": "R2", **LR.describe(lr)}], "videos": [], "books": []},
+              recommendation={"primary": None, "lecture": "R2", "video": None, "practice": "R2"},
+              resource_search={"MIT OpenCourseWare / MITx": "6 Treffer"}, literature={"status": "no_fulltext", "message": "x"})
+    rid_v2 = db.exec("INSERT INTO research_reports(query, status, report, sources, meta, created_at, finished_at) VALUES(?,?,?,?,?,?,?)",
+                     ("Elektromagnetische Felder", "completed", "# Elektromagnetische Felder\n\n## 1. Zusammenfassung des Themas\n\nText [R2].",
+                      "[]", json.dumps(m2), "2026-11-19T00:00:00+00:00", "2026-11-19T00:09:00+00:00"))
+    # Discover v2 row
+    db.exec("INSERT INTO discoveries(day, topic, key, category, introduction, why_interesting, what_you_learn, applications, "
+            "estimated_hours, difficulty, starting_resource, evidence, reason, created_at, query, topic_en, relation, relevance, "
+            "assessment, sources) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            ("2026-11-19", "Maxwell-Gleichungen", "maxwell gleichungen", "Physics", "Grundgleichungen der Elektrodynamik.",
+             "Mathematisches Fundament der Feldtheorie.", "", "", None, "intermediate", "{}", "{}", "x", "2026-11-19T00:00:00+00:00",
+             "Elektromagnetische Felder", "Maxwell's equations", "grundlage", "sehr_hoch",
+             json.dumps({"similarity": 0.72, "criteria": {"direct": "hoch", "conceptual": "eng", "academic": "hoch",
+                                                          "learning_value": "hoch", "difficulty_fit": "passend"}}),
+             json.dumps([{"kind": "course", "title": "Electricity and Magnetism: Maxwell’s Equations", "institution": "MIT",
+                          "url": "https://learn.mit.edu/x", "detail": "MITx Online", "access": "free_online", "source": "mit_learn"}])))
+    # automatic organisation of the typed note
+    from atlas_engine.notebook import organize as ORG
+    ORG.apply(db, nid, {"status": "ok", "fach": "Physik", "teilgebiet": "Quantenmechanik", "confidence": "hoch",
+                        "reason": "Hilbertraum", "secondary": ["Mathematik › Funktionalanalysis"], "tags": ["Hilbertraum"]})
+    db.exec("UPDATE notes SET classification=? WHERE id=?", (json.dumps({"status": "ok", "fach": "Physik", "teilgebiet": "Quantenmechanik",
+            "confidence": "hoch", "reason": "Hilbertraum"}), nid))
     return {"pid": pid, "nid": nid, "imp": imp, "open_exam": open_exam, "graded": graded, "rid": rid,
-            "rid_new": rid_new, "rid_failed": rid_failed,
+            "rid_new": rid_new, "rid_failed": rid_failed, "rid_v2": rid_v2,
             "resource": db.scalar("SELECT id FROM resources LIMIT 1"),
             "concept": db.scalar("SELECT id FROM concepts LIMIT 1")}
 
@@ -123,6 +152,8 @@ def main():
         "library": "/library", "resource": f"/resources/{ids['resource']}", "programme_resources": f"/programmes/{ids['pid']}/resources",
         "research_list": "/research", "research_report": f"/research/{ids['rid']}",
         "research_report_new": f"/research/{ids['rid_new']}", "research_report_failed": f"/research/{ids['rid_failed']}",
+        "research_report_v2": f"/research/{ids['rid_v2']}", "discover_history": "/discover/history",
+        "subjects": "/subjects", "note_organisation": f"/notes/{ids['nid']}/organisation", "notes_by_subject": "/notes?unassigned=false",
         "programme": f"/programmes/{ids['pid']}", "programmes": "/programmes", "home": "/home",
     }
     OUT.mkdir(parents=True, exist_ok=True)

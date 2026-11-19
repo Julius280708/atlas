@@ -158,7 +158,7 @@ def test_notes_api_typed_note_and_search(fake_engine):
                 break
             time.sleep(0.05)
         n = c.get(f"/notes/{nid}").json()
-        assert n["tags"] == ["thermo"]
+        assert "thermo" in n["tags"]
         assert c.get("/notes", params={"q": "Mikrozustände"}).json()[0]["id"] == nid
         assert c.get("/notes", params={"q": "mikrozustande"}).json()[0]["id"] == nid   # diacritics-insensitive
         tex = c.get(f"/notes/{nid}/export/tex")

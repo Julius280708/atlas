@@ -115,12 +115,20 @@ def doc_type(db: Database, note_id: int) -> str:
 
 
 # ---------------------------------------------------------------------------- classification
-FIELDS = ["fach", "teilgebiet", "konfidenz", "begruendung", "nebenfaecher", "schlagwoerter"]
+CLASSIFY_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "fach": {"type": "string", "minLength": 2}, "teilgebiet": {"type": "string", "minLength": 2},
+        "konfidenz": {"type": "string", "enum": CONF}, "begruendung": {"type": "string"},
+        "nebenfaecher": {"type": "array", "maxItems": 3, "items": {"type": "object", "properties": {
+            "fach": {"type": "string"}, "teilgebiet": {"type": "string"}}, "required": ["fach", "teilgebiet"]}},
+        "schlagwoerter": {"type": "array", "items": {"type": "string"}, "maxItems": 6},
+    },
+    "required": ["fach", "teilgebiet", "konfidenz", "begruendung", "nebenfaecher", "schlagwoerter"],
+}
 
 
 async def classify(db: Database, llm, note_id: int) -> dict:
-    from ..learning.discover import chat_rows
-
     text = note_text(db, note_id)
     dtype = doc_type(db, note_id)
     result: dict = {"at": now_iso(), "doc_type": dtype}
@@ -129,24 +137,29 @@ async def classify(db: Database, llm, note_id: int) -> dict:
         _store(db, note_id, result, text)
         return result
     existing = [subject_label(db, r["id"]) for r in db.q("SELECT id FROM subjects ORDER BY id")]
-    rows = await chat_rows(llm, "document", [
-        {"role": "system", "content": "Du ordnest akademische Dokumente in eine Fächerstruktur ein (deutsche Fachbezeichnungen "
-         "wie an Universitäten: Mathematik › Analysis, Physik › Elektrodynamik, Wirtschaft › Geldpolitik, Geschichte › "
-         "Neuere Geschichte …). Bevorzuge vorhandene Fächer und Teilgebiete, wenn sie passen. fach: Hauptfach. teilgebiet: "
-         "das passende Teilgebiet. konfidenz: hoch = Thema eindeutig; mittel = plausibel, aber mehrdeutig; gering = unklar "
-         "oder zu wenig Inhalt. begruendung: ein deutscher Satz mit dem inhaltlichen Grund. nebenfaecher: weitere "
-         "zutreffende 'Fach › Teilgebiet'-Angaben, durch ';' getrennt, oder '-'. schlagwoerter: 3–6 deutsche Schlagwörter, "
-         "durch ';' getrennt."},
-        {"role": "user", "content": "Vorhandene Fächer: " + ("; ".join(existing) or "noch keine") +
-         f"\n\nDokument ({DOC_TYPES.get(dtype, dtype)}):\n\"\"\"\n{text[:4500]}\n\"\"\"\n\nGib genau EINE Zeile."},
-    ], FIELDS, {"konfidenz": CONF}, min_rows=1, schema=None)
-    if not rows:
-        result.update(status="failed", confidence="gering", reason="Das lokale Modell lieferte keine verwertbare Zuordnung.")
+    try:
+        r = await llm.chat_json("document", [
+            {"role": "system", "content": "Du ordnest akademische Dokumente einem Fach und Teilgebiet zu, mit deutschen "
+             "Fachbezeichnungen wie an Universitäten (Fächer z. B. Mathematik, Physik, Informatik, Chemie, Biologie, "
+             "Wirtschaft, Geschichte, Politik, Philosophie, Rechtswissenschaft). Entscheide nur nach dem fachlichen Inhalt "
+             "(Abstract, Definitionen, Sätze, Argumente) – nicht nach Verlag, Autoren oder Lizenzhinweisen. Englische "
+             "Dokumente bekommen deutsche Fachbezeichnungen. Nutze ein vorhandenes Fach/Teilgebiet nur, wenn es inhaltlich "
+             "passt. konfidenz: hoch = Thema eindeutig; mittel = plausibel, aber mehrdeutig; gering = unklar oder zu wenig "
+             "Inhalt. teilgebiet ist NIE leer (z. B. Analysis, Lineare Algebra, Mechanik, Elektrodynamik, Neuere Geschichte, "
+             "Maschinelles Lernen). begruendung: ein deutscher Satz mit dem inhaltlichen Grund. nebenfaecher: weitere Fächer "
+             "mit Teilgebiet, wenn das Dokument sie substanziell behandelt – z. B. bekommt ein Physikdokument, das "
+             "ausführlich mathematische Methoden (Hilberträume, Operatoren, Spektralsatz) behandelt, Mathematik als "
+             "Nebenfach; sonst leer. schlagwoerter: 3–6 deutsche Schlagwörter."},
+            {"role": "user", "content": "Vorhandene Fächer: " + ("; ".join(existing) or "noch keine") +
+             f"\n\nDokument ({DOC_TYPES.get(dtype, dtype)}):\n\"\"\"\n{text[:4500]}\n\"\"\""},
+        ], CLASSIFY_SCHEMA, options={"temperature": 0.1})
+    except Exception as e:  # noqa: BLE001
+        result.update(status="failed", confidence="gering", reason=f"Das lokale Modell lieferte keine verwertbare Zuordnung ({type(e).__name__}).")
         _store(db, note_id, result, text)
         return result
-    r = rows[0]
-    secondary = [s.strip() for s in re.split(r";", r["nebenfaecher"]) if s.strip() and s.strip() != "-"][:3]
-    tags = [t.strip() for t in re.split(r"[;,]", r["schlagwoerter"]) if t.strip()][:6]
+    secondary = [f"{x['fach']} › {x['teilgebiet']}" if x.get("teilgebiet") else x["fach"]
+                 for x in (r.get("nebenfaecher") or []) if x.get("fach")][:3]
+    tags = [t.strip() for t in r.get("schlagwoerter") or [] if t.strip()][:6]
     conf = r["konfidenz"]
     check = await _embedding_check(db, llm, note_id, text, r["fach"], r["teilgebiet"], secondary)
     if check.get("downgrade") and conf != "gering":

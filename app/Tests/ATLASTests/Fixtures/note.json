@@ -35,17 +35,22 @@
    }
   ]
  },
- "latex": "\\documentclass[11pt,a4paper]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage{lmodern}\n\\usepackage[english,ngerman]{babel}\n\\usepackage{amsmath,amssymb,amsthm,mathtools}\n\\usepackage{physics}\n\\usepackage[margin=2.5cm]{geometry}\n\\usepackage{microtype}\n\\usepackage{booktabs}\n\\usepackage{graphicx}\n\\usepackage{xcolor}\n\\usepackage{eurosym}\n\\usepackage[most]{tcolorbox}\n\\usepackage[hidelinks]{hyperref}\n\n% Theorem-like environments\n\\theoremstyle{definition}\n\\newtheorem{definition}{Definition}[section]\n\\newtheorem{example}[definition]{Beispiel}\n\\theoremstyle{plain}\n\\newtheorem{theorem}[definition]{Satz}\n\\newtheorem{lemma}[definition]{Lemma}\n\\newtheorem{corollary}[definition]{Korollar}\n\\newtheorem{proposition}[definition]{Proposition}\n\\theoremstyle{remark}\n\\newtheorem{remark}[definition]{Bemerkung}\n\\newtheorem{observation}[definition]{Beobachtung}\n\n% Provenance: AI clarifications and verified corrections are visibly distinct from the original notes\n\\newtcolorbox{aiclarification}{colback=orange!4,colframe=orange!50!black,boxrule=0.4pt,arc=1pt,left=6pt,right=6pt,top=4pt,bottom=4pt,\n  title={\\small\\sffamily KI-Erläuterung},fonttitle=\\bfseries,coltitle=orange!40!black,colbacktitle=orange!12}\n\\newtcolorbox{verifiedcorrection}[1][]{colback=green!3,colframe=green!40!black,boxrule=0.4pt,arc=1pt,left=6pt,right=6pt,top=4pt,bottom=4pt,\n  title={\\small\\sffamily Geprüfte Korrektur #1},fonttitle=\\bfseries,coltitle=green!30!black,colbacktitle=green!10}\n\\newcommand{\\uncertain}[1]{\\textcolor{orange!80!black}{#1\\textsuperscript{\\,?}}}\n\\newcommand{\\illegible}{\\textcolor{orange!80!black}{[\\textit{unleserlich}]}}\n\n\\title{Hilbertraum}\n\\author{}\n\\date{18.11.2026}\n\n\\begin{document}\n\\maketitle\n\\begin{center}\\small\\textsc{Physik}\\end{center}\n\\section{Hilbertraum}\n\n\\begin{definition}[Hilbertraum]\nvollständiger Raum $\\langle x,y\\rangle$.\n\\end{definition}\n\n\\begin{equation}\n\\|x\\|^2 = \\langle x, x\\rangle\n\\end{equation}\n\n\\end{document}\n",
+ "latex": "\\documentclass[11pt,a4paper]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage{lmodern}\n\\usepackage[english,ngerman]{babel}\n\\usepackage{amsmath,amssymb,amsthm,mathtools}\n\\usepackage{physics}\n\\usepackage[margin=2.5cm]{geometry}\n\\usepackage{microtype}\n\\usepackage{booktabs}\n\\usepackage{graphicx}\n\\usepackage{xcolor}\n\\usepackage{eurosym}\n\\usepackage[most]{tcolorbox}\n\\usepackage[hidelinks]{hyperref}\n\n% Theorem-like environments\n\\theoremstyle{definition}\n\\newtheorem{definition}{Definition}[section]\n\\newtheorem{example}[definition]{Beispiel}\n\\theoremstyle{plain}\n\\newtheorem{theorem}[definition]{Satz}\n\\newtheorem{lemma}[definition]{Lemma}\n\\newtheorem{corollary}[definition]{Korollar}\n\\newtheorem{proposition}[definition]{Proposition}\n\\theoremstyle{remark}\n\\newtheorem{remark}[definition]{Bemerkung}\n\\newtheorem{observation}[definition]{Beobachtung}\n\n% Provenance: AI clarifications and verified corrections are visibly distinct from the original notes\n\\newtcolorbox{aiclarification}{colback=orange!4,colframe=orange!50!black,boxrule=0.4pt,arc=1pt,left=6pt,right=6pt,top=4pt,bottom=4pt,\n  title={\\small\\sffamily KI-Erläuterung},fonttitle=\\bfseries,coltitle=orange!40!black,colbacktitle=orange!12}\n\\newtcolorbox{verifiedcorrection}[1][]{colback=green!3,colframe=green!40!black,boxrule=0.4pt,arc=1pt,left=6pt,right=6pt,top=4pt,bottom=4pt,\n  title={\\small\\sffamily Geprüfte Korrektur #1},fonttitle=\\bfseries,coltitle=green!30!black,colbacktitle=green!10}\n\\newcommand{\\uncertain}[1]{\\textcolor{orange!80!black}{#1\\textsuperscript{\\,?}}}\n\\newcommand{\\illegible}{\\textcolor{orange!80!black}{[\\textit{unleserlich}]}}\n\n\\title{Hilbertraum}\n\\author{}\n\\date{19.11.2026}\n\n\\begin{document}\n\\maketitle\n\\begin{center}\\small\\textsc{Physik}\\end{center}\n\\section{Hilbertraum}\n\n\\begin{definition}[Hilbertraum]\nvollständiger Raum $\\langle x,y\\rangle$.\n\\end{definition}\n\n\\begin{equation}\n\\|x\\|^2 = \\langle x, x\\rangle\n\\end{equation}\n\n\\end{document}\n",
  "latex_status": "ok",
  "latex_log": null,
  "language": "de",
  "processing_error": null,
- "created_at": "2026-11-18T21:30:00+00:00",
- "updated_at": "2026-11-18T21:30:00+00:00",
+ "created_at": "2026-11-18T23:46:38+00:00",
+ "updated_at": "2026-11-18T23:46:38+00:00",
+ "classification": "{\"status\": \"ok\", \"fach\": \"Physik\", \"teilgebiet\": \"Quantenmechanik\", \"confidence\": \"hoch\", \"reason\": \"Hilbertraum\"}",
+ "content_hash": null,
+ "duplicate_of": null,
+ "doc_type": null,
  "programme_title": "title text",
  "module_title": null,
  "tags": [
-  "qm"
+  "qm",
+  "Hilbertraum"
  ],
  "pages": [],
  "concepts": [
@@ -59,6 +64,6 @@
   "repairs": [],
   "warnings": 0,
   "compiler": "latexmk/pdflatex",
-  "at": "2026-11-18T21:30:02+00:00"
+  "at": "2026-11-18T23:46:40+00:00"
  }
 }

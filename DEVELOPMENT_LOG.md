@@ -414,3 +414,63 @@ crop, editable LaTeX, rendered readings; preview clipping found and fixed (displ
 
 Tests: 75 Python (incl. 12 Library Research, equation confirmation, TexTeller start token, schema validation),
 10 Swift contract tests (new research and equation shapes), visual smoke test 8/8 light and dark.
+
+## ATLAS 2.0 — German by default, relevance-ranked discovery, Research 2.0, automatic note organisation (2026-11-19)
+
+### Language
+* Interface: ≈770 Swift string literals translated (exact-literal replacement from a reviewed table; identifiers, JSON
+  keys, API paths untouched), plurals rewritten by hand, engine enum values shown through German mappings
+  (`Fmt.de`, `Fmt.category`, `Fmt.depth`) while the stored values stay English (existing data unchanged).
+  Dates/relative times use `de_DE`; the bundle declares `de` (CFBundleDevelopmentRegion, CFBundleLocalizations,
+  de.lproj) and sets ATLAS's own language preference to German unless the user chose one, so system menus and
+  standard dialogs are German too.
+* Engine: progress and error messages in German; generated content (programmes, professor, examinations,
+  discoveries, research reports) defaults to German through one setting `content_language` (default `de`) — no
+  longer detected from the language the request happened to be typed in. Original titles of books, courses,
+  videos and papers are never translated.
+
+### Discover v2 (`learning/discover.py`)
+Query expansion (German + English terms) → candidate subjects with an explicit relation (Kernthema, Teilgebiet,
+Grundlage, Vertiefung, Anwendung, Nachbargebiet) → measured semantic similarity (qwen3-embedding) → criteria
+judgement (direct relevance, conceptual relationship, academic relevance, learning value, difficulty — categorical,
+with a German reason) → verification against real sources: TUM course catalogue, MIT OpenCourseWare/MITx (MIT
+Learn API, new connector `research/mitlearn.py`, incl. course descriptions for subtopics) and established textbooks
+(Open Library, ≥3 editions). Wikipedia is no longer used. Relevance category by fixed rules (`classify`): sehr hoch
+/ hoch shown, ergänzend in a collapsed section, unverified or loosely related candidates not shown (kept in
+diagnostics). Thresholds calibrated on the user's own good/bad examples for "Elektromagnetische Felder": good
+0.53–0.70, bad 0.28–0.41 → 0.60 / 0.50 / 0.40.
+Speed: JSON output needed 2.2× the tokens of a compact line format at the same 15 tok/s (1182 vs 527 tokens,
+80 s vs 36 s) → `chat_rows` (pipe-separated rows, validated enums, synonyms, re-ask only malformed rows, JSON as
+last resort). One query: 308 s → 63–84 s. Bugs found on the way: English enum values ("foundational") silently
+forced the slow JSON fallback; the judge dropped its trailing reason field; 2/3 word matches fell under a 0.67
+threshold; search-term-only matches "verified" unrelated courses (a mechanics FEM course for "Numerische
+Elektrodynamik") → search terms must share a stem with the subject or query.
+
+### Research 2.0 (`research/report.py`, `research/learning_resources.py`)
+Four categories in addition to literature: university courses and lectures (TUM catalogue, TUM/LMU/HM pages and
+OPEN vhb via the existing connector, MIT OpenCourseWare, ETH/Cambridge/Oxford/Stanford/Harvard lecture notes via
+site-restricted search with page fetch), complete online courses (MITx, LMU/TUM MOOCs, OPEN vhb), videos (YouTube,
+German and English queries, oEmbed-verified), additional material (PhET, OpenStax). Literature remains restricted to
+LMU + BSB; the "best books" section is built from their catalogue records. Each resource is judged on categorical
+criteria (relevance, quality, depth, teaching quality, difficulty, completeness, practical value) from its own
+metadata; access and language come from the metadata. Ranking = ordinal order Relevanz › Qualität › Lehrqualität
+› Vollständigkeit › Zugänglichkeit — no invented numbers. The 3–5 starting resources (primary text, lecture/course,
+video series, exercises) are chosen by rule from what was found; the model only writes the justification and may
+cite only resource IDs that exist ([R3]; invented IDs are removed). A literature dead end (no open full text,
+nothing verifiable) no longer fails the report — it is stated in the literature section.
+
+### Programme from research (`curriculum.generate_from_research`, `POST /research/{id}/programme`)
+The outline is designed from the found resources (prerequisites first); every resource is assigned to the module it
+serves (stored in programme_resources with module_id, `from_research` and its research ID), and each module is
+written with exactly those resources as readings and exercise sources.
+
+### Automatic note organisation (`notebook/organize.py`, migrations v6/v7)
+Subjects tree (Fach › Teilgebiet), note_subjects (primary/secondary, confidence, state auto/suggested/user), content
+hash, duplicate_of, doc_type. Classification from the document's own text by the local model (preferring existing
+subjects), checked against an embedding comparison of the note with the chosen and alternative subtopics (confidence
+lowered one level if an alternative is clearly closer). Policy: hoch → organised; mittel → suggestion only (stays in
+"Noch nicht zugeordnet" until accepted); gering → "Noch nicht zugeordnet". User assignments are never overwritten;
+nothing is moved or deleted. Duplicates: identical content hash (title excluded) or embedding cosine ≥ 0.97.
+Programme link only on a subject-name match or ≥3 shared concepts. Knowledge graph: concepts are linked to the note
+only with a verbatim passage from the note (verified), shown as the explanation in the graph inspector. Runs as a
+background job after every import, new note, edit and saved research report.

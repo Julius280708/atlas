@@ -20,3 +20,31 @@ def test_source_support_requires_subject_words():
     assert supports("Electromagnetic Fields, Forces, and Motion", ["Elektromagnetische Felder", "Electromagnetic fields"])
     assert not supports("Elektrochemie für Ingenieure", ["Elektrodynamik", "Electrodynamics"])
     assert not supports("Introduction to Fields", ["Electromagnetic fields"])
+
+
+async def test_sources_outside_the_searched_domain_do_not_verify(monkeypatch, fake_engine):
+    from atlas_engine.learning import discover as D
+
+    async def ol(q, limit=6):
+        return [{"title": "Measurement Problems in Criminal Justice", "edition_count": 5, "key": "/works/X"},
+                {"title": "Quantum Theory and the Measurement Problem", "edition_count": 4, "key": "/works/Y"}]
+
+    async def mit(q, limit=5):
+        return [{"title": "Gut symmetries", "topics": [], "description": "", "url": "u", "free": True}]
+    monkeypatch.setattr(D, "_openlibrary_books", ol)
+    monkeypatch.setattr(D.mitlearn, "search", mit)
+    cand = {"title_de": "Messproblem", "title_en": "Measurement problem", "search_de": "Messproblem",
+            "search_en": "measurement problem", "_query_terms": "Quantenmechanik quantum mechanics"}
+    found = await D.verify(fake_engine.db, cand)
+    assert [f["title"] for f in found] == ["Quantum Theory and the Measurement Problem"]
+
+
+async def test_chat_rows_accepts_umlaut_spellings_of_ascii_values():
+    from atlas_engine.learning.discover import chat_rows
+
+    class L:
+        async def chat(self, role, messages, **k):
+            return "0 | gut | vollständig | oberflächlich"
+    rows = await chat_rows(L(), "x", [{"role": "user", "content": "q"}], ["n", "reason", "completeness", "depth"],
+                           {"completeness": ["vollstaendig", "teilweise"], "depth": ["umfassend", "oberflaechlich"]}, schema=None)
+    assert rows and rows[0]["completeness"] == "vollstaendig" and rows[0]["depth"] == "oberflaechlich"

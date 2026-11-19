@@ -1,0 +1,134 @@
+[
+ {
+  "topic": "Elektromagnetische Felder",
+  "report_id": 2,
+  "status": "completed",
+  "seconds": 669,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 15,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 31,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 46,
+   "unique": 45,
+   "lmu": 15,
+   "bsb": 35,
+   "accessible": 18,
+   "restricted": 9,
+   "catalogue_only": 17,
+   "retrieved": 7,
+   "read": 7,
+   "used": 6,
+   "rejected_quotes": 1,
+   "resources_found": 46,
+   "resources_kept": 4,
+   "removed_citations": 0
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "6 Treffer",
+   "MIT OpenCourseWare / MITx": "6 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "19 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "3 Treffer"
+  },
+  "resources": {
+   "lectures": [],
+   "online_courses": [
+    [
+     "R1",
+     "Electricity and Magnetism: Electrostatics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R2",
+     "Electricity and Magnetism: Magnetic Fields and Forces",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ]
+   ],
+   "videos": [
+    [
+     "R3",
+     "Experimente Elektromagnetismus",
+     "Physik - Experimente & Formeln - Matthias Kohl",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch"
+     }
+    ],
+    [
+     "R4",
+     "Elektromagnetische Wellen",
+     "Think Logic",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ]
+   ],
+   "extras": [],
+   "books": []
+  },
+  "recommendation": {
+   "primary": null,
+   "lecture": "Electricity and Magnetism: Electrostatics",
+   "video": "Experimente Elektromagnetismus",
+   "practice": null
+  },
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ }
+]

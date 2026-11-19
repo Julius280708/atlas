@@ -202,6 +202,8 @@ async def chat_rows(llm, role: str, messages: list[dict], fields: list[str], enu
         for f, allowed in enums.items():
             v = row.get(f, "").lower().strip(" .*").replace(" ", "_")
             v = SYNONYMS.get(v, v)
+            if v not in allowed:            # "vollständig" for the ASCII value "vollstaendig"
+                v = v.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
             if v not in allowed:
                 ok = False
                 break
@@ -263,10 +265,19 @@ async def verify(db: Database, cand: dict, log: list | None = None) -> list[dict
         if t and any(a in t.lower() for a in anchor):
             titles.append(t)
     found: list[dict] = []
+    # the source itself (title/topics) must belong to the searched domain — otherwise "Measurement Problems in
+    # Criminal Justice" would verify "Messprozess und Dekohärenz" and "Gut symmetries" "Symmetrien der Quantentheorie"
+    domain = set(_stems(cand.get("_query_terms") or ""))
+
+    def in_domain(text: str) -> bool:
+        if not domain:
+            return True
+        low = (text or "").lower()
+        return any(d in low for d in domain)
     try:
         for c in tumonline.search(db, titles, limit=6):
             text = c["title"] + " " + (c.get("title_en") or "")
-            if supports(text, titles):
+            if supports(text, titles) and in_domain(text + " " + cand["title_de"]):
                 found.append({"kind": "course", "title": c["title"], "institution": "Technische Universität München (TUM)",
                               "url": tumonline.public_url(c["ext_id"]) if c.get("ext_id") else None,
                               "detail": f"Lehrveranstaltung im TUM-Vorlesungsverzeichnis ({c.get('term') or ''})".strip(),
@@ -278,7 +289,10 @@ async def verify(db: Database, cand: dict, log: list | None = None) -> list[dict
     mit = await mitlearn.search(mq, limit=5)
     log.append(f"MIT Learn '{mq}': {len(mit)} Treffer")
     for m in mit:
-        in_title = supports(m["title"] + " " + " ".join(m.get("topics") or []), titles)
+        head = m["title"] + " " + " ".join(m.get("topics") or [])
+        if not in_domain(head):
+            continue
+        in_title = supports(head, titles)
         # the course's own description is legitimate evidence that it covers a subtopic (e.g. Faraday's law in 8.02)
         in_desc = not in_title and supports(m.get("description") or "", titles)
         if in_title or in_desc:
@@ -291,7 +305,8 @@ async def verify(db: Database, cand: dict, log: list | None = None) -> list[dict
         books = await _openlibrary_books(q)
         log.append(f"Open Library '{q}': {len(books)} Treffer")
         # established textbooks only (≥3 editions) — single research monographs are not evidence for a subject
-        b = next((b for b in books if supports(b.get("title", ""), titles) and (b.get("edition_count") or 0) >= 3), None)
+        b = next((b for b in books if supports(b.get("title", ""), titles) and in_domain(b.get("title", ""))
+                  and (b.get("edition_count") or 0) >= 3), None)
         if b:
             found.append({"kind": "book", "title": b["title"], "institution": ", ".join((b.get("author_name") or [])[:2]),
                           "url": f"https://openlibrary.org{b['key']}", "detail":
