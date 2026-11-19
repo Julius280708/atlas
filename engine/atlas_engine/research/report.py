@@ -215,10 +215,13 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
             # the main text for Europäische Geschichte; with it: "Einführung in die Wirtschaftsgeschichte",
             # "Geldtheorie und Geldpolitik: Grundlagen")
             lmu_q.append(I.cql(subj[:1] + ["Lehrbuch"], "marcxml.subject"))
+            # also with the topic's own term: the plan's first subject heading can be narrower than the topic
+            # ("Wissenschaftstheorie der Ökonomie" for Volkswirtschaftslehre)
+            lmu_q.append(I.cql(kw_de[:1] + ["Lehrbuch"], "marcxml.subject"))
             lmu_q.append(I.cql(kw_de[:1]))
             if kw_en:
                 lmu_q.append(I.cql(kw_en[:1]))
-            lmu_q = list(dict.fromkeys(q for q in lmu_q if q))[:5]
+            lmu_q = list(dict.fromkeys(q for q in lmu_q if q))[:6]
             bsb_q = list(dict.fromkeys([" ".join(kw_de[:3]), " ".join(kw_en[:2])]))
             mdz_q = " ".join(kw_de[:2] or subj[:2])
             meta["search_log"] = [

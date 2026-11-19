@@ -1,0 +1,972 @@
+[
+ {
+  "topic": "Geldpolitik",
+  "report_id": 17,
+  "status": "completed",
+  "seconds": 549,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 44,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 49,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 93,
+   "unique": 85,
+   "lmu": 43,
+   "bsb": 55,
+   "accessible": 14,
+   "restricted": 15,
+   "catalogue_only": 31,
+   "retrieved": 5,
+   "read": 5,
+   "used": 4,
+   "rejected_quotes": 2,
+   "resources_found": 52,
+   "resources_kept": 18,
+   "removed_citations": 0
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "0 Treffer",
+   "MIT OpenCourseWare / MITx": "16 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "24 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "0 Treffer"
+  },
+  "resources": {
+   "lectures": [
+    [
+     "R8",
+     "Macro and International Economics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R9",
+     "Just Money: Banking as if Society Mattered",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R10",
+     "Macroeconomic Theory III",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "online_courses": [],
+   "videos": [
+    [
+     "R11",
+     "VWL Geldpolitik (4. Semester)",
+     "Jan Hepperle",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R12",
+     "Mrunal Monetary Policy",
+     "Bharat Saxena",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "gering",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R13",
+     "Monetary Policy_Nepali",
+     "Siddha Raj Bhatta",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "gering",
+      "Tiefe": "oberflächlich",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R14",
+     "Lecture Series on Monetary Policy",
+     "Alexander Bechtel",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R15",
+     "Monetary Policy by Abhijeet Sir",
+     "Abhijeet Biswas",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R16",
+     "Zins, Geldpolitik und Inflation: Österreichische Schule vs. Keynesianismus",
+     "Austrian Institute of Economics & Social Philosophy",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R17",
+     "IS-LM-Modell | Gleichgewicht, Fiskalpolitik und Geldpolitik (Zinssteuerung und Geldmengensteuerung)",
+     "10 Minuten VWL",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R18",
+     "Geldpolitik",
+     "Steffen Habermalz",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "oberflächlich",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ],
+   "extras": [],
+   "books": [
+    [
+     "R1",
+     "What Have We Learned? : Macroeconomic Policy after the Crisis",
+     "UB der LMU",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R2",
+     "Principles of macroeconomics",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R3",
+     "Konjunktur und Wachstum : Grundzüge der Makroökonomik",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R4",
+     "The monetary model of exchange rates and cointegration : estimation, testing and prediction",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R5",
+     "Makroökonomik flexibler Wechselkurse",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R6",
+     "Makroökonomik flexibler und fester Wechselkurse : mit 34 Tabellen",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R7",
+     "Macroeconomics under flexible exchange rates",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Principles of macroeconomics",
+   "lecture": "Macro and International Economics",
+   "video": "VWL Geldpolitik (4. Semester)",
+   "practice": null
+  },
+  "evidence": {
+   "Macro and International Economics": "Macro and International Economics 15.015 Macro and International Economics focuses on the policy and economic environment of firms.",
+   "Just Money: Banking as if Society Mattered": "Just Money: Banking as if Society Mattered Do you know what your bank does with your money?",
+   "Macroeconomic Theory III": "Macroeconomic Theory III This course covers issues in the theory of consumption, investment and asset prices.",
+   "VWL Geldpolitik (4. Semester)": "VWL Geldpolitik (4.",
+   "Mrunal Monetary Policy": "Mrunal Monetary Policy",
+   "Monetary Policy_Nepali": "Monetary Policy_Nepali",
+   "Lecture Series on Monetary Policy": "Lecture Series on Monetary Policy",
+   "Monetary Policy by Abhijeet Sir": "Monetary Policy by Abhijeet Sir",
+   "Zins, Geldpolitik und Inflation: Österreichische Schule vs. Keynesianismus": "Zins, Geldpolitik und Inflation: Österreichische Schule vs.",
+   "IS-LM-Modell | Gleichgewicht, Fiskalpolitik und Geldpolitik (Zinssteuerung und Geldmengensteuerung)": "IS-LM-Modell | Gleichgewicht, Fiskalpolitik und Geldpolitik (Zinssteuerung und Geldmengensteuerung) Dieses Video erklärt, wie Fiskalpolitik und Geldpolitk, also z.B.",
+   "Geldpolitik": "Geldpolitik Also gibt es wenige basis geht es sind relativ simple prozess hoffe ich dass sie das sehen kaufen verkaufen und somit geldpolitik ...",
+   "What Have We Learned? : Macroeconomic Policy after the Crisis": ": Macroeconomic Policy after the Crisis Akerlof, George A.;",
+   "Principles of macroeconomics": "Principles of macroeconomics Case, Karl E.;",
+   "Konjunktur und Wachstum : Grundzüge der Makroökonomik": "Konjunktur und Wachstum : Grundzüge der Makroökonomik Cezanne, Wolfgang (2025), Springer Fachmedien Wiesbaden.",
+   "The monetary model of exchange rates and cointegration : estimation, testing and prediction": "The monetary model of exchange rates and cointegration : estimation, testing and prediction Gardeazabal, Javier;",
+   "Makroökonomik flexibler Wechselkurse": "Makroökonomik flexibler Wechselkurse Gärtner, Manfred (1990), Springer.",
+   "Makroökonomik flexibler und fester Wechselkurse : mit 34 Tabellen": "Makroökonomik flexibler und fester Wechselkurse : mit 34 Tabellen Gärtner, Manfred;",
+   "Macroeconomics under flexible exchange rates": "Macroeconomics under flexible exchange rates Gärtner, Manfred (1993), Harvester Wheatsheaf."
+  },
+  "plan_broader": [
+   [
+    "Geld und Kredit",
+    "Wirtschaftspolitik"
+   ],
+   [
+    "money and banking",
+    "macroeconomics"
+   ]
+  ],
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ },
+ {
+  "topic": "Volkswirtschaftslehre",
+  "report_id": 18,
+  "status": "completed",
+  "seconds": 714,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 29,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 49,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 78,
+   "unique": 78,
+   "lmu": 29,
+   "bsb": 69,
+   "accessible": 11,
+   "restricted": 10,
+   "catalogue_only": 37,
+   "retrieved": 6,
+   "read": 6,
+   "used": 4,
+   "rejected_quotes": 0,
+   "resources_found": 55,
+   "resources_kept": 29,
+   "removed_citations": 0
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "6 Treffer",
+   "MIT OpenCourseWare / MITx": "12 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "22 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "3 Treffer"
+  },
+  "resources": {
+   "lectures": [
+    [
+     "R7",
+     "Principles of Macroeconomics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R8",
+     "Volkswirtschaftslehre II / Macroeconomics (WI000023 / CS0067) am Campus Straubing",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R9",
+     "Economics II (WI000023_E, englisch): Exercise (Macroeconomics)",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R10",
+     "Intermediate Macroeconomics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R11",
+     "Macroeconomic Theory III",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R12",
+     "Development Economics ",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R13",
+     "Allgemeine Volkswirtschaftslehre (WI000189, deutsch)",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R14",
+     "Psychology and Economics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "online_courses": [
+    [
+     "R15",
+     "Energy Economics and Policy",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R16",
+     "Energy Economics and Policy",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R17",
+     "Frontiers of Applied Economics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R18",
+     "Good Economics for Hard Times",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "videos": [
+    [
+     "R19",
+     "Crash Course Economics",
+     "Jacob Clifford",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "oberflächlich",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R20",
+     "Einführung in die Volkswirtschaftslehre der komplette Kurs",
+     "VWLweb",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R21",
+     "Best Lectures on Mankiw Principles of Economics",
+     "Tanmay Verma",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R22",
+     "Makroökonomik 1: 2. Vorlesung",
+     "gernot mueller",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R23",
+     "Richard Thaler on Behavioral Economics: Past, Present, and Future. The 2018 Ryerson Lecture",
+     "The University of Chicago",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R24",
+     "Einführung in die Volkswirtschaftslehre - Alle Videos, besser sortiert auf www.thesimpleclub.de",
+     "Wirtschaft - simpleclub",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R25",
+     "Mentoriat \"Einführung in die Volkswirtschaftslehre\"",
+     "Niklas Lettow",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R26",
+     "Fundamentals of Finance & Economics for Businesses – Crash Course",
+     "freeCodeCamp.org",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ],
+   "extras": [
+    [
+     "R27",
+     "Principles of Macroeconomics 3e",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R28",
+     "Principles of Microeconomics 3e",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R29",
+     "Principles of Economics 3e",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "books": [
+    [
+     "R1",
+     "Theoretische Diskussion und abstrakte Handlungstheorie : ein methodologisches Abstraktionsstufenmodell und seine Anwendung in der Handlungsökonomik",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R2",
+     "Volkswirtschaftslehre : in zwei Bänden. 1",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R3",
+     "Volkswirtschaftslehre : in zwei Bänden. 2,2",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R4",
+     "Grundlagen der Volkswirtschaftslehre. 1",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R5",
+     "Ökonomischer Ansatz und theoretische Integration",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R6",
+     "Why economics is not yet a science",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Theoretische Diskussion und abstrakte Handlungstheorie : ein methodologisches Abstraktionsstufenmodell und seine Anwendung in der Handlungsökonomik",
+   "lecture": "Principles of Macroeconomics",
+   "video": "Crash Course Economics",
+   "practice": "Economics II (WI000023_E, englisch): Exercise (Macroeconomics)"
+  },
+  "evidence": {
+   "Principles of Macroeconomics": "Principles of Macroeconomics What is a recession?",
+   "Volkswirtschaftslehre II / Macroeconomics (WI000023 / CS0067) am Campus Straubing": "Volkswirtschaftslehre II / Macroeconomics (WI000023 / CS0067) am Campus Straubing Dieses Modul bietet eine Einführung in grundlegende Konzepte der Makroökonomik.",
+   "Economics II (WI000023_E, englisch): Exercise (Macroeconomics)": "Economics II (WI000023_E, englisch): Exercise (Macroeconomics) The module provides an introduction to macroeconomics principles.",
+   "Intermediate Macroeconomics": "Intermediate Macroeconomics This course introduces you to modern macroeconomics and uses the tools of macroeconomics to investigate various macroeconomic issues in depth.",
+   "Macroeconomic Theory III": "Macroeconomic Theory III This course covers issues in the theory of consumption, investment and asset prices.",
+   "Development Economics ": "Development Economics  This course provides rigorous introduction to core microeconomic issues in economic development, focusing on both key theoretical contributions and empirical applications to…",
+   "Allgemeine Volkswirtschaftslehre (WI000189, deutsch)": "Allgemeine Volkswirtschaftslehre (WI000189, deutsch) Mikroökonomie: Einführung in das Volkswirtschaftliche Denken, Konsumentenentscheidung und Nachfrage, Unternehmensverhalten und Angebot,…",
+   "Psychology and Economics": "Psychology and Economics Psychology and Economics (aka Behavioral Economics) is a growing subfield of economics that incorporates insights from psychology and other social sciences into economics.",
+   "Energy Economics and Policy": "Energy Economics and Policy Learn the economics of real-world energy markets, and how various polices can address the impact of rising global energy demand on the environment and climate.",
+   "Frontiers of Applied Economics": "Frontiers of Applied Economics Develop a strong foundation in economic theories and cutting-edge methods essential for understanding a wide range of policy issues, from digital transformation to…",
+   "Good Economics for Hard Times": "Good Economics for Hard Times Learn how applied economics uses data to tackle some of society’s toughest challenges through case studies from the United States and other high income countries.",
+   "Crash Course Economics": "Crash Course Economics",
+   "Einführung in die Volkswirtschaftslehre der komplette Kurs": "Einführung in die Volkswirtschaftslehre der komplette Kurs",
+   "Best Lectures on Mankiw Principles of Economics": "Best Lectures on Mankiw Principles of Economics",
+   "Makroökonomik 1: 2. Vorlesung": "Makroökonomik 1: 2.",
+   "Richard Thaler on Behavioral Economics: Past, Present, and Future. The 2018 Ryerson Lecture": "Richard Thaler on Behavioral Economics: Past, Present, and Future.",
+   "Einführung in die Volkswirtschaftslehre - Alle Videos, besser sortiert auf www.thesimpleclub.de": "Einführung in die Volkswirtschaftslehre - Alle Videos, besser sortiert auf www.thesimpleclub.de",
+   "Mentoriat \"Einführung in die Volkswirtschaftslehre\"": "Mentoriat \"Einführung in die Volkswirtschaftslehre\"",
+   "Fundamentals of Finance & Economics for Businesses – Crash Course": "Fundamentals of Finance & Economics for Businesses – Crash Course In this course on Finance & Economics for Businesses, you will learn the fundamentals of business strategy and the interplay ...",
+   "Principles of Macroeconomics 3e": "Principles of Macroeconomics 3e Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "Principles of Microeconomics 3e": "Principles of Microeconomics 3e Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "Principles of Economics 3e": "Principles of Economics 3e Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "Theoretische Diskussion und abstrakte Handlungstheorie : ein methodologisches Abstraktionsstufenmodell und seine Anwendung in der Handlungsökonomik": "Theoretische Diskussion und abstrakte Handlungstheorie : ein methodologisches Abstraktionsstufenmodell und seine Anwendung in der Handlungsökonomik Leibbrand, Frank (1998), Duncker & Humblot.",
+   "Volkswirtschaftslehre : in zwei Bänden. 1": "Volkswirtschaftslehre : in zwei Bänden.",
+   "Volkswirtschaftslehre : in zwei Bänden. 2,2": "Volkswirtschaftslehre : in zwei Bänden.",
+   "Grundlagen der Volkswirtschaftslehre. 1": "Grundlagen der Volkswirtschaftslehre.",
+   "Ökonomischer Ansatz und theoretische Integration": "Ökonomischer Ansatz und theoretische Integration Suchanek, Andreas (1994), Mohr.",
+   "Why economics is not yet a science": "Why economics is not yet a science Eichner, Alfred S."
+  },
+  "plan_broader": [
+   [
+    "Volkswirtschaftslehre",
+    "Wissenschaftstheorie der Ökonomie",
+    "Allgemeine Volkswirtschaftslehre"
+   ],
+   [
+    "Economics",
+    "Theory of Science in Economics",
+    "General Economics"
+   ]
+  ],
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ }
+]
