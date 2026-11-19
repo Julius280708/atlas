@@ -220,9 +220,91 @@ def organise():
     print("ORGANISE_DONE", flush=True)
 
 
+def organise_hard():
+    """Difficult documents (tests/data/make_organize_hard.py): classification, secondary subjects, subtopics,
+    duplicates, confidence handling, knowledge-graph links with evidence, manual reassignment, restart persistence,
+    and that the original files are never modified."""
+    import hashlib
+    sys.path.insert(0, str(ROOT / "tests" / "data"))
+    from make_organize_hard import EXPECTED
+    data = os.environ["ATLAS_DATA_DIR"]
+    docs = ROOT / "tests" / "data" / "generated" / "organize_hard"
+    sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+    before = {n: sha(docs / n) for n in EXPECTED}
+    proc, base = _engine(data)
+    ids, t0, timing = {}, time.time(), {}
+    for name in EXPECTED:
+        t = time.time()
+        if name.endswith(".txt"):
+            body = (docs / name).read_text()
+            r = httpx.post(base + "/notes", json={"title": "", "body": body}, timeout=120).json()
+            ids[name] = r.get("id") or r.get("note_id")
+        else:
+            with open(docs / name, "rb") as fh:
+                r = httpx.post(base + "/notes/import", files={"files": (name, fh.read())}, timeout=120).json()
+            ids[name] = r["note_id"]
+        _wait_idle(base)
+        timing[name] = round(time.time() - t)
+        print(f"   {name} → Notiz {ids[name]} ({timing[name]} s)", flush=True)
+    results = {"seconds": round(time.time() - t0), "timing": timing, "documents": {}}
+    for name, nid in ids.items():
+        exp = EXPECTED[name]
+        v = httpx.get(f"{base}/notes/{nid}/organisation", timeout=30).json()
+        c = v["classification"] or {}
+        prim = next((s for s in v["subjects"] if s["role"] == "primary"), None)
+        state = prim["state"] if prim else "unassigned"
+        fach, sub = c.get("fach") or "", c.get("teilgebiet") or ""
+        d = {"note_id": nid, "what": exp["what"], "fach": fach, "teilgebiet": sub, "confidence": c.get("confidence"),
+             "model_confidence": c.get("model_confidence"), "check": c.get("check"), "state": state,
+             "label": prim["label"] if prim else None, "secondary": [s["label"] for s in v["subjects"] if s["role"] == "secondary"],
+             "duplicates": [x.get("title") for x in c.get("duplicates") or []], "reason": c.get("reason"),
+             "concepts_with_evidence": [(x["name"], (x.get("evidence") or "")[:80]) for x in v["concepts"] if x.get("evidence")]}
+        if "duplicate_of" in exp:
+            d["checks"] = {"duplicate_detected": bool(d["duplicates"])}
+        else:
+            ok_f = exp["fach"] is None or any(fach.lower().startswith(x.lower()[:6]) for x in [exp["fach"]] + exp["alt"])
+            d["checks"] = {
+                "primary": ok_f if exp["fach"] else None,
+                "subtopic": any(w.lower() in sub.lower() for w in exp["sub"]) if exp["sub"] and ok_f else None,
+                "secondary": (bool(d["secondary"]) if exp["sec"] == "any" else any(s.startswith(exp["sec"]) for s in d["secondary"]))
+                             if exp["sec"] else None,
+                "confidence_handling": state in exp["conf"],
+                "graph_links": bool(d["concepts_with_evidence"]) if exp["fach"] else None}
+        results["documents"][name] = d
+        print(f"== {name}: {fach} › {sub} ({c.get('confidence')}, {state}) Neben: {d['secondary']} Dubletten: {d['duplicates']} "
+              f"Konzepte mit Beleg: {len(d['concepts_with_evidence'])} · {d['checks']}", flush=True)
+    g = httpx.get(base + "/graph", timeout=60).json()
+    covers = [e for e in g.get("edges", []) if e.get("type") == "covers"]
+    results["graph"] = {"nodes": len(g.get("nodes", [])), "covers_edges": len(covers),
+                        "covers_with_explanation": sum(1 for e in covers if e.get("explanation"))}
+    # manual reassignment of the note the system did not file automatically, then restart
+    target = ids["notiz_kurz.txt"]
+    httpx.put(f"{base}/notes/{target}/subjects", json={"primary": {"fach": "Organisatorisches", "teilgebiet": "Termine"}}, timeout=30)
+    httpx.post(f"{base}/notes/{target}/organise", timeout=30)
+    _wait_idle(base)
+    proc.terminate(); proc.wait()
+    proc, base = _engine(data)
+    after = httpx.get(f"{base}/notes/{target}/organisation", timeout=30).json()
+    results["manual_reassignment"] = {"after_restart": [s["label"] + " (" + s["state"] + ")" for s in after["subjects"]],
+                                      "kept": any(s["label"] == "Organisatorisches › Termine" and s["state"] == "user" for s in after["subjects"])}
+    tree = httpx.get(f"{base}/subjects", timeout=30).json()
+    results["tree"] = [(t["name"], t["total"], [c["name"] for c in t["children"]]) for t in tree["tree"]]
+    results["unassigned"] = tree["unassigned"]
+    proc.terminate(); proc.wait()
+    results["originals_unchanged"] = all(sha(docs / n) == h for n, h in before.items())
+    stored = list((Path(data) / "notes").rglob("originals/*")) if (Path(data) / "notes").exists() else []
+    results["stored_originals_identical"] = sorted(n for n in before if any(sha(p) == before[n] for p in stored))
+    print("== manuell:", results["manual_reassignment"], "| Graph:", results["graph"], "| Originale unverändert:",
+          results["originals_unchanged"], "| Baum:", results["tree"], flush=True)
+    (OUT / "atlas2_organise_hard_results.json").write_text(json.dumps(results, indent=1, ensure_ascii=False))
+    print("ORGANISE_HARD_DONE", flush=True)
+
+
 if __name__ == "__main__":
     part = sys.argv[1]
     if part == "organise":
         organise()
+    elif part == "organise_hard":
+        organise_hard()
     else:
         asyncio.run({"discover": discover, "research": research}[part]())

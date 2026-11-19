@@ -448,7 +448,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
 
     @app.post("/notes")
     async def create_note(body: dict[str, Any]):
-        nid = N.create_typed(db, title=body.get("title") or "Untitled", body=body.get("body", ""), subject=body.get("subject"),
+        nid = N.create_typed(db, title=body.get("title") or "Ohne Titel", body=body.get("body", ""), subject=body.get("subject"),
                              programme_id=body.get("programme_id"), module_id=body.get("module_id"), chapter=body.get("chapter"),
                              tags=body.get("tags"))
         if body.get("body"):

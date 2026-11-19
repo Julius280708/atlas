@@ -33,9 +33,13 @@ def create_typed(db: Database, *, title: str, body: str = "", subject: str | Non
                  module_id: int | None = None, chapter: str | None = None, tags: list[str] | None = None) -> int:
     ts = now_iso()
     blocks = S.parse(body)
+    if not (title or "").strip() or title == "Ohne Titel":
+        # no title given: the note's own first line (as written), else a German placeholder
+        first = next((ln.strip(" #\t") for ln in (body or "").splitlines() if ln.strip(" #\t")), "")
+        title = (first[:70] + "…") if len(first) > 70 else (first or "Ohne Titel")
     nid = db.exec("INSERT INTO notes(title, subject, chapter, programme_id, module_id, origin, status, body, document, language, created_at, updated_at) "
                   "VALUES(?,?,?,?,?,'typed','ready',?,?,?,?,?)",
-                  (title or "Untitled", subject, chapter, programme_id, module_id, body,
+                  (title, subject, chapter, programme_id, module_id, body,
                    jdumps({"title": title, "subject": subject, "blocks": blocks}), detect_language(body or title), ts, ts))
     if tags:
         set_tags(db, nid, tags)
