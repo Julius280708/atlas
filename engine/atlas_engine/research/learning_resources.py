@@ -139,57 +139,6 @@ async def international_lecture_notes(terms_en: list[str], limit: int = 6) -> li
     return out
 
 
-OYC = "https://oyc.yale.edu"
-
-
-async def open_yale_courses(db, terms: list[str], limit: int = 4) -> list[dict]:
-    """Open Yale Courses: ~40 complete, free lecture series with syllabus, transcripts and (for many) problem sets.
-    The catalogue and each course description are fetched once and cached for 30 days (polite: one request per
-    second, robots.txt permits /courses and course pages)."""
-    import json
-    import time
-    from .http import fetch
-    cache = db.get_setting("oyc.catalogue") if db is not None else None
-    if not cache or time.time() - cache.get("at", 0) > 30 * 86400:
-        r = await fetch(f"{OYC}/courses", timeout=20)
-        if r is None or r.status_code != 200:
-            raise RuntimeError("Open Yale Courses nicht erreichbar")
-        rows = re.findall(r'<a href="(/[a-z\-]+/[a-z0-9\-]+)"[^>]*>([^<]{5,140})</a>', r.text)
-        courses: dict[str, dict] = {}
-        for path, text in rows:
-            c = courses.setdefault(path, {"path": path, "code": None, "title": None})
-            if re.fullmatch(r"[A-Z]{2,5} \d{2,3}[a-z]?", text.strip()):
-                c["code"] = text.strip()
-            else:
-                c["title"] = text.strip()
-        courses = {k: v for k, v in courses.items() if v["title"] and v["code"]}
-        for c in courses.values():
-            await asyncio.sleep(1.0)
-            pg = await fetch(OYC + c["path"], timeout=20)
-            if pg is not None and pg.status_code == 200:
-                m = re.search(r'<meta name="description" content="([^"]{20,})"', pg.text) or \
-                    re.search(r'(?s)field--name-body[^>]*>(.*?)</div>', pg.text)
-                c["description"] = clip(re.sub(r"<[^>]+>|\s+", " ", m.group(1)).strip(), 900) if m else ""
-                c["problem_sets"] = "problem set" in pg.text.lower() or "problem-set" in pg.text.lower()
-        cache = {"at": time.time(), "courses": list(courses.values())}
-        if db is not None:
-            db.set_setting("oyc.catalogue", cache)
-    stems = {w.lower()[:7] for t in terms for w in re.findall(r"[\wÄÖÜäöüß]{5,}", t)}
-    out = []
-    for c in cache["courses"]:
-        text = f"{c['title']} {c.get('description') or ''}".lower()
-        hits = sum(1 for st in stems if st in text)
-        if hits:
-            out.append((hits, c))
-    out.sort(key=lambda x: -x[0])
-    return [{"kind": "course", "title": c["title"], "url": OYC + c["path"], "institution": "Yale University (Open Yale Courses)",
-             "description": c.get("description") or "", "access": "open", "language": "en", "source": "open_yale",
-             "metadata": {"item_type": "lecture_series", "course_number": c["code"], "platform": "Open Yale Courses",
-                          "problem_sets": c.get("problem_sets")},
-             "verification": {"method": "Kurskatalog und Kursseite von Open Yale Courses abgerufen", "source": "oyc.yale.edu"}}
-            for _, c in out[:limit]]
-
-
 async def gather(db, llm, topic: str, terms_de: list[str], terms_en: list[str], progress,
                  broader_de: list[str] | None = None, broader_en: list[str] | None = None) -> dict[str, list[dict]]:
     """Search every category in German and English. A failing source never stops the others. Courses are also
@@ -245,15 +194,8 @@ async def gather(db, llm, topic: str, terms_de: list[str], terms_en: list[str], 
     add("lectures", intl)
     status["Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)"] = f"{len(intl)} Treffer"
 
-    # Open Yale Courses: complete recorded lecture series (economics, history, philosophy, political science …)
-    progress("Suche vollständige Vorlesungsreihen bei Open Yale Courses")
-    try:
-        oyc = await open_yale_courses(db, course_en + course_de)
-        status["Open Yale Courses"] = f"{len(oyc)} Treffer"
-    except Exception as e:  # noqa: BLE001
-        oyc = []
-        status["Open Yale Courses"] = f"nicht erreichbar ({type(e).__name__})"
-    add("lectures", oyc)
+    # (Open Yale Courses was evaluated as a source and dropped: oyc.yale.edu rejects automated HTTP clients — 403 by
+    # connection fingerprint — and ATLAS does not work around access controls.)
 
     # D: videos — German and English
     progress("Suche Vorlesungsaufzeichnungen und Lehrvideos (deutsch und englisch)")

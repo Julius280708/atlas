@@ -38,10 +38,11 @@ PLAN_SCHEMA = {
         "historical": {"type": "boolean"},
         # course names under which the subject is taught (Geldpolitik → Makroökonomik / macroeconomics): course
         # catalogues list "Volkswirtschaftslehre II / Macroeconomics", not "Geldpolitik"
-        "broader_de": {"type": "array", "items": {"type": "string"}, "maxItems": 3},
-        "broader_en": {"type": "array", "items": {"type": "string"}, "maxItems": 3},
+        "broader_de": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 3},
+        "broader_en": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 3},
     },
-    "required": ["sub_questions", "keywords_de", "keywords_en", "subjects_de", "historical"],
+    # broader_* required: left optional, the model omitted them and economics found no course at all
+    "required": ["sub_questions", "keywords_de", "keywords_en", "subjects_de", "historical", "broader_de", "broader_en"],
 }
 
 EXTRACT_SCHEMA = {

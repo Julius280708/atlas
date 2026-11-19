@@ -19,7 +19,8 @@ class ScriptLLM:
         if schema is report.PLAN_SCHEMA:
             return {"sub_questions": ["Wann wurde die Einkommensteuer eingeführt?", "Wie wirkte die Reform?"],
                     "keywords_de": ["Einkommensteuer", "Steuerreform"], "keywords_en": ["income tax"],
-                    "subjects_de": ["Einkommensteuer", "Geschichte"], "historical": self.historical}
+                    "subjects_de": ["Einkommensteuer", "Geschichte"], "historical": self.historical,
+                    "broader_de": ["Finanzwissenschaft"], "broader_en": ["public finance"]}
         if self.fail_on == "extract":
             from atlas_engine.llm import OllamaUnavailable
             raise OllamaUnavailable("Ollama is not running.")
@@ -353,31 +354,3 @@ def test_evaluation_rules_evidence_coverage_series_and_textbook():
     rec = report.recommend({"books": [{"title": "Geldpolitik in der Eurozone 2015", "evaluation": hi},
                                       {"title": "Geldtheorie und Geldpolitik : Grundlagen", "evaluation": hi}]})
     assert rec["primary"]["title"].startswith("Geldtheorie")
-
-
-async def test_open_yale_catalogue_is_parsed_matched_and_cached(fake_engine, monkeypatch):
-    from atlas_engine.research import http, learning_resources as LR
-
-    class R:
-        def __init__(self, text): self.status_code, self.text = 200, text
-    calls = []
-
-    async def fetch(url, **k):
-        calls.append(url)
-        if url.endswith("/courses"):
-            return R('<a href="/economics/econ-252">ECON 252</a><a href="/economics/econ-252">Financial Markets (2011)</a>'
-                     '<a href="/history/hist-202">HIST 202</a><a href="/history/hist-202">European Civilization, 1648-1945</a>')
-        if "econ" in url:
-            return R('<meta name="description" content="Financial institutions, central banks and monetary policy."> Problem Sets')
-        return R('<meta name="description" content="A survey of European history from 1648 to 1945.">')
-    monkeypatch.setattr(http, "fetch", fetch)
-    monkeypatch.setattr(LR.asyncio, "sleep", lambda s: asyncio_noop())
-    out = await LR.open_yale_courses(fake_engine.db, ["monetary policy"])
-    assert [o["title"] for o in out] == ["Financial Markets (2011)"] and out[0]["metadata"]["problem_sets"]
-    n = len(calls)
-    out = await LR.open_yale_courses(fake_engine.db, ["European history"])
-    assert [o["title"] for o in out] == ["European Civilization, 1648-1945"] and len(calls) == n   # cached
-
-
-async def asyncio_noop():
-    return None

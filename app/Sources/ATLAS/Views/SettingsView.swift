@@ -188,7 +188,7 @@ struct SettingsView: View {
                     }
                 }
                 .font(Theme.body)
-                Text("Die Inferenz läuft vollständig auf diesem Mac. Modelle bleiben nach der Nutzung 10 Minuten im Speicher und werden dann entladen, um RAM freizugeben.")
+                Text("Die Inferenz läuft vollständig auf diesem Mac. Sprachmodelle bleiben nach der Nutzung 10 Minuten im Speicher, das Embedding-Modell 1 Minute; danach werden sie entladen, um Arbeitsspeicher freizugeben.")
                     .font(Theme.caption).foregroundStyle(Theme.ink3).padding(.top, 10)
             } else {
                 ProgressLine(label: "Lokale KI wird geprüft…")

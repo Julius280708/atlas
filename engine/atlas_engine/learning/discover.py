@@ -364,18 +364,6 @@ async def verify(db: Database, cand: dict, log: list | None = None) -> list[dict
                                     + (" · Thema laut Kursbeschreibung" if in_desc else ""),
                           "access": "free_online" if m.get("free") else "paid", "source": "mit_learn"})
             break
-    # Open Yale Courses (complete lecture series; strong in economics, history, philosophy, politics)
-    try:
-        from ..research.learning_resources import open_yale_courses
-        for c in await open_yale_courses(db, titles, limit=3):
-            text = c["title"] + " " + (c.get("description") or "")
-            if supports(text, titles) and in_domain(text):
-                found.append({"kind": "course", "title": c["title"], "institution": "Yale University (Open Yale Courses)",
-                              "url": c["url"], "detail": f"Vollständige Vorlesungsreihe · {c['metadata'].get('course_number') or ''}".strip(" ·"),
-                              "access": "open", "source": "open_yale"})
-                break
-    except Exception as e:  # noqa: BLE001 — another source must still be able to verify
-        log.append(f"Open Yale: {type(e).__name__}")
     for q in list(dict.fromkeys(titles))[:3]:
         books = await _openlibrary_books(q)
         log.append(f"Open Library '{q}': {len(books)} Treffer")
