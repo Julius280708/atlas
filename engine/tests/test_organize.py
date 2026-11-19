@@ -92,3 +92,9 @@ async def test_empty_subtopics_are_not_listed_after_reassignment(fake_engine):
     ORG.assign_manual(db, nid, {"fach": "Physik", "teilgebiet": "Atomphysik"})
     physik = next(t for t in ORG.tree(db) if t["name"] == "Physik")
     assert [c["name"] for c in physik["children"]] == ["Atomphysik"]
+
+
+def test_subtopic_never_repeats_the_subject():
+    assert ORG._clean_path("Philosophie", "Philosophie › Ethik") == ("Philosophie", "Ethik")
+    assert ORG._clean_path("Wirtschaft", "Ökonometrie > Regression") == ("Wirtschaft", "Ökonometrie")
+    assert ORG._clean_path("Physik", "Physik") == ("Physik", "Allgemein")

@@ -1765,5 +1765,1438 @@
    "has_recommendation": true,
    "no_prohibited_literature_source": true
   }
+ },
+ {
+  "topic": "Philosophie",
+  "report_id": 21,
+  "status": "completed",
+  "seconds": 682,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 15,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 53,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 68,
+   "unique": 68,
+   "lmu": 15,
+   "bsb": 58,
+   "accessible": 14,
+   "restricted": 18,
+   "catalogue_only": 27,
+   "retrieved": 7,
+   "read": 7,
+   "used": 7,
+   "rejected_quotes": 2,
+   "resources_found": 64,
+   "resources_kept": 33,
+   "removed_citations": 0
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "8 Treffer",
+   "MIT OpenCourseWare / MITx": "19 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "24 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "1 Treffer"
+  },
+  "resources": {
+   "lectures": [
+    [
+     "R9",
+     "Problems of Philosophy",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R10",
+     "Ethics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R11",
+     "Classics of Western Philosophy",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R12",
+     "Minds and Machines",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R13",
+     "Paradox and Infinity",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R14",
+     "Was bedeutet das alles? Eine ganz kurze Einführung in die Philosophie",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "oberflächlich",
+      "Lehrqualität": "gering",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R15",
+     "Philosophieren lernen mit Sokrates: Wie sollen wir leben?",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R16",
+     "Beethoven und Schiller: Musik und politische Philosophie",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ],
+   "online_courses": [
+    [
+     "R17",
+     "Introduction to Philosophy: God, Knowledge and Consciousness",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R18",
+     "Problems of Philosophy",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R19",
+     "Minds and Machines",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R20",
+     "Compass: Exploring Value, Truth, and Knowledge",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R21",
+     "Paradox and Infinity",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R22",
+     "Paradox and Infinity",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R23",
+     "Einführung in die Aussagenlogik",
+     "OPEN vhb",
+     "Kostenlos nach Registrierung",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R24",
+     "12 Schritte in die Philosophie – ein Grundkurs",
+     "OPEN vhb",
+     "Kostenlos nach Registrierung",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ],
+   "videos": [
+    [
+     "R25",
+     "Kant's Moral Philosophy",
+     "Michael Sugrue",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R26",
+     "Einführung in die Theoretische Philosophie",
+     "Paul Hoyningen-Huene",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R27",
+     "Philosophie - Einführung in die Philosophie (Teil 1)",
+     "TU Berlin innoCampus",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R28",
+     "Geschichte der Philosophie Vorlesung",
+     "Karl-Hans Graf",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R29",
+     "Philosophie: Praktische Philosophie",
+     "Dietmar Hübner",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R30",
+     "Einführung in die Philosophie und ihre Geschichte Chronologisch",
+     "LitosoPHie",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R31",
+     "Hegel's Philosophy of History",
+     "Michael Sugrue",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R32",
+     "Arthur Holmes: A History of Philosophy",
+     "wheatoncollege",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ],
+   "extras": [
+    [
+     "R33",
+     "Introduction to Philosophy",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "books": [
+    [
+     "R1",
+     "Die Geschichte der neueren deutschen Philosophie und die Metaphysik. 1, Das Prinicip der neueren Deutschen Philosophie und die Metaphysik",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R2",
+     "Lehrbuch der Philosophie. 2, Metaphysik",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R3",
+     "Die Geschichte der neueren deutschen Philosophie und die Metaphysik. 3, Wissen und Wesen des menschlichen Geistes",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R4",
+     "Die Geschichte der neueren deutschen Philosophie und die Metaphysik. 2, Antikritische Erörterungen über das cartesische cogito ergo sum als Ausgangspunkt der Philosophie",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R5",
+     "Philosophie, Metaphysik und Einzelforschung : Untersuchungen über das Wesen der Philosophie im allgemeinen und über die Möglichkeit der Metaphysik als Wissenschaft und ihr Verhältnis zur naturwissenschaftlichen Forschung im Besonderen",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R6",
+     "Das Unvordenkliche : System und Methode der Philosophie Schellings im Ausgang von der \"Erlanger Vorlesung\"",
+     "UB der LMU",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R7",
+     "Klassismus in der Philosophie : zur sozialen Situiertheit einer Disziplin",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R8",
+     "Feministische Philosophie für alle : 10 Grundbegriffe zur Analyse von Gender und Gesellschaft",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Das Unvordenkliche : System und Methode der Philosophie Schellings im Ausgang von der \"Erlanger Vorlesung\"",
+   "lecture": "Minds and Machines",
+   "video": "Einführung in die Theoretische Philosophie",
+   "practice": "Problems of Philosophy"
+  },
+  "evidence": {
+   "Problems of Philosophy": "Problems of Philosophy A tour through the big questions of philosophy.",
+   "Ethics": "Ethics This will be a seminar on classic and contemporary work on central topics in ethics.",
+   "Classics of Western Philosophy": "Classics of Western Philosophy This course will introduce you to the Western philosophical tradition through the study of thinkers such as Plato, Aristotle, Descartes, Cavendish, Hume, and Kant.",
+   "Minds and Machines": "Minds and Machines An introduction to philosophy of mind, exploring consciousness, reality, AI, and more.",
+   "Paradox and Infinity": "Paradox and Infinity This is a class about awe-inspiring issues at the intersection between philosophy and mathematics.",
+   "Was bedeutet das alles? Eine ganz kurze Einführung in die Philosophie": "Eine ganz kurze Einführung in die Philosophie Inhaltliche und textliche Grundlage dieser Einführung in die Philosophie ist das Werk des US-amerikanischen Philosophen Thomas Nagel „What Does It All…",
+   "Philosophieren lernen mit Sokrates: Wie sollen wir leben?": "Philosophieren lernen mit Sokrates: Wie sollen wir leben?",
+   "Beethoven und Schiller: Musik und politische Philosophie": "Beethoven und Schiller: Musik und politische Philosophie Ludwig van Beethoven war ein großer Verehrer Friedrich Schillers.",
+   "Introduction to Philosophy: God, Knowledge and Consciousness": "Introduction to Philosophy: God, Knowledge and Consciousness Learn how to ask and answer big questions.",
+   "Compass: Exploring Value, Truth, and Knowledge": "Learn critical thinking skills for interpreting information, drawing valid inferences, and navigating difficult decisions using tools from philosophy, history, economics, and data science.",
+   "Einführung in die Aussagenlogik": "Einführung in die Aussagenlogik",
+   "12 Schritte in die Philosophie – ein Grundkurs": "12 Schritte in die Philosophie – ein Grundkurs",
+   "Kant's Moral Philosophy": "Kant's Moral Philosophy",
+   "Einführung in die Theoretische Philosophie": "Einführung in die Theoretische Philosophie",
+   "Philosophie - Einführung in die Philosophie (Teil 1)": "Philosophie - Einführung in die Philosophie (Teil 1) Speaker: Prof.",
+   "Geschichte der Philosophie Vorlesung": "Geschichte der Philosophie Vorlesung",
+   "Philosophie: Praktische Philosophie": "Philosophie: Praktische Philosophie",
+   "Einführung in die Philosophie und ihre Geschichte Chronologisch": "Einführung in die Philosophie und ihre Geschichte Chronologisch",
+   "Hegel's Philosophy of History": "Hegel's Philosophy of History",
+   "Arthur Holmes: A History of Philosophy": "Arthur Holmes: A History of Philosophy",
+   "Introduction to Philosophy": "Introduction to Philosophy Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "Die Geschichte der neueren deutschen Philosophie und die Metaphysik. 1, Das Prinicip der neueren Deutschen Philosophie und die Metaphysik": "Die Geschichte der neueren deutschen Philosophie und die Metaphysik.",
+   "Lehrbuch der Philosophie. 2, Metaphysik": "Lehrbuch der Philosophie.",
+   "Die Geschichte der neueren deutschen Philosophie und die Metaphysik. 3, Wissen und Wesen des menschlichen Geistes": "Die Geschichte der neueren deutschen Philosophie und die Metaphysik.",
+   "Die Geschichte der neueren deutschen Philosophie und die Metaphysik. 2, Antikritische Erörterungen über das cartesische cogito ergo sum als Ausgangspunkt der Philosophie": "Die Geschichte der neueren deutschen Philosophie und die Metaphysik.",
+   "Philosophie, Metaphysik und Einzelforschung : Untersuchungen über das Wesen der Philosophie im allgemeinen und über die Möglichkeit der Metaphysik als Wissenschaft und ihr Verhältnis zur naturwissenschaftlichen Forschung im Besonderen": "Philosophie, Metaphysik und Einzelforschung : Untersuchungen über das Wesen der Philosophie im allgemeinen und über die Möglichkeit der Metaphysik als Wissenschaft und ihr Verhältnis zur…",
+   "Das Unvordenkliche : System und Methode der Philosophie Schellings im Ausgang von der \"Erlanger Vorlesung\"": "Das Unvordenkliche : System und Methode der Philosophie Schellings im Ausgang von der \"Erlanger Vorlesung\" Bilda, Alexander (2026), Verlag Karl Alber.",
+   "Klassismus in der Philosophie : zur sozialen Situiertheit einer Disziplin": "Klassismus in der Philosophie : zur sozialen Situiertheit einer Disziplin Kajewski, Mareike;",
+   "Feministische Philosophie für alle : 10 Grundbegriffe zur Analyse von Gender und Gesellschaft": "Feministische Philosophie für alle : 10 Grundbegriffe zur Analyse von Gender und Gesellschaft Müller, Johanna M.;"
+  },
+  "plan_broader": [
+   [
+    "Philosophiegeschichte",
+    "Ethiktheorie",
+    "Logiklehre"
+   ],
+   [
+    "History of Philosophy",
+    "Normative Ethics",
+    "Logic and Reasoning"
+   ]
+  ],
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ },
+ {
+  "topic": "Politische Theorie",
+  "report_id": 22,
+  "status": "completed",
+  "seconds": 655,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 40,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 60,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 100,
+   "unique": 92,
+   "lmu": 36,
+   "bsb": 75,
+   "accessible": 8,
+   "restricted": 20,
+   "catalogue_only": 32,
+   "retrieved": 6,
+   "read": 6,
+   "used": 4,
+   "rejected_quotes": 10,
+   "resources_found": 53,
+   "resources_kept": 14,
+   "removed_citations": 0
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "6 Treffer",
+   "MIT OpenCourseWare / MITx": "10 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "24 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "1 Treffer"
+  },
+  "resources": {
+   "lectures": [],
+   "online_courses": [],
+   "videos": [
+    [
+     "R6",
+     "Grundkurs Politische Systeme - 14 Vorlesungen von Prof. Dr. Werner J. Patzelt",
+     "MOOC PolSys",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R7",
+     "Politische Theorie und Ideengeschichte",
+     "Bernd Ladwig",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R8",
+     "1.  Introduction: What is Political Philosophy?",
+     "YaleCourses",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R9",
+     "Political Theory",
+     "CrashCourse",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R10",
+     "Political Theory & Philosophy",
+     "Ryan Chapman",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R11",
+     "Philosophie: Politische Philosophie",
+     "Dietmar Hübner",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R12",
+     "Grundkurs Politische Systeme - 1/14 - Was ist Politik? - Prof. Dr. Werner J. Patzelt",
+     "MOOC PolSys",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R13",
+     "Introduction to Political Philosophy with Steven B. Smith",
+     "YaleCourses",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ],
+   "extras": [
+    [
+     "R14",
+     "Introduction to Political Science",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "books": [
+    [
+     "R1",
+     "Allgemeine Staatslehre : Politikwissenschaft : ein Studienbuch",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R2",
+     "Geschichte der Frankfurter Schule : kritische Theorie und Politik",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R3",
+     "Politikwissenschaft im Werden : die Anfänge einer ideologiefreien Untersuchung der russischen politischen Wirklichkeit. 2",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R4",
+     "Politische Bildung und praktische Philosophie : ausgewählte Beiträge zur politischen Bildung",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R5",
+     "Staatslehre und Religionspolitologie bei Eric Voegelin",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Allgemeine Staatslehre : Politikwissenschaft : ein Studienbuch",
+   "lecture": null,
+   "video": "Grundkurs Politische Systeme - 14 Vorlesungen von Prof. Dr. Werner J. Patzelt",
+   "practice": null
+  },
+  "evidence": {
+   "Grundkurs Politische Systeme - 14 Vorlesungen von Prof. Dr. Werner J. Patzelt": "Grundkurs Politische Systeme - 14 Vorlesungen von Prof.",
+   "Politische Theorie und Ideengeschichte": "Politische Theorie und Ideengeschichte",
+   "1.  Introduction: What is Political Philosophy?": "Introduction: What is Political Philosophy?",
+   "Political Theory": "Political Theory",
+   "Political Theory & Philosophy": "Political Theory & Philosophy",
+   "Philosophie: Politische Philosophie": "Philosophie: Politische Philosophie",
+   "Grundkurs Politische Systeme - 1/14 - Was ist Politik? - Prof. Dr. Werner J. Patzelt": "Grundkurs Politische Systeme - 1/14 - Was ist Politik?",
+   "Introduction to Political Philosophy with Steven B. Smith": "Introduction to Political Philosophy with Steven B.",
+   "Introduction to Political Science": "Introduction to Political Science Offenes, peer-reviewtes Lehrbuch (CC BY), vollständig kostenlos online und als PDF.",
+   "Allgemeine Staatslehre : Politikwissenschaft : ein Studienbuch": "Allgemeine Staatslehre : Politikwissenschaft : ein Studienbuch Zippelius, Reinhold;",
+   "Geschichte der Frankfurter Schule : kritische Theorie und Politik": "Geschichte der Frankfurter Schule : kritische Theorie und Politik Walter-Busch, Emil, 1942- (2010), Fink.",
+   "Politikwissenschaft im Werden : die Anfänge einer ideologiefreien Untersuchung der russischen politischen Wirklichkeit. 2": "Politikwissenschaft im Werden : die Anfänge einer ideologiefreien Untersuchung der russischen politischen Wirklichkeit.",
+   "Politische Bildung und praktische Philosophie : ausgewählte Beiträge zur politischen Bildung": "Politische Bildung und praktische Philosophie : ausgewählte Beiträge zur politischen Bildung Sutor, Bernhard, 1930-2024 (2005), Schöningh.",
+   "Staatslehre und Religionspolitologie bei Eric Voegelin": "van (2023), Verlag für Verwaltungswissenschaft."
+  },
+  "plan_broader": [
+   [
+    "Politikwissenschaft",
+    "Politische Theorie und Ideengeschichte"
+   ],
+   [
+    "Political Science",
+    "Political Theory and Intellectual History"
+   ]
+  ],
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ },
+ {
+  "topic": "Rechtswissenschaft",
+  "report_id": 23,
+  "status": "completed",
+  "seconds": 701,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 10,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 55,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 65,
+   "unique": 60,
+   "lmu": 6,
+   "bsb": 55,
+   "accessible": 16,
+   "restricted": 17,
+   "catalogue_only": 27,
+   "retrieved": 7,
+   "read": 7,
+   "used": 6,
+   "rejected_quotes": 1,
+   "resources_found": 49,
+   "resources_kept": 21,
+   "removed_citations": 0
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "0 Treffer",
+   "MIT OpenCourseWare / MITx": "13 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "24 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "0 Treffer"
+  },
+  "resources": {
+   "lectures": [
+    [
+     "R9",
+     "Law and Society in US History",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R10",
+     "Race, Crime, and Citizenship in American Law",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R11",
+     "Ethics and the Law on the Electronic Frontier",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ],
+    [
+     "R12",
+     "Law and Society",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "online_courses": [
+    [
+     "R13",
+     "Law and Technology",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenpflichtig",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "Teil eines umfassenderen Kurses"
+     }
+    ]
+   ],
+   "videos": [
+    [
+     "R14",
+     "Europarecht - Vorlesung im Wintersemester 2020/21",
+     "Humboldt-Universität zu Berlin",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R15",
+     "LAW 7010: Constitutional Law: The 14th Amendment",
+     "Stanford",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R16",
+     "Vorlesung Familienrecht",
+     "Martin Fries",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R17",
+     "Vorlesung Schuldrecht AT",
+     "Martin Fries",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R18",
+     "Einführung in die Rechtswissenschaft",
+     "Martin Fries",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R19",
+     "Vorlesung 1: Einführung in das Recht und die Rechtswissenschaft",
+     "Einführung in das Recht und die Rechtswissenschaft",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R20",
+     "Vorlesung 2: Einführung in das Recht und die Rechtswissenschaft",
+     "Einführung in das Recht und die Rechtswissenschaft",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R21",
+     "Einführung in die Methodenlehre der Rechtswissenschaft Dr Puppe 7 10 13",
+     "Thomas Grosse-Wilde",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ],
+   "extras": [],
+   "books": [
+    [
+     "R1",
+     "Das Verbot der Doppelsicherung : Gesamtgrundpfandrecht, Grundpfandrecht und dingliches Recht in der Begriffsjurisprudenz",
+     "UB der LMU",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R2",
+     "Das Beschäftigungsverhältnis in der Werkstatt für behinderte Menschen und seine Vereinbarkeit mit dem Recht auf Arbeit nach Art. 27 Abs. 1 UN-BRK",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R3",
+     "Metaverse und Recht : Straftaten im Metaverse, AI-Act und europäische Plattformregulierung",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R4",
+     "Ungarisches Verfassungsrecht",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R5",
+     "Einleitung in das constitutionelle Verfassungsrecht",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R6",
+     "Das Verfassungsrecht des Deutschen Reiches",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R7",
+     "Das Verfassungsrecht des Großherzogthums Hessen",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ],
+    [
+     "R8",
+     "Das Verfassungsrecht im Großherzogthum Mecklenburg-Schwerin : eine staatsrechtliche Abhandlung",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering",
+      "Themenabdeckung": "eigens zum Thema"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Das Verbot der Doppelsicherung : Gesamtgrundpfandrecht, Grundpfandrecht und dingliches Recht in der Begriffsjurisprudenz",
+   "lecture": "Law and Society in US History",
+   "video": "Europarecht - Vorlesung im Wintersemester 2020/21",
+   "practice": null
+  },
+  "evidence": {
+   "Law and Society in US History": "There is practically no issue of social significance in the American past that did not at some point end up in the nation’s courtrooms, yet much of the workings of the constitution remain obscure.",
+   "Race, Crime, and Citizenship in American Law": null,
+   "Ethics and the Law on the Electronic Frontier": null,
+   "Law and Society": null,
+   "Law and Technology": null,
+   "Europarecht - Vorlesung im Wintersemester 2020/21": "Europarecht - Vorlesung im Wintersemester 2020/21",
+   "LAW 7010: Constitutional Law: The 14th Amendment": "LAW 7010: Constitutional Law: The 14th Amendment How did gay and lesbian relationships go so quickly from being subject to criminal prohibition to being eligible for marriage?",
+   "Vorlesung Familienrecht": "Vorlesung Familienrecht",
+   "Vorlesung Schuldrecht AT": "Vorlesung Schuldrecht AT",
+   "Einführung in die Rechtswissenschaft": "Einführung in die Rechtswissenschaft",
+   "Vorlesung 1: Einführung in das Recht und die Rechtswissenschaft": "Vorlesung 1: Einführung in das Recht und die Rechtswissenschaft Wintersemester 2021/2022 – Universität Leipzig – Juristenfakultät Einführung in das Recht und die Rechtswissenschaft Prof.",
+   "Vorlesung 2: Einführung in das Recht und die Rechtswissenschaft": "Vorlesung 2: Einführung in das Recht und die Rechtswissenschaft Wintersemester 2021/2022 – Universität Leipzig – Juristenfakultät Einführung in das Recht und die Rechtswissenschaft Prof.",
+   "Einführung in die Methodenlehre der Rechtswissenschaft Dr Puppe 7 10 13": "Einführung in die Methodenlehre der Rechtswissenschaft Dr Puppe 7 10 13 Professor Dr.",
+   "Das Verbot der Doppelsicherung : Gesamtgrundpfandrecht, Grundpfandrecht und dingliches Recht in der Begriffsjurisprudenz": "Das Verbot der Doppelsicherung : Gesamtgrundpfandrecht, Grundpfandrecht und dingliches Recht in der Begriffsjurisprudenz Heukenkamp, Elisabeth (2026), Duncker & Humblot.",
+   "Das Beschäftigungsverhältnis in der Werkstatt für behinderte Menschen und seine Vereinbarkeit mit dem Recht auf Arbeit nach Art. 27 Abs. 1 UN-BRK": "Das Beschäftigungsverhältnis in der Werkstatt für behinderte Menschen und seine Vereinbarkeit mit dem Recht auf Arbeit nach Art.",
+   "Metaverse und Recht : Straftaten im Metaverse, AI-Act und europäische Plattformregulierung": "Metaverse und Recht : Straftaten im Metaverse, AI-Act und europäische Plattformregulierung Kleine-Kappenberg, Adrian (2026), Nomos.",
+   "Ungarisches Verfassungsrecht": "Ungarisches Verfassungsrecht Marczali, Henrik, 1856-1940 (1911), Mohr.",
+   "Einleitung in das constitutionelle Verfassungsrecht": "Einleitung in das constitutionelle Verfassungsrecht Kaltenborn, Karl von, 1817-1866 (1863), Tauchnitz.",
+   "Das Verfassungsrecht des Deutschen Reiches": "Das Verfassungsrecht des Deutschen Reiches Rönne, Ludwig von, 1804-1891 (1872), Brockhaus.",
+   "Das Verfassungsrecht des Großherzogthums Hessen": "Das Verfassungsrecht des Großherzogthums Hessen  (1875), Großherzogl.",
+   "Das Verfassungsrecht im Großherzogthum Mecklenburg-Schwerin : eine staatsrechtliche Abhandlung": "Das Verfassungsrecht im Großherzogthum Mecklenburg-Schwerin : eine staatsrechtliche Abhandlung Wiggers, Julius, 1811-1901 (1860), Springer."
+  },
+  "plan_broader": [
+   [
+    "Rechtswissenschaften",
+    "Grundlagen der Rechtstheorie"
+   ],
+   [
+    "law",
+    "jurisprudence"
+   ]
+  ],
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
  }
 ]

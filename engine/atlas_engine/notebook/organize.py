@@ -128,6 +128,18 @@ CLASSIFY_SCHEMA = {
 }
 
 
+def _clean_path(fach: str, teil: str) -> tuple[str, str]:
+    """"Philosophie" / "Philosophie › Ethik" → ("Philosophie", "Ethik"): the subtopic field never repeats the subject."""
+    fach = (fach or "").split("›")[0].strip()
+    parts = [p.strip() for p in re.split(r"›|>", teil or "") if p.strip()]
+    while len(parts) > 1 and parts[0].lower() == fach.lower():
+        parts = parts[1:]
+    teil = parts[0] if parts else (teil or "").strip()        # the tree has two levels: Fach › Teilgebiet
+    if teil.lower() == fach.lower():
+        teil = "Allgemein"
+    return fach, teil
+
+
 async def classify(db: Database, llm, note_id: int) -> dict:
     text = note_text(db, note_id)
     dtype = doc_type(db, note_id)
@@ -141,19 +153,25 @@ async def classify(db: Database, llm, note_id: int) -> dict:
         r = await llm.chat_json("document", [
             {"role": "system", "content": "Du ordnest akademische Dokumente einem Fach und Teilgebiet zu, mit deutschen "
              "Fachbezeichnungen wie an Universitäten (Fächer z. B. Mathematik, Physik, Informatik, Chemie, Biologie, "
-             "Wirtschaft, Geschichte, Politik, Philosophie, Rechtswissenschaft). Maschinelles Lernen, Künstliche Intelligenz, "
-             "Algorithmen und Programmierung gehören zur Informatik, auch wenn sie mathematisch sind; Analysis, Lineare "
-             "Algebra und Stochastik zur Mathematik. Entscheide nur nach dem fachlichen Inhalt "
-             "(Abstract, Definitionen, Sätze, Argumente) – nicht nach Verlag, Autoren oder Lizenzhinweisen. Englische "
-             "Dokumente bekommen deutsche Fachbezeichnungen. Nutze ein vorhandenes Fach/Teilgebiet nur, wenn es inhaltlich "
-             "passt. konfidenz: hoch = Thema eindeutig; mittel = plausibel, aber mehrdeutig; gering = unklar oder zu wenig "
-             "Inhalt. teilgebiet ist NIE leer (z. B. Analysis, Lineare Algebra, Mechanik, Elektrodynamik, Neuere Geschichte, "
-             "Maschinelles Lernen). begruendung: ein deutscher Satz mit dem inhaltlichen Grund. nebenfaecher: weitere Fächer "
-             "mit Teilgebiet, wenn das Dokument sie substanziell behandelt – z. B. bekommt ein Physikdokument, das "
-             "ausführlich mathematische Methoden (Hilberträume, Operatoren, Spektralsatz) behandelt, Mathematik als "
-             "Nebenfach; sonst leer. schlagwoerter: 3–6 deutsche Schlagwörter."},
-            {"role": "user", "content": "Vorhandene Fächer: " + ("; ".join(existing) or "noch keine") +
-             f"\n\nDokument ({DOC_TYPES.get(dtype, dtype)}):\n\"\"\"\n{text[:4500]}\n\"\"\""},
+             "Wirtschaft, Geschichte, Politik, Philosophie, Rechtswissenschaft, Literaturwissenschaft, Psychologie). "
+             "Entscheide nach dem Gegenstand des Dokuments, nicht nach seinen Werkzeugen: eine physikalische Herleitung "
+             "(Kräfte, Schwingungen, Felder, Energie) ist Physik, auch wenn sie Differentialgleichungen löst – dann mit "
+             "Mathematik als Nebenfach; Ökonometrie und empirische Wirtschaftsforschung sind Wirtschaft (Teilgebiet "
+             "Ökonometrie) mit Mathematik › Statistik als Nebenfach; Maschinelles Lernen, Künstliche Intelligenz, "
+             "Algorithmen und Programmierung sind Informatik; Dramen-, Roman- und Gedichtanalysen sind "
+             "Literaturwissenschaft; Analysis, Lineare Algebra, Algebra und Stochastik sind Mathematik. Entscheide nur nach "
+             "dem fachlichen Inhalt (Definitionen, Sätze, Argumente) – nicht nach Verlag, Autoren oder Lizenzhinweisen. "
+             "Englische Dokumente bekommen deutsche Fachbezeichnungen. konfidenz: hoch = Thema eindeutig; mittel = "
+             "plausibel, aber mehrdeutig; gering = unklar oder zu wenig Inhalt. teilgebiet: NUR der Name des Teilgebiets "
+             "(nie leer, nie das Fach wiederholt, kein '›'), z. B. Analysis, Mechanik, Ethik, Ökonometrie, Neuere "
+             "Geschichte. begruendung: ein deutscher Satz mit dem inhaltlichen Grund. nebenfaecher: jedes weitere Fach, das "
+             "das Dokument substanziell behandelt (eigene Abschnitte, Methoden oder Begriffe), mit Teilgebiet – z. B. "
+             "Physik mit ausführlicher Mathematik, Wirtschaft mit Statistik, Geschichte mit Politik; leer nur, wenn das "
+             "Dokument wirklich bei einem Fach bleibt. schlagwoerter: 3–6 deutsche Schlagwörter."},
+            # the document first, the existing subjects after it: listed first they anchored the choice
+            # (a handwritten oscillator derivation was filed under the existing "Mathematik")
+            {"role": "user", "content": f"Dokument ({DOC_TYPES.get(dtype, dtype)}):\n\"\"\"\n{text[:4500]}\n\"\"\"\n\n"
+             "Bereits vorhandene Fächer (nur verwenden, wenn sie inhaltlich passen): " + ("; ".join(existing) or "noch keine")},
         ], CLASSIFY_SCHEMA, options={"temperature": 0.1})
     except Exception as e:  # noqa: BLE001
         result.update(status="failed", confidence="gering", reason=f"Das lokale Modell lieferte keine verwertbare Zuordnung ({type(e).__name__}).")
@@ -163,10 +181,11 @@ async def classify(db: Database, llm, note_id: int) -> dict:
                  for x in (r.get("nebenfaecher") or []) if x.get("fach")][:3]
     tags = [t.strip() for t in r.get("schlagwoerter") or [] if t.strip()][:6]
     conf = r["konfidenz"]
-    check = await _embedding_check(db, llm, note_id, text, r["fach"], r["teilgebiet"], secondary)
+    check = await _embedding_check(db, llm, note_id, text, *_clean_path(r["fach"], r["teilgebiet"]), secondary)
     if check.get("downgrade") and conf != "gering":
         conf = CONF[CONF.index(conf) + 1]
-    result.update(status="ok", fach=r["fach"].strip(), teilgebiet=r["teilgebiet"].strip(), confidence=conf,
+    fach, teil = _clean_path(r["fach"], r["teilgebiet"])
+    result.update(status="ok", fach=fach, teilgebiet=teil, confidence=conf,
                   model_confidence=r["konfidenz"], reason=r["begruendung"].strip(), secondary=secondary, tags=tags,
                   check=check)
     _store(db, note_id, result, text)
@@ -337,7 +356,8 @@ async def link_concepts(db: Database, llm, note_id: int) -> list[dict]:
     rows = await chat_rows(llm, "document", [
         {"role": "system", "content": "Nenne die zentralen Fachbegriffe, die in diesem Dokument tatsächlich behandelt werden "
          "(höchstens 8, deutsche Fachbegriffe wie 'Maxwell-Gleichungen', 'Magnetische Flussdichte'). textstelle: ein kurzes "
-         "wörtliches Zitat (5–20 Wörter) aus dem Dokument, in dem der Begriff vorkommt oder erklärt wird."},
+         "wörtliches Zitat (5–20 Wörter) aus dem Dokument, in dem der Begriff vorkommt oder erklärt wird – exakt kopiert "
+         "in der Sprache des Dokuments, NICHT übersetzt (bei einem englischen Dokument also ein englisches Zitat)."},
         {"role": "user", "content": f"\"\"\"\n{text}\n\"\"\""},
     ], CONCEPT_FIELDS, {}, min_rows=1, schema=None)
     from ..research.report import quote_supported
@@ -361,10 +381,13 @@ async def organise(db: Database, llm, note_id: int, progress=None) -> dict:
     result = await classify(db, llm, note_id)
     applied = apply(db, note_id, result)
     pr(0.5, "Fachbegriffe werden mit dem Wissensgraph verknüpft", step=1, steps=4)
-    try:
-        concepts = await link_concepts(db, llm, note_id)
-    except Exception:  # noqa: BLE001 - graph links are an enrichment
-        concepts = []
+    concepts = []
+    # a note too short or too unclear to classify ("Morgen 10 Uhr, Raum B 006") gets no concepts either
+    if result.get("status") == "ok" and result.get("confidence") != "gering":
+        try:
+            concepts = await link_concepts(db, llm, note_id)
+        except Exception:  # noqa: BLE001 - graph links are an enrichment
+            concepts = []
     pr(0.8, "Dubletten und Lernprogramme werden geprüft", step=2, steps=4)
     dups = duplicates(db, note_id)
     prog = link_programme(db, note_id, result)
