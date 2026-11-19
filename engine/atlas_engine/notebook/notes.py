@@ -303,6 +303,7 @@ def _page_text(pg, body: float | None = None) -> str:
 def _pdf_text_to_md(text: str) -> str:
     # undo hyphenation at line ends ("Hil-\nbertraum" → "Hilbertraum"; "Deutsch-\nFranzösisch" keeps its hyphen)
     text = re.sub(r"(\w)-\n(?=[a-zäöüß])", r"\1", text)
+    text = re.sub(r"(\w)-\n(?=[A-ZÄÖÜ])", r"\1-", text)
     # keep paragraphs and headings; join hard-wrapped lines
     paras = re.split(r"\n\s*\n", text)
     out = []
