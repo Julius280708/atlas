@@ -360,6 +360,13 @@ struct ResearchWorkspace: View {
                                     }
                                 }
                                 if let why = r["rationale"]?.string { Text(why).font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true) }
+                                // the resource's own words that name the topic — what the relevance judgement rests on
+                                if let ev = r["topicEvidence"]?.string {
+                                    Text("Beleg aus der Beschreibung: „\(ev)“").font(Theme.caption).italic().foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+                                }
+                                if let note = r["evaluationNote"]?.string {
+                                    Text(note).font(Theme.caption).foregroundStyle(Theme.caution).fixedSize(horizontal: false, vertical: true)
+                                }
                             }
                         }
                     }

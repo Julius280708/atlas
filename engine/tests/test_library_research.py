@@ -86,7 +86,7 @@ def libraries(monkeypatch):
     monkeypatch.setattr(I, "mdz_details", nothing)
     from atlas_engine.research import learning_resources as LR
 
-    async def gather(db, llm, topic, terms_de, terms_en, progress):
+    async def gather(db, llm, topic, terms_de, terms_en, progress, **kw):
         if state.get("resources") == "none":
             return {"lectures": [], "online_courses": [], "videos": [], "extras": [], "_status": {}}
         mk = lambda cat, kind, title, access: {"category": cat, "kind": kind, "title": title, "url": f"https://x.org/{len(title)}",
@@ -95,7 +95,7 @@ def libraries(monkeypatch):
                 "online_courses": [], "videos": [mk("videos", "playlist", "Steuern erklärt – Reihe", "free_online")],
                 "extras": [mk("extras", "book", "Open textbook on taxation", "open")], "_status": {"Test": "3 Treffer"}}
 
-    async def evaluate(llm, items, topic, chat_rows):
+    async def evaluate(llm, items, topic, chat_rows, **kw):
         for r in items:
             r["evaluation"] = {"relevance": "hoch", "quality": "hoch", "depth": "solide", "teaching": "hoch",
                                "difficulty": "foundation", "completeness": "vollstaendig", "practical": "hoch"}
@@ -321,3 +321,63 @@ async def test_document_that_only_mentions_the_subject_is_not_used(fake_engine, 
     # for a historical question the same source is material, not noise
     rid, r = await _run(fake_engine.db, ScriptLLM(treatment="erwaehnt", historical=True))
     assert r["meta"]["counts"]["used"] == 1
+
+
+def test_evaluation_rules_evidence_coverage_series_and_textbook():
+    from atlas_engine.research import learning_resources as LR
+    ev = lambda **k: {"relevance": "hoch", "quality": "hoch", "teaching": "hoch", "completeness": "einzeln", **k}
+    # 'hoch' without any mention of the topic in the resource's own text is lowered; 'randlich' is dropped
+    a = {"title": "Principles of Macroeconomics", "description": "Covers monetary policy and central banks.", "category": "lectures",
+         "evaluation": ev(coverage="umfasst"), "access": "open"}
+    b = {"title": "Introduction to Economics", "description": "Supply and demand.", "category": "lectures",
+         "evaluation": ev(coverage="direkt"), "access": "open"}
+    c = {"title": "Geldpolitik am Rande", "description": "Geldpolitik wird erwähnt.", "category": "lectures",
+         "evaluation": ev(coverage="randlich"), "access": "open"}
+    for r in (a, b, c):
+        r["topic_evidence"] = LR.topic_evidence(r, ["monetary policy", "Geldpolitik"])
+    assert a["topic_evidence"] and not b["topic_evidence"]
+    ranked = LR.rank({"lectures": [b, a, c]})["lectures"]
+    assert [r["title"] for r in ranked] == ["Principles of Macroeconomics", "Introduction to Economics"]
+    assert b["evaluation"]["relevance"] == "mittel" and "nennen das Thema nicht" in b["evaluation_note"]
+    # videos: a complete lecture series ranks above a single clip judged equally good otherwise
+    clip_ = {"title": "Monetary policy in 5 minutes", "category": "videos", "evaluation": ev(coverage="direkt", quality="hoch"),
+             "access": "free_online"}
+    series = {"title": "Money and Banking lectures", "category": "videos",
+              "evaluation": ev(coverage="direkt", quality="mittel", completeness="vollstaendig"), "access": "free_online"}
+    assert LR.rank({"videos": [clip_, series]})["videos"][0] is series
+    # textbook evidence for the main text
+    assert LR.teaches_evidence({"title": "Geldpolitik : eine Einführung"})
+    assert LR.teaches_evidence({"title": "Geldpolitik", "description": "Schlagwörter: Geldpolitik, Lehrbuch"})
+    assert not LR.teaches_evidence({"title": "Geldpolitik in der Eurozone 2015"})
+    hi = {"relevance": "hoch", "quality": "hoch", "teaching": "hoch", "coverage": "direkt"}
+    rec = report.recommend({"books": [{"title": "Geldpolitik in der Eurozone 2015", "evaluation": hi},
+                                      {"title": "Geldtheorie und Geldpolitik : Grundlagen", "evaluation": hi}]})
+    assert rec["primary"]["title"].startswith("Geldtheorie")
+
+
+async def test_open_yale_catalogue_is_parsed_matched_and_cached(fake_engine, monkeypatch):
+    from atlas_engine.research import http, learning_resources as LR
+
+    class R:
+        def __init__(self, text): self.status_code, self.text = 200, text
+    calls = []
+
+    async def fetch(url, **k):
+        calls.append(url)
+        if url.endswith("/courses"):
+            return R('<a href="/economics/econ-252">ECON 252</a><a href="/economics/econ-252">Financial Markets (2011)</a>'
+                     '<a href="/history/hist-202">HIST 202</a><a href="/history/hist-202">European Civilization, 1648-1945</a>')
+        if "econ" in url:
+            return R('<meta name="description" content="Financial institutions, central banks and monetary policy."> Problem Sets')
+        return R('<meta name="description" content="A survey of European history from 1648 to 1945.">')
+    monkeypatch.setattr(http, "fetch", fetch)
+    monkeypatch.setattr(LR.asyncio, "sleep", lambda s: asyncio_noop())
+    out = await LR.open_yale_courses(fake_engine.db, ["monetary policy"])
+    assert [o["title"] for o in out] == ["Financial Markets (2011)"] and out[0]["metadata"]["problem_sets"]
+    n = len(calls)
+    out = await LR.open_yale_courses(fake_engine.db, ["European history"])
+    assert [o["title"] for o in out] == ["European Civilization, 1648-1945"] and len(calls) == n   # cached
+
+
+async def asyncio_noop():
+    return None

@@ -53,14 +53,45 @@ CRITERIA = {
     "relevance": LEVEL3, "quality": LEVEL3, "depth": ["umfassend", "solide", "oberflaechlich"],
     "teaching": LEVEL3, "difficulty": ["foundation", "intermediate", "advanced"],
     "completeness": ["vollstaendig", "teilweise", "einzeln"], "practical": LEVEL3,
+    # how the resource covers the topic: dedicated to it / a broader course with a unit on it / only in passing
+    "coverage": ["direkt", "umfasst", "randlich"],
 }
 CRITERIA_DE = {"relevance": "Relevanz", "quality": "Qualität", "depth": "Tiefe", "teaching": "Lehrqualität",
                "difficulty": "Schwierigkeit", "completeness": "Vollständigkeit", "practical": "Praktischer Nutzen",
+               "coverage": "Themenabdeckung",
                "access": "Zugänglichkeit", "language": "Sprache"}
 VALUE_DE = {"hoch": "hoch", "mittel": "mittel", "gering": "gering", "umfassend": "umfassend", "solide": "solide",
             "oberflaechlich": "oberflächlich", "vollstaendig": "vollständiger Kurs", "teilweise": "Teil eines Kurses",
-            "einzeln": "Einzelne Einheit", "foundation": "Einsteiger", "intermediate": "Mittelstufe", "advanced": "Fortgeschritten"}
-RANK_ORDER = "Relevanz › Qualität › Lehrqualität › Vollständigkeit › Zugänglichkeit"
+            "einzeln": "Einzelne Einheit", "foundation": "Einsteiger", "intermediate": "Mittelstufe", "advanced": "Fortgeschritten",
+            "direkt": "eigens zum Thema", "umfasst": "Teil eines umfassenderen Kurses", "randlich": "nur am Rande"}
+RANK_ORDER = "Relevanz › Themenabdeckung › Qualität › Lehrqualität › Vollständigkeit › Zugänglichkeit"
+
+# evidence that a book teaches its subject (not merely has the word in its title): catalogue form heading
+# "Lehrbuch" or a textbook-type title
+TEXTBOOK = re.compile(r"\b(lehrbuch|einführung|einfuehrung|grundlagen|grundkurs|grundriss|kompendium|handbuch|"
+                      r"introduction|introductory|principles|textbook|fundamentals|foundations|lectures on|vorlesungen über|"
+                      r"theorie der|theory of|course in|a first course)\b", re.I)
+
+
+def teaches_evidence(r: dict) -> bool:
+    if NOT_PRIMARY.search(r.get("title") or ""):
+        return False
+    return bool(TEXTBOOK.search(r.get("title") or "") or re.search(r"Schlagwörter:[^\n]*\bLehrbuch\b", r.get("description") or ""))
+
+
+def topic_evidence(r: dict, terms: list[str]) -> str | None:
+    """The sentence of a resource's own title/description/topics that names the topic, or None. A fact the evaluator
+    is shown (and the ranking uses), instead of letting the model guess from a title."""
+    meta = r.get("metadata") or {}
+    text = " ".join(str(x) for x in [r.get("title"), r.get("description"), ", ".join(meta.get("topics") or [])] if x)
+    stems = {w.lower()[:7] for t in terms for w in re.findall(r"[\wÄÖÜäöüß]{5,}", t)}
+    if not stems:
+        return None
+    for sent in re.split(r"(?<=[.!?;])\s+|\n", text):
+        low = sent.lower()
+        if any(st in low for st in stems):
+            return clip(sent.strip(), 200)
+    return None
 
 
 # ---------------------------------------------------------------------------- gathering
@@ -108,8 +139,64 @@ async def international_lecture_notes(terms_en: list[str], limit: int = 6) -> li
     return out
 
 
-async def gather(db, llm, topic: str, terms_de: list[str], terms_en: list[str], progress) -> dict[str, list[dict]]:
-    """Search every category in German and English. A failing source never stops the others."""
+OYC = "https://oyc.yale.edu"
+
+
+async def open_yale_courses(db, terms: list[str], limit: int = 4) -> list[dict]:
+    """Open Yale Courses: ~40 complete, free lecture series with syllabus, transcripts and (for many) problem sets.
+    The catalogue and each course description are fetched once and cached for 30 days (polite: one request per
+    second, robots.txt permits /courses and course pages)."""
+    import json
+    import time
+    from .http import fetch
+    cache = db.get_setting("oyc.catalogue") if db is not None else None
+    if not cache or time.time() - cache.get("at", 0) > 30 * 86400:
+        r = await fetch(f"{OYC}/courses", timeout=20)
+        if r is None or r.status_code != 200:
+            raise RuntimeError("Open Yale Courses nicht erreichbar")
+        rows = re.findall(r'<a href="(/[a-z\-]+/[a-z0-9\-]+)"[^>]*>([^<]{5,140})</a>', r.text)
+        courses: dict[str, dict] = {}
+        for path, text in rows:
+            c = courses.setdefault(path, {"path": path, "code": None, "title": None})
+            if re.fullmatch(r"[A-Z]{2,5} \d{2,3}[a-z]?", text.strip()):
+                c["code"] = text.strip()
+            else:
+                c["title"] = text.strip()
+        courses = {k: v for k, v in courses.items() if v["title"] and v["code"]}
+        for c in courses.values():
+            await asyncio.sleep(1.0)
+            pg = await fetch(OYC + c["path"], timeout=20)
+            if pg is not None and pg.status_code == 200:
+                m = re.search(r'<meta name="description" content="([^"]{20,})"', pg.text) or \
+                    re.search(r'(?s)field--name-body[^>]*>(.*?)</div>', pg.text)
+                c["description"] = clip(re.sub(r"<[^>]+>|\s+", " ", m.group(1)).strip(), 900) if m else ""
+                c["problem_sets"] = "problem set" in pg.text.lower() or "problem-set" in pg.text.lower()
+        cache = {"at": time.time(), "courses": list(courses.values())}
+        if db is not None:
+            db.set_setting("oyc.catalogue", cache)
+    stems = {w.lower()[:7] for t in terms for w in re.findall(r"[\wÄÖÜäöüß]{5,}", t)}
+    out = []
+    for c in cache["courses"]:
+        text = f"{c['title']} {c.get('description') or ''}".lower()
+        hits = sum(1 for st in stems if st in text)
+        if hits:
+            out.append((hits, c))
+    out.sort(key=lambda x: -x[0])
+    return [{"kind": "course", "title": c["title"], "url": OYC + c["path"], "institution": "Yale University (Open Yale Courses)",
+             "description": c.get("description") or "", "access": "open", "language": "en", "source": "open_yale",
+             "metadata": {"item_type": "lecture_series", "course_number": c["code"], "platform": "Open Yale Courses",
+                          "problem_sets": c.get("problem_sets")},
+             "verification": {"method": "Kurskatalog und Kursseite von Open Yale Courses abgerufen", "source": "oyc.yale.edu"}}
+            for _, c in out[:limit]]
+
+
+async def gather(db, llm, topic: str, terms_de: list[str], terms_en: list[str], progress,
+                 broader_de: list[str] | None = None, broader_en: list[str] | None = None) -> dict[str, list[dict]]:
+    """Search every category in German and English. A failing source never stops the others. Courses are also
+    searched under the broader names the subject is taught under (broader_de/broader_en)."""
+    broader_de, broader_en = broader_de or [], broader_en or []
+    course_de = list(dict.fromkeys(terms_de + broader_de))[:4]
+    course_en = list(dict.fromkeys(terms_en + broader_en))[:4]
     found: dict[str, list[dict]] = {k: [] for k in CATEGORY_DE}
     status: dict[str, str] = {}
 
@@ -121,7 +208,7 @@ async def gather(db, llm, topic: str, terms_de: list[str], terms_en: list[str], 
     # B/C: university courses, lecture material, MOOCs (TUM catalogue, TUM/LMU/HM pages, OPEN vhb, LMU/TUM MOOCs)
     progress("Suche Vorlesungen und Kurse an TUM, LMU, HM und weiteren Hochschulen")
     try:
-        uni = await universities.find_courses(llm, topic, terms_de, terms_en, "de", progress=lambda m: progress(m),
+        uni = await universities.find_courses(llm, topic, course_de, course_en, "de", progress=lambda m: progress(m),
                                               max_pages=6, db=db)
         status["Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)"] = f"{len(uni)} Treffer"
     except Exception as e:  # noqa: BLE001
@@ -135,7 +222,7 @@ async def gather(db, llm, topic: str, terms_de: list[str], terms_en: list[str], 
     # MIT OpenCourseWare / MITx
     progress("Suche bei MIT OpenCourseWare und MITx")
     mit = []
-    for q in dict.fromkeys(terms_en[:2]):
+    for q in dict.fromkeys(terms_en[:2] + broader_en[:2]):
         mit += await mitlearn.search(q, limit=6)
     seen = set()
     for m in mit:
@@ -158,11 +245,22 @@ async def gather(db, llm, topic: str, terms_de: list[str], terms_en: list[str], 
     add("lectures", intl)
     status["Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)"] = f"{len(intl)} Treffer"
 
+    # Open Yale Courses: complete recorded lecture series (economics, history, philosophy, political science …)
+    progress("Suche vollständige Vorlesungsreihen bei Open Yale Courses")
+    try:
+        oyc = await open_yale_courses(db, course_en + course_de)
+        status["Open Yale Courses"] = f"{len(oyc)} Treffer"
+    except Exception as e:  # noqa: BLE001
+        oyc = []
+        status["Open Yale Courses"] = f"nicht erreichbar ({type(e).__name__})"
+    add("lectures", oyc)
+
     # D: videos — German and English
     progress("Suche Vorlesungsaufzeichnungen und Lehrvideos (deutsch und englisch)")
     vids: list[dict] = []
     vq = [f"{terms_de[0]} Vorlesung" if terms_de else None, f"{terms_en[0]} lecture" if terms_en else None,
-          f"{terms_en[0]} course" if terms_en else None]
+          f"{terms_en[0]} course" if terms_en else None,
+          f"{broader_de[0]} Vorlesung" if broader_de else None, f"{broader_en[0]} lecture" if broader_en else None]
     for q in [q for q in vq if q]:
         try:
             vids += await youtube.search(q, "playlist", 6)
@@ -170,7 +268,7 @@ async def gather(db, llm, topic: str, terms_de: list[str], terms_en: list[str], 
         except Exception:  # noqa: BLE001
             continue
     seen_v: set[str] = set()
-    vids = [v for v in vids if not (v["id"] in seen_v or seen_v.add(v["id"]))][:20]
+    vids = [v for v in vids if not (v["id"] in seen_v or seen_v.add(v["id"]))][:24]
     verified = await youtube.verify(vids) if vids else []
     for v in verified:
         add("videos", [{
@@ -208,11 +306,17 @@ async def gather(db, llm, topic: str, terms_de: list[str], terms_en: list[str], 
 
 # ---------------------------------------------------------------------------- evaluation
 def _rank_key(r: dict) -> tuple:
+    """Ordinal key: relevance › coverage › (videos: completeness first — a complete lecture series before a single
+    clip) › quality › teaching › completeness › access."""
     e = r.get("evaluation") or {}
     lv = {"hoch": 0, "mittel": 1, "gering": 2}
     comp = {"vollstaendig": 0, "teilweise": 1, "einzeln": 2}
-    return (lv.get(e.get("relevance"), 3), lv.get(e.get("quality"), 3), lv.get(e.get("teaching"), 3),
-            comp.get(e.get("completeness"), 3), ACCESS_RANK.get(r.get("access") or "unknown", 3))
+    cov = {"direkt": 0, "umfasst": 1, "randlich": 2}
+    c = comp.get(e.get("completeness"), 3)
+    head = (lv.get(e.get("relevance"), 3), cov.get(e.get("coverage"), 1))
+    if r.get("category") == "videos":
+        return (*head, c, lv.get(e.get("quality"), 3), lv.get(e.get("teaching"), 3), ACCESS_RANK.get(r.get("access") or "unknown", 3))
+    return (*head, lv.get(e.get("quality"), 3), lv.get(e.get("teaching"), 3), c, ACCESS_RANK.get(r.get("access") or "unknown", 3))
 
 
 def base_title(t: str) -> str:
@@ -238,23 +342,33 @@ def language_of(r: dict) -> str | None:
     return None
 
 
-async def evaluate(llm, items: list[dict], topic: str, chat_rows) -> None:
-    """Categorical judgement per resource from its own metadata; accessibility/language from the metadata itself."""
-    fields = ["n", "reason", "relevance", "quality", "depth", "teaching", "difficulty", "completeness", "practical"]
+async def evaluate(llm, items: list[dict], topic: str, chat_rows, terms: list[str] | None = None) -> None:
+    """Categorical judgement per resource from its own metadata; accessibility/language from the metadata itself.
+    The model is shown the sentence of the resource's own description that names the topic (or that none does)."""
+    fields = ["n", "reason", "relevance", "coverage", "quality", "depth", "teaching", "difficulty", "completeness", "practical"]
+    terms = [t for t in (terms or [topic]) if t]
+    for r in items:
+        r["topic_evidence"] = topic_evidence(r, terms)
     for start in range(0, len(items), 10):
         batch = items[start:start + 10]
         def line(i, r):
             meta = r.get("metadata") or {}
             desc = re.sub(r"\s+", " ", clip(r.get("description") or "", 260))      # one line per item
+            ev = r.get("topic_evidence")
+            ev_s = f" · Beleg zum Thema: „{re.sub(chr(10), ' ', ev)}“" if ev else " · KEIN Beleg zum Thema in Titel/Beschreibung"
             return (f"{i}. [{r['category']}/{r['kind']}] „{r['title']}“ — {r.get('institution') or ''}"
                     f"{' · ' + str(meta.get('duration')) if meta.get('duration') else ''}"
-                    f"{' · ' + str(meta.get('videos')) + ' Videos' if meta.get('videos') else ''}: {desc}")
+                    f"{' · ' + str(meta.get('videos')) + ' Videos' if meta.get('videos') else ''}"
+                    f"{' · Übungsaufgaben vorhanden' if meta.get('problem_sets') else ''}: {desc}{ev_s}")
         listing = "\n".join(line(i, r) for i, r in enumerate(batch))
         msgs = [
             {"role": "system", "content": "Du bewertest Lernressourcen für jemanden, der ein Thema gründlich verstehen will. "
              "Urteile NUR aus den angegebenen Angaben; behaupte nichts, was dort nicht steht. relevance: behandelt die "
              "Ressource direkt das Thema (nicht nur ein Stichwort im Titel)? quality: akademische Vertrauenswürdigkeit "
-             "(Universität, renommierte Lehrende, etablierter Verlag/Kanal). depth: umfassend/solide/oberflaechlich. "
+             "(Universität, renommierte Lehrende, etablierter Verlag/Kanal). coverage: direkt = eigens diesem Thema "
+             "gewidmet; umfasst = umfassenderer Kurs/umfassenderes Buch, das das Thema als eigenen Teil behandelt (z. B. "
+             "eine Makroökonomik-Vorlesung für Geldpolitik); randlich = erwähnt es nur. Ohne Beleg zum Thema ist "
+             "relevance höchstens mittel. depth: umfassend/solide/oberflaechlich. "
              "teaching: Eignung zum Lernen (strukturiert, erklärend). completeness: vollstaendig = ganzer Kurs/ganze Reihe, "
              "teilweise = Teil eines Kurses, einzeln = einzelnes Video/Dokument. practical: Übungen, Beispiele, Anwendungen. "
              "reason: ein deutscher Satz (höchstens 25 Wörter), was man mit dieser Ressource lernt."},
@@ -290,13 +404,20 @@ def rank(found: dict[str, list[dict]]) -> dict[str, list[dict]]:
     for cat, items in found.items():
         if cat.startswith("_"):
             continue
-        keep = [r for r in items if (r.get("evaluation") or {}).get("relevance") in ("hoch", "mittel")]
+        for r in items:
+            e = r.get("evaluation") or {}
+            # a judgement of "hoch" needs the resource's own text to name the topic (or a broader course name)
+            if e.get("relevance") == "hoch" and "topic_evidence" in r and not r["topic_evidence"]:
+                e["relevance"] = "mittel"
+                r["evaluation_note"] = "Relevanz auf „mittel“ gesetzt: Titel und Beschreibung nennen das Thema nicht."
+        keep = [r for r in items if (r.get("evaluation") or {}).get("relevance") in ("hoch", "mittel")
+                and (r.get("evaluation") or {}).get("coverage") != "randlich"]
         high = [r for r in keep if r["evaluation"]["relevance"] == "hoch"]
         if cat == "books" and len(high) >= 3:
             keep = high                  # weakly related catalogue hits ("Journal of polymer science") only as a fallback
         seen, uniq = set(), []
         # ties broken by open access (readable now) — never above a better-judged resource
-        for r in sorted(keep, key=lambda r: (*_rank_key(r)[:4], 0 if r.get("access") == "open" or r.get("_read") else 1, _rank_key(r)[4])):
+        for r in sorted(keep, key=lambda r: (*_rank_key(r)[:-1], 0 if r.get("access") == "open" or r.get("_read") else 1, _rank_key(r)[-1])):
             # volumes of one multi-part work count once (seven parts of the same proceedings were listed separately)
             k = base_title(r["title"]) if cat == "books" else (r.get("url") or r["title"]).lower().rstrip("/")
             if k in seen:
@@ -316,7 +437,8 @@ def describe(r: dict) -> dict:
         "access": r.get("access") or "unknown", "access_label": ACCESS_DE.get(r.get("access") or "unknown", r.get("access")),
         "language": r.get("language"), "language_label": {"de": "Deutsch", "en": "Englisch"}.get(r.get("language") or "", "unbekannt"),
         "evaluation": {CRITERIA_DE[k]: VALUE_DE.get(v, v) for k, v in e.items()},
-        "evaluation_raw": e, "rationale": r.get("rationale"),
+        "evaluation_raw": e, "rationale": r.get("rationale"), "topic_evidence": r.get("topic_evidence"),
+        "evaluation_note": r.get("evaluation_note"),
         "duration": (r.get("metadata") or {}).get("duration"), "videos": (r.get("metadata") or {}).get("videos"),
         "detail": ", ".join(str(x) for x in [(r.get("metadata") or {}).get("semester"), (r.get("metadata") or {}).get("lecturer"),
                                              (r.get("metadata") or {}).get("platform")] if x) or None,

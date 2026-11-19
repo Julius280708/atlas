@@ -36,6 +36,10 @@ PLAN_SCHEMA = {
         "keywords_en": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 3},
         "subjects_de": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 3},
         "historical": {"type": "boolean"},
+        # course names under which the subject is taught (Geldpolitik → Makroökonomik / macroeconomics): course
+        # catalogues list "Volkswirtschaftslehre II / Macroeconomics", not "Geldpolitik"
+        "broader_de": {"type": "array", "items": {"type": "string"}, "maxItems": 3},
+        "broader_en": {"type": "array", "items": {"type": "string"}, "maxItems": 3},
     },
     "required": ["sub_questions", "keywords_de", "keywords_en", "subjects_de", "historical"],
 }
@@ -181,7 +185,11 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
              "Buchtiteln, z. B. 'Geldpolitik', 'Zentralbank'); 1–3 englische Fachbegriffe (z. B. 'monetary policy'); 1–3 "
              "deutsche Schlagwörter, je EIN etabliertes GND-Schlagwort (z. B. 'Geldpolitik', 'Quantenmechanik', "
              "'Künstliche Intelligenz') – nie eine Phrase wie 'Geschichte der Geldpolitik'; 'Geschichte' nur als eigenes "
-             "Schlagwort, wenn die Frage historisch ist. historical=true, wenn ältere Quellen (vor 1950) wichtig sind."},
+             "Schlagwort, wenn die Frage historisch ist. historical=true, wenn ältere Quellen (vor 1950) wichtig sind. "
+             "broader_de/broader_en: 1–3 übergeordnete Fach- bzw. Lehrveranstaltungsbezeichnungen, unter denen das Thema an "
+             "Universitäten gelehrt wird (z. B. Geldpolitik → 'Makroökonomik', 'Geld und Kredit' / 'macroeconomics', "
+             "'money and banking'; Wirtschaftsgeschichte → 'Wirtschafts- und Sozialgeschichte' / 'economic history'; "
+             "Elektromagnetische Felder → 'Elektrodynamik' / 'electromagnetism')."},
             {"role": "user", "content": f"Anfrage: {query}"},
         ], PLAN_SCHEMA)
         subs = plan["sub_questions"]
@@ -406,7 +414,9 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
         _set(db, report_id, status="searching")
         topic = kw_de[0] if kw_de else query
         found = await LR.gather(db, llm, query, list(dict.fromkeys([topic] + kw_de))[:3], kw_en or [query],
-                                lambda m: progress(0.45, m))
+                                lambda m: progress(0.45, m),
+                                broader_de=[k for k in plan.get("broader_de") or [] if k.strip()][:2],
+                                broader_en=[k for k in plan.get("broader_en") or [] if k.strip()][:2])
         meta["resource_search"] = found.pop("_status", {})
         # academic books = the LMU/BSB catalogue entries themselves (the only permitted source for literature)
         book_items = []
@@ -424,7 +434,8 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
         _set(db, report_id, status="analysing")
         all_items = [x for cat in ("books", "lectures", "online_courses", "videos", "extras") for x in found.get(cat, [])]
         progress(0.70, f"{len(all_items)} gefundene Ressourcen werden nach Kriterien bewertet")
-        await LR.evaluate(llm, all_items, query, chat_rows)
+        await LR.evaluate(llm, all_items, query, chat_rows,
+                          terms=kw_de + kw_en + subj + list(plan.get("broader_de") or []) + list(plan.get("broader_en") or []))
         ranked = LR.rank({k: v for k, v in found.items()})
         meta["counts"]["resources_found"] = len(all_items)
         meta["counts"]["resources_kept"] = sum(len(v) for v in ranked.values())
@@ -510,8 +521,12 @@ def recommend(ranked: dict[str, list[dict]], historical: bool = False) -> dict[s
             return False            # proceedings, journals and conference volumes are not a first text to learn from
         y = str((r.get("metadata") or {}).get("year") or "")
         return historical or not y[:4].isdigit() or int(y[:4]) >= 1950
+    from .learning_resources import teaches_evidence
     books = ranked.get("books", [])
-    primary = best(books, modern) or best(ranked.get("extras", []), lambda r: r.get("kind") == "book") or best(books)
+    # a title containing the search word is not enough for the main text: prefer books with evidence that they
+    # teach the subject (catalogue form heading "Lehrbuch", Einführung/Grundlagen/Introduction/Principles …)
+    primary = best(books, lambda r: modern(r) and teaches_evidence(r)) or best(books, modern) \
+        or best(ranked.get("extras", []), lambda r: r.get("kind") == "book") or best(books)
     lecture = best(ranked.get("lectures", []), lambda r: (r.get("evaluation") or {}).get("completeness") == "vollstaendig") \
         or best(ranked.get("lectures", [])) or best(ranked.get("online_courses", []))
     video = best(ranked.get("videos", []), lambda r: r.get("kind") == "playlist") or best(ranked.get("videos", []))
