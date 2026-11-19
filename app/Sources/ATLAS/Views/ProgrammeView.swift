@@ -171,7 +171,7 @@ struct ProgrammeView: View {
                                 }
                                 if let s = m.summary { Text(s).font(Theme.caption).foregroundStyle(Theme.ink2).multilineTextAlignment(.leading) }
                                 if !m.concepts.isEmpty {
-                                    Text(m.concepts.map(\.name).joined(separator: " · ")).font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1)
+                                    Text(m.concepts.map { plainLabel($0.name, limit: 200) }.joined(separator: " · ")).font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(2)
                                 }
                             }
                             Spacer()

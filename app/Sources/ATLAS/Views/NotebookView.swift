@@ -231,7 +231,7 @@ struct NotebookView: View {
                 if n.latexStatus == "ok" { Text("· LaTeX ✓").font(Theme.caption).foregroundStyle(Theme.good) }
             }
             if let p = n.preview, !p.isEmpty {
-                Text(p.replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "#", with: ""))
+                Text(plainLabel(p.replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "#", with: ""), limit: 400))
                     .font(Theme.caption).foregroundStyle(Theme.ink2).lineLimit(2)
             }
         }

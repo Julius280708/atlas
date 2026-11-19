@@ -148,6 +148,7 @@ final class AppModel {
             case "exam": route = .exam(id)
             case "concept": route = .concept(id)
             case "resource": route = .resource(id)
+            case "session": route = .tutor(session: id, programme: nil, module: nil, concept: nil)
             default: break
             }
         }
