@@ -268,5 +268,293 @@
    "no_wikipedia": true,
    "loose_filtered": true
   }
+ },
+ {
+  "query": "Quantenmechanik",
+  "seconds": 236,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Einleitung und historische Entwicklung",
+    "topic_en": "Introduction and Historical Development",
+    "relevance": "ergaenzend",
+    "relation": "grundlage",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,44, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Quanten-Vielteilchenphysik (Technische Universität München (TUM)).",
+    "similarity": 0.441,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Thematisiert historische Vorläufer und Kontext statt direkter Suche nach Quantenmechanik-Konzepten",
+    "sources": [
+     [
+      "course",
+      "Quanten-Vielteilchenphysik",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950942743?$ctx=design=ca;lang=de",
+      {
+       "query": 0.558,
+       "topic": 0.501,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Quantum physics",
+      "Stephen Gasiorowicz",
+      "https://openlibrary.org/works/OL2926772W",
+      {
+       "query": 0.558,
+       "topic": 0.429,
+       "judged": true
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Mathematische Grundlagen: Lineare Algebra und Vektorräume",
+    "similarity": 0.403,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Mathematische Grundlagen: Lineare Algebra und Vektorräume': 1 Treffer",
+     "Open Library 'Mathematical Foundations: Linear Algebra and Vector Spaces': 3 Treffer"
+    ]
+   },
+   {
+    "topic": "Die Wellenfunktion und ihre Interpretation",
+    "similarity": 0.579,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Wellenfunktion': 6 Treffer",
+     "Quelle verworfen (Suche 0.34, Thema 0.523): Applied Nuclear Physics"
+    ]
+   },
+   {
+    "topic": "Der Hamiltonoperator und Energieeigenzustände",
+    "similarity": 0.534,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'The Hamiltonian Operator and Energy Eigenstates': 0 Treffer",
+     "Open Library 'Hamiltonoperator': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Drehimpuls, Orbitalerregung und Quantenzahlen",
+    "similarity": 0.444,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Drehimpuls': 6 Treffer",
+     "Quelle verworfen (Suche 0.473, Thema 0.575): Classical Mechanics"
+    ]
+   },
+   {
+    "topic": "Spin als intrinsischer Freiheitsgrad",
+    "similarity": 0.438,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Spin-Operator': 6 Treffer",
+     "Quelle verworfen (Suche 0.532, Thema 0.622): Calculation of exact eigenfunctions of spin and angular momentum using the projection operator method"
+    ]
+   },
+   {
+    "topic": "Das Prinzip der Unschärfe und Nichtkommutativität",
+    "similarity": 0.55,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Heisenbergsche Unschärferelation': 0 Treffer",
+     "Quelle verworfen (Suche 0.414, Thema 0.539): Vibrations and Waves"
+    ]
+   },
+   {
+    "topic": "Identische Teilchen, Statistik und das Pauli-Prinzip",
+    "similarity": 0.516,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Identische Teilchen, Statistik und das Pauli-Prinzip': 0 Treffer",
+     "Open Library 'Identical Particles, Statistics and the Pauli Principle': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Zeitabhängige Entwicklung des Quantenzustands",
+    "similarity": 0.493,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Time-Dependent Evolution of the Quantum State': 6 Treffer",
+     "Open Library 'Zeitentwicklungsoperator': 1 Treffer"
+    ]
+   },
+   {
+    "topic": "Störungstheorie für schwache Wechselwirkungen",
+    "similarity": 0.444,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Störungsrechnung': 6 Treffer",
+     "Quelle verworfen (Suche 0.308, Thema 0.482): Small-Molecule Spectroscopy and Dynamics"
+    ]
+   },
+   {
+    "topic": "Approximationen für Vielteilchensysteme: Hartree-Fock und Dichtefunktionaltheorie",
+    "similarity": 0.345,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Many-electron system': 6 Treffer",
+     "Quelle verworfen (Suche 0.624, Thema 0.478, vom Modell geprüft): Quantum Mechanics I"
+    ]
+   },
+   {
+    "topic": "Quantenoptik und Licht-Materie-Wechselwirkung",
+    "similarity": 0.365,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Photonic state': 6 Treffer",
+     "Quelle verworfen (Suche 0.363, Thema 0.633): Group Theory in Solid State Physics and Photonics"
+    ]
+   },
+   {
+    "topic": "Festkörperphysik: Bandstruktur und Halbleiter",
+    "similarity": 0.381,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Festkörperphysik: Bandstruktur und Halbleiter': 0 Treffer",
+     "Open Library 'Solid State Physics: Band Structure and Semiconductors': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Kernphysik und Elementarteilchen als Testfeld",
+    "similarity": 0.422,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "lose",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.426, Thema 0.722, vom Modell geprüft): Introduction to Nuclear and Particle Physics",
+     "Quelle verworfen (Suche 0.252, Thema 0.567): Russian Strategic Nuclear Forces"
+    ]
+   },
+   {
+    "topic": "Quanteninformatik: Qubits und Quantenalgorithmen",
+    "similarity": 0.515,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Quantum Information Science: Qubits and Quantum Algorithms': 1 Treffer",
+     "Open Library 'Superposition of states': 6 Treffer"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 0,
+   "verwandt": 0,
+   "voraussetzung": 0,
+   "ergaenzend": 1
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": false,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
  }
 ]

@@ -422,6 +422,8 @@ def classify(j: dict | None, sim: float | None, verified: bool, has_query: bool,
     return None
 
 
+GENERIC = re.compile(r"^\s*(einleitung|einführung und|überblick|zusammenfassung|ausblick|grundbegriffe$|historische entwicklung|"
+                     r"introduction and|overview|summary|outlook|historical development)\b", re.I)
 _EN_WORDS = re.compile(r"\b(theory|analysis|algebra|learning|methods|equations|processing|history|policy|the|and|of)\b", re.I)
 
 
@@ -624,6 +626,8 @@ async def suggest(db: Database, llm, *, count: int = 8, category: str | None = N
         k = topic_key(c["title_de"])
         if not k or k in keys or k in seen or topic_key(c["title_en"]) in seen:
             continue
+        if GENERIC.match(c["title_de"]) or GENERIC.match(c.get("title_en") or ""):
+            continue                       # "Einleitung und historische Entwicklung" is not a subject to study
         keys.add(k)
         cands.append(c)
     if not cands:
