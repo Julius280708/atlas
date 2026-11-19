@@ -242,7 +242,11 @@ See `DEVELOPMENT_LOG.md` for full tables.
 - Library Research, live: 7 of 7 topics completed from LMU + BSB only; all integrity checks passed; 7 of 7
   outage/restart/retry scenarios passed.
 - Live reliability: engine killed mid-curriculum resumed on restart; window closed mid-exam finished the work.
-- Visual smoke test: 8/8 screens in light and 8/8 in dark.
+- Visual smoke test: 8/8 screens in light and 8/8 in dark (before ATLAS 2.0; not yet re-run with the German interface).
+- ATLAS 2.0 (2026-11-19, live): Discover — 6/6 queries German, every recommendation verified against a real course or
+  textbook, no Wikipedia; Research 2.0 — 5/5 topics completed with books, lectures, online courses, videos and a
+  recommendation, programme from research with resources attached to 6 of 7 modules; note organisation — 6/6
+  documents filed in the expected subject after fixes, duplicate detected, manual reassignment kept across restart.
 - Visual inspection: all ten screens inspected in the running app, light and dark, empty and populated,
   minimum window size, offline and engine-failure states; defects found are listed in the log and fixed.
 - Handwritten maths (200 real expressions): qwen3.5:9b 26 % exact, symbol accuracy 0.78, structure 0.68;
@@ -253,6 +257,18 @@ See `DEVELOPMENT_LOG.md` for full tables.
   tutor first token 0.7 s idle, 11 s while background generation runs.
 
 ## Limitations (measured, not assumed)
+
+- **ATLAS 2.0 interface not yet visually re-inspected.** The German interface, Discover v2, Research 2.0 and the
+  notebook organisation were built and contract-tested (Swift decoding of real engine JSON), but the display was asleep
+  during the final session, so the rendered screens have not been looked at and the OCR smoke test has not been re-run.
+- **Discover precision vs. recall.** Verification requires a source from the searched domain, which removed bogus
+  evidence but leaves broad subjects with few recommendations (e.g. 2 for "Europäische Geschichte"); some supporting
+  sources are only loosely fitting research monographs. A Discover query takes about 1–1.5 minutes.
+- **Research 2.0 coverage is uneven.** Course and lecture connectors are strong for natural sciences and computer science
+  (MIT, TUM catalogue) and weak for economics and humanities — "Geldpolitik" found no lectures, online courses or
+  exercises (the report says so). A report takes 7–11 minutes; a programme from research about 20 minutes.
+- **Note classification** was correct for all six test documents after fixes, but the test documents were clear-cut;
+  ambiguous real notes will more often end up as suggestions or under "Noch nicht zugeordnet".
 
 - **Handwritten mathematics is still the weakest part.** On 68 newly composed handwritten expressions TexTeller
   3.0 reads 10 % exactly (symbol accuracy 0.76, structure 46 %); the vision model 9 % (0.61). No reader got a

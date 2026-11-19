@@ -506,3 +506,38 @@ filling the slots.
 **Programme from research** (report "Elektromagnetische Felder"): 7 modules in 1367 s, every module
 with objectives and exercises, 6 of 7 modules with
 resources from the report attached (e.g. "Ladung, Kraftfeld und das Konzept des Potentials": Classical electrodynamics : a concise and detailed guide, Electricity and Magnetism: Electrostatics, Elektrodynamik [Physik-Abitur]).
+
+### Results — Discover v2, live (6 queries)
+
+Run 1 (before domain anchoring): 3–10 recommendations per query (Elektromagnetische Felder 5, Quantenmechanik 7,
+Lineare Algebra 3, Geldpolitik 7, Künstliche Intelligenz 3, Europäische Geschichte 10), 84–183 s each. All German, all
+verified, no Wikipedia — but reading the evidence showed bogus verifications ("Measurement Problems in Criminal Justice"
+for "Messprozess und Dekohärenz", "Gut symmetries", "A history of modern psychology", the MIT course "Early Music").
+Fix: a source must itself (title/topics) contain a term of the searched domain.
+Run 2 (final): 47–96 s per query; Elektromagnetische Felder 3 (Maxwell-Rotationsgesetz, Relativistische Elektrodynamik,
+Elektromagnetische Wellen), Quantenmechanik 3, Lineare Algebra 5 (Lineare Algebra I, Matrixalgebra, Vektorräume,
+Singulärwertzerlegung, Lineare Optimierung), Geldpolitik 3, Künstliche Intelligenz 8 (Maschinelles Lernen, Neuronale
+Netze, NLP und Computer Vision — TUM IN2361, Transformer, …), Europäische Geschichte 2. All checks passed (German text,
+German and English sources found, all verified, no Wikipedia, loosely related candidates filtered) except "German
+sources" for Geldpolitik (only English textbooks/courses matched). Precision is higher, recall lower: broad subjects
+("Europäische Geschichte") now get few recommendations; some evidence is still only loosely fitting (a maths monograph
+on positive operators for "Einführung in den Operatorformalismus").
+
+### Results — automatic note organisation, live (6 documents, real engine over HTTP)
+
+First run: all classifications failed (the model wrote "Fach › Teilgebiet" into one field of the compact format) →
+switched to JSON with a schema; the English paper was then filed under "Wirtschaft › Geldpolitik" with low confidence
+(model copied a prompt example) → neutral prompt, temperature 0.1. Final run:
+
+| Document | Expected | Result | Confidence / state |
+|---|---|---|---|
+| Analysis lecture notes (PDF, German) | Mathematik › Analysis | Mathematik › Analysis I (Folgen, Reihen) | hoch / automatisch |
+| Handwritten mechanics notes | Physik › Mechanik | Physik › Mechanik | hoch / automatisch |
+| Reichsgründung 1871 (German history) | Geschichte | Geschichte › Neuere Geschichte | hoch / automatisch |
+| "Attention Is All You Need" (English paper) | Informatik | Mathematik › Maschinelles Lernen → after fix: Informatik › Maschinelles Lernen | hoch |
+| Mathematical methods of QM | Physik + Mathematik | Physik › Quantenmechanik, secondary Mathematik › Lineare Algebra | hoch / automatisch |
+| Copy of the Analysis PDF | duplicate | duplicate of "Analysis I – Vorlesung 5: Folgen und Grenzwerte" detected, original kept | — |
+
+Manual reassignment (Reichsgründung → Geschichte › Deutsches Kaiserreich) survived re-classification and an engine
+restart. The imported German PDF now keeps its German title (it was previously rewritten in English). Not observed in
+these runs: medium/low confidence on real documents (all six were clear-cut); the policy is covered by unit tests.
