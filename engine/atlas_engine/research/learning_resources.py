@@ -215,6 +215,17 @@ def _rank_key(r: dict) -> tuple:
             comp.get(e.get("completeness"), 3), ACCESS_RANK.get(r.get("access") or "unknown", 3))
 
 
+def base_title(t: str) -> str:
+    t = t.lower()
+    t = re.sub(r"[,.;:]?\s*(part|teil|band|bd\.?|vol\.?|volume|nr\.?)\s*[ivxlcdm\d]+\b.*$", "", t)
+    t = re.sub(r"[.,;:]\s*\d+\s*$", "", t)
+    return re.sub(r"\W+", " ", t).strip()[:80]
+
+
+NOT_PRIMARY = re.compile(r"\b(proceedings|conference|tagungsband|tagung|kongress|symposium|journal|zeitschrift|"
+                         r"jahrbuch|workshop|lecture notes in)\b", re.I)
+
+
 def language_of(r: dict) -> str | None:
     lang = (r.get("language") or "").lower()[:2]
     if lang in ("de", "en"):
@@ -286,7 +297,8 @@ def rank(found: dict[str, list[dict]]) -> dict[str, list[dict]]:
         seen, uniq = set(), []
         # ties broken by open access (readable now) — never above a better-judged resource
         for r in sorted(keep, key=lambda r: (*_rank_key(r)[:4], 0 if r.get("access") == "open" or r.get("_read") else 1, _rank_key(r)[4])):
-            k = (r.get("url") or r["title"]).lower().rstrip("/")
+            # volumes of one multi-part work count once (seven parts of the same proceedings were listed separately)
+            k = base_title(r["title"]) if cat == "books" else (r.get("url") or r["title"]).lower().rstrip("/")
             if k in seen:
                 continue
             seen.add(k)

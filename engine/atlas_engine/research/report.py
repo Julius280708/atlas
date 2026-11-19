@@ -492,7 +492,11 @@ def recommend(ranked: dict[str, list[dict]], historical: bool = False) -> dict[s
         return next((r for r in items if pred(r) and (r.get("evaluation") or {}).get("relevance") == "hoch"), None) or \
             next((r for r in items if pred(r)), None)
 
+    from .learning_resources import NOT_PRIMARY
+
     def modern(r):
+        if NOT_PRIMARY.search(r.get("title") or ""):
+            return False            # proceedings, journals and conference volumes are not a first text to learn from
         y = str((r.get("metadata") or {}).get("year") or "")
         return historical or not y[:4].isdigit() or int(y[:4]) >= 1950
     books = ranked.get("books", [])

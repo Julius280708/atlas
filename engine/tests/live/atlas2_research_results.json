@@ -1,9 +1,9 @@
 [
  {
   "topic": "Elektromagnetische Felder",
-  "report_id": 8,
+  "report_id": 12,
   "status": "completed",
-  "seconds": 550,
+  "seconds": 665,
   "error": null,
   "literature": {
    "status": "ok"
@@ -11,7 +11,7 @@
   "institutions": {
    "lmu": {
     "status": "ok",
-    "results": 20,
+    "results": 43,
     "errors": []
    },
    "bsb": {
@@ -21,32 +21,92 @@
    }
   },
   "counts": {
-   "found": 55,
-   "unique": 54,
-   "lmu": 19,
+   "found": 78,
+   "unique": 73,
+   "lmu": 38,
    "bsb": 41,
-   "accessible": 16,
-   "restricted": 27,
-   "catalogue_only": 11,
+   "accessible": 15,
+   "restricted": 28,
+   "catalogue_only": 17,
    "retrieved": 7,
    "read": 7,
-   "used": 2,
-   "rejected_quotes": 0,
-   "resources_found": 52,
-   "resources_kept": 24,
+   "used": 4,
+   "rejected_quotes": 2,
+   "resources_found": 56,
+   "resources_kept": 25,
    "removed_citations": 0
   },
   "resource_search": {
-   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "6 Treffer",
-   "MIT OpenCourseWare / MITx": "10 Treffer",
-   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "1 Treffer",
-   "YouTube": "19 geprüfte Videos/Playlists",
-   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "4 Treffer"
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "10 Treffer",
+   "MIT OpenCourseWare / MITx": "11 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "18 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "5 Treffer"
   },
   "resources": {
    "lectures": [
     [
-     "R6",
+     "R9",
+     "Theoretische Physik 2 (Elektrodynamik)",
+     "Technical University of Munich (TUM)",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R10",
+     "Electromagnetic Fields, Forces, and Motion",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch"
+     }
+    ],
+    [
+     "R11",
+     "Electromagnetic Fields, Forces, and Motion",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch"
+     }
+    ],
+    [
+     "R12",
+     "Experimentalphysik 2: Wärme und Elektromagnetismus (E2)",
+     "Ludwig-Maximilians-Universität München (LMU)",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R13",
      "Electromagnetism II",
      "Massachusetts Institute of Technology (MIT)",
      "Frei zugänglich",
@@ -54,34 +114,17 @@
      {
       "Relevanz": "hoch",
       "Qualität": "hoch",
-      "Tiefe": "umfassend",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Fortgeschritten",
-      "Vollständigkeit": "vollständiger Kurs",
-      "Praktischer Nutzen": "mittel"
-     }
-    ],
-    [
-     "R7",
-     "PDF Electromagnetic waves - davidmorin.physics.fas.harvard.edu",
-     "Harvard University",
-     "Frei zugänglich",
-     "Englisch",
-     {
-      "Relevanz": "hoch",
-      "Qualität": "hoch",
       "Tiefe": "solide",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Mittelstufe",
-      "Vollständigkeit": "Einzelne Einheit",
-      "Praktischer Nutzen": "mittel"
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering"
      }
     ]
    ],
    "online_courses": [
     [
-     "R8",
-     "Electricity and Magnetism: Electrostatics",
+     "R14",
+     "Electricity and Magnetism: Maxwell’s Equations",
      "Massachusetts Institute of Technology (MIT)",
      "Kostenlos online",
      "Englisch",
@@ -90,13 +133,12 @@
       "Qualität": "hoch",
       "Tiefe": "umfassend",
       "Lehrqualität": "hoch",
-      "Schwierigkeit": "Fortgeschritten",
-      "Vollständigkeit": "vollständiger Kurs",
-      "Praktischer Nutzen": "mittel"
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch"
      }
     ],
     [
-     "R9",
+     "R15",
      "Electricity and Magnetism: Magnetic Fields and Forces",
      "Massachusetts Institute of Technology (MIT)",
      "Kostenlos online",
@@ -104,80 +146,76 @@
      {
       "Relevanz": "hoch",
       "Qualität": "hoch",
-      "Tiefe": "umfassend",
+      "Tiefe": "solide",
       "Lehrqualität": "hoch",
-      "Schwierigkeit": "Fortgeschritten",
-      "Vollständigkeit": "vollständiger Kurs",
-      "Praktischer Nutzen": "mittel"
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses"
      }
     ],
     [
-     "R10",
-     "Electricity and Magnetism: Maxwell’s Equations",
+     "R16",
+     "Electricity and Magnetism: Electrostatics",
      "Massachusetts Institute of Technology (MIT)",
      "Kostenlos online",
      "Englisch",
      {
       "Relevanz": "hoch",
       "Qualität": "hoch",
-      "Tiefe": "umfassend",
+      "Tiefe": "solide",
       "Lehrqualität": "hoch",
-      "Schwierigkeit": "Fortgeschritten",
-      "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "mittel"
-     }
-    ],
-    [
-     "R11",
-     "Electricity and Magnetism: Maxwell’s Equations",
-     "Massachusetts Institute of Technology (MIT)",
-     "Kostenlos online",
-     "Englisch",
-     {
-      "Relevanz": "hoch",
-      "Qualität": "hoch",
-      "Tiefe": "umfassend",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Fortgeschritten",
-      "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "mittel"
-     }
-    ],
-    [
-     "R12",
-     "Magnetic Materials and Devices",
-     "Massachusetts Institute of Technology (MIT)",
-     "Kostenlos online",
-     "Englisch",
-     {
-      "Relevanz": "mittel",
-      "Qualität": "hoch",
-      "Lehrqualität": "mittel",
-      "Schwierigkeit": "Fortgeschritten",
       "Vollständigkeit": "Einzelne Einheit",
       "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R17",
+     "Electricity and Magnetism: Magnetic Fields and Forces",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R18",
+     "Electricity and Magnetism: Maxwell’s Equations",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses"
      }
     ]
    ],
    "videos": [
     [
-     "R13",
-     "Vorlesung Thema Wellen",
-     "Rene Matzdorf",
+     "R19",
+     "Uni Wien Physik - Elektromagnetismus - Prof. Dr. Paul Wagner",
+     "TD Physics&IT",
      "Kostenlos online",
-     "Deutsch",
+     "unbekannt",
      {
       "Relevanz": "hoch",
       "Qualität": "hoch",
       "Tiefe": "umfassend",
       "Lehrqualität": "hoch",
-      "Schwierigkeit": "Mittelstufe",
-      "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "mittel"
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses"
      }
     ],
     [
-     "R14",
+     "R20",
      "Theoretische Elektrodynamik, Vorlesung 1",
      "Tobias Osborne",
      "Kostenlos online",
@@ -185,175 +223,94 @@
      {
       "Relevanz": "hoch",
       "Qualität": "hoch",
-      "Tiefe": "umfassend",
+      "Tiefe": "solide",
       "Lehrqualität": "hoch",
       "Schwierigkeit": "Fortgeschritten",
-      "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "gering"
-     }
-    ],
-    [
-     "R15",
-     "2. Electric Fields",
-     "YaleCourses",
-     "Kostenlos online",
-     "Englisch",
-     {
-      "Relevanz": "hoch",
-      "Qualität": "hoch",
-      "Tiefe": "umfassend",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Einsteiger",
       "Vollständigkeit": "Einzelne Einheit"
      }
     ],
-    [
-     "R16",
-     "12. Maxwell's Equation, Electromagnetic Waves",
-     "MIT OpenCourseWare",
-     "Kostenlos online",
-     "Englisch",
-     {
-      "Relevanz": "hoch",
-      "Qualität": "hoch",
-      "Tiefe": "solide",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Mittelstufe",
-      "Vollständigkeit": "Einzelne Einheit"
-     }
-    ],
-    [
-     "R17",
-     "Die Maxwell-Gleichungen",
-     "Physik Lessing-Gymnasium Neu-Ulm",
-     "Kostenlos online",
-     "Deutsch",
-     {
-      "Relevanz": "hoch",
-      "Qualität": "hoch",
-      "Tiefe": "umfassend",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Fortgeschritten",
-      "Praktischer Nutzen": "mittel"
-     }
-    ],
-    [
-     "R18",
-     "Uni Wien Physik - Elektromagnetismus - Prof. Dr. Paul Wagner",
-     "TD Physics&IT",
-     "Kostenlos online",
-     "unbekannt",
-     {
-      "Relevanz": "hoch",
-      "Qualität": "mittel",
-      "Tiefe": "umfassend",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Mittelstufe",
-      "Vollständigkeit": "vollständiger Kurs",
-      "Praktischer Nutzen": "hoch"
-     }
-    ],
-    [
-     "R19",
-     "Experimente Elektromagnetismus",
-     "Physik - Experimente & Formeln - Matthias Kohl",
-     "Kostenlos online",
-     "unbekannt",
-     {
-      "Relevanz": "hoch",
-      "Qualität": "mittel",
-      "Tiefe": "solide",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Einsteiger",
-      "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "hoch"
-     }
-    ],
-    [
-     "R20",
-     "Electromagnetism Physics Spring 2010 Yale",
-     "tedeumjorge",
-     "Kostenlos online",
-     "unbekannt",
-     {
-      "Relevanz": "hoch",
-      "Qualität": "mittel",
-      "Tiefe": "umfassend",
-      "Lehrqualität": "hoch",
-      "Schwierigkeit": "Einsteiger",
-      "Vollständigkeit": "Teil eines Kurses"
-     }
-    ]
-   ],
-   "extras": [
     [
      "R21",
-     "Electrodynamics Simulation (TE)",
-     "Paul Falstad's physics and math applets",
-     "Frei zugänglich",
-     "Englisch",
+     "Experimentalphysik II (SoSe2024)",
+     "Physikdidaktik Uni Göttingen",
+     "Kostenlos online",
+     "unbekannt",
      {
       "Relevanz": "hoch",
-      "Qualität": "mittel",
-      "Tiefe": "solide",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
       "Lehrqualität": "mittel",
-      "Schwierigkeit": "Mittelstufe",
-      "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "hoch"
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses"
      }
     ],
     [
      "R22",
-     "PhET: Magnets and Electromagnets",
-     "University of Colorado Boulder",
-     "Frei zugänglich",
-     "Englisch",
+     "Elektrodynamik [Physik-Abitur]",
+     "Fridi",
+     "Kostenlos online",
+     "unbekannt",
      {
       "Relevanz": "hoch",
-      "Qualität": "mittel",
+      "Qualität": "gering",
       "Tiefe": "oberflächlich",
-      "Lehrqualität": "mittel",
+      "Lehrqualität": "hoch",
       "Schwierigkeit": "Einsteiger",
-      "Vollständigkeit": "Einzelne Einheit",
-      "Praktischer Nutzen": "mittel"
+      "Vollständigkeit": "Einzelne Einheit"
      }
     ],
     [
      "R23",
-     "PhET: Faraday's Electromagnetic Lab",
-     "University of Colorado Boulder",
-     "Frei zugänglich",
-     "unbekannt",
+     "Vorlesung Thema Wellen",
+     "Rene Matzdorf",
+     "Kostenlos online",
+     "Deutsch",
      {
       "Relevanz": "mittel",
       "Qualität": "hoch",
-      "Tiefe": "solide",
+      "Tiefe": "umfassend",
       "Lehrqualität": "mittel",
       "Schwierigkeit": "Mittelstufe",
-      "Praktischer Nutzen": "hoch"
+      "Vollständigkeit": "Teil eines Kurses"
      }
     ],
     [
      "R24",
-     "PhET: Charges and Fields",
-     "University of Colorado Boulder",
-     "Frei zugänglich",
-     "Englisch",
+     "Elektrizität",
+     "Think Logic",
+     "Kostenlos online",
+     "unbekannt",
      {
       "Relevanz": "mittel",
-      "Qualität": "hoch",
-      "Tiefe": "oberflächlich",
-      "Lehrqualität": "gering",
+      "Qualität": "gering",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
       "Schwierigkeit": "Einsteiger",
-      "Praktischer Nutzen": "hoch"
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ],
+    [
+     "R25",
+     "Emf",
+     "By Sancar",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "gering",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Einzelne Einheit"
      }
     ]
    ],
+   "extras": [],
    "books": [
     [
      "R1",
-     "Physik 1 - Elektromagnetismus",
-     "Bayerische Staatsbibliothek · UB der LMU",
+     "Electrodynamics",
+     "UB der LMU",
      "Über die Bibliothek",
      "unbekannt",
      {
@@ -361,82 +318,122 @@
       "Qualität": "hoch",
       "Tiefe": "umfassend",
       "Lehrqualität": "hoch",
-      "Schwierigkeit": "Einsteiger",
-      "Vollständigkeit": "vollständiger Kurs",
-      "Praktischer Nutzen": "hoch"
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses"
      }
     ],
     [
      "R2",
-     "Die Lehre vom Galvanismus und Elektromagnetismus. 1, Die Lehre vom Galvanismus",
-     "Bayerische Staatsbibliothek",
-     "Frei zugänglich",
-     "Deutsch",
+     "Modern electrodynamics",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
      {
       "Relevanz": "hoch",
-      "Qualität": "mittel",
-      "Tiefe": "solide",
-      "Lehrqualität": "mittel",
-      "Schwierigkeit": "Einsteiger",
-      "Vollständigkeit": "vollständiger Kurs",
-      "Praktischer Nutzen": "gering"
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses"
      }
     ],
     [
      "R3",
-     "Der Elektromagnetismus, theoretisch-praktisch dargestellt. 1",
-     "Bayerische Staatsbibliothek",
-     "Frei zugänglich",
-     "Deutsch",
+     "Finite elements in action : modeling quantum mechanics and electrodynamics in nanoscale systems",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Englisch",
      {
       "Relevanz": "hoch",
-      "Qualität": "mittel",
-      "Tiefe": "umfassend",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
       "Lehrqualität": "mittel",
       "Schwierigkeit": "Mittelstufe",
-      "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "mittel"
+      "Vollständigkeit": "Einzelne Einheit"
      }
     ],
     [
      "R4",
-     "Gravitation und Elektromagnetismus : Eine Alternative zur allgemeinen Relativitätstheorie",
+     "Advanced topics in physics for undergraduates",
      "UB der LMU",
      "Über die Bibliothek",
-     "Deutsch",
+     "unbekannt",
      {
-      "Relevanz": "mittel",
+      "Relevanz": "hoch",
       "Qualität": "hoch",
       "Tiefe": "solide",
       "Lehrqualität": "mittel",
       "Schwierigkeit": "Fortgeschritten",
-      "Vollständigkeit": "Teil eines Kurses",
-      "Praktischer Nutzen": "mittel"
+      "Vollständigkeit": "Einzelne Einheit"
      }
     ],
     [
      "R5",
-     "Journal of polymer science",
-     "Bayerische Staatsbibliothek · UB der LMU",
+     "Classical electrodynamics",
+     "UB der LMU",
      "Über die Bibliothek",
      "unbekannt",
      {
-      "Relevanz": "mittel",
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Einzelne Einheit"
+     }
+    ],
+    [
+     "R6",
+     "Classical electrodynamics : a concise and detailed guide",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Einzelne Einheit"
+     }
+    ],
+    [
+     "R7",
+     "Theoretische Physik kompakt",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "oberflächlich",
+      "Lehrqualität": "gering",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ],
+    [
+     "R8",
+     "Elektrodynamik und phänomenologische Thermodynamik kapieren : Experimentalphysik",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
       "Qualität": "hoch",
       "Tiefe": "solide",
       "Lehrqualität": "gering",
-      "Schwierigkeit": "Mittelstufe",
-      "Vollständigkeit": "Einzelne Einheit",
-      "Praktischer Nutzen": "gering"
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses"
      }
     ]
    ]
   },
   "recommendation": {
-   "primary": "Die Lehre vom Galvanismus und Elektromagnetismus. 1, Die Lehre vom Galvanismus",
-   "lecture": "Electromagnetism II",
-   "video": "Vorlesung Thema Wellen",
-   "practice": "Electrodynamics Simulation (TE)"
+   "primary": "Electrodynamics",
+   "lecture": "Theoretische Physik 2 (Elektrodynamik)",
+   "video": "Uni Wien Physik - Elektromagnetismus - Prof. Dr. Paul Wagner",
+   "practice": "Electromagnetic Fields, Forces, and Motion"
   },
   "prohibited_literature_calls": [],
   "checks": {
@@ -445,6 +442,1729 @@
    "german_report": true,
    "has_recommendation": true,
    "no_prohibited_literature_source": true
+  }
+ },
+ {
+  "topic": "Quantenmechanik",
+  "report_id": 13,
+  "status": "completed",
+  "seconds": 546,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 38,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 29,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 67,
+   "unique": 60,
+   "lmu": 37,
+   "bsb": 33,
+   "accessible": 8,
+   "restricted": 30,
+   "catalogue_only": 22,
+   "retrieved": 7,
+   "read": 7,
+   "used": 4,
+   "rejected_quotes": 5,
+   "resources_found": 59,
+   "resources_kept": 27,
+   "removed_citations": 0
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "5 Treffer",
+   "MIT OpenCourseWare / MITx": "9 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "19 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "14 Treffer"
+  },
+  "resources": {
+   "lectures": [
+    [
+     "R3",
+     "Quantum Mechanics I",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R4",
+     "Theoretische Physik 3 (Quantenmechanik)",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R5",
+     "Physical Chemistry",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R6",
+     "Quantenmechanik 2",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R7",
+     "Fortgeschrittene Quantenmechanik",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R8",
+     "Übung zu Quantenmechanik 2",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "hoch"
+     }
+    ],
+    [
+     "R9",
+     "Molekülspektroskopie und Quantenmechanik für LAG (CH1003)",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch"
+     }
+    ],
+    [
+     "R10",
+     "Projection Theory",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering"
+     }
+    ]
+   ],
+   "online_courses": [
+    [
+     "R11",
+     "Mastering Quantum Mechanics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R12",
+     "Atomic and Optical Physics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R13",
+     "Quantum Information Science II, Part 1",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R14",
+     "Vibrations and Waves",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R15",
+     "General Chemistry I: Atoms, Molecules, and Bonding",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ]
+   ],
+   "videos": [
+    [
+     "R16",
+     "8.04 Quantum Physics I - Prof. Allan Adams",
+     "Lectures by Walter Lewin. They will make you ♥ Physics.",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ],
+    [
+     "R17",
+     "Quantum Mechanics - Yale",
+     "QL Williams",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ],
+    [
+     "R18",
+     "19. Quantum Mechanics I: The key experiments and wave-particle duality",
+     "YaleCourses",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ],
+    [
+     "R19",
+     "Geschichte der Quantenphysik | #2 Quantenphysik",
+     "Grenzen des Wissens",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ],
+    [
+     "R20",
+     "Quantum Mechanics by Prof. Dr. H C VERMA [Complete]",
+     "Physics Lectures",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs"
+     }
+    ],
+    [
+     "R21",
+     "Quantenmechanik",
+     "Studytiger - Physik & E-Technik",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R22",
+     "Quantenphysik einfach erklärt | Harald Lesch | Suzanna Randall | Terra X Lesch & Co",
+     "Terra X Lesch & Co",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "oberflächlich",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R23",
+     "Modern Physics: Quantum Mechanics",
+     "Cheuk-Hong Cheng",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ]
+   ],
+   "extras": [
+    [
+     "R24",
+     "PhET: Models of the Hydrogen Atom",
+     "University of Colorado Boulder",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit"
+     }
+    ],
+    [
+     "R25",
+     "PhET: Particle in a Box",
+     "University of Colorado Boulder",
+     "Frei zugänglich",
+     "unbekannt",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Einzelne Einheit"
+     }
+    ],
+    [
+     "R26",
+     "PhET: Quantum Bound States",
+     "University of Colorado Boulder",
+     "Frei zugänglich",
+     "unbekannt",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit"
+     }
+    ],
+    [
+     "R27",
+     "PhET: Quantum Measurement",
+     "University of Colorado Boulder",
+     "Frei zugänglich",
+     "unbekannt",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Einzelne Einheit"
+     }
+    ]
+   ],
+   "books": [
+    [
+     "R1",
+     "Quantenmechanik (nicht nur) für Lehramtsstudierende : Theoretische Grundlagen für die Lehre sowie Anwendungen in der Philosophie und Geschichte der Physik",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R2",
+     "Die Anfänge der Quantenmechanik : die grundlegenden Arbeiten zur Matrizenmechanik von Heisenberg, Born und Jordan",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Quantenmechanik (nicht nur) für Lehramtsstudierende : Theoretische Grundlagen für die Lehre sowie Anwendungen in der Philosophie und Geschichte der Physik",
+   "lecture": "Quantum Mechanics I",
+   "video": "8.04 Quantum Physics I - Prof. Allan Adams",
+   "practice": "Übung zu Quantenmechanik 2"
+  },
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ },
+ {
+  "topic": "Geldpolitik",
+  "report_id": 14,
+  "status": "completed",
+  "seconds": 391,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 36,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 49,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 85,
+   "unique": 71,
+   "lmu": 30,
+   "bsb": 49,
+   "accessible": 14,
+   "restricted": 23,
+   "catalogue_only": 23,
+   "retrieved": 4,
+   "read": 4,
+   "used": 1,
+   "rejected_quotes": 0,
+   "resources_found": 42,
+   "resources_kept": 16,
+   "removed_citations": 3
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "0 Treffer",
+   "MIT OpenCourseWare / MITx": "10 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "20 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "0 Treffer"
+  },
+  "resources": {
+   "lectures": [],
+   "online_courses": [],
+   "videos": [
+    [
+     "R9",
+     "18. Monetary Policy",
+     "YaleCourses",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ],
+    [
+     "R10",
+     "Economics of Money and Banking, Lectures 1-6 of 12",
+     "Filmshake",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ],
+    [
+     "R11",
+     "Monetary policy in perspective | LSE Event",
+     "LSE",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ],
+    [
+     "R12",
+     "Lecture 4: The Financial Market",
+     "MIT OpenCourseWare",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ],
+    [
+     "R13",
+     "16. The Evolution and Perfection of Monetary Policy",
+     "YaleCourses",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ],
+    [
+     "R14",
+     "VWL Geldpolitik (4. Semester)",
+     "Jan Hepperle",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R15",
+     "Lecture Series on Monetary Policy",
+     "Alexander Bechtel",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R16",
+     "GWZ 8 Geld- und Fiskalpolitik",
+     "KV Wirtschaft kompakt",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering"
+     }
+    ]
+   ],
+   "extras": [],
+   "books": [
+    [
+     "R1",
+     "What Have We Learned? : Macroeconomic Policy after the Crisis",
+     "UB der LMU",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R2",
+     "Monetary policy implementation",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R3",
+     "Grüne Geldpolitik : die Europäische Zentralbank in der Klimakrise",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R4",
+     "Die Quadratur des Geldes : eine kritische Sichtung unseres Wirtschaftssystems",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R5",
+     "Steuerbedarf und Geldpolitik in der wachsenden Wirtschaft Geldschöpfung als Mittel der Staatsfinanzierung",
+     "UB der LMU",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R6",
+     "Finanzmärkte im Spannungsfeld von Globalisierung, Regulierung und Geldpolitik Johann-Heinrich-von-Thünen-Vorlesung : Werner Hildenbrand: Zur Relevanz mikroökonomischer Verhaltenshypothesen für die Modellierung der zeitlichen Entwicklung von Aggregaten. Jahrestagung des Vereins für Socialpolitik, Gesellschaft für Wirtschafts- und Sozialwissenschaften, in Bern 1997",
+     "UB der LMU",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R7",
+     "Keynes, the Keynesians and Monetarism",
+     "UB der LMU",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R8",
+     "Geldpolitik, Zins und Staatsverschuldung",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "What Have We Learned? : Macroeconomic Policy after the Crisis",
+   "lecture": null,
+   "video": "VWL Geldpolitik (4. Semester)",
+   "practice": null
+  },
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ },
+ {
+  "topic": "Künstliche Intelligenz",
+  "report_id": 15,
+  "status": "completed",
+  "seconds": 568,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 39,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 50,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 89,
+   "unique": 88,
+   "lmu": 39,
+   "bsb": 55,
+   "accessible": 16,
+   "restricted": 31,
+   "catalogue_only": 13,
+   "retrieved": 7,
+   "read": 7,
+   "used": 7,
+   "rejected_quotes": 0,
+   "resources_found": 45,
+   "resources_kept": 28,
+   "removed_citations": 1
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "8 Treffer",
+   "MIT OpenCourseWare / MITx": "6 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "19 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "0 Treffer"
+  },
+  "resources": {
+   "lectures": [
+    [
+     "R9",
+     "Introduction to Artificial Intelligence and Machine Learning (CITHN1009)",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R10",
+     "(SOT82531) Rechtliche Grundlagen Künstlicher Intelligenz - Vorlesung",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R11",
+     "(SOT82531) Rechtliche Grundlagen Künstlicher Intelligenz - Übung",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch"
+     }
+    ],
+    [
+     "R12",
+     "Künstliche Intelligenz in der Medizin I (IN2403)",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R13",
+     "Maschinelles Lernen auf der atomaren Skala",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "oberflächlich",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering"
+     }
+    ]
+   ],
+   "online_courses": [
+    [
+     "R14",
+     "Designing and Building AI Products, Services, and Agentic Solutions",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenpflichtig",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R15",
+     "Executive Certificate in AI-Led Business Transformation",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenpflichtig",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R16",
+     "AI and Product Leadership",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenpflichtig",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R17",
+     "Ethics and Risks of AI: Building Responsible AI, Machine Learning, and GPTs",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenpflichtig",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R18",
+     "AI and ML: Leading Business Growth",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenpflichtig",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R19",
+     "Machine Learning in Business",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenpflichtig",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R20",
+     "KI und Soziale Arbeit",
+     "OPEN vhb",
+     "Kostenlos nach Registrierung",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "mittel",
+      "Tiefe": "oberflächlich",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering"
+     }
+    ]
+   ],
+   "videos": [
+    [
+     "R21",
+     "UC Berkeley CS 188 Introduction to Artificial Intelligence, Fall 2018",
+     "tanschwarz",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch"
+     }
+    ],
+    [
+     "R22",
+     "An Introduction to Artificial Intelligence",
+     "NPTEL IIT Delhi",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R23",
+     "Vorlesung 1: Einführung von Künstlicher Intelligenz bis zu großen Sprachmodellen",
+     "Lectures by Clemens Hufeld",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R24",
+     "CS50's Fundamentals of AI 2025",
+     "K Chi",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch"
+     }
+    ],
+    [
+     "R25",
+     "Introduction to AI for Physicists - 1. Introduction to AI",
+     "ICTP Global Science Portal",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R26",
+     "KI Lectures an der LMU - Einblicke in die Künstliche Intelligenz",
+     "Ludwig-Maximilians-Universität München",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R27",
+     "Studium Künstliche Intelligenz in den Ingenieurwissenschaften",
+     "Elektro- und Informationstechnik in Karlsruhe",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R28",
+     "Künstliche Intelligenz und juristisches Entscheiden (Vorlesung von Prof. Dr. Axel Adrian im SoSe 2020)",
+     "Jura an der FAU",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering"
+     }
+    ]
+   ],
+   "extras": [],
+   "books": [
+    [
+     "R1",
+     "Computer Vision - ECCV 2026 : 19th European Conference, Malmö, Sweden, September 8-12, 2026, proceedings, part XXXIV",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R2",
+     "Computer Vision - ECCV 2026 : 19th European Conference, Malmö, Sweden, September 8-12, 2026, proceedings, part XXX",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R3",
+     "Computer Vision - ECCV 2026 : 19th European Conference, Malmö, Sweden, September 8-12, 2026, proceedings, part LIV",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R4",
+     "Computer Vision - ECCV 2026 : 19th European Conference, Malmö, Sweden, September 8-12, 2026, proceedings, part XLVIII",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R5",
+     "Computer Vision - ECCV 2026 : 19th European Conference, Malmö, Sweden, September 8-12, 2026, proceedings, part XXII",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R6",
+     "Computer Vision - ECCV 2026 : 19th European Conference, Malmö, Sweden, September 8-12, 2026, proceedings, part XLIII",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R7",
+     "Computer Vision - ECCV 2026 : 19th European Conference, Malmö, Sweden, September 8-12, 2026, proceedings, part LIX",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R8",
+     "The sparse optimization problem approached by an exact reformulation and penalization",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "Computer Vision - ECCV 2026 : 19th European Conference, Malmö, Sweden, September 8-12, 2026, proceedings, part XXXIV",
+   "lecture": "Introduction to Artificial Intelligence and Machine Learning (CITHN1009)",
+   "video": "UC Berkeley CS 188 Introduction to Artificial Intelligence, Fall 2018",
+   "practice": "(SOT82531) Rechtliche Grundlagen Künstlicher Intelligenz - Übung"
+  },
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ },
+ {
+  "topic": "Europäische Wirtschaftsgeschichte",
+  "report_id": 16,
+  "status": "completed",
+  "seconds": 614,
+  "error": null,
+  "literature": {
+   "status": "ok"
+  },
+  "institutions": {
+   "lmu": {
+    "status": "ok",
+    "results": 27,
+    "errors": []
+   },
+   "bsb": {
+    "status": "ok",
+    "results": 46,
+    "errors": []
+   }
+  },
+  "counts": {
+   "found": 73,
+   "unique": 66,
+   "lmu": 20,
+   "bsb": 55,
+   "accessible": 14,
+   "restricted": 17,
+   "catalogue_only": 28,
+   "retrieved": 7,
+   "read": 7,
+   "used": 7,
+   "rejected_quotes": 0,
+   "resources_found": 45,
+   "resources_kept": 18,
+   "removed_citations": 0
+  },
+  "resource_search": {
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "1 Treffer",
+   "MIT OpenCourseWare / MITx": "6 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
+   "YouTube": "20 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "6 Treffer"
+  },
+  "resources": {
+   "lectures": [
+    [
+     "R7",
+     "(SOT87016, POL70002, POL70024) Seminar in ZG: Die EU und ihre Geschichte",
+     "Technical University of Munich (TUM)",
+     "Nur für eingeschriebene Studierende",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R8",
+     "Economic History of Financial Crises",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ]
+   ],
+   "online_courses": [],
+   "videos": [
+    [
+     "R9",
+     "KG1 | 03.1 | 17.10.2012 | Wirtschaften im Mittelalter",
+     "Walter Ötsch",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R10",
+     "\"Von Diokletian bis Bernanke: Eine kurze Geschichte der Finanzkrisen\"",
+     "ZAZH - Universität Zürich",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R11",
+     "13 - Vorlesung Mittelalter (Stadt und Wirtschaft im Mittelalter)",
+     "e ed",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Einzelne Einheit"
+     }
+    ],
+    [
+     "R12",
+     "Lecture 1 | Economic Thought from Aristotle to Scholasticism  | Jesús Fernández-Villaverde",
+     "Penn Initiative for the Study of Markets",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R13",
+     "Die Geschiche des Geldes (Michael North) [Ringvorlesung Geld- und Finanzsystem #2]",
+     "Plurale Ökonomik",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R14",
+     "Deutsche Wirtschaftsgeschichte",
+     "Stefan Strauss (Dr. phil.)",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ],
+    [
+     "R15",
+     "EHS - Tawney Lectures",
+     "Economic History Society",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R16",
+     "Prof. Dr. Albrecht Ritschl & Prof. Dr. Tobias Straumann: Historische Erfahrungen mit Staatsschulden.",
+     "Institut für Schweizer Wirtschaftspolitik ",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Einzelne Einheit"
+     }
+    ]
+   ],
+   "extras": [
+    [
+     "R17",
+     "U.S. History",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R18",
+     "World History, Volume 2: from 1400",
+     "OpenStax (Rice University)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ]
+   ],
+   "books": [
+    [
+     "R1",
+     "The silver empire : how Germany created its first common currency",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R2",
+     "Neue Perspektiven der Unternehmensgeschichte",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ],
+    [
+     "R3",
+     "The economic government of the world : 1933-2023",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R4",
+     "Grundriß der deutschen Wirtschaftsgeschichte",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R5",
+     "Französische Wirtschaftsgeschichte. 1",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit"
+     }
+    ],
+    [
+     "R6",
+     "Französische Wirtschaftsgeschichte. 2",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "gering",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit"
+     }
+    ]
+   ]
+  },
+  "recommendation": {
+   "primary": "The silver empire : how Germany created its first common currency",
+   "lecture": "(SOT87016, POL70002, POL70024) Seminar in ZG: Die EU und ihre Geschichte",
+   "video": "Deutsche Wirtschaftsgeschichte",
+   "practice": null
+  },
+  "prohibited_literature_calls": [],
+  "checks": {
+   "categories_searched": true,
+   "both_libraries_queried": true,
+   "german_report": true,
+   "has_recommendation": true,
+   "no_prohibited_literature_source": true
+  }
+ },
+ {
+  "programme_from_research": {
+   "report_id": 12,
+   "programme_id": 2,
+   "seconds": 1367,
+   "modules": [
+    {
+     "title": "Ladung, Kraftfeld und das Konzept des Potentials",
+     "hours": 12.0,
+     "objectives": 4,
+     "exercises": 4,
+     "resources": [
+      "Classical electrodynamics : a concise and detailed guide",
+      "Electricity and Magnetism: Electrostatics",
+      "Elektrodynamik [Physik-Abitur]"
+     ]
+    },
+    {
+     "title": "Magnetismus, Lorentzkraft und das Prinzip der Dualität",
+     "hours": 12.0,
+     "objectives": 3,
+     "exercises": 3,
+     "resources": [
+      "Classical electrodynamics",
+      "Elektrodynamik und phänomenologische Thermodynamik kapieren : Experimentalphysik",
+      "Electromagnetic Fields, Forces, and Motion",
+      "Electricity and Magnetism: Magnetic Fields and Forces"
+     ]
+    },
+    {
+     "title": "Induktion, Wechselwirkung und Maxwell-Gleichungen im Integralformalismus",
+     "hours": 40.0,
+     "objectives": 3,
+     "exercises": 3,
+     "resources": [
+      "Modern electrodynamics",
+      "Electromagnetism II",
+      "Electricity and Magnetism: Magnetic Fields and Forces",
+      "Emf"
+     ]
+    },
+    {
+     "title": "Elektrodynamik in Materie: Dielektrika, Magnetismus und Grenzflächen",
+     "hours": 12.0,
+     "objectives": 4,
+     "exercises": 3,
+     "resources": [
+      "Finite elements in action : modeling quantum mechanics and electrodynamics in nanoscale systems",
+      "Theoretische Physik kompakt",
+      "Electromagnetic Fields, Forces, and Motion",
+      "Experimentalphysik II (SoSe2024)"
+     ]
+    },
+    {
+     "title": "Wellenausbreitung, Impedanz und Energiefluss (Poynting-Vektor)",
+     "hours": 12.0,
+     "objectives": 4,
+     "exercises": 3,
+     "resources": [
+      "Electricity and Magnetism: Maxwell’s Equations",
+      "Electricity and Magnetism: Maxwell’s Equations",
+      "Vorlesung Thema Wellen"
+     ]
+    },
+    {
+     "title": "Potenzialtheorie (Lorentz-Normierung) und Relativistische Konsistenz",
+     "hours": 30.0,
+     "objectives": 3,
+     "exercises": 3,
+     "resources": [
+      "Electrodynamics",
+      "Advanced topics in physics for undergraduates",
+      "Theoretische Physik 2 (Elektrodynamik)",
+      "Uni Wien Physik - Elektromagnetismus - Prof. Dr. Paul Wagner",
+      "Theoretische Elektrodynamik, Vorlesung 1"
+     ]
+    },
+    {
+     "title": "Strahlung, Antennen und Nahfeld-Kopplungsphänomene",
+     "hours": 40.0,
+     "objectives": 4,
+     "exercises": 3,
+     "resources": []
+    }
+   ],
+   "checks": {
+    "modules_have_research_resources": true,
+    "objectives_and_exercises": true
+   }
   }
  }
 ]

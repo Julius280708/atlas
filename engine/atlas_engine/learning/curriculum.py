@@ -116,7 +116,9 @@ async def interpret(llm, text: str, db=None) -> dict:
          "intent=learn_subject when they want to learn/understand a subject or topic; intent=discover when they "
          "want suggestions of what to learn; intent=question when it is a specific factual or conceptual question "
          "best answered directly. subject: the subject as its standard German name, concise (e.g. 'Quantenmechanik'). "
-         "depth: foundation unless they signal prior knowledge or ask for advanced/university level."},
+         "depth: foundation unless they signal prior knowledge or ask for advanced/university level. category: the "
+         "academic field the subject belongs to (e.g. Quantenmechanik → Physics, Geldpolitik → Economics, Lineare "
+         "Algebra → Mathematics, Reformation → History, Neuronale Netze → Artificial Intelligence)."},
         {"role": "user", "content": text},
     ], INTENT_SCHEMA)
     out["language"] = lang

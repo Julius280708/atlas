@@ -298,3 +298,14 @@ def test_primary_recommendation_follows_ranking_and_skips_old_books_for_modern_s
     rec = report.recommend({"books": [old, new]}, historical=False)
     assert rec["primary"]["title"].startswith("Physik 1")
     assert report.recommend({"books": [old, new]}, historical=True)["primary"]["title"].startswith("Die Lehre")
+
+
+def test_volumes_merged_and_proceedings_never_primary():
+    from atlas_engine.research import learning_resources as LR
+    hi = {"relevance": "hoch", "quality": "hoch", "teaching": "mittel", "completeness": "vollstaendig"}
+    vols = [{"title": f"Computer Vision - ECCV 2026 : 19th European Conference, proceedings, part {p}", "evaluation": hi,
+             "access": "library", "url": f"u{p}"} for p in ("I", "II", "XXXIV")]
+    text = {"title": "Künstliche Intelligenz : ein moderner Ansatz", "evaluation": {**hi, "teaching": "hoch"}, "access": "library", "url": "t"}
+    ranked = LR.rank({"books": vols + [text]})
+    assert len(ranked["books"]) == 2
+    assert report.recommend(ranked)["primary"]["title"].startswith("Künstliche Intelligenz")
