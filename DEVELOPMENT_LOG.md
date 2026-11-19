@@ -474,3 +474,35 @@ nothing is moved or deleted. Duplicates: identical content hash (title excluded)
 Programme link only on a subject-name match or ≥3 shared concepts. Knowledge graph: concepts are linked to the note
 only with a verbatim passage from the note (verified), shown as the explanation in the graph inspector. Runs as a
 background job after every import, new note, edit and saved research report.
+
+### Results — Research 2.0, live (MacBook Pro M1 Pro, qwen3.5:9b, real catalogues and internet)
+
+| Topic | Status | Time | Books (LMU/BSB) | Lectures | Online courses | Videos | Materials | Primary text | Lecture | Video | Exercises |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Elektromagnetische Felder | completed | 665 s | 8 | 5 | 5 | 7 | 0 | Electrodynamics | Theoretische Physik 2 (Elektrodynamik) | Uni Wien Physik - Elektromagnetismus - Prof.  | Electromagnetic Fields, Forces, and Moti |
+| Quantenmechanik | completed | 546 s | 2 | 8 | 5 | 8 | 4 | Quantenmechanik (nicht nur) für Lehramtsstudierende : Theore | Quantum Mechanics I | 8.04 Quantum Physics I - Prof. Allan Adams | Übung zu Quantenmechanik 2 |
+| Geldpolitik | completed | 391 s | 8 | 0 | 0 | 8 | 0 | What Have We Learned? : Macroeconomic Policy after the Crisi | — | VWL Geldpolitik (4. Semester) | — |
+| Künstliche Intelligenz | completed | 568 s | 8 | 5 | 7 | 8 | 0 | Computer Vision - ECCV 2026 : 19th European Conference, Malm | Introduction to Artificial Intelligence and M | UC Berkeley CS 188 Introduction to Artificial | (SOT82531) Rechtliche Grundlagen Künstli |
+| Europäische Wirtschaftsgeschichte | completed | 614 s | 6 | 2 | 0 | 8 | 2 | The silver empire : how Germany created its first common cur | (SOT87016, POL70002, POL70024) Seminar in ZG: | Deutsche Wirtschaftsgeschichte | — |
+
+All five: both libraries queried, all four resource categories searched, German report, recommendation present,
+no prohibited literature source (OpenAlex, Crossref, arXiv, Wikipedia tripwired). Literature status "ok" (full texts
+read and quoted) for all five.
+
+Found and fixed during these runs (each covered by a unit test):
+* resource judgements were silently dropped: umlaut spellings ("vollständig" for the value "vollstaendig"), a shared
+  synonym table remapped the valid level "advanced" to the relation "vertiefung", echoed field labels, and a re-ask
+  list built from multi-line descriptions crashed one report (shown as a failed report with diagnosis);
+* a 19th-century digitised treatise was recommended as the primary text because it was readable → the ranking
+  decides, open access only breaks ties, pre-1950 books are not the primary text for non-historical subjects;
+* seven volumes of the same ECCV proceedings were listed as seven books, and a proceedings volume became the primary
+  text for "Künstliche Intelligenz" → volumes merged by base title, proceedings/journals never the primary text
+  (fixed after this run; the AI row above still shows the old choice);
+* a research job hung for 30 minutes on a trickling connection → hard total deadlines on every request.
+Limitation seen: "Geldpolitik" found no university lectures, online courses or exercises (the course connectors are
+strong for natural sciences — MIT, TUM catalogue — and weak for economics); the recommendation says so instead of
+filling the slots.
+
+**Programme from research** (report "Elektromagnetische Felder"): 7 modules in 1367 s, every module
+with objectives and exercises, 6 of 7 modules with
+resources from the report attached (e.g. "Ladung, Kraftfeld und das Konzept des Potentials": Classical electrodynamics : a concise and detailed guide, Electricity and Magnetism: Electrostatics, Elektrodynamik [Physik-Abitur]).

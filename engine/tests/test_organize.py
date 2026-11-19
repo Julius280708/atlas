@@ -83,3 +83,12 @@ async def test_concept_links_need_a_passage_from_the_note(fake_engine):
                 "AND nc.evidence IS NOT NULL", (nid,))
     assert [r["name"] for r in rows] == ["Schrödinger-Gleichung"]                   # the invented term was rejected
     assert "Zeitentwicklung" in rows[0]["evidence"]
+
+
+async def test_empty_subtopics_are_not_listed_after_reassignment(fake_engine):
+    db = fake_engine.db
+    nid = _note(db)
+    await ORG.organise(db, LLM("hoch"), nid)                         # → Physik › Quantenmechanik
+    ORG.assign_manual(db, nid, {"fach": "Physik", "teilgebiet": "Atomphysik"})
+    physik = next(t for t in ORG.tree(db) if t["name"] == "Physik")
+    assert [c["name"] for c in physik["children"]] == ["Atomphysik"]

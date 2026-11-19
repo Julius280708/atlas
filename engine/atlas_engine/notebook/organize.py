@@ -62,7 +62,7 @@ def tree(db: Database) -> list[dict]:
     def build(pid):
         out = []
         for r in by_parent.get(pid, []):
-            r["children"] = build(r["id"])
+            r["children"] = [c for c in build(r["id"]) if c["total"] > 0]     # subtopics left empty by a reassignment
             r["total"] = r["notes"] + sum(c["total"] for c in r["children"])
             out.append(r)
         return out
@@ -141,7 +141,9 @@ async def classify(db: Database, llm, note_id: int) -> dict:
         r = await llm.chat_json("document", [
             {"role": "system", "content": "Du ordnest akademische Dokumente einem Fach und Teilgebiet zu, mit deutschen "
              "Fachbezeichnungen wie an Universitäten (Fächer z. B. Mathematik, Physik, Informatik, Chemie, Biologie, "
-             "Wirtschaft, Geschichte, Politik, Philosophie, Rechtswissenschaft). Entscheide nur nach dem fachlichen Inhalt "
+             "Wirtschaft, Geschichte, Politik, Philosophie, Rechtswissenschaft). Maschinelles Lernen, Künstliche Intelligenz, "
+             "Algorithmen und Programmierung gehören zur Informatik, auch wenn sie mathematisch sind; Analysis, Lineare "
+             "Algebra und Stochastik zur Mathematik. Entscheide nur nach dem fachlichen Inhalt "
              "(Abstract, Definitionen, Sätze, Argumente) – nicht nach Verlag, Autoren oder Lizenzhinweisen. Englische "
              "Dokumente bekommen deutsche Fachbezeichnungen. Nutze ein vorhandenes Fach/Teilgebiet nur, wenn es inhaltlich "
              "passt. konfidenz: hoch = Thema eindeutig; mittel = plausibel, aber mehrdeutig; gering = unklar oder zu wenig "

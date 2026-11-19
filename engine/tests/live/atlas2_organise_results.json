@@ -1,111 +1,163 @@
 {
- "seconds": 299,
+ "seconds": 320,
  "documents": {
   "analysis_folgen.pdf": {
    "note_id": 1,
    "expected": "Mathematik",
-   "fach": null,
-   "teilgebiet": null,
-   "confidence": "gering",
-   "model_confidence": null,
-   "check": null,
-   "state": null,
-   "label": null,
+   "fach": "Mathematik",
+   "teilgebiet": "Analysis I (Folgen, Reihen)",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.644,
+    "best_alternative": 0.0,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Mathematik › Analysis I (Folgen, Reihen)",
    "secondary": [],
-   "tags": null,
+   "tags": [
+    "Analysis",
+    "Folgenkonvergenz",
+    "Bolzano-Weierstrass",
+    "Cauchy-Kriterium",
+    "Reihen"
+   ],
    "duplicates": [],
    "concepts": [
     "Cauchy-Folge",
     "Monotonieprinzip",
     "Satz von Bolzano–Weierstraß",
     "geometrische Reihe",
-    "harmonische Reihe",
     "konvergente Folge"
    ],
-   "reason": "Das lokale Modell lieferte keine verwertbare Zuordnung.",
-   "correct_primary": false
+   "reason": "Das Dokument behandelt fundamentale Konzepte der reellen Analysis wie konvergente Folgen, das Monotonieprinzip, den Satz von Bolzano-Weierstraß und die Vollständigkeit des Körpers R.",
+   "correct_primary": true
   },
   "physik_mechanik.jpg": {
    "note_id": 2,
    "expected": "Physik",
-   "fach": null,
-   "teilgebiet": null,
-   "confidence": "gering",
-   "model_confidence": null,
-   "check": null,
-   "state": null,
-   "label": null,
+   "fach": "Physik",
+   "teilgebiet": "Mechanik",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.564,
+    "best_alternative": 0.376,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Physik › Mechanik",
    "secondary": [],
-   "tags": null,
+   "tags": [
+    "klassische Mechanik",
+    "Newtonsche Gesetze",
+    "Energieerhaltung",
+    "Drehimpuls",
+    "Freier Fall"
+   ],
    "duplicates": [],
    "concepts": [
     "Drehimpuls",
     "Energieerhaltung",
     "Newtonsche Axiome"
    ],
-   "reason": "Das lokale Modell lieferte keine verwertbare Zuordnung.",
-   "correct_primary": false
+   "reason": "Das Dokument behandelt fundamentale Konzepte der klassischen Mechanik, einschließlich Newtonscher Axiome (Kraft-Impuls-Beziehung), Energieerhaltungssatz und Drehimpulserhaltung.",
+   "correct_primary": true
   },
   "reichsgruendung.pdf": {
    "note_id": 3,
    "expected": "Geschichte",
-   "fach": null,
-   "teilgebiet": null,
-   "confidence": "gering",
-   "model_confidence": null,
-   "check": null,
-   "state": null,
-   "label": null,
+   "fach": "Geschichte",
+   "teilgebiet": "Neuere Geschichte",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.335,
+    "best_alternative": 0.32,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Geschichte › Neuere Geschichte",
    "secondary": [],
-   "tags": null,
+   "tags": [
+    "Deutsches Kaiserreich",
+    "Bismarck",
+    "Reichsgründung",
+    "Historiographie",
+    "Neuere Geschichte"
+   ],
    "duplicates": [],
    "concepts": [
     "Deutsch-Dänischer Krieg",
     "Deutsch-Französischer Krieg",
     "Deutscher Krieg",
-    "Reichsverfassung vom 16. April 1871",
-    "Revolutions von oben",
+    "Reichsgründung",
+    "Reichsverfassung",
     "kleindeutsche Lösung"
    ],
-   "reason": "Das lokale Modell lieferte keine verwertbare Zuordnung.",
-   "correct_primary": false
+   "reason": "Der Text beschreibt detailliert die Ereignisse der Reichsgründung 1871, die Rolle Bismarcks und zentrale historiographische Debatten wie den Sonderweg oder Revolution von oben.",
+   "correct_primary": true
   },
   "attention_paper.pdf": {
    "note_id": 4,
    "expected": "Informatik",
-   "fach": null,
-   "teilgebiet": null,
-   "confidence": "gering",
-   "model_confidence": null,
-   "check": null,
-   "state": null,
-   "label": null,
+   "fach": "Mathematik",
+   "teilgebiet": "Maschinelles Lernen",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.348,
+    "best_alternative": 0.2,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Mathematik › Maschinelles Lernen",
    "secondary": [],
-   "tags": null,
+   "tags": [
+    "Transformer",
+    "Aufmerksamkeitsmechanismus",
+    "Maschinelles Lernen",
+    "Neuronale Netze",
+    "Sequenzmodellierung"
+   ],
    "duplicates": [],
    "concepts": [
     "Attention mechanism",
+    "BLEU score",
     "Encoder-decoder architectures",
     "Parallelization",
     "Recurrent neural networks",
     "Transformer",
     "self-attention"
    ],
-   "reason": "Das lokale Modell lieferte keine verwertbare Zuordnung.",
+   "reason": "Der Text beschreibt die Architektur des Transformers, der ausschließlich auf Aufmerksamkeitsmechanismen (Attention Mechanisms) basiert und Rekurrenz sowie Faltungen ersetzt; dies ist ein zentrales Thema im Bereich des maschinellen Lernens.",
    "correct_primary": false
   },
   "qm_mathematik.pdf": {
    "note_id": 5,
    "expected": "Physik",
-   "fach": null,
-   "teilgebiet": null,
-   "confidence": "gering",
-   "model_confidence": null,
-   "check": null,
-   "state": null,
-   "label": null,
-   "secondary": [],
-   "tags": null,
+   "fach": "Physik",
+   "teilgebiet": "Quantenmechanik",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.525,
+    "best_alternative": 0.397,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Physik › Quantenmechanik",
+   "secondary": [
+    "Mathematik › Lineare Algebra"
+   ],
+   "tags": [
+    "Quantenmechanik",
+    "Hilbertraum",
+    "Schaedinger-Gleichung",
+    "Spektralsatz",
+    "Selbstadjungierte Operatoren"
+   ],
    "duplicates": [],
    "concepts": [
     "Bornsche Regel",
@@ -116,25 +168,35 @@
     "Tensorprodukte",
     "selbstadjungierter Operator"
    ],
-   "reason": "Das lokale Modell lieferte keine verwertbare Zuordnung.",
-   "correct_primary": false
+   "reason": "Das Dokument behandelt fundamentale Konzepte der Quantenphysik wie Hilberträume, selbstadjungierte Operatoren, den Spektralsatz, die Schrödinger-Gleichung und die Heisenberg-Unschärferelation.",
+   "correct_primary": true
   },
   "analysis_folgen_kopie.pdf": {
    "note_id": 6,
    "expected": "Mathematik",
-   "fach": null,
-   "teilgebiet": null,
-   "confidence": "gering",
-   "model_confidence": null,
-   "check": null,
-   "state": null,
-   "label": null,
+   "fach": "Mathematik",
+   "teilgebiet": "Analysis I (Folgen, Reihen)",
+   "confidence": "hoch",
+   "model_confidence": "hoch",
+   "check": {
+    "similarity": 0.644,
+    "best_alternative": 0.651,
+    "downgrade": false
+   },
+   "state": "auto",
+   "label": "Mathematik › Analysis I (Folgen, Reihen)",
    "secondary": [],
-   "tags": null,
+   "tags": [
+    "Analysis",
+    "Folgenkonvergenz",
+    "Grenzwertbegriff",
+    "Reihenrechnung",
+    "Cauchy-Folge"
+   ],
    "duplicates": [
     {
      "note_id": 1,
-     "title": "Analysis I – Lecture 5: Sequences and Limits",
+     "title": "Analysis I – Vorlesung 5: Folgen und Grenzwerte",
      "kind": "identisch",
      "similarity": 1.0
     }
@@ -142,12 +204,14 @@
    "concepts": [
     "Cauchy-Folge",
     "Monotonieprinzip",
+    "Quotientenkriterium",
     "Satz von Bolzano–Weierstraß",
     "geometrische Reihe",
+    "harmonische Reihe",
     "konvergente Folge"
    ],
-   "reason": "Das lokale Modell lieferte keine verwertbare Zuordnung.",
-   "correct_primary": false
+   "reason": "Das Dokument behandelt grundlegende Konzepte der Analysis wie konvergente Folgen, Grenzwerte, Monotonieprinzip und Cauchy-Kriterium sowie die Theorie von Reihen.",
+   "correct_primary": true
   }
  },
  "manual_reassignment": {
@@ -161,9 +225,27 @@
    "Geschichte",
    1,
    [
-    "Deutsches Kaiserreich"
+    "Deutsches Kaiserreich",
+    "Neuere Geschichte"
+   ]
+  ],
+  [
+   "Mathematik",
+   4,
+   [
+    "Analysis I (Folgen, Reihen)",
+    "Lineare Algebra",
+    "Maschinelles Lernen"
+   ]
+  ],
+  [
+   "Physik",
+   2,
+   [
+    "Mechanik",
+    "Quantenmechanik"
    ]
   ]
  ],
- "unassigned": 5
+ "unassigned": 0
 }
