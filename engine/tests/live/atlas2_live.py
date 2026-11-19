@@ -38,7 +38,7 @@ async def discover():
     from atlas_engine.learning import discover as D
     eng = Engine()
     results = []
-    for q in DISCOVER:
+    for q in ([t.strip() for t in os.environ.get("ATLAS_TOPICS", "").split(",") if t.strip()] or DISCOVER):
         t = time.time()
         try:
             res = await D.suggest(eng.db, eng.llm, query=q, store=False)
@@ -49,10 +49,13 @@ async def discover():
         srcs = [s for r in res for s in r["sources"]]
         out = {"query": q, "seconds": round(time.time() - t), "error": err,
                "shown": [{"topic": r["topic"], "topic_en": r["topic_en"], "relevance": r["relevance"], "relation": r["relation"],
+                          "group": r["assessment"].get("group"), "group_reason": r["assessment"].get("group_reason"),
                           "similarity": r["assessment"]["similarity"], "criteria": r["assessment"]["criteria"],
-                          "reason": r["why_interesting"], "sources": [(s["kind"], s["title"], s["institution"], s["url"]) for s in r["sources"]]}
+                          "reason": r["why_interesting"], "sources": [(s["kind"], s["title"], s["institution"], s["url"], s.get("match")) for s in r["sources"]]}
                          for r in res],
-               "hidden": [{"topic": h["topic"], "similarity": h["similarity"], "criteria": h["criteria"], "verified": h["verified"]} for h in hidden],
+               "hidden": [{"topic": h["topic"], "similarity": h["similarity"], "criteria": h["criteria"], "verified": h["verified"],
+                           "log": (h.get("verification_log") or [])[-2:]} for h in hidden],
+               "groups": {g: sum(1 for r in res if r["assessment"].get("group") == g) for g in ("direkt", "verwandt", "voraussetzung", "ergaenzend")},
                "checks": {
                    "german_text": all(is_german(r["why_interesting"] + " " + r["introduction"]) for r in res) if res else None,
                    "english_sources": any(ENGLISH.search(s["title"]) for s in srcs),
@@ -63,8 +66,8 @@ async def discover():
         results.append(out)
         print(f"== {q}: {len(res)} gezeigt ({', '.join(r['relevance'] for r in res)}) in {out['seconds']} s · {out['checks']}", flush=True)
         for r in out["shown"]:
-            print(f"     {r['relevance']:10} {r['similarity']} {r['topic']} | {[s[1][:40] for s in r['sources']][:2]}", flush=True)
-        (OUT / "atlas2_discover_results.json").write_text(json.dumps(results, indent=1, ensure_ascii=False))
+            print(f"     {r['group'] or '-':13} {r['relevance']:10} {r['similarity']} {r['topic']} | {[s[1][:40] for s in r['sources']][:2]}", flush=True)
+        (OUT / f"atlas2_discover_results{os.environ.get('ATLAS_RESULTS_SUFFIX', '')}.json").write_text(json.dumps(results, indent=1, ensure_ascii=False))
     print("DISCOVER_DONE", flush=True)
 
 
