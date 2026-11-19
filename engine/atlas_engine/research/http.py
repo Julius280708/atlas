@@ -88,10 +88,13 @@ async def fetch(url: str, params: dict | None = None, *, ttl: float = 86400, bro
     for attempt in range(3):
         try:
             async with httpx.AsyncClient(timeout=timeout, follow_redirects=True, headers=h) as c:
+                # hard total deadline: httpx's timeout is per operation, so a server that trickles bytes could keep a
+                # request open forever (observed: a research job hung 30 minutes while reading BSB records)
                 if json_body is not None:
-                    r = await c.post(full, json=json_body)
+                    req = c.post(full, json=json_body)
                 else:
-                    r = await (c.post(full, data=data) if method == "POST" else c.get(full))
+                    req = c.post(full, data=data) if method == "POST" else c.get(full)
+                r = await asyncio.wait_for(req, timeout=timeout * 2 + 10)
             if r.status_code in (429, 503) and attempt < 2:
                 await asyncio.sleep(2 * (attempt + 1))
                 continue
@@ -101,7 +104,7 @@ async def fetch(url: str, params: dict | None = None, *, ttl: float = 86400, bro
             if ttl > 0 and r.status_code < 400:
                 cp.write_text(json.dumps(out))
             return out
-        except (httpx.TransportError, httpx.TimeoutException) as e:
+        except (httpx.TransportError, httpx.TimeoutException, asyncio.TimeoutError) as e:
             last_exc = e
             await asyncio.sleep(1 + attempt)
     raise FetchError(full, None, f"network error: {type(last_exc).__name__}")

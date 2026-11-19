@@ -299,9 +299,11 @@ async def resolve_redirect(url: str) -> str | None:
     try:
         await _throttle(urlparse(url).netloc)
         async with httpx.AsyncClient(timeout=40, follow_redirects=True, headers={"User-Agent": "ATLAS/1.0 (personal study app)"}) as c:
-            async with c.stream("GET", url) as r:
-                return str(r.url)
-    except (httpx.TransportError, httpx.TimeoutException):
+            async def go():
+                async with c.stream("GET", url) as r:
+                    return str(r.url)
+            return await asyncio.wait_for(go(), timeout=60)
+    except (httpx.TransportError, httpx.TimeoutException, asyncio.TimeoutError):
         return None
 
 
@@ -385,8 +387,8 @@ async def open_document(url: str, terms: list[str], max_pages: int = 8, limit: i
     try:
         async with httpx.AsyncClient(timeout=60, follow_redirects=True,
                                      headers={"User-Agent": "ATLAS/1.0 (personal study app; local)"}) as c:
-            r = await c.get(url)
-    except (httpx.TransportError, httpx.TimeoutException) as e:
+            r = await asyncio.wait_for(c.get(url), timeout=150)      # total deadline (httpx limits each read only)
+    except (httpx.TransportError, httpx.TimeoutException, asyncio.TimeoutError) as e:
         return {"ok": False, "error": f"Netzwerkfehler ({type(e).__name__})"}
     if r.status_code in (401, 403):
         if open_hint:
