@@ -19,7 +19,7 @@ class ScriptLLM:
         if schema is report.PLAN_SCHEMA:
             return {"sub_questions": ["Wann wurde die Einkommensteuer eingeführt?", "Wie wirkte die Reform?"],
                     "keywords_de": ["Einkommensteuer", "Steuerreform"], "keywords_en": ["income tax"],
-                    "subjects_de": ["Einkommensteuer", "Geschichte"], "historical": self.historical,
+                    "subjects_de": ["Einkommensteuer"] + (["Geschichte"] if self.historical else []), "historical": self.historical,
                     "broader_de": ["Finanzwissenschaft"], "broader_en": ["public finance"]}
         if self.fail_on == "extract":
             from atlas_engine.llm import OllamaUnavailable
