@@ -114,8 +114,8 @@ def libraries(monkeypatch):
     return state
 
 
-async def _run(db, llm):
-    rid = report.create(db, "Geschichte der Einkommensteuer in Deutschland")
+async def _run(db, llm, query="Geschichte der Einkommensteuer in Deutschland"):
+    rid = report.create(db, query)
     try:
         await report.run(db, llm, rid, lambda *a, **k: None)
     except RuntimeError:
@@ -315,7 +315,7 @@ def test_volumes_merged_and_proceedings_never_primary():
 
 
 async def test_document_that_only_mentions_the_subject_is_not_used(fake_engine, libraries):
-    rid, r = await _run(fake_engine.db, ScriptLLM(treatment="erwaehnt", historical=False))
+    rid, r = await _run(fake_engine.db, ScriptLLM(treatment="erwaehnt", historical=False), "Einkommensteuer in Deutschland")
     m = r["meta"]
     assert m["counts"]["used"] == 0 and m["literature"]["status"] == "no_findings"
     assert any(e["access"] == "read_mentions_only" for e in m["catalogue"])
