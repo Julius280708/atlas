@@ -495,8 +495,9 @@ async def _semantic_source_check(llm, qtext: str, cands: list[dict], sources: li
         try:
             rows = await chat_rows(llm, "evaluator", [
                 {"role": "system", "content": "Prüfe für jede Zeile, ob die Quelle (Lehrveranstaltung oder Buch) das Thema "
-                 f"im Fachgebiet „{query}“ tatsächlich lehrt. passt = eine Lehrveranstaltung oder ein Lehrbuch genau zu "
-                 "diesem Thema; passt_nicht = teilt nur ein Wort, wendet das Thema in einem anderen Fach an (z. B. "
+                 f"im Fachgebiet „{query}“ tatsächlich lehrt. passt = eine Lehrveranstaltung oder ein Lehrbuch dieses Fachs, "
+                 "das das Thema behandelt – eigens oder als eines seiner Kapitel (z. B. 'Electromagnetic Fields and Energy' "
+                 "für Feldenergie); passt_nicht = teilt nur ein Wort, wendet das Thema in einem anderen Fach an (z. B. "
                  "neuronale Netze für Baumwollgarne, maschinelles Lernen in der Atomphysik), ist Didaktik, ein "
                  "Roman/Essay oder behandelt etwas anderes. grund: ein kurzer deutscher Satz."},
                 {"role": "user", "content": listing}], ["n", "urteil", "grund"], {"urteil": ["passt", "passt_nicht"]},

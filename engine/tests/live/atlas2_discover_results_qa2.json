@@ -1,0 +1,272 @@
+[
+ {
+  "query": "Elektromagnetische Felder",
+  "seconds": 197,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Maxwell-Gleichungen im Raum- und Zeitbereich",
+    "topic_en": "Maxwell's Equations in Space and Time",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Elektromagnetische Felder“. Semantische Nähe 0,66, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Electricity and Magnetism: Maxwell’s Equations (MIT).",
+    "similarity": 0.66,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Fundamentale Gleichungen definieren direkt das Verhalten aller elektrischen und magnetischen Felder.",
+    "sources": [
+     [
+      "course",
+      "Electricity and Magnetism: Maxwell’s Equations",
+      "MIT",
+      "https://openlearninglibrary.mit.edu/courses/course-v1:MITx+8.02.3x+1T2019/about",
+      {
+       "query": 0.606,
+       "topic": 0.85,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Elektromagnetische Wellen",
+    "topic_en": "Electromagnetic Waves",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Elektromagnetische Felder“. Semantische Nähe 0,54, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Electromagnetic Fields and Waves (Technische Universität München (TUM)).",
+    "similarity": 0.536,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Sehr direkter Bezug zum Kernthema elektromagnetischer Wellen als Ausbreitung von Feldern.",
+    "sources": [
+     [
+      "course",
+      "Electromagnetic Fields and Waves",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950946145?$ctx=design=ca;lang=de",
+      {
+       "query": 0.575,
+       "topic": 0.848,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Electromagnetic waves and radiating systems",
+      "Edward Conrad Jordan",
+      "https://openlibrary.org/works/OL153446W",
+      {
+       "query": 0.431,
+       "topic": 0.825,
+       "judged": true
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Quasistatische Näherung",
+    "similarity": 0.503,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Quasi-static Approximation': 6 Treffer",
+     "Open Library 'quasistatisch': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Randbedingungen an Grenzflächen",
+    "similarity": 0.357,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Boundary Conditions at Interfaces': 6 Treffer",
+     "Open Library 'Randbedingungen': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Strahlung von beschleunigten Ladungen",
+    "similarity": 0.397,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Radiation from Accelerated Charges': 6 Treffer",
+     "Open Library 'Strahlung abstrahlende Ladung': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Potenzialformalismus und Vierervektoren",
+    "similarity": 0.452,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_schwer"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.209, Thema 0.462): Übung Potentiale und Ziele der forstlichen Pflanzenzüchtung",
+     "Quelle verworfen (Suche 0.594, Thema 0.541, vom Modell geprüft): Electricity and Magnetism: Magnetic Fields and Forces"
+    ]
+   },
+   {
+    "topic": "Feldenergie und Impulsdichte",
+    "similarity": 0.517,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.355, Thema 0.681): Oberseminar zu Präzisionsrechnungen und effektive Feldtheorie in der Hochenergiephysik",
+     "Quelle verworfen (Suche 0.611, Thema 0.804, vom Modell geprüft): Electromagnetic Fields and Energy"
+    ]
+   },
+   {
+    "topic": "Dispersion und Absorption in Materie",
+    "similarity": 0.201,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Dispersionsrelationen': 5 Treffer",
+     "Quelle verworfen (Suche 0.543, Thema 0.584): Electromagnetism II"
+    ]
+   },
+   {
+    "topic": "Streuung an Teilchen und Strukturen",
+    "similarity": 0.478,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'scattering cross-section': 6 Treffer",
+     "Quelle verworfen (Suche 0.307, Thema 0.694): Quantum Theory of Radiation Interactions"
+    ]
+   },
+   {
+    "topic": "Plasmaphysik und Leitfähigkeit",
+    "similarity": 0.408,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Plasmaschwingungsfrequenz': 0 Treffer",
+     "Quelle verworfen (Suche 0.318, Thema 0.614): Theory of Solids II"
+    ]
+   },
+   {
+    "topic": "Relativistische Elektrodynamik",
+    "similarity": 0.541,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'spezielle Relativitätstheorie': 6 Treffer",
+     "Quelle verworfen (Suche 0.236, Thema 0.542): String Theory for Undergraduates"
+    ]
+   },
+   {
+    "topic": "Numerische Methoden in der Elektromagnetik",
+    "similarity": 0.509,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Numerische Methoden in der Elektromagnetik': 0 Treffer",
+     "Open Library 'Numerical Methods in Electrodynamics': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Quantenelektrodynamik Grundlagen",
+    "similarity": 0.504,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "lose",
+     "academic": "hoch",
+     "learning_value": "gering",
+     "difficulty_fit": "zu_schwer"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Quantum Electrodynamics Basics': 6 Treffer",
+     "Quelle verworfen (Suche 0.408, Thema 0.902, vom Modell geprüft): Basics of Quantum Electrodynamics"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 2,
+   "verwandt": 0,
+   "voraussetzung": 0,
+   "ergaenzend": 0
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ }
+]
