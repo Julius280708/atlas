@@ -556,5 +556,2000 @@
    "no_wikipedia": true,
    "loose_filtered": true
   }
+ },
+ {
+  "query": "Mathematik",
+  "seconds": 184,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Mathematische Analysis",
+    "topic_en": "Mathematical Analysis",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Mathematik“. Semantische Nähe 0,64, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Mathematical Data Analysis [MA5098] (Technische Universität München (TUM)).",
+    "similarity": 0.644,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Mathematische Analysis ist essenziell für das Verständnis von Funktionen und Grenzen.",
+    "sources": [
+     [
+      "course",
+      "Mathematical Data Analysis [MA5098]",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950937585?$ctx=design=ca;lang=de",
+      {
+       "query": 0.596,
+       "topic": 0.742,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Introductory Mathematical Analysis",
+      "Ernest F. Haeussler, Richard S. Paul",
+      "https://openlibrary.org/works/OL1826387W",
+      {
+       "query": 0.668,
+       "topic": 0.865,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Algebraic Structures",
+    "topic_en": "Abstract Algebra",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Mathematik“. Semantische Nähe 0,59, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Linear Algebra (MIT).",
+    "similarity": 0.594,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Algebraic Structures bietet tiefe Einblicke in abstrakte Symmetrien und Strukturen.",
+    "sources": [
+     [
+      "course",
+      "Linear Algebra",
+      "MIT",
+      "https://openlearninglibrary.mit.edu/courses/course-v1:OCW+18.06SC+2T2019/about",
+      {
+       "query": 0.586,
+       "topic": 0.661,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Algebra",
+      "Richard G. Brown, Mary P. Dolciani",
+      "https://openlibrary.org/works/OL15829121W",
+      {
+       "query": 0.651,
+       "topic": 0.721,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Topologie",
+    "topic_en": "Topology",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Mathematik“. Semantische Nähe 0,54, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Topologie [MA3241] (Technische Universität München (TUM)).",
+    "similarity": 0.539,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Topologie untersucht grundlegende Eigenschaften von Räumen unter stetigen Verformungen.",
+    "sources": [
+     [
+      "course",
+      "Topologie [MA3241]",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950878560?$ctx=design=ca;lang=de",
+      {
+       "query": 0.61,
+       "topic": 0.859,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Topologie générale",
+      "Nicolas Bourbaki",
+      "https://openlibrary.org/works/OL1411427W",
+      {
+       "query": 0.611,
+       "topic": 0.899,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Lineare Algebra",
+    "topic_en": "Linear Algebra",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Mathematik“. Semantische Nähe 0,53, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Lineare Algebra 2 LG [MA1106] (Technische Universität München (TUM)).",
+    "similarity": 0.525,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Lineare Algebra ist das fundamentale Werkzeug für fast alle mathematischen Gebiete.",
+    "sources": [
+     [
+      "course",
+      "Lineare Algebra 2 LG [MA1106]",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950880900?$ctx=design=ca;lang=de",
+      {
+       "query": 0.54,
+       "topic": 0.773,
+       "judged": true
+      }
+     ],
+     [
+      "course",
+      "Linear Algebra",
+      "MIT",
+      "https://openlearninglibrary.mit.edu/courses/course-v1:OCW+18.06SC+2T2019/about",
+      {
+       "query": 0.586,
+       "topic": 0.897,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Elementary linear algebra",
+      "Howard Anton, Chris Rorres",
+      "https://openlibrary.org/works/OL485862W",
+      {
+       "query": 0.577,
+       "topic": 0.857,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Komplexe Analysis",
+    "topic_en": "Complex Analysis",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Mathematik“. Semantische Nähe 0,52, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Complex Analysis 2 [MA5005] (Technische Universität München (TUM)).",
+    "similarity": 0.521,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Komplexe Analysis erweitert analytische Methoden durch den Einsatz komplexer Zahlen.",
+    "sources": [
+     [
+      "course",
+      "Complex Analysis 2 [MA5005]",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950936647?$ctx=design=ca;lang=de",
+      {
+       "query": 0.519,
+       "topic": 0.808,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Komplexe Analysis Für Ingenieure",
+      "P. Henrici, R. Jeltsch",
+      "https://openlibrary.org/works/OL27374875W",
+      {
+       "query": 0.574,
+       "topic": 0.873,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Differentialgleichungen",
+    "topic_en": "Differential Equations",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Mathematik“. Semantische Nähe 0,51, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Numerische Behandlung Partieller Differentialgleichungen   [MA9804] (Technische Universität München (TUM)).",
+    "similarity": 0.512,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Differentialgleichungen verbinden Mathematik direkt mit physikalischen Naturgesetzen.",
+    "sources": [
+     [
+      "course",
+      "Numerische Behandlung Partieller Differentialgleichungen   [MA9804]",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950880327?$ctx=design=ca;lang=de",
+      {
+       "query": 0.486,
+       "topic": 0.693,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Differentialgleichungen, Lösungsmethoden und Lösungen",
+      "Erich Kamke",
+      "https://openlibrary.org/works/OL1425415W",
+      {
+       "query": 0.535,
+       "topic": 0.912,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Differenzielle Geometrie",
+    "topic_en": "Differential Geometry",
+    "relevance": "hoch",
+    "relation": "vertiefung",
+    "group": "verwandt",
+    "group_reason": "Vertiefung – fachlich mit „Mathematik“ verbunden. Semantische Nähe 0,52, fachlicher Bezug eng, Lernwert hoch. Geprüft an: A comprehensive introduction of differential geometry (Michael Spivak).",
+    "similarity": 0.52,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Differenzielle Geometrie beschreibt gekrümmte Räume und ist für die Physik relevant.",
+    "sources": [
+     [
+      "book",
+      "A comprehensive introduction of differential geometry",
+      "Michael Spivak",
+      "https://openlibrary.org/works/OL3169371W",
+      {
+       "query": 0.617,
+       "topic": 0.873,
+       "judged": true
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Real Variables",
+    "similarity": 0.59,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.537, Thema 0.639): Calculus 1A: Differentiation",
+     "Quelle verworfen (Suche 0.526, Thema 0.801, vom Modell geprüft): Introduction to Infinitesimal Analysis: Functions of One Real Variable"
+    ]
+   },
+   {
+    "topic": "Gruppentheorie",
+    "similarity": 0.508,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.586, Thema 0.619, vom Modell geprüft): Linear Algebra",
+     "Quelle verworfen (Suche 0.56, Thema 0.517, vom Modell geprüft): Algebra 1"
+    ]
+   },
+   {
+    "topic": "Zahlentheorie",
+    "similarity": 0.478,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "lose",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "zu_leicht"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.418, Thema 0.537): Genetics: Analysis and Applications",
+     "Quelle verworfen (Suche 0.362, Thema 0.523): Security Analysis"
+    ]
+   },
+   {
+    "topic": "Wahrscheinlichkeitstheorie und Statistik",
+    "similarity": 0.509,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Wahrscheinlichkeitstheorie': 6 Treffer",
+     "Quelle verworfen (Suche 0.586, Thema 0.591, vom Modell geprüft): Linear Algebra"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 6,
+   "verwandt": 1,
+   "voraussetzung": 0,
+   "ergaenzend": 0
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ },
+ {
+  "query": "Europäische Geschichte",
+  "seconds": 191,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Neuere Geschichte",
+    "topic_en": "Contemporary History",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Europäische Geschichte“. Semantische Nähe 0,69, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Neuere Geschichte der Deutschen von der Reformation bis zur Bundes-acte (Karl Adolf Menzel).",
+    "similarity": 0.693,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Deckt den modernen Zeitraum ab, relevant für aktuelle Debatten.",
+    "sources": [
+     [
+      "book",
+      "Neuere Geschichte der Deutschen von der Reformation bis zur Bundes-acte",
+      "Karl Adolf Menzel",
+      "https://openlibrary.org/works/OL10919263W",
+      {
+       "query": 0.471,
+       "topic": 0.673,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Frühneuzeitgeschichte",
+    "topic_en": "Early Modern History",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Europäische Geschichte“. Semantische Nähe 0,58, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Writing Early Modern History (Writing History) (Garthine Walker).",
+    "similarity": 0.576,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Klare zeitliche Einordnung innerhalb der europäischen Geschichte.",
+    "sources": [
+     [
+      "book",
+      "Writing Early Modern History (Writing History)",
+      "Garthine Walker",
+      "https://openlibrary.org/works/OL8324827W",
+      {
+       "query": 0.546,
+       "topic": 0.842,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Politische Geschichte Europas",
+    "topic_en": "Political History of Europe",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Europäische Geschichte“. Semantische Nähe 0,56, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Renaissance To Revolution: Europe, 1300-1800 (MIT).",
+    "similarity": 0.556,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Behandelt politische Systeme und internationale Beziehungen Europas.",
+    "sources": [
+     [
+      "course",
+      "Renaissance To Revolution: Europe, 1300-1800",
+      "MIT",
+      "https://ocw.mit.edu/courses/21h-141-renaissance-to-revolution-europe-1300-1800-spring-2015/",
+      {
+       "query": 0.534,
+       "topic": 0.814,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "A Political History of Europe, Since 1814",
+      "Charles Seignobos",
+      "https://openlibrary.org/works/OL24418520W",
+      {
+       "query": 0.548,
+       "topic": 0.931,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Europäische Religionsgeschichte",
+    "topic_en": "Religious History of Europe",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Europäische Geschichte“. Semantische Nähe 0,53, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Renaissance To Revolution: Europe, 1300-1800 (MIT).",
+    "similarity": 0.534,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Behandelt den religiösen Einfluss auf die europäische Gesellschaftsgeschichte.",
+    "sources": [
+     [
+      "course",
+      "Renaissance To Revolution: Europe, 1300-1800",
+      "MIT",
+      "https://ocw.mit.edu/courses/21h-141-renaissance-to-revolution-europe-1300-1800-spring-2015/",
+      {
+       "query": 0.534,
+       "topic": 0.757,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Europäische Religionsgeschichte",
+      "Helmut Zander",
+      "https://openlibrary.org/works/OL25692630W",
+      {
+       "query": 0.569,
+       "topic": 0.969,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Mittelalterliche Geschichte",
+    "topic_en": "Medieval History",
+    "relevance": "ergaenzend",
+    "relation": "kernthema",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,70, fachlicher Bezug eng, Lernwert gering. Geprüft an: Europa Im Mittelalter (Karl Bosl).",
+    "similarity": 0.703,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "gering",
+     "difficulty_fit": "zu_leicht"
+    },
+    "reason": "Zu breit und unstrukturiert für eine spezifische Suche.",
+    "sources": [
+     [
+      "book",
+      "Europa Im Mittelalter",
+      "Karl Bosl",
+      "https://openlibrary.org/works/OL31209797W",
+      {
+       "query": 0.61,
+       "topic": 0.864,
+       "judged": true
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Europäische Sozialgeschichte",
+    "similarity": 0.57,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.423, Thema 0.495): Early Music",
+     "Quelle verworfen (Suche 0.482, Thema 0.85, vom Modell geprüft): Sozialgeschichte der europäischen Arbeiterbewegung"
+    ]
+   },
+   {
+    "topic": "Kulturgeschichte Europas",
+    "similarity": 0.58,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.451, Thema 0.85, vom Modell geprüft): European Thought and Culture",
+     "Quelle verworfen (Suche 0.689, Thema 0.884, vom Modell geprüft): A history of modern Europe"
+    ]
+   },
+   {
+    "topic": "Europäische Wirtschaftsgeschichte",
+    "similarity": 0.584,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.423, Thema 0.543): Early Music",
+     "Quelle verworfen (Suche 0.583, Thema 0.662, vom Modell geprüft): Europäische Wirtschaftsgeschichte Spaniens im 16. und 17. Jahrhundert"
+    ]
+   },
+   {
+    "topic": "Europäische Mentalitätsgeschichte",
+    "similarity": 0.539,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'geistige Entwicklung Europa': 6 Treffer",
+     "Quelle verworfen (Suche 0.423, Thema 0.519): Early Music"
+    ]
+   },
+   {
+    "topic": "Grundlagen: Historische Quellenkunde",
+    "similarity": 0.266,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "gering",
+     "difficulty_fit": "zu_schwer"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'historische Methoden': 6 Treffer",
+     "Quelle verworfen (Suche 0.376, Thema 0.729, vom Modell geprüft): Seminar in Historical Methods"
+    ]
+   },
+   {
+    "topic": "Europäische Geographie als Grundlage",
+    "similarity": 0.509,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "gering",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'European Geography as Basis': 6 Treffer",
+     "Open Library 'europäische Raumordnung': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Grundlagen: Historiografie Europas",
+    "similarity": 0.591,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "gering",
+     "difficulty_fit": "zu_leicht"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Entwicklung Geschichtswissenschaft Europa': 6 Treffer",
+     "Quelle verworfen (Suche 0.423, Thema 0.519): Early Music"
+    ]
+   },
+   {
+    "topic": "Völkerrechtsgeschichte Europas",
+    "similarity": 0.541,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.534, Thema 0.757, vom Modell geprüft): Renaissance To Revolution: Europe, 1300-1800",
+     "Quelle verworfen (Suche 0.432, Thema 0.74, vom Modell geprüft): A history of legal dress in Europe until the end of the eighteenth century"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 4,
+   "verwandt": 0,
+   "voraussetzung": 0,
+   "ergaenzend": 1
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ },
+ {
+  "query": "Volkswirtschaftslehre",
+  "seconds": 187,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Konjunkturzyklen und Business Cycles",
+    "topic_en": "Business Cycles",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Volkswirtschaftslehre“. Semantische Nähe 0,58, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Intermediate Macroeconomic Theory (MIT).",
+    "similarity": 0.577,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Konjunkturzyklen sind ein essenzieller Bestandteil der makroökonomischen Analyse.",
+    "sources": [
+     [
+      "course",
+      "Intermediate Macroeconomic Theory",
+      "MIT",
+      "https://ocw.mit.edu/courses/14-06-intermediate-macroeconomic-theory-spring-2004/",
+      {
+       "query": 0.603,
+       "topic": 0.708,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Business Cycles",
+      "Hansjoerg Klausinger",
+      "https://openlibrary.org/works/OL17377964W",
+      {
+       "query": 0.541,
+       "topic": 0.868,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Wachstumstheorie und Produktivität",
+    "topic_en": "Growth Theory and Productivity",
+    "relevance": "hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Volkswirtschaftslehre“. Semantische Nähe 0,52, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Globalisation and productivity growth (David Greenaway, Richard Kneller).",
+    "similarity": 0.522,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Wachstumstheorie bildet eine unverzichtbare Grundlage für das Verständnis von Volkswirtschaftslehre.",
+    "sources": [
+     [
+      "book",
+      "Globalisation and productivity growth",
+      "David Greenaway, Richard Kneller",
+      "https://openlibrary.org/works/OL19808821W",
+      {
+       "query": 0.453,
+       "topic": 0.781,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Finanzkrisen und Systemisches Risiko",
+    "topic_en": "Financial Crises and Systemic Risk",
+    "relevance": "ergaenzend",
+    "relation": "anwendung",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,42, fachlicher Bezug deutlich, Lernwert mittel. Geprüft an: SYSTEMIC RISK, CRISES, AND MACROPRUDENTIAL REGULATION (Xavier Freixas).",
+    "similarity": 0.417,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Finanzkrisen sind ein relevantes Anwendungsfeld, aber eher spezialisiert.",
+    "sources": [
+     [
+      "book",
+      "SYSTEMIC RISK, CRISES, AND MACROPRUDENTIAL REGULATION",
+      "Xavier Freixas",
+      "https://openlibrary.org/works/OL17204238W",
+      {
+       "query": 0.406,
+       "topic": 0.825,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Technologischer Wandel und Innovation",
+    "topic_en": "Technological Change and Innovation",
+    "relevance": "ergaenzend",
+    "relation": "nachbargebiet",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,40, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Marktstruktur und technologischer Wandel (Manfred Stadler).",
+    "similarity": 0.401,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Technologischer Wandel ist ein wichtiger Faktor für langfristiges Wachstum und gehört zum Kernbereich.",
+    "sources": [
+     [
+      "book",
+      "Marktstruktur und technologischer Wandel",
+      "Manfred Stadler",
+      "https://openlibrary.org/works/OL4854356W",
+      {
+       "query": 0.416,
+       "topic": 0.842,
+       "judged": true
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Makroökonomische Gleichgewichte",
+    "similarity": 0.522,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "gering",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Macroeconomic Equilibria': 6 Treffer",
+     "Open Library 'Goods market equilibrium': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Inflationsdynamik und Preisniveau",
+    "similarity": 0.377,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Inflation Dynamics and Price Level': 6 Treffer",
+     "Open Library 'Inflationsursachen': 2 Treffer"
+    ]
+   },
+   {
+    "topic": "Fiskalpolitik und Staatsverschuldung",
+    "similarity": 0.32,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Fiskalpolitik und Staatsverschuldung': 2 Treffer",
+     "Open Library 'Fiscal Policy and Public Debt': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Geldpolitik und Zinssetzung",
+    "similarity": 0.359,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Monetary Policy and Interest Rate Setting': 6 Treffer",
+     "Open Library 'Benchmark rates': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Internationale Handelsbilanz und Wechselkurse",
+    "similarity": 0.257,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'International Trade Balance and Exchange Rates': 6 Treffer",
+     "Open Library 'Foreign trade': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Arbeitsmarktpolitik und Beschäftigung",
+    "similarity": 0.336,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": true,
+    "log": [
+     "Open Library 'Labor Market Policy and Employment': 6 Treffer",
+     "Open Library 'Unemployment': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Wirtschaftsstatistik und Makroökonometrie",
+    "similarity": 0.612,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Economic Statistics and Macro-econometrics': 3 Treffer",
+     "Open Library 'BIP-Statistik': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Wohlfahrtsökonomik in offenen Volkswirtschaften",
+    "similarity": 0.449,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Welfare Economics in Open Economies': 6 Treffer",
+     "Open Library 'Wohlfahrtsoptimum': 2 Treffer"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 2,
+   "verwandt": 0,
+   "voraussetzung": 0,
+   "ergaenzend": 2
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ },
+ {
+  "query": "Geldpolitik",
+  "seconds": 122,
+  "error": null,
+  "shown": [],
+  "hidden": [
+   {
+    "topic": "Monetäre Übertragung und Zinskanäle",
+    "similarity": 0.589,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Monetary Transmission and Interest Rate Channels': 6 Treffer",
+     "Open Library 'Geldübertragung': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Zentralbanksysteme und Operatives Management",
+    "similarity": 0.461,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Central Banking Systems and Operations Management': 6 Treffer",
+     "Open Library 'Notenbankorganisation': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Geldmengenaggregate und Statistische Messung",
+    "similarity": 0.405,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Money Supply Aggregates and Statistical Measurement': 6 Treffer",
+     "Open Library 'Monetary aggregates from M1 to M3': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Zinsbestimmung auf dem Geldmarkt",
+    "similarity": 0.417,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Interest Rate Determination in Money Markets': 6 Treffer",
+     "Open Library 'Leitzinsen': 1 Treffer"
+    ]
+   },
+   {
+    "topic": "Kreditvergabe und Bankkreditaufnahme",
+    "similarity": 0.393,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Demand for credit': 6 Treffer",
+     "Quelle verworfen (Suche 0.316, Thema 0.631): Relationships between the mortgage instrument, the demand for housing and mortgage credit"
+    ]
+   },
+   {
+    "topic": "Offene Marktgeschäfte als Steuerungsinstrument",
+    "similarity": 0.575,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Offene Marktgeschäfte als Steuerungsinstrument': 0 Treffer",
+     "Open Library 'Open Market Operations as Policy Tool': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Quantitative Easing und Anleihepolitik",
+    "similarity": 0.57,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Quantitative Easing und Anleihepolitik': 0 Treffer",
+     "Open Library 'Quantitative Easing and Bond Policy': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Wechselkursregime und Außenwirtschaftliche Effekte",
+    "similarity": 0.478,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Foreign exchange market intervention': 6 Treffer",
+     "Quelle verworfen (Suche 0.388, Thema 0.724): Central Bank Foreign Exchange Market Intervention and Option Contract Specification"
+    ]
+   },
+   {
+    "topic": "Finanzielle Stabilität und Makroprudenzielle Politik",
+    "similarity": 0.437,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Finanzielle Stabilität und Makroprudenzielle Politik': 0 Treffer",
+     "Open Library 'Financial Stability and Macro-prudential Policy': 1 Treffer"
+    ]
+   },
+   {
+    "topic": "Geldpolitik in offenen Volkswirtschaften",
+    "similarity": 0.603,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Monetary Policy in Open Economies': 6 Treffer",
+     "Quelle verworfen (Suche 0.497, Thema 0.82, vom Modell geprüft): Monetary policy in low-inflation economies"
+    ]
+   },
+   {
+    "topic": "Historische Geldpolitikskrisen und Lernprozesse",
+    "similarity": 0.482,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Financial crises of 2008': 6 Treffer",
+     "Quelle verworfen (Suche 0.354, Thema 0.682): Financial Regulation: From the Global Financial Crisis to Fintech and the COVID Pandemic"
+    ]
+   },
+   {
+    "topic": "Geldpolitische Kommunikation und Forward Guidance",
+    "similarity": 0.525,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Monetary Policy Communication and Forward Guidance': 3 Treffer",
+     "Open Library 'Interest rate projections': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Zielkonflikte in der Geldpolitik (Dual Mandate)",
+    "similarity": 0.482,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Conflicts in Monetary Policy Goals (Dual Mandate)': 1 Treffer",
+     "Open Library 'Arbeitslosigkeit vs Inflation': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Digitale Zentralbankwährung als neues geldpolitisches Feld",
+    "similarity": 0.513,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Digitale Zentralbankwährung als neues geldpolitisches Feld': 0 Treffer",
+     "Open Library 'Digital Central Bank Currency as New Monetary Field': 2 Treffer"
+    ]
+   },
+   {
+    "topic": "Internationale Koordination geldpolitischer Maßnahmen",
+    "similarity": 0.453,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'International Coordination of Monetary Policy Measures': 6 Treffer",
+     "Open Library 'G20-Kooperation': 1 Treffer"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 0,
+   "verwandt": 0,
+   "voraussetzung": 0,
+   "ergaenzend": 0
+  },
+  "checks": {
+   "german_text": null,
+   "english_sources": false,
+   "german_sources": false,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ },
+ {
+  "query": "Philosophie",
+  "seconds": 116,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Metaphysik des Geistes",
+    "topic_en": "Metaphysics of Mind",
+    "relevance": "sehr_hoch",
+    "relation": "kernthema",
+    "group": "direkt",
+    "group_reason": "Kernthema von „Philosophie“. Semantische Nähe 0,63, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Essays in the Metaphysics of Mind (Jaegwon Kim).",
+    "similarity": 0.629,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Erforscht das Verhältnis von Geist und Materie im Detail.",
+    "sources": [
+     [
+      "book",
+      "Essays in the Metaphysics of Mind",
+      "Jaegwon Kim",
+      "https://openlibrary.org/works/OL18944255W",
+      {
+       "query": 0.583,
+       "topic": 0.901,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Philosophie der Sprache",
+    "topic_en": "Philosophy of Language",
+    "relevance": "hoch",
+    "relation": "vertiefung",
+    "group": "verwandt",
+    "group_reason": "Vertiefung – fachlich mit „Philosophie“ verbunden. Semantische Nähe 0,51, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Introduction to Philosophy of Language (MIT).",
+    "similarity": 0.509,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Verbindet Sprache mit Bedeutung und Kommunikationstheorie.",
+    "sources": [
+     [
+      "course",
+      "Introduction to Philosophy of Language",
+      "MIT",
+      "https://ocw.mit.edu/courses/24-251-introduction-to-philosophy-of-language-fall-2011/",
+      {
+       "query": 0.541,
+       "topic": 0.859,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Logik und Argumentation",
+    "topic_en": "Logic and Argumentation",
+    "relevance": "hoch",
+    "relation": "grundlage",
+    "group": "voraussetzung",
+    "group_reason": "Grundlage, die man für „Philosophie“ braucht. Semantische Nähe 0,43, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Logik (IN2049) (Technische Universität München (TUM)).",
+    "similarity": 0.431,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Fundamentale Basis für logisches Denken und Argumentation.",
+    "sources": [
+     [
+      "course",
+      "Logik (IN2049)",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950878470?$ctx=design=ca;lang=de",
+      {
+       "query": 0.476,
+       "topic": 0.817,
+       "judged": true
+      }
+     ],
+     [
+      "course",
+      "Logic I",
+      "MIT",
+      "https://ocw.mit.edu/courses/24-241-logic-i-fall-2009/",
+      {
+       "query": 0.454,
+       "topic": 0.793,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Logic and argument",
+      "Christopher Kirwan",
+      "https://openlibrary.org/works/OL4459698W",
+      {
+       "query": 0.467,
+       "topic": 0.885,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Metaphysik und Ontologie",
+    "topic_en": "Metaphysics and Ontology",
+    "relevance": "ergaenzend",
+    "relation": "kernthema",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,67, fachlicher Bezug eng, Lernwert gering. Geprüft an: Problems of Philosophy (MIT).",
+    "similarity": 0.674,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "gering",
+     "difficulty_fit": "zu_schwer"
+    },
+    "reason": "Zu breit und unstrukturiert für eine gezielte Suche.",
+    "sources": [
+     [
+      "course",
+      "Problems of Philosophy",
+      "MIT",
+      "https://ocw.mit.edu/courses/24-00-problems-of-philosophy-fall-2019/",
+      {
+       "query": 0.636,
+       "topic": 0.791,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Historische Philosophiegeschichte",
+    "topic_en": "History of Philosophical Thought",
+    "relevance": "ergaenzend",
+    "relation": "grundlage",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,50, fachlicher Bezug deutlich, Lernwert mittel. Geprüft an: A brief history of thought (Luc Ferry).",
+    "similarity": 0.497,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Bietet historischen Kontext für philosophische Ideenentwicklung.",
+    "sources": [
+     [
+      "book",
+      "A brief history of thought",
+      "Luc Ferry",
+      "https://openlibrary.org/works/OL19953350W",
+      {
+       "query": 0.492,
+       "topic": 0.826,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Politische Philosophie",
+    "topic_en": "Political Philosophy",
+    "relevance": "ergaenzend",
+    "relation": "kernthema",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,48, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Rousseaus politische Philosophie (Iring Fetscher).",
+    "similarity": 0.482,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Untersucht Staatsformen, Gerechtigkeit und Machtstrukturen.",
+    "sources": [
+     [
+      "book",
+      "Rousseaus politische Philosophie",
+      "Iring Fetscher",
+      "https://openlibrary.org/works/OL2144925W",
+      {
+       "query": 0.462,
+       "topic": 0.792,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Epistemologie der Wahrnehmung",
+    "topic_en": "Epistemology of Perception",
+    "relevance": "ergaenzend",
+    "relation": "kernthema",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,45, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Denken, Erkennen und Wissen (Eine Einführung in die Erkenntnistheorie) (Technische Universität München (TUM)).",
+    "similarity": 0.454,
+    "criteria": {
+     "direct": "hoch",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Klare Schnittstelle zwischen Wahrnehmung und Erkenntnistheorie.",
+    "sources": [
+     [
+      "course",
+      "Denken, Erkennen und Wissen (Eine Einführung in die Erkenntnistheorie)",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950937428?$ctx=design=ca;lang=de",
+      {
+       "query": 0.518,
+       "topic": 0.795,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Critical Introduction to the Epistemology of Perception",
+      "Ali Hasan",
+      "https://openlibrary.org/works/OL21112715W",
+      {
+       "query": 0.504,
+       "topic": 0.905,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Ethik und Normative Theorie",
+    "topic_en": "Ethics and Normative Theory",
+    "relevance": "ergaenzend",
+    "relation": "kernthema",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,44, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Introduction to Ethics: Moral Problems and the Good Life (MIT).",
+    "similarity": 0.438,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "Zentrale Fragestellung nach moralischen Werten und Handeln.",
+    "sources": [
+     [
+      "course",
+      "Introduction to Ethics: Moral Problems and the Good Life",
+      "MIT",
+      "https://openlearninglibrary.mit.edu/courses/course-v1:MITx+24.02x+2T2020/about",
+      {
+       "query": 0.511,
+       "topic": 0.721,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Ethics",
+      "Louis P. Pojman",
+      "https://openlibrary.org/works/OL1874473W",
+      {
+       "query": 0.502,
+       "topic": 0.747,
+       "judged": true
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Aesthetik der Kunst",
+    "similarity": 0.476,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Aesthetics': 6 Treffer",
+     "Quelle verworfen (Suche 0.394, Thema 0.558): Good Food: Ethics and Politics of Food"
+    ]
+   },
+   {
+    "topic": "Psychologie des Bewusstseins",
+    "similarity": 0.525,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Psychology of Consciousness': 6 Treffer",
+     "Open Library 'Psychologie': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Wahrheitstheorie",
+    "similarity": 0.368,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Wahrheitstheorie': 6 Treffer",
+     "Open Library 'Theory of Truth': 6 Treffer"
+    ]
+   },
+   {
+    "topic": "Kantianismus und Kritizismus",
+    "similarity": 0.332,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Kantianismus und Kritizismus': 1 Treffer",
+     "Open Library 'Kantianism and Criticism': 6 Treffer"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 1,
+   "verwandt": 1,
+   "voraussetzung": 1,
+   "ergaenzend": 5
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
+ },
+ {
+  "query": "Künstliche Intelligenz",
+  "seconds": 291,
+  "error": null,
+  "shown": [
+   {
+    "topic": "Computer Vision",
+    "topic_en": "Computer Vision",
+    "relevance": "hoch",
+    "relation": "teilgebiet",
+    "group": "direkt",
+    "group_reason": "Teilgebiet von „Künstliche Intelligenz“. Semantische Nähe 0,46, fachlicher Bezug deutlich, Lernwert mittel. Geprüft an: Computer Vision III: Detektion, Segmentierung und Tracking (IN2375) (Technische Universität München (TUM)).",
+    "similarity": 0.46,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "CV ist ein wichtiges, aber spezialisiertes Teilgebiet",
+    "sources": [
+     [
+      "course",
+      "Computer Vision III: Detektion, Segmentierung und Tracking (IN2375)",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950943447?$ctx=design=ca;lang=de",
+      {
+       "query": 0.424,
+       "topic": 0.847,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Computer vision",
+      "David Forsyth, David A. Forsyth",
+      "https://openlibrary.org/works/OL6025415W",
+      {
+       "query": 0.454,
+       "topic": 0.966,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Neuronale Netze",
+    "topic_en": "Artificial Neural Networks",
+    "relevance": "hoch",
+    "relation": "grundlage",
+    "group": "voraussetzung",
+    "group_reason": "Grundlage, die man für „Künstliche Intelligenz“ braucht. Semantische Nähe 0,58, fachlicher Bezug eng, Lernwert hoch. Geprüft an: Master-Seminar-Grundlagen und Modelle neuronaler Netze im Maschinellen Sehen (IN2107, IN45156) (Technische Universität München (TUM)).",
+    "similarity": 0.583,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "NN sind essenziell für moderne KI-Systeme",
+    "sources": [
+     [
+      "course",
+      "Master-Seminar-Grundlagen und Modelle neuronaler Netze im Maschinellen Sehen (IN2107, IN45156)",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950974680?$ctx=design=ca;lang=de",
+      {
+       "query": 0.556,
+       "topic": 0.721,
+       "judged": true
+      }
+     ],
+     [
+      "course",
+      "Deep Learning: Mastering Neural Networks",
+      "MIT",
+      "https://xpro.mit.edu/courses/course-v1:xPRO+DLx/",
+      {
+       "query": 0.572,
+       "topic": 0.805,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Elements of artificial neural networks",
+      "Kishan Mehrotra",
+      "https://openlibrary.org/works/OL3271378W",
+      {
+       "query": 0.592,
+       "topic": 0.85,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Maschinelles Lernen",
+    "topic_en": "Machine Learning",
+    "relevance": "hoch",
+    "relation": "grundlage",
+    "group": "voraussetzung",
+    "group_reason": "Grundlage, die man für „Künstliche Intelligenz“ braucht. Semantische Nähe 0,54, fachlicher Bezug eng, Lernwert hoch. Geprüft an: AI and ML: Leading Business Growth (MIT).",
+    "similarity": 0.538,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "reason": "KI ist zu breit; ML als Kerngrundlage empfohlen",
+    "sources": [
+     [
+      "course",
+      "AI and ML: Leading Business Growth",
+      "MIT",
+      "https://professional.mit.edu/course-catalog/ai-and-ml-leading-business-growth",
+      {
+       "query": 0.527,
+       "topic": 0.706,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Maschinelles Lernen",
+      "Ethem Alpaydin",
+      "https://openlibrary.org/works/OL20981845W",
+      {
+       "query": 0.602,
+       "topic": 0.987,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Graph Neural Networks (GNN)",
+    "topic_en": "Graph Neural Networks",
+    "relevance": "ergaenzend",
+    "relation": "teilgebiet",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,45, fachlicher Bezug deutlich, Lernwert mittel. Geprüft an: Foundations and Applications of Graph Neural Networks (IN2107, IN45021) (Technische Universität München (TUM)).",
+    "similarity": 0.452,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "GNN erweitern NN auf graphbasierte Strukturen speziell",
+    "sources": [
+     [
+      "course",
+      "Foundations and Applications of Graph Neural Networks (IN2107, IN45021)",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950873237?$ctx=design=ca;lang=de",
+      {
+       "query": 0.44,
+       "topic": 0.869,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Introduction to Graph Neural Networks",
+      "Zhiyuan Liu, Jie Zhou",
+      "https://openlibrary.org/works/OL27402303W",
+      {
+       "query": 0.436,
+       "topic": 0.921,
+       "judged": true
+      }
+     ]
+    ]
+   },
+   {
+    "topic": "Reinforcement Learning",
+    "topic_en": "Reinforcement Learning",
+    "relevance": "ergaenzend",
+    "relation": "teilgebiet",
+    "group": "ergaenzend",
+    "group_reason": "Ergänzend: fachlicher Bezug vorhanden, aber nicht zentral. Semantische Nähe 0,41, fachlicher Bezug eng, Lernwert mittel. Geprüft an: Deep Reinforcement Learning - Lecture (WIHN0033) (Technische Universität München (TUM)).",
+    "similarity": 0.411,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "reason": "RL bietet eine alternative Lernparadigma-Perspektive",
+    "sources": [
+     [
+      "course",
+      "Deep Reinforcement Learning - Lecture (WIHN0033)",
+      "Technische Universität München (TUM)",
+      "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/951007383?$ctx=design=ca;lang=de",
+      {
+       "query": 0.448,
+       "topic": 0.781,
+       "judged": true
+      }
+     ],
+     [
+      "book",
+      "Reinforcement Learning",
+      "Richard S. Sutton",
+      "https://openlibrary.org/works/OL19899345W",
+      {
+       "query": 0.468,
+       "topic": 0.975,
+       "judged": true
+      }
+     ]
+    ]
+   }
+  ],
+  "hidden": [
+   {
+    "topic": "Grundlagen des Deep Learning",
+    "similarity": 0.579,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.527, Thema 0.62): AI and ML: Leading Business Growth",
+     "Quelle verworfen (Suche 0.484, Thema 0.806, vom Modell geprüft): Foundations of Deep Reinforcement Learning"
+    ]
+   },
+   {
+    "topic": "Natural Language Processing (NLP)",
+    "similarity": 0.545,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "hoch",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Natural Language Processing (NLP)': 6 Treffer",
+     "Quelle verworfen (Suche 0.476, Thema 0.831, vom Modell geprüft): Transformers for Natural Language Processing"
+    ]
+   },
+   {
+    "topic": "Generative Modelle",
+    "similarity": 0.37,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": true,
+    "log": [
+     "Open Library 'Generative Models': 6 Treffer",
+     "Open Library 'Variationale Autoencoder Generatives Adversariales Training Diffusion Models': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Transfer Learning und Fine-tuning",
+    "similarity": 0.411,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Transfer Learning and Fine-tuning': 6 Treffer",
+     "Open Library 'Vorabtrainierte Modelle Domänenanpassung Few-Shot Learning': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Explainable AI (XAI)",
+    "similarity": 0.455,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Quelle verworfen (Suche 0.527, Thema 0.628): AI and ML: Leading Business Growth",
+     "Quelle verworfen (Suche 0.483, Thema 0.8, vom Modell geprüft): Explainable Artificial Intelligence for Smart Cities"
+    ]
+   },
+   {
+    "topic": "Optimierung für neuronale Netze",
+    "similarity": 0.481,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "eng",
+     "academic": "hoch",
+     "learning_value": "hoch",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Neural Network Optimization': 6 Treffer",
+     "Quelle verworfen (Suche 0.344, Thema 0.729, vom Modell geprüft): Two-dimensional high-lift aerodynamic optimization using neural networks"
+    ]
+   },
+   {
+    "topic": "Zeitreihenanalyse mit KI",
+    "similarity": 0.478,
+    "criteria": {
+     "direct": "mittel",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'Time Series Analysis with AI': 6 Treffer",
+     "Open Library 'Prognose Recurrent Neural Networks LSTM GRU Prophet ARIMA Deep Forecasting': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Robotik und KI-Integration",
+    "similarity": 0.467,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "mittel",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'AI and Robotics Integration': 6 Treffer",
+     "Open Library 'Autonome Systeme Reinforcement Learning für Roboter Sim-to-Real Transfer Embodied AI': 0 Treffer"
+    ]
+   },
+   {
+    "topic": "Ethik und Governance der KI",
+    "similarity": 0.378,
+    "criteria": {
+     "direct": "gering",
+     "conceptual": "lose",
+     "academic": "mittel",
+     "learning_value": "mittel",
+     "difficulty_fit": "passend"
+    },
+    "verified": false,
+    "log": [
+     "Open Library 'AI Ethics and Governance': 6 Treffer",
+     "Quelle verworfen (Suche 0.43, Thema 0.857, vom Modell geprüft): A New Imperative for AI Governance and Ethics: Winning the AI Race Without Losing Control"
+    ]
+   }
+  ],
+  "groups": {
+   "direkt": 1,
+   "verwandt": 0,
+   "voraussetzung": 2,
+   "ergaenzend": 2
+  },
+  "checks": {
+   "german_text": true,
+   "english_sources": true,
+   "german_sources": true,
+   "all_verified": true,
+   "no_wikipedia": true,
+   "loose_filtered": true
+  }
  }
 ]

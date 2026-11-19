@@ -424,12 +424,17 @@ def classify(j: dict | None, sim: float | None, verified: bool, has_query: bool,
 
 GENERIC = re.compile(r"^\s*(einleitung|einführung und|überblick|zusammenfassung|ausblick|grundbegriffe$|historische entwicklung|"
                      r"introduction and|overview|summary|outlook|historical development)\b", re.I)
-_EN_WORDS = re.compile(r"\b(theory|analysis|algebra|learning|methods|equations|processing|history|policy|the|and|of)\b", re.I)
+_EN_WORDS = re.compile(r"\b(theory|analysis|algebra|algebraic|structures?|geometry|learning|methods|equations|processing|history|"
+                       r"policy|the|and|of)\b", re.I)
 
 
 def _looks_english(de: str, en: str) -> bool:
     de, en = (de or "").strip(), (en or "").strip()
-    return bool(de) and (de.lower() == en.lower() or (bool(_EN_WORDS.search(de)) and not re.search(r"[äöüß]|ung\b|ik\b|ie\b", de.lower())))
+    if not de:
+        return False
+    from ..textutil import detect_language
+    german_marks = re.search(r"[äöüß]|ung\b|ik\b|ie\b|en\b|che[nrs]?\b|isch", de.lower())
+    return de.lower() == en.lower() or (not german_marks and (bool(_EN_WORDS.search(de)) or detect_language(de) == "en"))
 
 
 async def _german_titles(llm, rows: list[dict]) -> list[dict]:
