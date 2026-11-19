@@ -142,7 +142,7 @@ struct GraphView: View {
         let (nodes, edges) = visible(d)
         let center = CGPoint(x: size.width / 2 + offset.width, y: size.height / 2 + offset.height)
         let q = search.lowercased()
-        return Canvas { ctx, _ in
+        return Canvas { ctx, canvasSize in
             func screen(_ p: CGPoint) -> CGPoint { CGPoint(x: center.x + p.x * scale, y: center.y + p.y * scale) }
             for e in edges {
                 guard let a = pos[e.source], let b = pos[e.target] else { continue }
@@ -165,7 +165,9 @@ struct GraphView: View {
             }
             // Labels: most important first; skip any label that would overlap one already drawn.
             var placed: [CGRect] = []
-            let ordered = nodes.sorted { labelPriority($0) > labelPriority($1) }
+            // the selected / hovered / searched node is labelled first, so other labels give way to it
+            let isForced = { (n: GraphNode) in selected?.id == n.id || hovered == n.id || (!q.isEmpty && n.label.lowercased().contains(q)) }
+            let ordered = nodes.sorted { (isForced($0) ? 1 : 0, labelPriority($0)) > (isForced($1) ? 1 : 0, labelPriority($1)) }
             for n in ordered {
                 guard let p = pos[n.id] else { continue }
                 let s = screen(p)
@@ -174,14 +176,16 @@ struct GraphView: View {
                 let label = n.type == "subject" ? Fmt.category(n.label) : plainLabel(n.label)
                 let size: CGFloat = n.type == "subject" ? 12 : n.type == "programme" ? 11 : 10
                 let w = min(CGFloat(label.count) * size * 0.62, 240) + 8
-                let box = CGRect(x: s.x - w / 2, y: s.y + r + 2, width: w, height: size + 5)
+                // kept inside the canvas: labels near the edge were cut off ("lie-Hypothese")
+                let bx = min(max(s.x - w / 2, 2), max(2, canvasSize.width - w - 2))
+                let box = CGRect(x: bx, y: s.y + r + 2, width: w, height: size + 5)
                 if !forced && placed.contains(where: { $0.intersects(box) }) { continue }
                 placed.append(box)
                 let font: Font = n.type == "subject" ? .system(size: 12, weight: .semibold) : n.type == "programme" ? .system(size: 11, weight: .semibold) : .system(size: 10)
                 if forced {
                     ctx.fill(Path(roundedRect: box.insetBy(dx: -3, dy: -1), cornerRadius: 3), with: .color(Theme.surface.opacity(0.92)))
                 }
-                ctx.draw(Text(label).font(font).foregroundColor(Theme.ink), at: CGPoint(x: s.x, y: box.midY), anchor: .center)
+                ctx.draw(Text(label).font(font).foregroundColor(Theme.ink), at: CGPoint(x: box.midX, y: box.midY), anchor: .center)
             }
         }
         .contentShape(Rectangle())
@@ -201,7 +205,8 @@ struct GraphView: View {
         .onContinuousHover { phase in
             if case .active(let loc) = phase { hovered = hit(nodes, at: loc, center: center)?.id } else { hovered = nil }
         }
-        .overlay(alignment: .bottomLeading) { legend.padding(12) }
+        // leaves room for the zoom buttons on the right; wraps to two rows when the inspector narrows the canvas
+        .overlay(alignment: .bottomLeading) { legend.padding(12).padding(.trailing, 70) }
         .overlay(alignment: .bottomTrailing) {
             HStack(spacing: 4) {
                 Button { scale = max(0.2, scale / 1.25); scaleStart = scale } label: { Image(systemName: "minus.magnifyingglass") }
@@ -218,7 +223,7 @@ struct GraphView: View {
     }
 
     private var legend: some View {
-        HStack(spacing: 10) {
+        let dots = Group {
             legendDot(Theme.accent, "Fach / Lernprogramm")
             legendDot(Theme.good, "Beherrscht")
             legendDot(Theme.caution, "Im Aufbau")
@@ -228,12 +233,21 @@ struct GraphView: View {
                 Rectangle().fill(Theme.accent).frame(width: 14, height: 1.5)
                 Text("Vorgeschlagene Verbindung").font(.system(size: 10)).foregroundStyle(Theme.ink2).help("Fächerübergreifende Verbindung, vom lokalen Modell vorgeschlagen")
             }
-            if let s = data?.stats {
-                Divider().frame(height: 10)
-                Text("\(s.concepts) Konzepte · \(s.bridges) vorgeschlagene Verbindungen").font(.system(size: 10)).foregroundStyle(Theme.ink3)
+        }
+        let stats: Text? = data.map { d in
+            Text("\(d.stats.concepts) Konzepte · \(d.stats.bridges) vorgeschlagene Verbindungen").font(.system(size: 10)).foregroundStyle(Theme.ink3)
+        }
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                dots
+                if let stats { Divider().frame(height: 10); stats }
+            }
+            .fixedSize()
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 10) { dots }.fixedSize()
+                if let stats { stats.fixedSize() }
             }
         }
-        .fixedSize()
         .padding(8)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
     }
@@ -416,7 +430,7 @@ struct NodeInspector: View {
                     Spacer()
                     Button { onClose() } label: { Image(systemName: "xmark") }.buttonStyle(.borderless)
                 }
-                Text(node.type == "subject" ? Fmt.category(node.label) : plainLabel(node.label)).font(Theme.title(19))
+                Text(node.type == "subject" ? Fmt.category(node.label) : plainLabel(node.label, limit: 200)).font(Theme.title(19))
                 if node.type == "concept" {
                     if let c = concept { conceptBody(c) } else { ProgressView() }
                 } else {
@@ -472,7 +486,7 @@ struct NodeInspector: View {
         if !c.related.isEmpty {
             SectionLabel(text: "Verbindungen")
             ForEach(c.related, id: \.self) { r in
-                Text("\(r.dir == "out" ? "→" : "←") \(r.name)  ").font(Theme.caption) + Text(Fmt.de(r.relation)).font(Theme.caption).foregroundColor(Theme.ink3)
+                Text("\(r.dir == "out" ? "→" : "←") \(plainLabel(r.name, limit: 200))  ").font(Theme.caption) + Text(Fmt.de(r.relation)).font(Theme.caption).foregroundColor(Theme.ink3)
             }
         }
         if !c.notes.isEmpty {
@@ -507,7 +521,7 @@ struct NodeInspector: View {
 
 
 /// Concept names sometimes contain TeX ("$\\mathbb{R}^n$"); graph labels show readable Unicode instead.
-func plainLabel(_ s: String) -> String {
+func plainLabel(_ s: String, limit: Int = 34) -> String {
     var t = s
     let map: [(String, String)] = [("\\mathbb{R}", "ℝ"), ("\\mathbb{C}", "ℂ"), ("\\mathbb{N}", "ℕ"), ("\\mathbb{Z}", "ℤ"), ("\\mathbb{Q}", "ℚ"),
         ("\\alpha", "α"), ("\\beta", "β"), ("\\gamma", "γ"), ("\\delta", "δ"), ("\\epsilon", "ε"), ("\\lambda", "λ"),
@@ -519,5 +533,5 @@ func plainLabel(_ s: String) -> String {
     t = t.replacingOccurrences(of: #"\\[a-zA-Z]+\{([^}]*)\}"#, with: "$1", options: .regularExpression)
     t = t.replacingOccurrences(of: #"\\[a-zA-Z]+"#, with: "", options: .regularExpression)
     t = t.replacingOccurrences(of: "{", with: "").replacingOccurrences(of: "}", with: "")
-    return t.count > 34 ? String(t.prefix(32)) + "…" : t
+    return t.count > limit ? String(t.prefix(limit - 2)) + "…" : t
 }

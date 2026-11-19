@@ -40,8 +40,8 @@
  "latex_log": null,
  "language": "de",
  "processing_error": null,
- "created_at": "2026-11-19T06:59:27+00:00",
- "updated_at": "2026-11-19T06:59:27+00:00",
+ "created_at": "2026-11-19T10:28:04+00:00",
+ "updated_at": "2026-11-19T10:28:04+00:00",
  "classification": "{\"status\": \"ok\", \"fach\": \"Physik\", \"teilgebiet\": \"Quantenmechanik\", \"confidence\": \"hoch\", \"reason\": \"Hilbertraum\"}",
  "content_hash": null,
  "duplicate_of": null,
@@ -64,6 +64,6 @@
   "repairs": [],
   "warnings": 0,
   "compiler": "latexmk/pdflatex",
-  "at": "2026-11-19T07:00:29+00:00"
+  "at": "2026-11-19T10:28:06+00:00"
  }
 }

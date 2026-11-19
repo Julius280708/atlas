@@ -9,9 +9,9 @@
  "status": "active",
  "language": "en",
  "current_module_id": 1,
- "created_at": "2026-11-19T06:52:34+00:00",
- "updated_at": "2026-11-19T06:52:34+00:00",
- "last_opened_at": "2026-11-19T07:16:22+00:00",
+ "created_at": "2026-11-19T10:27:59+00:00",
+ "updated_at": "2026-11-19T10:27:59+00:00",
+ "last_opened_at": "2026-11-19T10:28:11+00:00",
  "modules": [
   {
    "id": 1,
@@ -89,11 +89,32 @@
    "started_at": null,
    "completed_at": null,
    "review": {
-    "at": "2026-11-19T06:53:49+00:00",
-    "sources": [],
+    "at": "2026-11-19T10:28:02+00:00",
+    "sources": [
+     {
+      "title": "Text file",
+      "url": "https://en.wikipedia.org/wiki/Text_file",
+      "lang": "en"
+     }
+    ],
     "corrections": [],
+    "suggestions": [
+     {
+      "original": "original text",
+      "corrected": "corrected text",
+      "reason": "reason text",
+      "source": null
+     },
+     {
+      "original": "original text",
+      "corrected": "corrected text",
+      "reason": "reason text",
+      "source": null
+     }
+    ],
+    "overall": "overall text",
     "terminology": [],
-    "overall": "No reference articles could be retrieved (offline?)."
+    "terminology_fixes": 0
    },
    "applications": [
     "applications0 text",
@@ -199,11 +220,32 @@
    "started_at": null,
    "completed_at": null,
    "review": {
-    "at": "2026-11-19T06:59:03+00:00",
-    "sources": [],
+    "at": "2026-11-19T10:28:03+00:00",
+    "sources": [
+     {
+      "title": "Text file",
+      "url": "https://en.wikipedia.org/wiki/Text_file",
+      "lang": "en"
+     }
+    ],
     "corrections": [],
+    "suggestions": [
+     {
+      "original": "original text",
+      "corrected": "corrected text",
+      "reason": "reason text",
+      "source": null
+     },
+     {
+      "original": "original text",
+      "corrected": "corrected text",
+      "reason": "reason text",
+      "source": null
+     }
+    ],
+    "overall": "overall text",
     "terminology": [],
-    "overall": "No reference articles could be retrieved (offline?)."
+    "terminology_fixes": 0
    },
    "applications": [
     "applications0 text",
@@ -309,11 +351,32 @@
    "started_at": null,
    "completed_at": null,
    "review": {
-    "at": "2026-11-19T06:59:19+00:00",
-    "sources": [],
+    "at": "2026-11-19T10:28:03+00:00",
+    "sources": [
+     {
+      "title": "Text file",
+      "url": "https://en.wikipedia.org/wiki/Text_file",
+      "lang": "en"
+     }
+    ],
     "corrections": [],
+    "suggestions": [
+     {
+      "original": "original text",
+      "corrected": "corrected text",
+      "reason": "reason text",
+      "source": null
+     },
+     {
+      "original": "original text",
+      "corrected": "corrected text",
+      "reason": "reason text",
+      "source": null
+     }
+    ],
+    "overall": "overall text",
     "terminology": [],
-    "overall": "No reference articles could be retrieved (offline?)."
+    "terminology_fixes": 0
    },
    "applications": [
     "applications0 text",
@@ -419,11 +482,32 @@
    "started_at": null,
    "completed_at": null,
    "review": {
-    "at": "2026-11-19T06:59:27+00:00",
-    "sources": [],
+    "at": "2026-11-19T10:28:04+00:00",
+    "sources": [
+     {
+      "title": "Text file",
+      "url": "https://en.wikipedia.org/wiki/Text_file",
+      "lang": "en"
+     }
+    ],
     "corrections": [],
+    "suggestions": [
+     {
+      "original": "original text",
+      "corrected": "corrected text",
+      "reason": "reason text",
+      "source": null
+     },
+     {
+      "original": "original text",
+      "corrected": "corrected text",
+      "reason": "reason text",
+      "source": null
+     }
+    ],
+    "overall": "overall text",
     "terminology": [],
-    "overall": "No reference articles could be retrieved (offline?)."
+    "terminology_fixes": 0
    },
    "applications": [
     "applications0 text",
