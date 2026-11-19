@@ -437,7 +437,7 @@ async def run(db: Database, llm, report_id: int, progress) -> dict:
                 k += 1
                 r["rid"] = f"R{k}"
                 rid_map[r["rid"]] = r
-        rec = recommend(ranked)
+        rec = recommend(ranked, bool(plan.get("historical")))
         body = await _write(llm, query, subs, read_ok, ranked, rec)
         valid = {d["n"] for d in read_ok}
         invalid: set[int] = set()
@@ -484,13 +484,19 @@ ROLE_DE = {"primary": "Hauptquelle (Lehrbuch oder wissenschaftlicher Text)", "le
            "video": "Ergänzende Videoreihe", "practice": "Übungen und praktisches Material"}
 
 
-def recommend(ranked: dict[str, list[dict]]) -> dict[str, dict | None]:
-    """The 3–5 resources to start with — chosen by rule from the evaluated, actually found resources."""
+def recommend(ranked: dict[str, list[dict]], historical: bool = False) -> dict[str, dict | None]:
+    """The 3–5 resources to start with — chosen by rule from the evaluated, actually found resources.
+    The ranking decides; open access only breaks ties. For a non-historical subject a book from before 1950 is not
+    chosen as the primary text (a digitised 19th-century treatise was once picked because it was readable)."""
     def best(items, pred=lambda r: True):
         return next((r for r in items if pred(r) and (r.get("evaluation") or {}).get("relevance") == "hoch"), None) or \
             next((r for r in items if pred(r)), None)
-    primary = best(ranked.get("books", []), lambda r: r.get("_read") or r.get("access") == "open") or best(ranked.get("books", [])) \
-        or best(ranked.get("extras", []), lambda r: r.get("kind") == "book")
+
+    def modern(r):
+        y = str((r.get("metadata") or {}).get("year") or "")
+        return historical or not y[:4].isdigit() or int(y[:4]) >= 1950
+    books = ranked.get("books", [])
+    primary = best(books, modern) or best(ranked.get("extras", []), lambda r: r.get("kind") == "book") or best(books)
     lecture = best(ranked.get("lectures", []), lambda r: (r.get("evaluation") or {}).get("completeness") == "vollstaendig") \
         or best(ranked.get("lectures", [])) or best(ranked.get("online_courses", []))
     video = best(ranked.get("videos", []), lambda r: r.get("kind") == "playlist") or best(ranked.get("videos", []))

@@ -280,8 +280,12 @@ def rank(found: dict[str, list[dict]]) -> dict[str, list[dict]]:
         if cat.startswith("_"):
             continue
         keep = [r for r in items if (r.get("evaluation") or {}).get("relevance") in ("hoch", "mittel")]
+        high = [r for r in keep if r["evaluation"]["relevance"] == "hoch"]
+        if cat == "books" and len(high) >= 3:
+            keep = high                  # weakly related catalogue hits ("Journal of polymer science") only as a fallback
         seen, uniq = set(), []
-        for r in sorted(keep, key=_rank_key):
+        # ties broken by open access (readable now) — never above a better-judged resource
+        for r in sorted(keep, key=lambda r: (*_rank_key(r)[:4], 0 if r.get("access") == "open" or r.get("_read") else 1, _rank_key(r)[4])):
             k = (r.get("url") or r["title"]).lower().rstrip("/")
             if k in seen:
                 continue

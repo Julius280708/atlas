@@ -1,9 +1,9 @@
 [
  {
   "topic": "Elektromagnetische Felder",
-  "report_id": 6,
+  "report_id": 8,
   "status": "completed",
-  "seconds": 612,
+  "seconds": 550,
   "error": null,
   "literature": {
    "status": "ok"
@@ -11,57 +11,439 @@
   "institutions": {
    "lmu": {
     "status": "ok",
-    "results": 26,
+    "results": 20,
     "errors": []
    },
    "bsb": {
     "status": "ok",
-    "results": 33,
+    "results": 35,
     "errors": []
    }
   },
   "counts": {
-   "found": 59,
-   "unique": 58,
-   "lmu": 26,
-   "bsb": 37,
+   "found": 55,
+   "unique": 54,
+   "lmu": 19,
+   "bsb": 41,
    "accessible": 16,
-   "restricted": 26,
-   "catalogue_only": 16,
+   "restricted": 27,
+   "catalogue_only": 11,
    "retrieved": 7,
    "read": 7,
-   "used": 4,
-   "rejected_quotes": 2,
-   "resources_found": 44,
-   "resources_kept": 0,
+   "used": 2,
+   "rejected_quotes": 0,
+   "resources_found": 52,
+   "resources_kept": 24,
    "removed_citations": 0
   },
   "resource_search": {
-   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "4 Treffer",
-   "MIT OpenCourseWare / MITx": "8 Treffer",
-   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "0 Treffer",
-   "YouTube": "17 geprüfte Videos/Playlists",
-   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "3 Treffer"
+   "Hochschulen in Bayern (TUM, LMU, HM, OPEN vhb)": "6 Treffer",
+   "MIT OpenCourseWare / MITx": "10 Treffer",
+   "Internationale Universitäten (ETH, Cambridge, Oxford, Stanford, Harvard)": "1 Treffer",
+   "YouTube": "19 geprüfte Videos/Playlists",
+   "Simulationen & offene Lehrbücher (PhET, OpenStax)": "4 Treffer"
   },
   "resources": {
-   "lectures": [],
-   "online_courses": [],
-   "videos": [],
-   "extras": [],
-   "books": []
+   "lectures": [
+    [
+     "R6",
+     "Electromagnetism II",
+     "Massachusetts Institute of Technology (MIT)",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R7",
+     "PDF Electromagnetic waves - davidmorin.physics.fas.harvard.edu",
+     "Harvard University",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "mittel"
+     }
+    ]
+   ],
+   "online_courses": [
+    [
+     "R8",
+     "Electricity and Magnetism: Electrostatics",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R9",
+     "Electricity and Magnetism: Magnetic Fields and Forces",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R10",
+     "Electricity and Magnetism: Maxwell’s Equations",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R11",
+     "Electricity and Magnetism: Maxwell’s Equations",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R12",
+     "Magnetic Materials and Devices",
+     "Massachusetts Institute of Technology (MIT)",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "mittel"
+     }
+    ]
+   ],
+   "videos": [
+    [
+     "R13",
+     "Vorlesung Thema Wellen",
+     "Rene Matzdorf",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R14",
+     "Theoretische Elektrodynamik, Vorlesung 1",
+     "Tobias Osborne",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R15",
+     "2. Electric Fields",
+     "YaleCourses",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit"
+     }
+    ],
+    [
+     "R16",
+     "12. Maxwell's Equation, Electromagnetic Waves",
+     "MIT OpenCourseWare",
+     "Kostenlos online",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Einzelne Einheit"
+     }
+    ],
+    [
+     "R17",
+     "Die Maxwell-Gleichungen",
+     "Physik Lessing-Gymnasium Neu-Ulm",
+     "Kostenlos online",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Fortgeschritten",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R18",
+     "Uni Wien Physik - Elektromagnetismus - Prof. Dr. Paul Wagner",
+     "TD Physics&IT",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch"
+     }
+    ],
+    [
+     "R19",
+     "Experimente Elektromagnetismus",
+     "Physik - Experimente & Formeln - Matthias Kohl",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch"
+     }
+    ],
+    [
+     "R20",
+     "Electromagnetism Physics Spring 2010 Yale",
+     "tedeumjorge",
+     "Kostenlos online",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Teil eines Kurses"
+     }
+    ]
+   ],
+   "extras": [
+    [
+     "R21",
+     "Electrodynamics Simulation (TE)",
+     "Paul Falstad's physics and math applets",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "hoch"
+     }
+    ],
+    [
+     "R22",
+     "PhET: Magnets and Electromagnets",
+     "University of Colorado Boulder",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "oberflächlich",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R23",
+     "PhET: Faraday's Electromagnetic Lab",
+     "University of Colorado Boulder",
+     "Frei zugänglich",
+     "unbekannt",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Praktischer Nutzen": "hoch"
+     }
+    ],
+    [
+     "R24",
+     "PhET: Charges and Fields",
+     "University of Colorado Boulder",
+     "Frei zugänglich",
+     "Englisch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "oberflächlich",
+      "Lehrqualität": "gering",
+      "Schwierigkeit": "Einsteiger",
+      "Praktischer Nutzen": "hoch"
+     }
+    ]
+   ],
+   "books": [
+    [
+     "R1",
+     "Physik 1 - Elektromagnetismus",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "hoch",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "hoch",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "hoch"
+     }
+    ],
+    [
+     "R2",
+     "Die Lehre vom Galvanismus und Elektromagnetismus. 1, Die Lehre vom Galvanismus",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Einsteiger",
+      "Vollständigkeit": "vollständiger Kurs",
+      "Praktischer Nutzen": "gering"
+     }
+    ],
+    [
+     "R3",
+     "Der Elektromagnetismus, theoretisch-praktisch dargestellt. 1",
+     "Bayerische Staatsbibliothek",
+     "Frei zugänglich",
+     "Deutsch",
+     {
+      "Relevanz": "hoch",
+      "Qualität": "mittel",
+      "Tiefe": "umfassend",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R4",
+     "Gravitation und Elektromagnetismus : Eine Alternative zur allgemeinen Relativitätstheorie",
+     "UB der LMU",
+     "Über die Bibliothek",
+     "Deutsch",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "mittel",
+      "Schwierigkeit": "Fortgeschritten",
+      "Vollständigkeit": "Teil eines Kurses",
+      "Praktischer Nutzen": "mittel"
+     }
+    ],
+    [
+     "R5",
+     "Journal of polymer science",
+     "Bayerische Staatsbibliothek · UB der LMU",
+     "Über die Bibliothek",
+     "unbekannt",
+     {
+      "Relevanz": "mittel",
+      "Qualität": "hoch",
+      "Tiefe": "solide",
+      "Lehrqualität": "gering",
+      "Schwierigkeit": "Mittelstufe",
+      "Vollständigkeit": "Einzelne Einheit",
+      "Praktischer Nutzen": "gering"
+     }
+    ]
+   ]
   },
   "recommendation": {
-   "primary": null,
-   "lecture": null,
-   "video": null,
-   "practice": null
+   "primary": "Die Lehre vom Galvanismus und Elektromagnetismus. 1, Die Lehre vom Galvanismus",
+   "lecture": "Electromagnetism II",
+   "video": "Vorlesung Thema Wellen",
+   "practice": "Electrodynamics Simulation (TE)"
   },
   "prohibited_literature_calls": [],
   "checks": {
    "categories_searched": true,
    "both_libraries_queried": true,
    "german_report": true,
-   "has_recommendation": false,
+   "has_recommendation": true,
    "no_prohibited_literature_source": true
   }
  }

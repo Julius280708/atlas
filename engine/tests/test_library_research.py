@@ -289,3 +289,12 @@ async def test_resource_evaluation_reasks_missing_rows_with_multiline_descriptio
              {"category": "videos", "kind": "video", "title": "B", "description": "x\ny"}]
     await LR.evaluate(L(), items, "Thema", chat_rows)
     assert items[0]["evaluation"]["completeness"] == "vollstaendig" and items[1]["evaluation"]["relevance"] == "mittel"
+
+
+def test_primary_recommendation_follows_ranking_and_skips_old_books_for_modern_subjects():
+    hi = {"relevance": "hoch", "quality": "hoch", "teaching": "hoch", "completeness": "vollstaendig"}
+    old = {"title": "Die Lehre vom Galvanismus (1838)", "evaluation": hi, "access": "open", "metadata": {"year": "1838"}, "category": "books"}
+    new = {"title": "Physik 1 – Elektromagnetismus", "evaluation": hi, "access": "library", "metadata": {"year": "2015"}, "category": "books"}
+    rec = report.recommend({"books": [old, new]}, historical=False)
+    assert rec["primary"]["title"].startswith("Physik 1")
+    assert report.recommend({"books": [old, new]}, historical=True)["primary"]["title"].startswith("Die Lehre")
