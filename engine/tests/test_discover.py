@@ -89,7 +89,8 @@ async def test_semantic_source_check_drops_keyword_only_sources():
             # 2-d toy vectors: the query and good sources point the same way, a keyword-only source does not
             v = {"Q": [1, 0], "Operatorformalismus (operator formalism)": [0.9, 0.44], "Lineare Algebra (linear algebra)": [0.3, 0.95],
                  "Quantum Physics I": [0.97, 0.2], "Beiträge zur Theorie positiver Operatoren": [0.45, 0.89],
-                 "Linear Algebra": [0.32, 0.95]}
+                 "Linear Algebra": [0.32, 0.95], "Ethik (ethics)": [0.5, 0.866], "Ethik": [0.52, 0.854],
+                 "Gut symmetries": [0.51, 0.86]}
             return [v[t] for t in texts], None
     cands = [{"title_de": "Operatorformalismus", "title_en": "operator formalism", "relation": "teilgebiet"},
              {"title_de": "Lineare Algebra", "title_en": "linear algebra", "relation": "grundlage"}]
@@ -98,3 +99,13 @@ async def test_semantic_source_check_drops_keyword_only_sources():
     out = await D._semantic_source_check(L(), "Q", cands, srcs, logs)
     assert [s["title"] for s in out[0]] == ["Quantum Physics I"] and "verworfen" in logs[0][0]
     assert [s["title"] for s in out[1]] == ["Linear Algebra"]          # prerequisite: close to its own topic
+    # a branch verified by a course of exactly that name, although the name alone is far from the discipline
+    out = await D._semantic_source_check(L(), "Q", [{"title_de": "Ethik", "title_en": "ethics", "relation": "teilgebiet"}],
+                                         [[{"title": "Ethik"}]], [[]])
+    assert out[0] and out[0][0]["match"]["topic"] >= D.SRC_SAME_TOPIC
+
+
+def test_low_learning_value_is_at_most_supplementary():
+    from atlas_engine.learning import discover as D
+    j = {"direct": "hoch", "conceptual": "eng", "academic": "hoch", "learning_value": "gering", "difficulty_fit": "passend"}
+    assert D.classify(j, 0.70, True, True, "teilgebiet") == "ergaenzend"

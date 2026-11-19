@@ -58,7 +58,8 @@ EXPAND_SCHEMA = {
         # names of the field and its main branches, German and English — the domain a verifying source must belong to
         "field_terms": {"type": "array", "items": {"type": "string"}, "maxItems": 8},
     },
-    "required": ["canonical_de", "canonical_en", "terms_de", "terms_en", "category"],
+    # breadth/field_terms required — when optional the model left them out
+    "required": ["canonical_de", "canonical_en", "terms_de", "terms_en", "category", "breadth", "field_terms"],
 }
 
 CANDIDATE_SCHEMA = {
@@ -143,6 +144,11 @@ SIM_SUPPLEMENT = 0.40
 # from another field but must then match the prerequisite itself closely
 SRC_MIN_QUERY = 0.55
 SRC_MIN_TOPIC = 0.65
+# a source (nearly) identical to the topic itself — the TUM course "Ethik" for the branch "Ethik" of "Philosophie"
+# (topic 0.96, search 0.51) — verifies it if it is still in the search's field; measured keyword-only matches stay
+# below: "Gut symmetries" topic 0.82 / search 0.51, "A history of modern psychology" 0.80
+SRC_SAME_TOPIC = 0.85
+SRC_FIELD_FLOOR = 0.45
 
 
 # ---------------------------------------------------------------------------- helpers
@@ -392,6 +398,10 @@ def classify(j: dict | None, sim: float | None, verified: bool, has_query: bool,
     if j["conceptual"] == "lose" and j["direct"] == "gering":
         return None
     s = sim if sim is not None else 0.0
+    if j["learning_value"] == "gering":
+        # judged of little help for understanding the search: never above "ergänzend" (Metaphysik for Philosophie was
+        # shown as a high-relevance direct hit with "Lernwert gering")
+        return "ergaenzend" if s >= SIM_SUPPLEMENT and j["conceptual"] != "lose" else None
     # the measured similarity separates core topics well (calibration above); the judged criteria must not contradict it
     if j["conceptual"] == "eng" and j["direct"] != "gering" and s >= SIM_VERY_HIGH and j["academic"] != "gering":
         return "sehr_hoch"
@@ -425,7 +435,7 @@ async def _semantic_source_check(llm, qtext: str, cands: list[dict], sources: li
             sq, st = round(cosine(qv, tv[s["title"]]), 3), round(cosine(cv[i], tv[s["title"]]), 3)
             s["match"] = {"query": sq, "topic": st}
             other_field = cands[i].get("relation") in ("grundlage", "nachbargebiet")
-            if sq >= SRC_MIN_QUERY or (other_field and st >= SRC_MIN_TOPIC):
+            if sq >= SRC_MIN_QUERY or (other_field and st >= SRC_MIN_TOPIC) or (st >= SRC_SAME_TOPIC and sq >= SRC_FIELD_FLOOR):
                 keep.append(s)
             else:
                 logs[i].append(f"Quelle verworfen (semantisch zu fern: Suche {sq}, Thema {st}): {s['title']}")

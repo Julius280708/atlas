@@ -355,7 +355,7 @@ struct DiscoveryCard: View {
                                 Text(s["title"]?.string ?? "").font(Theme.caption).lineLimit(2)
                             }
                             Text([s["institution"]?.string, s["detail"]?.string].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                                .font(.system(size: 10.5)).foregroundStyle(Theme.ink3).lineLimit(1)
+                                .font(.system(size: 10.5)).foregroundStyle(Theme.ink3).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
