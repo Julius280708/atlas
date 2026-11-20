@@ -453,6 +453,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                     continue
             if only_illegible and sec_words:
                 prim = {"empty": True}                       # the second reader read words: use them (marked)
+            if re.fullmatch(r"\s*(BRUNNEN|OXFORD|LEITZ|HERLITZ|STAEDTLER|LANDRÉ|LANDRE)\W*\s*", sec, re.I):
+                sec = ""                                  # printed brand logo of the paper, not handwriting
             if prim.get("degenerate") and substantial:
                 # the main reader looped (typically on a crossed-out line): show the original, the second reading only
                 # as a suggestion in the review — never as text of the document
@@ -642,8 +644,14 @@ async def process(db: Database, llm, paths, did: int, progress) -> dict:
         page_w = P.load(imgs[f["page"] - 1]).width if width_page is None else width_page
         width_cm = max(5.0, min(12.5, 16.0 * (f["box"][2] - f["box"][0]) / page_w))
         if mode == "regions":
-            res = await DR.reconstruct(llm, crop, figdir, f"fig-{f['n']}", subject=doc["subject"] or "", lang=doc["lang"],
-                                       width_cm=width_cm)
+            try:
+                res = await DR.reconstruct(llm, crop, figdir, f"fig-{f['n']}", subject=doc["subject"] or "",
+                                           lang=doc["lang"], width_cm=width_cm)
+            except Exception as e:  # noqa: BLE001 - a drawing that cannot be reconstructed never stops the document
+                res = {"status": "flagged", "tikz": None, "method": None, "caption": f.get("description", ""),
+                       "kind": f.get("kind", "other"), "score": None, "similarity": None, "geometry": None, "labels": [],
+                       "problems": [{"type": "error", "description": f"Rekonstruktion fehlgeschlagen: {type(e).__name__}"}],
+                       "rounds": 0, "preview": None}
         else:
             res = await TZ.reconstruct(llm, crop, figdir, f"fig-{f['n']}", subject=doc["subject"] or "", lang=doc["lang"],
                                        width_cm=width_cm)
@@ -866,7 +874,7 @@ def detex(tex: str) -> str:
     body = re.sub(r"\\begin\{(tikzpicture|figure|originalskizze)\}.*?\\end\{\1\}", " ", body, flags=re.S)
     body = re.sub(r"\\(maketitle|listofunsicher|tableofcontents|originalseite\{\d+\}|thispagestyle\{[^}]*\})", " ", body)
     body = re.sub(r"\\n(?:sub){0,2}section\{([^{}]*)\}\{([^{}]*)\}", r"\n\1 \2\n", body)
-    body = re.sub(r"\\pruefen\{[^{}]*\}", "", body)
+    body = re.sub(r"\\pruefen\{(?:[^{}]|\{[^{}]*\})*\}", "", body)     # review notes may contain {} (\textasciicircum{})
     body = re.sub(r"\\textit\{\[(Dieser Abschnitt ließ sich nicht übersetzen|This passage did not compile)[^\]]*\]\}", " ", body)
     body = re.sub(r"\\originalzeile\{[^{}]*\}", " ", body)
     body = re.sub(r"\\(unleserlich|par|noindent|smallskip|medskip|bigskip|newline)\b", " ", body)

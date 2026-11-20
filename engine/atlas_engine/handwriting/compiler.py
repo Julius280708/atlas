@@ -114,7 +114,7 @@ def compile_document(tex_path: Path, *, timeout: int = 240, passes_hint: bool = 
         cmd = [exe, "-pdf", "-interaction=nonstopmode", "-halt-on-error", "-file-line-error", "-f-",
                f"-outdir={build}", tex_path.name]
         try:
-            r = subprocess.run(cmd, cwd=tex_path.parent, capture_output=True, text=True, timeout=timeout, env=env)
+            r = subprocess.run(cmd, cwd=tex_path.parent, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, env=env)
             rc = r.returncode
         except subprocess.TimeoutExpired:
             subprocess.run(["pkill", "-f", f"outdir={build}"], capture_output=True)
@@ -151,7 +151,7 @@ def compile_snippet(tex: str, workdir: Path, name: str = "snippet", timeout: int
         out.unlink()
     try:
         r = subprocess.run([f"{TEXBIN}/pdflatex", "-interaction=nonstopmode", "-halt-on-error", "-file-line-error", p.name],
-                           cwd=workdir, capture_output=True, text=True, timeout=timeout, env=env)
+                           cwd=workdir, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, env=env)
     except subprocess.TimeoutExpired:
         return {"ok": False, "pdf": None, "errors": [{"message": "Zeitüberschreitung beim Übersetzen der Zeichnung."}]}
     logf = workdir / f"{name}.log"

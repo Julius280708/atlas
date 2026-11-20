@@ -1,0 +1,150 @@
+{
+ "model": "qwen3.5:9b",
+ "started": "2026-11-20 14:29",
+ "pages": [
+  {
+   "file": "01-10-2026 Mathe H.pdf",
+   "page": 1,
+   "doc_id": 1,
+   "seconds": 193.3,
+   "compile_ok": true,
+   "review_open": 5,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2hold/handwritten/0001-01-10-2026_Mathe_H_S1",
+   "text": {
+    "cer": 1.4259,
+    "wer": 3.0,
+    "words_ref": 5,
+    "words_wrong": 15,
+    "words_wrong_flagged": 0,
+    "words_flagged_total": 0,
+    "words_flagged_correct": 0,
+    "math": [
+     {
+      "ref": "f(x) = a \\cdot x^n",
+      "read": "f'(x) = n \\cdot a \\cdot b^{n-1}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.6,
+      "flagged": false
+     },
+     {
+      "ref": "a \\in \\mathbb{R}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "n \\in \\mathbb{N} \\setminus \\{0\\}",
+      "read": "f(x) = a \\cdot x^n   a \\in R   n \\in N \\setminus \\{0\\}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.531,
+      "flagged": true
+     },
+     {
+      "ref": "f'(x) = n \\cdot a \\cdot x^{n-1}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "F(x) = \\frac{a}{n+1} \\cdot x^{n+1} + c",
+      "read": "F(x) = \\frac{a}{n+1} \\cdot x^{n+1} + C   c \\in R",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.815,
+      "flagged": true
+     },
+     {
+      "ref": "c \\in \\mathbb{R}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     }
+    ],
+    "math_exact": 0.0,
+    "math_equivalent": 0.0,
+    "math_symbol_acc": 0.324,
+    "math_wrong": 6,
+    "math_wrong_flagged": 2,
+    "math_missing": 3
+   },
+   "figures": {
+    "expected": 0,
+    "detected": 1,
+    "status": [
+     "flagged"
+    ],
+    "scores": [
+     0.0
+    ],
+    "similarity": [
+     0.0
+    ],
+    "labels": [],
+    "labels_found": 0,
+    "labels_expected": 0,
+    "tikz_in_document": 1
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 7,
+    "read": 6,
+    "second_only": 1,
+    "unread": 0,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 8,
+    "formulas_second_only": 1,
+    "cache_hits": 0
+   },
+   "consensus": {
+    "word_disagree": 0,
+    "math_disagree": 4,
+    "math_agree": 0,
+    "math_unchecked": 0,
+    "math_inconsistent": 0,
+    "known_confusion": 0,
+    "math_second_only": 1
+   },
+   "review_items": 5
+  }
+ ],
+ "summary": {
+  "pages": 1,
+  "cer_mean": 1.4259,
+  "wer_weighted": 3.0,
+  "words_wrong": 15,
+  "words_wrong_flagged": 0,
+  "math_n": 6,
+  "math_exact": 0.0,
+  "math_equivalent": 0.0,
+  "math_symbol_acc": 0.324,
+  "math_wrong": 6,
+  "math_wrong_flagged": 2,
+  "math_silent_errors": 4,
+  "math_correct_flagged": 0,
+  "figures_expected": 0,
+  "figures_detected": 1,
+  "figure_status": [
+   "flagged"
+  ],
+  "labels_found": 0,
+  "labels_expected": 0,
+  "compile_ok": 1,
+  "seconds_total": 193.3,
+  "words_flagged_correct": 0,
+  "review_items": 5,
+  "regions_unread": 0,
+  "regions_second_only": 1
+ }
+}
