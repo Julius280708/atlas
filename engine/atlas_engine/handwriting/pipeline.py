@@ -485,6 +485,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                     continue
             if re.fullmatch(r"\s*(BRUNNEN|OXFORD|LEITZ|HERLITZ|STAEDTLER|LANDRÉ|LANDRE)\W*\s*", sec, re.I):
                 sec = ""                                  # printed brand logo of the paper, not handwriting
+            if prim.get("echo") and not substantial:
+                sec = ""                                  # nearly empty crop: the second reading is as unreliable
             if prim.get("degenerate") and substantial:
                 # the main reader looped (typically on a crossed-out line): show the original, the second reading only
                 # as a suggestion in the review — never as text of the document
@@ -519,7 +521,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 for f in flagged:
                     f["source"] = "reader"
                 items += flagged
-                tex, citems, cst = LN.consensus(tex, sec, prof, lang)
+                tex, citems, cst = LN.consensus(tex, sec, prof, lang, allow_missing=substantial)
                 items += citems
                 tex, titems, tst = await _texteller_region(crop, tex, lang)
                 items += titems

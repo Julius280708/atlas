@@ -84,6 +84,18 @@ def crop_for(img: Image.Image, region: L.Region, regions: list[L.Region]) -> Ima
     return c
 
 
+def _echoes_example(text: str, profile: Profile) -> bool:
+    norm = lambda t: re.sub(r"[\s$\\{}\[\]]+", "", t).lower()  # noqa: E731
+    out = norm(text)
+    if len(out) < 3:
+        return False
+    for ex in profile.examples[:4]:
+        e = norm(ex.get("text") or "")
+        if e and difflib.SequenceMatcher(None, out, e, autojunk=False).ratio() >= 0.85:
+            return True
+    return False
+
+
 def degenerate(text: str) -> bool:
     """A reader caught in a loop (often on crossed-out lines): '$\\mathrm{A}$ $\\mathrm{B}$ $\\mathrm{C}$ …' or the same few
     tokens repeated. Such output is not a reading."""
@@ -110,6 +122,10 @@ async def read_primary(llm, model: str | None, crop: Image.Image, *, profile: Pr
         return {"raw": "", "marks": [], "profile_actions": [], "mean_p": None, "plain": "", "empty": True, "figure": False}
     if text.strip().startswith("%ABBILDUNG"):
         return {"raw": "", "marks": [], "profile_actions": [], "mean_p": None, "plain": "", "empty": True, "figure": True}
+    if profile is not None and not profile.empty and _echoes_example(text, profile):
+        # the reader copied one of the personal example transcriptions (happens on nearly empty crops): not a reading
+        return {"raw": "", "marks": [], "profile_actions": [], "mean_p": None, "plain": text[:200], "empty": True,
+                "figure": False, "echo": True}
     if degenerate(text):
         return {"raw": "", "marks": [], "profile_actions": [], "mean_p": None, "plain": text[:200], "empty": True,
                 "figure": False, "degenerate": True}
@@ -230,7 +246,8 @@ def brackets_balanced(tex: str) -> bool:
 
 # ---- consensus ------------------------------------------------------------------------------------------------------------
 
-def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de") -> tuple[str, list[dict], dict]:
+def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de",
+              allow_missing: bool = True) -> tuple[str, list[dict], dict]:
     """Mark passages where the second reading disagrees, plus mathematical inconsistencies and known confusions.
     tex = sanitised primary reading with review markers already applied. Returns (tex, new items, stats)."""
     items: list[dict] = []
@@ -252,7 +269,7 @@ def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de") 
         sm = difflib.SequenceMatcher(None, [_norm_word(w[2]) for w in pw], [_norm_word(w) for w in sw], autojunk=False)
         for op, i1, i2, j1, j2 in sm.get_opcodes():
             # words only the second reader saw (the main reader skipped a line or part of it): kept, marked
-            if (op == "insert" and (j2 - j1) >= 3) or (op == "replace" and (j2 - j1) - (i2 - i1) >= 4):
+            if allow_missing and ((op == "insert" and (j2 - j1) >= 3) or (op == "replace" and (j2 - j1) - (i2 - i1) >= 4)):
                 a_, b_ = sws[j1][0], sws[j2 - 1][1]
                 if j2 < len(sws) and second[b_:sws[j2][0]].strip(" ").startswith((")", ".", ",", ";", ":")):
                     b_ += len(second[b_:sws[j2][0]]) - len(second[b_:sws[j2][0]].lstrip(" ").lstrip(").,;:"))
@@ -351,7 +368,7 @@ def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de") 
             stats["math_disagree"] += 1
     # formulas only the second reader found (the first reader dropped them)
     plain_primary = " ".join(w[2].lower() for w in text_words(tex))
-    missing = [s for j, s in enumerate(second_math) if j not in used and _mathy(s)
+    missing = [s for j, s in enumerate(second_math) if allow_missing and j not in used and _mathy(s)
                and all(tex_distance(s, m[2]) > 0.6 for m in math_list(tex))
                and not _words_present(s, plain_primary)]
     for a, b, marker, item in sorted(inserts, key=lambda x: -x[0]):

@@ -1,6 +1,6 @@
 {
  "model": "qwen3.5:9b",
- "started": "2026-11-20 14:22",
+ "started": "2026-11-20 17:28",
  "drawings": {
   "force_diagram": {
    "status": "ok",
@@ -73,12 +73,12 @@
    ],
    "problems": [],
    "kind": "force_diagram",
-   "seconds": 18.9,
-   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2draw/drawing-eval/force_diagram-trace.png",
+   "seconds": 27.2,
+   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2drawf/drawing-eval/force_diagram-trace.png",
    "tikz": "\\begin{tikzpicture}[x=1cm,y=1cm,font=\\small,line width=0.6pt]\n  % Achsen\n  \\draw[<-,atlasblue,thick] (4.49,1.1) -- (4.5,3.89);\n  \\draw[<->,atlasblue,thick] (1.57,3) -- (7.49,3);\n  % Achsenmarkierungen\n  \\draw[atlasblue] (3.49,3.41) -- (3.5,3);\n  \\draw[atlasblue] (4.17,3) -- (4.44,3);\n  % Linien und Pfeile\n  \\draw[<-,atlasblue] (4.47,7.12) -- (4.49,4.81);\n  \\draw[->,atlasblue] (5.5,4.29) -- (7.91,4.28);\n  \\draw[atlasblue] (5.5,4.29) -- (5.5,3.01);\n  \\draw[->,atlasblue] (3.49,3.41) -- (1.48,3.4);\n  \\draw[atlasblue] (2.87,3.01) -- (3.65,3);\n  \\draw[atlasblue] (4.7,3.01) -- (4.49,2.79);\n  % Kurven\n  \\draw[atlasblue] plot[smooth,tension=0.55] coordinates {(4.49,4.81) (4.87,4.8) (5.249,4.79) (5.49,4.661) (5.5,4.29)};\n  \\draw[atlasblue] plot[smooth,tension=0.55] coordinates {(4.49,4.81) (4.022,4.8) (3.539,4.79) (3.48,4.365) (3.49,3.882) (3.49,3.41)};\n  % Kästen, Kreise und geschlossene Formen\n  \\draw[atlasblue] plot[smooth cycle,tension=0.55] coordinates {(4.5,3.89) (4.58,3.91)};\n  \\draw[atlasblue] plot[smooth cycle,tension=0.55] coordinates {(4.5,3.89) (4.38,3.88)};\n  % Beschriftungen\n  \\node[atlasblue,inner sep=1pt] at (5.01,7.05) {$F_N$};\n  \\node[atlasblue,inner sep=1pt] at (7.9,4.72) {$F$};\n  \\node[atlasblue,inner sep=1pt] at (1.605,3.8) {$F_R$};\n  \\node[atlasblue,inner sep=1pt] at (5,1.05) {$F_G$};\n\\end{tikzpicture}"
   },
   "stress_strain": {
-   "status": "doubtful",
+   "status": "flagged",
    "method": "trace",
    "compiled": true,
    "geometry": {
@@ -122,7 +122,7 @@
      "ok": false
     }
    ],
-   "orientation_ok": false,
+   "orientation_ok": true,
    "semantic_ok": false,
    "read_labels": [],
    "problems": [
@@ -131,8 +131,8 @@
     "Bedeutung der Zeichnung unklar"
    ],
    "kind": "stress_strain",
-   "seconds": 12.7,
-   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2draw/drawing-eval/stress_strain-trace.png",
+   "seconds": 15.4,
+   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2drawf/drawing-eval/stress_strain-trace.png",
    "tikz": "\\begin{tikzpicture}[x=1cm,y=1cm,font=\\small,line width=0.6pt]\n  % Linien und Pfeile\n  \\draw[atlasblue] (1.08,5.04) -- (1.66,5.04);\n  \\draw[atlasblue] (3.16,5.05) -- (3.68,5.05);\n  \\draw[atlasblue] (4.48,5.04) -- (5.63,5.04);\n  \\draw[<-,atlasblue] (1.08,6.17) -- (1.1,0.85);\n  \\draw[<-,atlasblue] (2.67,4.13) -- (1.1,0.85);\n  % Kurven\n  \\draw[atlasblue] plot[smooth,tension=0.55] coordinates {(7.73,4.15) (7.458,4.39) (7.224,4.626) (6.959,4.841) (6.604,4.98) (6.19,4.99) (5.788,5.03) (5.436,4.91) (5.097,4.76) (4.76,4.62) (4.42,4.465) (4.092,4.312) (3.818,4.16) (3.436,4.18) (3.034,4.22) (2.67,4.13)};\n  \\draw[atlasblue] plot[smooth,tension=0.55] coordinates {(1.1,0.85) (1.362,0.71) (1.771,0.731) (2.173,0.71) (2.587,0.72) (3.005,0.72) (3.423,0.72) (3.837,0.73) (4.255,0.73) (4.665,0.71) (5.083,0.71) (5.493,0.73) (5.911,0.73) (6.32,0.73) (6.738,0.73) (7.148,0.71) (7.562,0.72) (7.976,0.73) (8.39,0.72)};\n  % Kästen, Kreise und geschlossene Formen\n  \\draw[atlasblue] plot[smooth cycle,tension=0.55] coordinates {(0.74,6.14) (0.74,5.94) (0.65,5.93) (0.64,6.1)};\n  \\draw[atlasblue] plot[smooth cycle,tension=0.55] coordinates {(0.37,4.98) (0.4,5.15) (0.5,5.09)};\n  \\draw[atlasblue] plot[smooth cycle,tension=0.55] coordinates {(0.4,4.08) (0.43,4.25) (0.54,4.18)};\n  \\draw[atlasblue] plot[smooth cycle,tension=0.55] coordinates {(0.78,4.06) (0.83,4.15)};\n  \\draw[atlasblue] plot[smooth cycle,tension=0.55] coordinates {(8.31,0.29) (8.31,0.17)};\n\\end{tikzpicture}"
   },
   "parabola": {
@@ -176,8 +176,8 @@
      "ok": true
     }
    ],
-   "orientation_ok": false,
-   "semantic_ok": false,
+   "orientation_ok": true,
+   "semantic_ok": true,
    "read_labels": [
     "y",
     "3",
@@ -192,8 +192,8 @@
    ],
    "problems": [],
    "kind": "function_graph",
-   "seconds": 69.9,
-   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2draw/drawing-eval/parabola-trace.png",
+   "seconds": 91.1,
+   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2drawf/drawing-eval/parabola-trace.png",
    "tikz": "\\begin{tikzpicture}[x=1cm,y=1cm,font=\\small,line width=0.6pt]\n  % Achsen\n  \\draw[->,atlasblue,thick] (4.489,0.472) -- (4.466,8.46);\n  \\draw[->,atlasblue,thick] (0.675,3.15) -- (8.426,3.127);\n  % Achsenmarkierungen\n  \\draw[atlasblue] (4.489,6.874) -- (4.612,6.862);\n  \\draw[atlasblue] (4.478,5.625) -- (4.59,5.625);\n  \\draw[atlasblue] (4.489,4.388) -- (4.612,4.388);\n  \\draw[atlasblue] (2.025,3.251) -- (2.014,3.15);\n  % Kurven\n  \\draw[atlasblue] plot[smooth,tension=0.55] coordinates {(1.912,7.346) (2.025,6.892) (2.137,6.438) (2.25,6.004) (2.374,5.581) (2.496,5.164) (2.634,4.734) (2.779,4.32) (2.925,3.907) (3.083,3.531) (3.24,3.161)};\n  \\draw[atlasblue] plot[smooth,tension=0.55] coordinates {(7.087,7.346) (6.975,6.894) (6.859,6.442) (6.75,6.001) (6.619,5.58) (6.491,5.143) (6.356,4.706) (6.21,4.301) (6.055,3.904) (5.905,3.521) (5.737,3.15)};\n  \\draw[atlasblue] plot[smooth,tension=0.55] coordinates {(3.274,3.15) (3.499,2.734) (3.735,2.401) (4.028,2.092) (4.489,1.935)};\n  \\draw[atlasblue] plot[smooth,tension=0.55] coordinates {(5.715,3.127) (5.501,2.737) (5.256,2.398) (4.956,2.092) (4.511,1.912)};\n  % Kästen, Kreise und geschlossene Formen\n  \\draw[atlasblue] plot[smooth cycle,tension=0.55] coordinates {(8.314,3.296) (8.482,3.206)};\n  % Beschriftungen\n  \\node[atlasblue,inner sep=1pt] at (4.044,8.139) {$y$};\n  \\node[atlasblue,inner sep=1pt] at (4.056,6.829) {$3$};\n  \\node[atlasblue,inner sep=1pt] at (7.442,6.334) {$f$};\n  \\node[atlasblue,inner sep=1pt] at (4.05,5.591) {$2$};\n  \\node[atlasblue,inner sep=1pt] at (4.044,4.348) {$t$};\n  \\node[atlasblue,inner sep=1pt] at (2.025,2.666) {$-2$};\n  \\node[atlasblue,inner sep=1pt] at (3.262,2.666) {$-1$};\n  \\node[atlasblue,inner sep=1pt] at (5.732,2.666) {$1$};\n  \\node[atlasblue,inner sep=1pt] at (6.975,2.666) {$2$};\n  \\node[atlasblue,inner sep=1pt] at (8.376,2.571) {$X$};\n\\end{tikzpicture}"
   },
   "triangle": {
@@ -237,8 +237,8 @@
    ],
    "problems": [],
    "kind": "geometry",
-   "seconds": 14.7,
-   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2draw/drawing-eval/triangle-trace.png",
+   "seconds": 19.3,
+   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2drawf/drawing-eval/triangle-trace.png",
    "tikz": "\\begin{tikzpicture}[x=1cm,y=1cm,font=\\small,line width=0.6pt]\n  % Linien und Pfeile\n  \\draw[atlasblue] (1.9,1.02) -- (7.45,1.01);\n  % Kurven\n  \\draw[atlasblue] plot[smooth,tension=0.55] coordinates {(1.5,1.4) (1.5,1.938) (1.5,2.484) (1.49,3.035) (1.5,3.577) (1.49,4.119) (1.5,4.661) (1.542,5.168) (1.88,4.946) (2.202,4.69) (2.59,4.459) (2.901,4.21) (3.27,3.96) (3.614,3.72) (3.968,3.49) (4.293,3.26) (4.62,3.033) (4.957,2.78) (5.32,2.559) (5.693,2.26) (6.017,2.03) (6.392,1.78) (6.76,1.529) (7.142,1.28) (7.45,1.01)};\n  % Kästen, Kreise und geschlossene Formen\n  \\draw[atlasblue] plot[smooth cycle,tension=0.55] coordinates {(1.5,1.4) (1.689,1.42) (1.882,1.408) (1.9,1.218) (1.9,1.02) (1.9,1.02) (1.706,1) (1.507,1.01) (1.51,1.201)};\n  \\draw[atlasblue] plot[smooth cycle,tension=0.55] coordinates {(6.45,1.32) (6.34,1.32)};\n  % Beschriftungen\n  \\node[atlasblue,inner sep=1pt] at (4.795,3.3) {$C$};\n  \\node[atlasblue,inner sep=1pt] at (1.045,3.065) {$b$};\n  \\node[atlasblue,inner sep=1pt] at (4.495,0.445) {$a$};\n\\end{tikzpicture}"
   },
   "spring_mass": {
@@ -285,130 +285,9 @@
    ],
    "problems": [],
    "kind": "mechanical_system",
-   "seconds": 15.5,
-   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2draw/drawing-eval/spring_mass-trace.png",
+   "seconds": 20.1,
+   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2drawf/drawing-eval/spring_mass-trace.png",
    "tikz": "\\begin{tikzpicture}[x=1cm,y=1cm,font=\\small,line width=0.6pt]\n  % Linien und Pfeile\n  \\draw[black] (0.9,4.29) -- (0.88,3.87);\n  \\draw[->,atlasblue] (0.88,3.87) -- (0.9,1.29);\n  \\draw[atlasblue] (0.9,2.72) -- (0.71,2.57);\n  \\draw[<-,atlasblue] (8,2.71) -- (6.3,2.7);\n  % Kurven\n  \\draw[atlasblue] plot[smooth,tension=0.55] coordinates {(4.29,2.74) (3.992,2.928) (3.82,2.708) (3.65,2.503) (3.509,2.791) (3.35,2.799) (3.21,2.51) (3.04,2.715) (2.888,2.878) (2.75,2.595) (2.57,2.624) (2.436,2.93) (2.27,2.655) (2.1,2.57) (1.961,2.86) (1.81,2.702) (1.636,2.51) (1.5,2.809) (1.33,2.794) (1.199,2.489) (0.91,2.64)};\n  \\draw[atlasblue] plot[smooth,tension=0.55] coordinates {(0.9,1.29) (0.9,1.176) (0.873,1.073) (0.799,0.99) (0.71,0.93)};\n  % Kästen, Kreise und geschlossene Formen\n  \\draw[atlasblue] (4.29,3.42) rectangle (5.94,1.99);\n  % Beschriftungen\n  \\node[atlasblue,inner sep=1pt] at (2.7,3.294) {$k$};\n  \\node[atlasblue,inner sep=1pt] at (7.911,3.028) {$X$};\n  \\node[atlasblue,inner sep=1pt] at (5.121,2.614) {$m$};\n\\end{tikzpicture}"
-  },
-  "beam": {
-   "status": "ok",
-   "method": "trace",
-   "compiled": true,
-   "geometry": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "labels_found": 3,
-   "labels_expected": 4,
-   "labels": [
-    {
-     "label": "A",
-     "found": true
-    },
-    {
-     "label": "B",
-     "found": true
-    },
-    {
-     "label": "F",
-     "found": true
-    },
-    {
-     "label": "l/2",
-     "found": false
-    }
-   ],
-   "arrows_ok": 1,
-   "arrows_expected": 1,
-   "arrows": [
-    {
-     "label": "F",
-     "found": true,
-     "angle_error": 0.0,
-     "ok": true
-    }
-   ],
-   "orientation_ok": null,
-   "semantic_ok": false,
-   "read_labels": [
-    "F",
-    "A",
-    "B",
-    "V/2"
-   ],
-   "problems": [],
-   "kind": "mechanical_system",
-   "seconds": 16.5,
-   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2draw/drawing-eval/beam-trace.png",
-   "tikz": "\\begin{tikzpicture}[x=1cm,y=1cm,font=\\small,line width=0.6pt]\n  % Linien und Pfeile\n  \\draw[->,atlasblue] (4.5,4.149) -- (4.5,2.469);\n  \\draw[black] (1.23,2.139) -- (7.77,2.139);\n  \\draw[atlasblue] (7.38,1.759) -- (8.17,1.759);\n  \\draw[atlasblue] (1.24,0.659) -- (3.77,0.659);\n  % Kurven\n  \\draw[atlasblue] plot[smooth,tension=0.55] coordinates {(4.5,2.469) (4.898,2.459) (5.291,2.459) (5.689,2.449) (6.086,2.459) (6.486,2.453) (6.881,2.459) (7.279,2.469) (7.677,2.459) (7.77,2.139)};\n  \\draw[atlasblue] plot[smooth,tension=0.55] coordinates {(4.5,2.469) (4.113,2.459) (3.712,2.449) (3.311,2.459) (2.906,2.459) (2.5,2.459) (2.095,2.459) (1.694,2.449) (1.289,2.449) (1.23,2.139)};\n  % Kästen, Kreise und geschlossene Formen\n  \\draw[atlasblue] plot[smooth cycle,tension=0.55] coordinates {(7.77,2.139) (7.882,2.079) (7.93,1.961) (7.884,1.849) (7.79,1.789) (7.77,1.789) (7.669,1.831) (7.61,1.925) (7.62,2.031)};\n  \\draw[atlasblue] plot[smooth cycle,tension=0.55] coordinates {(1.23,2.099) (1.49,1.569) (0.96,1.559)};\n  % Beschriftungen\n  \\node[atlasblue,inner sep=1pt] at (4.905,3.989) {$F$};\n  \\node[atlasblue,inner sep=1pt] at (1.219,1.207) {$A$};\n  \\node[atlasblue,inner sep=1pt] at (7.769,1.207) {$B$};\n  \\node[atlasblue,inner sep=1pt] at (2.86,0.88) {$V/2$};\n\\end{tikzpicture}"
-  },
-  "flowchart": {
-   "status": "ok",
-   "method": "trace",
-   "compiled": true,
-   "geometry": {
-    "precision": 1.0,
-    "recall": 0.995,
-    "f1": 0.998
-   },
-   "labels_found": 3,
-   "labels_expected": 3,
-   "labels": [
-    {
-     "label": "Start",
-     "found": true
-    },
-    {
-     "label": "Messen",
-     "found": true
-    },
-    {
-     "label": "Ende",
-     "found": true
-    }
-   ],
-   "arrows_ok": 2,
-   "arrows_expected": 2,
-   "arrows": [
-    {
-     "label": null,
-     "found": true,
-     "angle_error": 0.0,
-     "ok": true
-    },
-    {
-     "label": null,
-     "found": true,
-     "angle_error": 0.0,
-     "ok": true
-    }
-   ],
-   "orientation_ok": null,
-   "semantic_ok": true,
-   "read_labels": [
-    "Start",
-    "Messen",
-    "Ende"
-   ],
-   "problems": [],
-   "kind": "flowchart",
-   "seconds": 16.2,
-   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2draw/drawing-eval/flowchart-trace.png",
-   "tikz": "\\begin{tikzpicture}[x=1cm,y=1cm,font=\\small,line width=0.6pt]\n  % Linien und Pfeile\n  \\draw[->,atlasblue] (3.325,7.801) -- (3.325,5.637);\n  \\draw[->,atlasblue] (3.325,4.486) -- (3.346,2.449);\n  % Kästen, Kreise und geschlossene Formen\n  \\draw[atlasblue] (1.911,8.93) rectangle (4.75,7.79);\n  \\draw[atlasblue] (1.879,5.637) rectangle (4.75,4.467);\n  \\draw[atlasblue] (1.911,2.291) rectangle (4.75,1.14);\n  % Beschriftungen\n  \\node[atlasblue,inner sep=1pt] at (3.325,8.332) {Start};\n  \\node[atlasblue,inner sep=1pt] at (3.32,5.011) {Messen};\n  \\node[atlasblue,inner sep=1pt] at (3.325,1.686) {Ende};\n\\end{tikzpicture}"
   }
- },
- "summary": {
-  "n": 7,
-  "status": {
-   "ok": 6,
-   "doubtful": 1,
-   "flagged": 0
-  },
-  "compiled": 7,
-  "semantic_ok": 3,
-  "labels": "22/26",
-  "arrows": "10/12",
-  "f1_mean": 0.943,
-  "seconds_mean": 23.5
  }
 }

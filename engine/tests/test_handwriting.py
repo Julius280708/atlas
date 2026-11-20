@@ -598,3 +598,10 @@ def test_consensus_keeps_words_only_the_second_reader_saw():
                                   "Gefühl der Abhängigkeit", None)
     assert st["text_second_only"] == 1 and "(nicht dogmatisch (Kirche), nicht ethisch (Kant))" in tex
     assert any(i["source"] == "second_only" and i["kind"] == "region" for i in items)
+
+
+def test_reading_that_copies_a_personal_example_is_discarded():
+    from atlas_engine.handwriting import lines as LN
+    from atlas_engine.handwriting.personal import Profile
+    prof = Profile(confirmed=2, examples=[{"image": None, "text": "y - Koordinate:", "kind": "line", "id": 1}])
+    assert LN._echoes_example("y-Koordinate:", prof) and not LN._echoes_example("Stammfunktion:", prof)
