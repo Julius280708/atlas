@@ -268,6 +268,8 @@ def sanitize(src: str) -> str:
     t = _headings(t)
     t = _line_breaks(t)
     t = _orphan_items(t)
+    t = _stray_tags(t)
+    t = _multiline_displays(t)
     t = _label_headings(t)
     t = _env_titles(t)
     # a sentence put into display maths as \text{...}: it is text
@@ -280,6 +282,41 @@ def sanitize(src: str) -> str:
 ENV_WORDS = {"definition": r"Definition|Def\.?", "theorem": r"Satz|Theorem", "lemma": r"Lemma",
              "corollary": r"Folgerung|Korollar|Corollary", "example": r"Beispiele?|Bsp\.?|Example",
              "remark": r"Bemerkung|Bem\.?|Remark", "note": r"Merke|Note", "proof": r"Beweis|Bew\.?|Proof"}
+
+
+def _multiline_displays(t: str) -> str:
+    """\\[ a \\\\ b \\] keeps one line in LaTeX (the \\\\ is ignored): the writer's lines become gather*/align*."""
+    def rep(m):
+        body = m.group(1)
+        # top-level \\ only (not inside an environment such as cases/pmatrix/aligned)
+        depth, top = 0, False
+        for tok in re.finditer(r"\\begin\{|\\end\{|\\\\", body):
+            if tok.group(0) == "\\begin{":
+                depth += 1
+            elif tok.group(0) == "\\end{":
+                depth -= 1
+            elif depth == 0:
+                top = True
+        if not top:
+            return m.group(0)
+        env = "align*" if re.search(r"(?<!\\)&", re.sub(r"\\begin\{(\w+\*?)\}.*?\\end\{\1\}", "", body, flags=re.S)) else "gather*"
+        return f"\\begin{{{env}}}{body}\\end{{{env}}}"
+    return re.sub(r"(?<!\\)\\\[(.*?)(?<!\\)\\\]", rep, t, flags=re.S)
+
+
+def _stray_tags(t: str) -> str:
+    """\\tag{…} written after a display formula moves into it; any other \\tag outside maths becomes "(…)"."""
+    t = re.sub(r"\\\]\s*\\tag\{((?:[^{}]|\{[^{}]*\})*)\}", lambda m: " \\tag{" + m.group(1).replace("$", "") + "} \\]", t)
+    out, pos = [], 0
+    for m in re.finditer(r"\\tag\{((?:[^{}]|\{[^{}]*\})*)\}", t):
+        before = t[:m.start()]
+        inside = before.count("\\[") > before.count("\\]") or len(re.findall(r"\\begin\{(equation|align|gather)", before)) > \
+            len(re.findall(r"\\end\{(equation|align|gather)", before))
+        out.append(t[pos:m.start()])
+        out.append(m.group(0) if inside else "(" + m.group(1) + ")")
+        pos = m.end()
+    out.append(t[pos:])
+    return "".join(out)
 
 
 def _label_headings(t: str) -> str:
@@ -306,9 +343,13 @@ def _env_titles(t: str) -> str:
     def rep(m):
         env, arg = m.group(1), m.group(2)
         words = ENV_WORDS.get(env)
+        body = ""
         if words:
             arg = re.sub(r"^\s*(?:" + words + r")\s*", "", arg).strip().rstrip(":").strip()
-        return f"\\begin{{{env}}}" + (f"[{arg}]" if arg else "")
+            mm = re.match(r"^([0-9]+[a-z]?|[IVX]+)\s*[:.]\s*(.+)$", arg, re.S)
+            if mm and len(mm.group(2).split()) > 3:          # content written into the title: it belongs to the body
+                arg, body = mm.group(1), mm.group(2).strip() + " "
+        return f"\\begin{{{env}}}" + (f"[{arg}]" if arg else "") + (" " + body if body else "")
     return re.sub(r"\\begin\{(\w+)\}\[([^\]]*)\]", rep, t)
 
 

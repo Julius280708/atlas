@@ -734,3 +734,18 @@ unflagged, every drawing flagged, 0 of 19 drawing labels. Causes found and fixed
 - strips were sent at 1700 px: on the Religion page plain transcription failed (CER 0.87–0.91) where 2300 px
   read it almost perfectly (0.04) → 2300 px;
 - the text metric counted displayed maths as text → fixed (maths is scored separately).
+
+### Version 3 → final
+- Outlining drawings (v2) let the reader transcribe the drawing's contents as maths garbage on the set-diagram
+  page → drawings are covered again; text that lies inside a drawing box is recovered by the drawing analysis
+  (`text_outside`) and inserted after the figure with a "prüfen" marker.
+- Labels written as headings ("Folgerung", "Definition 2: …") → environments / run-in labels.
+- `\\[0.5em]` inside an aligned block was taken for the start of a display formula by four regexes; a TexTeller
+  marker was then inserted at the wrong place and the strip was commented out (VK page CER 0.49) → fixed.
+- One broken line no longer costs the whole strip: compiler errors are mapped to the line inside the strip, only
+  that line is commented out (environments re-balanced); the whole strip only as the last resort.
+- Tried and rejected: snapping drawing boxes to connected ink components. On the five pages it grew boxes into
+  neighbouring handwriting and lost coloured-pencil curves (classified as highlighter by the ink mask). The
+  conservative "tighten only" refinement stays; drawing-box precision is limited by the model's grounding.
+- Version table (same metric, reference pages): v1 3 pages CER 0.46 · v2 3 pages CER 0.15 · v3 5 pages CER 0.28
+  (VK and 24-09 pages hit the two bugs above).

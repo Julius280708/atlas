@@ -434,3 +434,16 @@ def test_display_maths_with_spaced_linebreak_and_heading_emphasis():
     assert LF.sanitize("\\section{\\term{1.2} Definition komplexer Zahlen}") == "\\nsection{1.2}{Definition komplexer Zahlen}"
     assert LF.sanitize("\\section{Definition 2: Die Zahl $i$}").startswith("\\begin{definition}[2]")
     assert LF.sanitize("\\section{Folgerung}") == "\\par\\noindent\\textbf{Folgerung:}"
+
+
+def test_tags_titles_multiline_and_repair_guard():
+    out = LF.sanitize("\\[ a = 1 \\\\ b = 2 \\]\n\\tag{$1=-1$}")
+    assert out == "\\begin{gather*} a = 1 \\\\ b = 2  \\tag{1=-1} \\end{gather*}"
+    assert LF.sanitize("\\[ \\begin{cases} x \\\\ y \\end{cases} \\]").startswith("\\[")
+    assert "\\begin{align*}" in LF.sanitize("\\[ a &= 1 \\\\ b &= 2 \\]")
+    out = LF.sanitize("\\begin{definition}[Definition 3: Wenn a und b reelle Zahlen sind, dann ist]\n$a+ib$\n\\end{definition}")
+    assert out.startswith("\\begin{definition}[3] Wenn a und b reelle Zahlen sind, dann ist")
+    assert "(Gleichung 1)" in LF.sanitize("Text \\tag{Gleichung 1}")
+    good = "Die Zahl $i$ heißt \\[ i^2=-1 \\]"
+    assert PL._same_content(good, "Die Zahl $i$ heißt \\[ i^2=-1 \\]  ")
+    assert not PL._same_content(good, "Die Zahl i heit \\[ i^2=-1 ]")      # a repair that drops $ / ß / \\] is rejected

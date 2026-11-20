@@ -22,6 +22,7 @@
       "ref": "f_k(x) = 2x + k",
       "read": "f_k(x) = 2x + k",
       "exact": true,
+      "equivalent": true,
       "symbol_acc": 1.0,
       "flagged": true
      },
@@ -29,6 +30,7 @@
       "ref": "f_k'(x) = 2",
       "read": "f'_k(x) = 2",
       "exact": false,
+      "equivalent": true,
       "symbol_acc": 0.778,
       "flagged": true
      },
@@ -36,6 +38,7 @@
       "ref": "f_t(x) = t \\cdot x^2",
       "read": "f_+(x) = + \\cdot x^2",
       "exact": false,
+      "equivalent": false,
       "symbol_acc": 0.833,
       "flagged": false
      },
@@ -43,6 +46,7 @@
       "ref": "f_x(t) = t \\cdot x^2",
       "read": "f_k(x) = k \\cdot x^2",
       "exact": false,
+      "equivalent": false,
       "symbol_acc": 0.75,
       "flagged": true
      },
@@ -50,6 +54,7 @@
       "ref": "f_t'(x) = 2t \\cdot x",
       "read": "f'_{+}(x) = 2t \\cdot x",
       "exact": false,
+      "equivalent": false,
       "symbol_acc": 0.667,
       "flagged": false
      },
@@ -57,11 +62,13 @@
       "ref": "f_x'(t) = x^2",
       "read": "g'_v(t) = x^2",
       "exact": false,
+      "equivalent": false,
       "symbol_acc": 0.545,
       "flagged": true
      }
     ],
     "math_exact": 0.167,
+    "math_equivalent": 0.333,
     "math_symbol_acc": 0.762,
     "math_wrong": 5,
     "math_wrong_flagged": 3,
@@ -138,6 +145,7 @@
       "ref": "\\sqrt{-1} \\cdot \\sqrt{-1} = \\sqrt{(-1) \\cdot (-1)} = \\sqrt{1} = 1",
       "read": "\\sqrt{-1} \\cdot \\sqrt{-1} = \\sqrt{(-1) \\cdot (-1)} = \\sqrt{1} = 1",
       "exact": true,
+      "equivalent": true,
       "symbol_acc": 1.0,
       "flagged": false
      },
@@ -145,6 +153,7 @@
       "ref": "\\sqrt{-1} \\cdot \\sqrt{-1} = i \\cdot i = i^2 = -1",
       "read": "[0.5em] \\sqrt{-1} \\cdot \\sqrt{-1} = i \\cdot i = i^2 = -1   \\Rightarrow   \\begin{cases} 1 = -1",
       "exact": false,
+      "equivalent": false,
       "symbol_acc": 0.441,
       "flagged": false
      },
@@ -152,6 +161,7 @@
       "ref": "1 = -1",
       "read": "i^2=-1",
       "exact": false,
+      "equivalent": false,
       "symbol_acc": 0.5,
       "flagged": false
      },
@@ -166,6 +176,7 @@
       "ref": "i = \\pm\\sqrt{-1}",
       "read": "i=\\pm\\sqrt{-1}",
       "exact": true,
+      "equivalent": true,
       "symbol_acc": 1.0,
       "flagged": false
      },
@@ -173,6 +184,7 @@
       "ref": "i = \\sqrt{-1}",
       "read": "i=\\sqrt{-1}",
       "exact": true,
+      "equivalent": true,
       "symbol_acc": 1.0,
       "flagged": false
      },
@@ -180,6 +192,7 @@
       "ref": "a + i \\cdot b",
       "read": "a+i \\cdot b",
       "exact": true,
+      "equivalent": true,
       "symbol_acc": 1.0,
       "flagged": false
      },
@@ -187,6 +200,7 @@
       "ref": "\\sqrt{3} + i\\sqrt{5}",
       "read": "\\sqrt[3]{\\phantom{x}}",
       "exact": false,
+      "equivalent": false,
       "symbol_acc": 0.412,
       "flagged": true
      },
@@ -194,6 +208,7 @@
       "ref": "z = a + i \\cdot b",
       "read": "z=a+b\\cdot i",
       "exact": false,
+      "equivalent": false,
       "symbol_acc": 0.429,
       "flagged": false
      },
@@ -201,11 +216,13 @@
       "ref": "Re(z) = a",
       "read": "\\operatorname{Re}(z)=a",
       "exact": true,
+      "equivalent": true,
       "symbol_acc": 1.0,
       "flagged": false
      }
     ],
     "math_exact": 0.5,
+    "math_equivalent": 0.5,
     "math_symbol_acc": 0.678,
     "math_wrong": 5,
     "math_wrong_flagged": 1,
@@ -321,5 +338,32 @@
    "repaired_bands": 0,
    "failed_bands": 0
   }
- ]
+ ],
+ "summary": {
+  "pages": 3,
+  "cer_mean": 0.1522,
+  "wer_weighted": 0.2879,
+  "words_wrong": 64,
+  "words_wrong_flagged": 10,
+  "math_n": 16,
+  "math_exact": 0.375,
+  "math_equivalent": 0.438,
+  "math_symbol_acc": 0.71,
+  "math_wrong": 9,
+  "math_wrong_flagged": 3,
+  "math_silent_errors": 6,
+  "figures_expected": 4,
+  "figures_detected": 5,
+  "figure_status": [
+   "flagged",
+   "ok",
+   "flagged",
+   "flagged",
+   "ok"
+  ],
+  "labels_found": 6,
+  "labels_expected": 19,
+  "compile_ok": 3,
+  "seconds_total": 1112.0
+ }
 }

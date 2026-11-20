@@ -133,6 +133,13 @@ async def _repair(llm, fragment: str, error: str) -> str:
     return LF.sanitize(R.strip_reply(out))
 
 
+def _same_content(a: str, b: str) -> bool:
+    import difflib
+    words = lambda t: re.findall(r"[A-Za-zÄÖÜäöüß]{3,}", re.sub(r"\\[A-Za-z]+", " ", t))  # noqa: E731
+    delim = lambda t: (t.count("$"), t.count("\\["), t.count("\\]"))  # noqa: E731
+    return delim(a) == delim(b) and difflib.SequenceMatcher(None, words(a), words(b)).ratio() >= 0.97
+
+
 def _close_envs(lines: list[str]) -> list[str]:
     """After commenting out a line, \\begin/\\end may no longer pair up: drop unmatched \\end, close unmatched \\begin."""
     text = "\n".join(lines)
@@ -199,22 +206,26 @@ async def compile_with_repair(llm, paths, doc: dict, header: dict, pages_out: li
         if undefined and undefined in band["tex"] and n < 3:
             band["tex"] = _unwrap_command(band["tex"], undefined)     # deterministic: keep the content, drop the command
             continue
-        if n == 0 or (undefined and n < 4):
-            try:
-                band["tex"] = await _repair(llm, band["tex"], msg)
-                band["repaired"] = True
-                continue
-            except Exception:  # noqa: BLE001
-                pass
-        # isolate only the failing line of the strip (the rest stays typeset)
+        # 1. isolate only the failing line of the strip (the rest stays typeset)
         span = next((a for a, b, k in spans if k == key), None)
         rel = (err["line"] - 1 - body_start - span) if span is not None else None
         lines = band["tex"].split("\n")
-        if n <= 3 and rel is not None and 0 <= rel < len(lines) and not lines[rel].startswith("% "):
+        if n <= 3 and rel is not None and 0 <= rel < len(lines) and not lines[rel].lstrip().startswith("%"):
             lines[rel] = _comment_out(lines[rel], lang)
             band["tex"] = "\n".join(_close_envs(lines))
             band["line_failed"] = band.get("line_failed", 0) + 1
             continue
+        # 2. a model repair — accepted only if it keeps the wording and the maths delimiters
+        if not band.get("repair_tried"):
+            band["repair_tried"] = True
+            try:
+                fixed = await _repair(llm, band["tex"], msg)
+                if _same_content(band["tex"], fixed):
+                    band["tex"] = fixed
+                    band["repaired"] = True
+                    continue
+            except Exception:  # noqa: BLE001
+                pass
         band["tex"] = _comment_out(band["tex"], lang)
         band["failed"] = True
 
