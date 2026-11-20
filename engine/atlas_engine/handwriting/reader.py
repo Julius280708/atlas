@@ -22,7 +22,7 @@ from . import pages as P
 from .personal import Profile
 
 P_WORD = 0.45          # a word token below this probability, with a different word as alternative, is uncertain
-P_MATH = 0.40
+P_MATH = 0.75          # stricter than for words: a misread symbol changes the meaning (measured, see DEVELOPMENT_LOG)
 ALT_MIN = 0.08
 
 FIGURE_PROMPT = ('Find every hand-drawn figure on this page: sketches, function graphs, coordinate systems, geometric '
@@ -174,7 +174,7 @@ def mark_uncertain(tokens: list, profile: Profile | None = None) -> tuple[str, l
     math_marks: dict[int, dict] = {}
     for k, (tok, p, alts) in enumerate(tokens):
         st = tok.strip()
-        if not st or p >= max(P_WORD, P_MATH):
+        if not st or p >= P_MATH:
             continue
         a0 = starts[k] + (len(tok) - len(tok.lstrip()))
         seg = math_seg(a0)
@@ -201,7 +201,7 @@ def mark_uncertain(tokens: list, profile: Profile | None = None) -> tuple[str, l
         else:
             others = [(a, q) for a, q in others if _content_token(a) and _content_token(tok)
                       and a.strip().lstrip("\\") != st.lstrip("\\")]
-            if p >= P_MATH or not others:
+            if p >= P_MATH or not _content_token(tok):
                 continue
             s, e, cs = seg
             m = math_marks.setdefault(cs, {"p": p, "alts": [], "seg": (s, e)})

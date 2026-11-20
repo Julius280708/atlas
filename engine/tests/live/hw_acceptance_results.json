@@ -17,7 +17,7 @@
    "n": 3,
    "name": "processing",
    "ok": true,
-   "seconds": 331,
+   "seconds": 217,
    "pages": 2,
    "figures": [
     [
@@ -33,16 +33,16 @@
    "n": 4,
    "name": ".tex and .pdf saved, PDF readable",
    "ok": true,
-   "tex": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/acc/handwritten/0001-Test/Test.tex",
-   "pdf": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/acc/handwritten/0001-Test/Test.pdf",
+   "tex": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/acc2/handwritten/0001-Test/Test.tex",
+   "pdf": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/acc2/handwritten/0001-Test/Test.pdf",
    "pdf_pages": 1,
    "tikz": false
   },
   {
    "n": 5,
    "name": "edit and recompile",
-   "ok": false,
-   "seconds": 2.0
+   "ok": true,
+   "seconds": 2.6
   },
   {
    "n": 6,
@@ -50,10 +50,10 @@
    "ok": true,
    "error": {
     "file": "Test.tex",
-    "line": 85,
-    "message": "Paragraph ended before \\new@command was complete.",
-    "context": "<to be read again> \\par l.85",
-    "hint": null,
+    "line": null,
+    "message": "File ended while scanning use of \\frac .",
+    "context": "<inserted text> \\par <*> Test.tex",
+    "hint": "Eine geschweifte Klammer wurde nicht geschlossen.",
     "in_main": true
    }
   },
@@ -107,6 +107,6 @@
    "files": 18
   }
  ],
- "passed": 8,
+ "passed": 9,
  "total": 9
 }

@@ -193,6 +193,7 @@ def summarise(results: dict) -> dict:
             "math_symbol_acc": round(sum(m["symbol_acc"] for m in allm) / max(1, len(allm)), 3),
             "math_wrong": len(wrong), "math_wrong_flagged": sum(m["flagged"] for m in wrong),
             "math_silent_errors": sum(1 for m in wrong if not m["flagged"]),
+            "math_correct_flagged": sum(1 for m in allm if m.get("equivalent", m["exact"]) and m["flagged"]),
             "figures_expected": sum(f["expected"] for f in figs), "figures_detected": sum(f["detected"] for f in figs),
             "figure_status": [s for f in figs for s in f["status"]],
             "labels_found": sum(f["labels_found"] for f in figs), "labels_expected": sum(f["labels_expected"] for f in figs),

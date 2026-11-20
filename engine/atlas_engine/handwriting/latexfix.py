@@ -416,6 +416,7 @@ def _balance_braces(t: str) -> str:
 
 PRUEFEN_FORMULA = "Formel unsicher gelesen"
 PRUEFEN_SECOND = "Zweiter Leser liest die Formel anders"
+PRUEFEN_UNCONFIRMED = "Formel nicht unabhängig bestätigt"
 _MATH_SEG = re.compile(r"((?<!\\)\$(?:[^$\\]|\\.)+?(?<!\\)\$|(?<!\\)\\\[.*?(?<!\\)\\\]|\\begin\{(equation|align|gather|multline)\*?\}.*?\\end\{\2\*?\})", re.S)
 _SENT = re.compile(S_OPEN + r"(\d+)" + S_SEP + r"(.*?)" + S_CLOSE, re.S)
 
