@@ -383,9 +383,9 @@ def _mathy(s: str) -> bool:
     return signal >= 2 and len(words) <= 2
 
 
-def despace(s: str) -> str:
+def despace(s: str, force: bool = False) -> str:
     """'F _ { A n z i e h u n g } = q ^ { + }' → 'F_{Anziehung} = q^{+}' (spaces kept only after command names)."""
-    if not _spaced_ocr(s):
+    if not (force or _spaced_ocr(s)):
         return s
     toks = s.split(" ")
     out = ""

@@ -120,6 +120,9 @@ async def read_labels(llm, crop: Image.Image, trace: V.Trace) -> list[dict]:
         except Exception:  # noqa: BLE001
             continue
         txt = strip_reply(raw).strip().strip("`").strip()
+        from .lines import despace
+        txt = despace(txt.strip("$").strip(), force=bool(re.search(r"\s[{}_^~]|[{}_^~]\s", txt)))                 # OCR-style "\\mathrm { ~ T ~ }" → "\\mathrm{~T~}"
+        txt = re.sub(r"^\\(?:mathrm|text)\{\s*~?\s*([^{}~]*?)\s*~?\s*\}$", r"\1", txt).strip()
         if not txt or txt.upper().startswith("NONE") or len(txt) > 40:
             continue
         out.append({"text": txt, "box": b.box, "color": b.color})
