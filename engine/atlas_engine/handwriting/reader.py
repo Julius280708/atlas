@@ -136,7 +136,7 @@ def _overlap(a, b) -> float:
 def _math_spans(t: str) -> list[tuple[int, int, int]]:
     """(start, end, content_start) of maths segments in raw model output."""
     spans = []
-    for m in re.finditer(r"(?<!\\)\$\$(.+?)\$\$|(?<!\\)\$((?:[^$\\]|\\.)+?)(?<!\\)\$|\\\[(.+?)\\\]|\\\((.+?)\\\)|"
+    for m in re.finditer(r"(?<!\\)\$\$(.+?)\$\$|(?<!\\)\$((?:[^$\\]|\\.)+?)(?<!\\)\$|(?<!\\)\\\[(.+?)(?<!\\)\\\]|\\\((.+?)\\\)|"
                          r"\\begin\{(equation|align|gather|multline)(\*?)\}(.+?)\\end\{\5\6\}", t, re.S):
         g = next(i for i in (1, 2, 3, 4, 7) if m.group(i) is not None)
         spans.append((m.start(), m.end(), m.start(g)))
@@ -321,7 +321,7 @@ async def locate(llm, band_img: Image.Image, readings: list[str]) -> dict[int, t
 
 def display_equations(latex: str) -> list[tuple[int, int, str]]:
     return [(m.start(), m.end(), (m.group(1) or m.group(3) or "").strip())
-            for m in re.finditer(r"\\\[(.+?)\\\]|\\begin\{(align|gather)\*?\}(.+?)\\end\{\2\*?\}", latex, re.S)]
+            for m in re.finditer(r"(?<!\\)\\\[(.+?)(?<!\\)\\\]|\\begin\{(align|gather)\*?\}(.+?)\\end\{\2\*?\}", latex, re.S)]
 
 
 async def check_equations(llm, band_img: Image.Image, latex: str) -> list[dict]:

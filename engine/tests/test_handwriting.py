@@ -425,3 +425,12 @@ def test_repeated_lines_and_text_in_maths():
     assert PL._drop_repeats(new, earlier) == "Neue Zeile hier"
     assert LF.sanitize("\\[ \\text{können für uns} \\]") == "können für uns"
     assert "\\text{für }" in LF.sanitize("$f(x) = 2 \\quad \\text{für } x$")
+
+
+def test_display_maths_with_spaced_linebreak_and_heading_emphasis():
+    t = "\\[ \\left.\\begin{aligned} a&=1\\\\[0.5em] b&=2 \\end{aligned}\\right\\} \\]\nund \\[ c=d \\]"
+    eqs = R.display_equations(t)
+    assert len(eqs) == 2 and eqs[1][2] == "c=d" and "b&=2" in eqs[0][2]
+    assert LF.sanitize("\\section{\\term{1.2} Definition komplexer Zahlen}") == "\\nsection{1.2}{Definition komplexer Zahlen}"
+    assert LF.sanitize("\\section{Definition 2: Die Zahl $i$}").startswith("\\begin{definition}[2]")
+    assert LF.sanitize("\\section{Folgerung}") == "\\par\\noindent\\textbf{Folgerung:}"

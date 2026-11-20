@@ -89,7 +89,10 @@ def _markdown_remnants(s: str) -> str:
 def _headings(s: str) -> str:
     def rep(m):
         level, title = m.group(1), m.group(2).strip()
-        title = title.strip()
+        # headings are bold already: drop emphasis the model copied from underlining/highlighting
+        for _ in range(2):
+            title = re.sub(r"\\(term|textbf|underline|emph|textit|uline)\{((?:[^{}]|\{[^{}]*\})*)\}", r"\2", title)
+        title = title.replace("\\ ", " ").strip()
         num = ""
         hm = HEADING_NUM.match(title)
         if hm and len(hm.group(2).strip()) > 1:
@@ -372,7 +375,7 @@ def _balance_braces(t: str) -> str:
 
 PRUEFEN_FORMULA = "Formel unsicher gelesen"
 PRUEFEN_SECOND = "Zweiter Leser liest die Formel anders"
-_MATH_SEG = re.compile(r"((?<!\\)\$(?:[^$\\]|\\.)+?(?<!\\)\$|\\\[.*?\\\]|\\begin\{(equation|align|gather|multline)\*?\}.*?\\end\{\2\*?\})", re.S)
+_MATH_SEG = re.compile(r"((?<!\\)\$(?:[^$\\]|\\.)+?(?<!\\)\$|(?<!\\)\\\[.*?(?<!\\)\\\]|\\begin\{(equation|align|gather|multline)\*?\}.*?\\end\{\2\*?\})", re.S)
 _SENT = re.compile(S_OPEN + r"(\d+)" + S_SEP + r"(.*?)" + S_CLOSE, re.S)
 
 

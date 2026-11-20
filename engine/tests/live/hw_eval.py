@@ -42,7 +42,7 @@ def page_body(tex: str, page: int = 1) -> str:
 def math_segments(tex: str) -> list[dict]:
     out = []
     tex = re.sub(r"\\begin\{(tikzpicture|figure)\}.*?\\end\{\1\}", " ", tex, flags=re.S)
-    for m in re.finditer(r"(\\pruefen\{[^{}]*\})?\s*(\\unsicher(?:\[[^\]]*\])?\{)?((?<!\\)\$((?:[^$\\]|\\.)+?)(?<!\\)\$|\\\[(.+?)\\\]|"
+    for m in re.finditer(r"(\\pruefen\{[^{}]*\})?\s*(\\unsicher(?:\[[^\]]*\])?\{)?((?<!\\)\$((?:[^$\\]|\\.)+?)(?<!\\)\$|(?<!\\)\\\[(.+?)(?<!\\)\\\]|"
                          r"\\begin\{(align|gather)\*?\}(.+?)\\end\{\6\*?\})", tex, re.S):
         flagged = bool(m.group(1) or m.group(2))
         body = m.group(4) or m.group(5) or m.group(7) or ""
