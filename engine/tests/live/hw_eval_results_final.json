@@ -564,6 +564,7 @@
   "math_wrong": 20,
   "math_wrong_flagged": 8,
   "math_silent_errors": 12,
+  "math_correct_flagged": 6,
   "figures_expected": 6,
   "figures_detected": 7,
   "figure_status": [

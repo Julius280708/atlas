@@ -264,6 +264,26 @@ readings. This is personalisation, not training: no model weights are changed (s
 *Wirkung messen* reads confirmed lines with and without the profile (held out) and reports
 character and word error rates.
 
+## Handwriting studio — measured results (2026-11-20, M1 Pro 16 GB, qwen3.5:9b + TexTeller 3.0)
+
+Reference: 5 of the user's own pages (2 maths with derivations, 1 complex numbers, 1 German text, 1 chemistry test;
+75 text lines, 31 formulas, 6 drawings), transcribed by the development assistant — not confirmed by the writer.
+Scripts: `tests/live/hw_eval.py`, `hw_tikz_eval.py`, `hw_profile_eval.py`, `hw_acceptance.py`.
+
+| | Result |
+|---|---|
+| Text, character error rate (mean of pages) | 0.24 (German text page 0.08, maths pages 0.12–0.40) |
+| Text, word error rate | 0.37 |
+| Formulas exactly right / same expression in other notation | 32 % / 36 % (symbol accuracy 0.66) |
+| Wrong formulas flagged for review | 13 of 20; 1 wrong formula unflagged (both readers agree), 6 not found in the output |
+| Correct formulas flagged anyway (review load) | 7 |
+| Pages compiled to PDF | 5 / 5 |
+| Drawings (user's pages) | 7 detected (6 real, 1 false); 0 ok, 1 "prüfen", 6 shown as marked original excerpts |
+| Drawings (7 synthetic engineering sketches) | labels 26/26, arrow directions 9/12; 1 ok, 2 "prüfen", 4 flagged |
+| Personal profile (simulated confirmations, 48 held-out lines) | CER 0.198 → 0.163, WER 0.385 → 0.267, formula symbol accuracy 0.82 → 0.87 |
+| Acceptance workflow over HTTP (import → PDF → edit → error → correction → profile used) | 9 / 9 |
+| Time per page | 3–7 min (≈ 1.5–2 min per drawing) |
+
 ## Testing
 
 ```sh
@@ -316,6 +336,22 @@ See `DEVELOPMENT_LOG.md` for full tables.
   tutor first token 0.7 s idle, 11 s while background generation runs.
 
 ## Limitations (measured, not assumed)
+
+### Handwriting studio (measured)
+- **Recognition is not reliable enough to skip the review.** Text is mostly right on clear pages (CER 0.08 on the
+  German text page) but maths pages reach CER 0.12–0.40; about a third of formulas are exactly right. The
+  studio therefore flags generously: every displayed formula must be confirmed by a second reader.
+- **Shared confusions are invisible to the cross-check**: the writer's "t" is read as "+" and "1" as 4/a/5 by
+  *both* readers. Only confirmed examples in the profile address this.
+- **Drawings**: qwen3.5:9b describes hand-drawn graphs and engineering sketches only roughly (slopes, curve shapes,
+  arrow directions are often wrong); most drawings end up as marked excerpts of the original rather than TikZ.
+  Detection boxes are imprecise (the model's grounding) and can cover a neighbouring text line; that text is
+  recovered only when the drawing analysis reports it.
+- **Personalisation, not training**: no model weights are changed. Fine-tuning qwen3.5:9b is not feasible on
+  16 GB; TexTeller fine-tuning needs a few hundred confirmed equations of this writer (`training.finetune_status`),
+  and the dataset folder contains no transcriptions. The measured profile gain is from simulated confirmations.
+- **Visual inspection of the new screens was not possible** (the display was asleep the whole session); the
+  screens are covered by Swift contract tests against real engine JSON and by the HTTP acceptance workflow only.
 
 - **Memory on 16 GB.** The 9B model needs 6.6 GB; with other large applications open the Mac swaps and long jobs
   slow down sharply (one research step took 90 min under such load). Close other large apps for research reports.

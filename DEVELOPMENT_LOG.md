@@ -749,3 +749,32 @@ unflagged, every drawing flagged, 0 of 19 drawing labels. Causes found and fixed
   conservative "tighten only" refinement stays; drawing-box precision is limited by the model's grounding.
 - Version table (same metric, reference pages): v1 3 pages CER 0.46 · v2 3 pages CER 0.15 · v3 5 pages CER 0.28
   (VK and 24-09 pages hit the two bugs above).
+
+### Final measurements (2026-11-20, results JSON in engine/tests/live/)
+- **Reference pages** (`hw_eval_results_final.json`, `hw_eval_results_strict.json`; 5 pages, 75 lines, 31 formulas):
+  text CER 0.24 (pages: Mathe 16-09 0.12, VK 0.32, Religion 0.08, Test 0.30, Mathe 24-09 0.40), WER 0.37; formulas
+  32 % exact, 36 % equivalent, symbol accuracy 0.66; all 5 pages compiled; 23 min for 5 pages.
+- **Strict maths policy** (formula unflagged only when TexTeller independently agrees, inline maths flagged below
+  p = 0.75): wrong formulas unflagged 12 → 7 of 20; of those 7, six were not found in the output (omitted or merged
+  into a neighbouring expression) and one is a genuine silent misreading (`f_0(t)=0·x^2` for `f_x(t)=t·x^2`, both
+  readers agree). Cost: 7 correct formulas flagged.
+- **Words**: 13 of 139 misread words carry an uncertainty marker — token probability catches only a minority of word
+  errors on this handwriting (the model is often confidently wrong); the review list is a help, not a guarantee.
+- **Drawings, user's pages**: 7 detected (6 real + 1 symbol row), 0 ok, 1 "prüfen" (line family), 6 shown as marked
+  original excerpts. The parabola family was reconstructed well but failed the check (axis label dropped).
+- **Drawings, synthetic engineering set** (`hw_tikz_results.json`, 7 sketches with known content): every TikZ
+  compiled; labels 26/26; arrow directions 9/12 (force diagram: 3 of 4 forces reversed); status 1 ok (triangle,
+  right-angle mark misplaced), 2 "prüfen" (spring–mass rough; beam wrong — the check was too lenient), 4 flagged
+  (force diagram, stress–strain and parabola correctly rejected; flowchart correct but the comparison returned
+  nothing → retry added afterwards). 93 s per drawing.
+- **Profile** (`hw_profile_results.json`): 80 lines cut and read like "Zeilen vorbereiten", 59 "confirmed" with the
+  reference transcription (simulated learner), 2-fold held out: text lines (48) mean CER 0.198 → 0.163, median
+  0.036 → 0.007, WER 0.385 → 0.267; 11 better, 8 worse, 29 equal; formula lines (15) symbol accuracy 0.824 → 0.873.
+  Part of the gain is format consistency (examples teach not to wrap text in $…$).
+- **Acceptance over HTTP** (`hw_acceptance_results.json`): 9/9 — import Test.pdf (2 pages, 217 s), .tex + .pdf saved,
+  edit → recompile → change in the PDF, broken edit → error with hint, last PDF kept, corrections stored as confirmed
+  samples ("Atomstrukturreste" → "Atomstruktur"), second document processed with 3 profile samples and 2 examples,
+  checksums of all 18 originals unchanged (also verified across the whole session).
+- **Regression**: 125 engine tests (103 existing + 22 new), 14 Swift contract tests (12 + 2 new), bundle builds.
+- **Not done**: visual inspection of the new screens — every capture failed ("could not create image from window",
+  display asleep); TexTeller fine-tuning (no confirmed equations exist yet).

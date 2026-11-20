@@ -42,3 +42,17 @@
 - [ ] Discover: remaining loosely fitting sources after the model check; occasional English title
 - [ ] Re-run Research VWL live after the last textbook-query change (unit-tested only)
 - [ ] Organisation: real (not generated) difficult notes from the user
+
+## Handwritten notes → LaTeX studio (2026-11-20)
+- [x] Engine subsystem `handwriting/` (pages, reader, latexfix, tikz, template, compiler, personal, store, pipeline,
+      training, api); SwiftUI section with PDF|LaTeX workspace, review, figures, pages, profile
+- [x] Folder `~/Downloads/handwritting` analysed (read-only); reference transcriptions of 5 pages for measurement
+- [x] Live evaluation on the user's pages (v1 → v2), TikZ test set (7 engineering drawings), acceptance workflow
+- [ ] Visual inspection of the new screens (display was asleep during development)
+- [ ] The writer's "1" is read as 4/a/5: needs confirmed examples in the profile (first thing to confirm)
+- [ ] TexTeller fine-tuning on the writer's equations once ≥ 300 equations are confirmed (training.finetune_status)
+- [ ] Apple Vision `customWords` from the profile (Vision is only used for line cutting at the moment)
+- [ ] Drawings: reconstruction is weak (0 ok of 6 real drawings, 1 ok of 7 synthetic); better grounding of drawing boxes;
+      a stronger vision model for scenes would need a download (ask first)
+- [ ] Comparison check too lenient on some sketches (beam passed as "prüfen"); geometric similarity calibration
+- [ ] Words: only 13 of 139 misread words are marked — token probability misses confident errors
