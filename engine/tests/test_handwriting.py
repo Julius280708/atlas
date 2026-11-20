@@ -276,6 +276,7 @@ def test_pipeline_end_to_end_with_fake_model(paths, tmp_path, monkeypatch):
     db = Database(paths)
     monkeypatch.setattr(R, "check_equations", None, raising=False)
     db.set_setting("hw.texteller_check", False)
+    db.set_setting("hw.reading", "strips")                 # V1 path (kept selectable); V2 has its own test below
     llm = FakeVision(db)
     did = S.create(db, paths, [_page(tmp_path / "Kraefte 01-10-2026.png")], title="Kräfte 01-10-2026", subject="Physik")
     steps = []
@@ -447,3 +448,113 @@ def test_tags_titles_multiline_and_repair_guard():
     good = "Die Zahl $i$ heißt \\[ i^2=-1 \\]"
     assert PL._same_content(good, "Die Zahl $i$ heißt \\[ i^2=-1 \\]  ")
     assert not PL._same_content(good, "Die Zahl i heit \\[ i^2=-1 ]")      # a repair that drops $ / ß / \\] is rejected
+
+
+# ---- V2: regions, two readers, consensus, completeness ---------------------------------------------------------------
+
+class FakeV2(FakeVision):
+    """Primary reader 'fake-hw' and second reader (vision role) with scripted, partly disagreeing readings."""
+    PRIMARY = ["\\section{1.1 Kräfte}", "Die Kraft ist kontroll gerichtet.", "\\[ F = m a \\]", "%LEER"]
+    SECOND = ["1.1 Kräfte", "Die Kraft ist konkret gerichtet.", "\\[ F = m \\cdot b \\]", "Zusatz am Rand"]
+
+    def __init__(self, db):
+        super().__init__(db)
+        self.n = {"p": 0, "s": 0}
+        self.unloaded = []
+
+    def handwriting_model(self):
+        return "fake-hw"
+
+    async def unload(self, model):
+        self.unloaded.append(model)
+
+    async def chat_detailed(self, role, messages, *, options=None, timeout=900, top_logprobs=4, model=None):
+        if model == "fake-hw":
+            t = self.PRIMARY[min(self.n["p"], 3)]
+            self.n["p"] += 1
+            toks = [(w, 0.97, []) for w in re.findall(r"\S+\s*", t)]
+        else:
+            t = self.SECOND[min(self.n["s"], 3)]
+            self.n["s"] += 1
+            toks = [(t, 0.97, [])]
+        return {"text": t, "tokens": toks}
+
+
+def _page4(path: Path) -> Path:
+    img = Image.new("RGB", (1200, 1600), "white")
+    d = ImageDraw.Draw(img)
+    try:
+        f = ImageFont.truetype("/System/Library/Fonts/Noteworthy.ttc", 48)
+    except OSError:
+        f = ImageFont.load_default()
+    for i, line in enumerate(["1.1 Kräfte", "Die Kraft ist konkret gerichtet.", "F = m a", "Zusatz am Rand"]):
+        d.text((140, 120 + i * 160), line, fill=(20, 30, 120), font=f)
+    d.rectangle((760, 1050, 960, 1200), outline=(20, 30, 120), width=6)
+    d.line((860, 1200, 860, 1450), fill=(20, 30, 120), width=6)
+    img.save(path)
+    return path
+
+
+def test_layout_regions_one_per_line(tmp_path):
+    from atlas_engine.handwriting import layout as LY
+    from atlas_engine.handwriting import pages as P
+    img = P.load(_page4(tmp_path / "p.png"))
+    mask, sc = P.ink_mask(img)
+    regs = LY.text_regions(mask, sc, 1, [(700, 1000, 1000, 1500)])
+    assert [r.rid for r in regs] == ["p1-r01", "p1-r02", "p1-r03", "p1-r04"]
+    assert all(r.box[1] < r2.box[1] for r, r2 in zip(regs, regs[1:]))
+    assert all(r.box[3] < 1000 for r in regs)                 # the drawing is excluded
+
+
+def test_consensus_marks_disagreement_and_missing_formula():
+    from atlas_engine.handwriting import lines as LN
+    tex, items, st = LN.consensus("Die Kraft ist kontroll gerichtet. $F = m a$", "Die Kraft ist konkret gerichtet. $F = m b$ und $x^2 + 1 = 0$", None)
+    assert "\\unsicher[konkret]{kontroll}" in tex
+    assert st["word_disagree"] == 1 and st["math_disagree"] == 1
+    assert "„a“ oder „b“" in next(i for i in items if i["kind"] == "inline_math")["why"]
+    assert "Formel nur vom zweiten Leser gefunden" in tex and "x^2 + 1 = 0" in tex   # no formula disappears
+    # agreement → unmarked; arithmetic that does not hold → marked even when both agree
+    tex2, items2, _ = LN.consensus("\\[ 2 + 2 = 4 \\]", "\\[ 2+2=4 \\]", None)
+    assert items2 == [] and "\\pruefen" not in tex2
+    tex3, items3, st3 = LN.consensus("\\[ 0^3 - 3 \\cdot 1 = 0 \\]", "\\[ 0^3 - 3 \\cdot 1 = 0 \\]", None)
+    assert st3["math_inconsistent"] == 1 and "Rechnung geht nicht auf" in tex3
+
+
+def test_known_confusion_marks_even_when_readers_agree():
+    from atlas_engine.handwriting import lines as LN
+    from atlas_engine.handwriting.personal import Profile
+    prof = Profile(confirmed=3, symbol_notes=[("+", "t", 2)])
+    tex, items, st = LN.consensus("$f_+(x) = + \\cdot x^2$", "$f_+(x) = + \\cdot x^2$", prof)
+    assert st["known_confusion"] == 1 and "Bekannte Verwechslung" in items[0]["why"]
+    assert Profile(confirmed=1, symbol_notes=[("+", "t", 1)]).confusions == {}      # one correction is not "repeatedly"
+
+
+@needs_tex
+def test_pipeline_v2_regions_two_readers(paths, tmp_path):
+    from atlas_engine.db import Database
+    db = Database(paths)
+    db.set_setting("hw.texteller_check", False)
+    llm = FakeV2(db)
+    did = S.create(db, paths, [_page4(tmp_path / "Kraefte 02-10-2026.png")], title="Kräfte V2", subject="Physik")
+    out = asyncio.run(PL.process(db, llm, paths, did, lambda *a, **k: None))
+    doc = S.get(db, did)
+    tex = S.read_source(paths, doc)
+    rec = S.load_recognition(paths, doc)
+    assert out["compile_ok"], doc.get("compile_errors")
+    assert rec["reading"] == "regions" and rec["readers"]["primary"] == "fake-hw"
+    assert "\\unsicher[konkret]{kontroll}" in tex                          # word disagreement
+    assert "Leser uneinig" in tex                                            # formula disagreement
+    assert "Nur vom zweiten Leser gelesen" in tex and "Zusatz am Rand" in tex  # region the primary returned empty
+    c = rec["completeness"]
+    assert c["regions"] == 4 and c["read"] == 3 and c["second_only"] == 1 and c["unread"] == 0
+    assert llm.unloaded                                                      # models are run one after the other
+    regs = rec["pages"][0]["regions"]
+    assert [r["rid"] for r in regs] == ["p1-r01", "p1-r02", "p1-r03", "p1-r04"] and all(r["box"] for r in regs)
+    items = S.items(db, did, "open")
+    kinds = sorted(i["kind"] for i in items if i["kind"] != "figure")
+    assert "word" in kinds and "region" in kinds
+    assert all(i["crop"] and S.resolve_file(paths, doc, i["crop"]) for i in items if i["kind"] != "figure")
+    # confirming the second-only region keeps the text and removes the marker
+    reg = next(i for i in items if i["kind"] == "region")
+    PL.resolve_item(db, paths, reg["id"], "confirm")
+    assert "Nur vom zweiten Leser gelesen" not in S.read_source(paths, doc) and "Zusatz am Rand" in S.read_source(paths, doc)

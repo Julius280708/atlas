@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-REF = ROOT / "tests" / "data" / "handwriting" / "reference.json"
+REF = ROOT / "tests" / "data" / "handwriting" / os.environ.get("HW_REF", "reference.json")   # reference_holdout.json: held-out pages
 SRC = Path(os.environ.get("ATLAS_HW_SOURCE", Path.home() / "Downloads" / "handwritting"))
 
 

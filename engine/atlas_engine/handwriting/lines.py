@@ -1,0 +1,318 @@
+"""Handwriting V2 — every written region of a page is read on its own by two independent readers.
+
+Measured on the user's five reference pages (tests/live, DEVELOPMENT_LOG "Handwriting studio V2"):
+  * reading one line at a time is far more faithful than reading strips of several lines, and qwen3-vl:8b-instruct
+    reads this handwriting best of the locally available models (text CER 0.16 vs 0.24 for qwen3.5 strips);
+  * the reader is often confidently wrong, so token probability alone misses most errors. A second reader of a
+    different model (qwen3.5:9b) reads the same crop; where the two disagree, the passage is marked with the other
+    reading as alternative. Agreement is not proof (both can make the same mistake — e.g. the writer's "t" read as
+    "+" by both), so known confusions from the personal profile and simple mathematical consistency checks mark
+    passages even when both readers agree;
+  * nothing disappears silently: every region gets an output, the second reading fills a region the first reader
+    returned empty, and a formula only the second reader found is inserted and marked. A region nobody could read is
+    shown as an explicitly labelled crop of the original (\\originalzeile), never as invented text.
+"""
+from __future__ import annotations
+
+import difflib
+import re
+
+from PIL import Image
+
+from . import latexfix as LF
+from . import layout as L
+from . import pages as P
+from . import reader as R
+from .personal import Profile
+
+PRIMARY_PROMPT = r"""You transcribe one cut-out of a handwritten {subject}page (normally a single line, sometimes a small
+block) into LaTeX body code.
+
+Faithfulness (most important):
+- Write exactly what is written, character by character. Never correct, complete, summarise, translate or explain.
+  Keep the writer's language ({language}), spelling, abbreviations ("Bsp.", "bzw.", "z.B.", "NS", "HOP") and symbols.
+- Crossed-out or scribbled-over text: leave it out. Printed paper elements (logos such as BRUNNEN): leave out.
+- A word you cannot read at all: \unleserlich
+- Annotations with arrows pointing at parts of a formula: write them after the formula in parentheses.
+
+LaTeX:
+- A numbered heading ("1.2 Funktionsscharen", "§ 1. ...", "a) Die imaginäre Einheit"): \section{{<number exactly as
+  written> <title>}}. A label at the start of the line ("Definition 3:", "Satz 2:", "Bsp.:", "Beweis:"): keep it as
+  written, as plain text.
+- A line starting with a dash or bullet: keep it as "- ...". An arrow: $\Rightarrow$ / $\rightarrow$.
+- Mathematics: inline $...$ (also single variables like $a$ in a sentence); a line that is only a formula: \[ ... \];
+  several aligned formula lines: \begin{{align*}} ... \end{{align*}}. Fractions \frac, roots \sqrt{{}}, overlines
+  \overline{{}}, vectors \vec{{}}, chemistry \ce{{}}, "=!" as \overset{{!}}{{=}}, ≙ as \entspricht.
+- No preamble, no comments, no Markdown.
+- If the cut-out contains no handwriting: %LEER. If it is a drawing (graph, sketch): %ABBILDUNG
+{profile}
+Output only the LaTeX code."""
+
+SECOND_PROMPT = ("Transcribe the handwriting in this image exactly as written (German school/university notes). Keep the "
+                 "writer's spelling, abbreviations and symbols; never correct or complete anything. Crossed-out text: leave "
+                 "it out. Plain text stays plain text; mathematics in LaTeX between $...$; a line that is only a formula: "
+                 "\\[ ... \\]. If it contains no handwriting, output %LEER. Output only the transcription.")
+
+MATH_AGREE = 0.12                 # normalised edit distance below which two formula readings agree
+WORD_RE = re.compile(r"[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\-]*")
+
+
+# ---- reading --------------------------------------------------------------------------------------------------------------
+
+def crop_for(img: Image.Image, region: L.Region, regions: list[L.Region]) -> Image.Image:
+    """Region crop with margin; rows of neighbouring regions are painted white (no half-visible lines)."""
+    from PIL import ImageDraw
+    x0, y0, x1, y1 = region.box
+    h = y1 - y0
+    cx0, cy0 = max(0, x0 - 25), max(0, int(y0 - 0.25 * h) - 8)
+    cx1, cy1 = min(img.width, x1 + 25), min(img.height, int(y1 + 0.25 * h) + 8)
+    c = img.crop((cx0, cy0, cx1, cy1))
+    d = ImageDraw.Draw(c)
+    for o in regions:
+        if o is region:
+            continue
+        oy0, oy1 = o.box[1], o.box[3]
+        if oy1 <= cy0 or oy0 >= cy1:
+            continue
+        a, b = max(oy0, cy0), min(oy1, cy1)
+        if oy0 >= y1:
+            a = max(a, y1)
+        if oy1 <= y0:
+            b = min(b, y0)
+        if b > a:
+            d.rectangle((0, a - cy0, c.width, b - cy0), fill="white")
+    return c
+
+
+async def read_primary(llm, model: str | None, crop: Image.Image, *, profile: Profile | None, lang: str,
+                       subject: str = "") -> dict:
+    language = "German" if lang == "de" else "English"
+    prof = ("\n" + profile.prompt_block(lang) + "\n") if profile is not None and not profile.empty else ""
+    prompt = PRIMARY_PROMPT.format(subject=(subject + " ") if subject else "", language=language, profile=prof)
+    msgs = []
+    if profile is not None and not profile.empty:
+        msgs += profile.example_messages(lambda p: P.to_b64(Image.open(p), max_side=900))
+    msgs.append({"role": "user", "content": prompt, "images": [P.to_b64(crop, max_side=1400)]})
+    r = await llm.chat_detailed("vision", msgs, model=model, options={"temperature": 0.0, "num_ctx": 8192, "num_predict": 900})
+    text = r["text"]
+    tokens = r["tokens"]
+    if R.is_meta_reply(text) or text.strip().startswith("%LEER"):
+        return {"raw": "", "marks": [], "profile_actions": [], "mean_p": None, "plain": "", "empty": True, "figure": False}
+    if text.strip().startswith("%ABBILDUNG"):
+        return {"raw": "", "marks": [], "profile_actions": [], "mean_p": None, "plain": "", "empty": True, "figure": True}
+    if tokens and "".join(t[0] for t in tokens).strip():
+        raw, marks, actions = R.mark_uncertain(tokens, profile)
+    else:
+        raw, marks, actions = text, [], []
+    words = [t for t in tokens if t[0].strip()]
+    return {"raw": R.strip_reply(raw), "marks": marks, "profile_actions": actions,
+            "mean_p": (sum(t[1] for t in words) / len(words)) if words else None,
+            "plain": R.strip_reply(text), "empty": False, "figure": False}
+
+
+async def read_second(llm, model: str | None, crop: Image.Image) -> str:
+    msgs = [{"role": "user", "content": SECOND_PROMPT, "images": [P.to_b64(crop, max_side=1400)]}]
+    r = await llm.chat_detailed("vision", msgs, model=model, options={"temperature": 0.0, "num_ctx": 8192, "num_predict": 700})
+    t = R.strip_reply(r["text"])
+    if R.is_meta_reply(t) or t.startswith("%LEER"):
+        return ""
+    return t
+
+
+# ---- comparison helpers ------------------------------------------------------------------------------------------------
+
+def _mask_spans(tex: str) -> list[tuple[int, int]]:
+    """Spans that are not plain written words: maths, commands with their names, review markers' optional args."""
+    spans = [(m.start(), m.end()) for m in LF._MATH_SEG.finditer(tex)]
+    spans += [(m.start(), m.end()) for m in re.finditer(r"\\[A-Za-z@]+\*?(\[[^\]]*\])?", tex)]
+    return spans
+
+
+def text_words(tex: str) -> list[tuple[int, int, str]]:
+    spans = _mask_spans(tex)
+    out = []
+    for m in WORD_RE.finditer(tex):
+        if any(a <= m.start() < b for a, b in spans):
+            continue
+        out.append((m.start(), m.end(), m.group(0)))
+    return out
+
+
+def plain_words(text: str) -> list[str]:
+    t = LF._MATH_SEG.sub(" ", text)
+    t = re.sub(r"\\[A-Za-z@]+\*?(\[[^\]]*\])?", " ", t)
+    return WORD_RE.findall(t)
+
+
+def math_list(tex: str) -> list[tuple[int, int, str, bool]]:
+    out = []
+    for m in LF._MATH_SEG.finditer(tex):
+        seg = m.group(0)
+        display = not seg.startswith("$")
+        inner = re.sub(r"^\$|\$$|^\\\[|\\\]$|^\\begin\{\w+\*?\}|\\end\{\w+\*?\}$", "", seg).strip()
+        out.append((m.start(), m.end(), inner, display))
+    return out
+
+
+def _norm_word(w: str) -> str:
+    return w.lower().strip("-")
+
+
+def confusion_pairs(a: str, b: str) -> list[tuple[str, str]]:
+    """Character substitutions between two formula readings (after normalisation), e.g. [("t", "+")]."""
+    from ..notebook.recognize import norm_tex
+    x, y = norm_tex(a), norm_tex(b)
+    pairs = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, x, y, autojunk=False).get_opcodes():
+        if op == "replace" and (i2 - i1) <= 3 and (j2 - j1) <= 3:
+            pairs.append((x[i1:i2], y[j1:j2]))
+        elif op in ("delete", "insert") and max(i2 - i1, j2 - j1) <= 2:
+            pairs.append((x[i1:i2] or "∅", y[j1:j2] or "∅"))
+    return pairs[:3]
+
+
+def numeric_check(tex: str) -> bool | None:
+    """For a formula with only numbers: do all '='-separated parts have the same value? None if not checkable."""
+    t = re.sub(r"\\(cdot|times)", "*", tex)
+    t = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"((\1)/(\2))", t)
+    t = t.replace("^", "**").replace("{", "(").replace("}", ")").replace("\\left", "").replace("\\right", "")
+    parts = [p.strip() for p in t.split("=")]
+    if len(parts) < 2 or not all(parts) or not all(re.fullmatch(r"[0-9+\-*/(). ]+", p) for p in parts):
+        return None
+    try:
+        vals = [eval(p, {"__builtins__": {}}, {}) for p in parts]  # noqa: S307 - digits and operators only (checked above)
+    except Exception:  # noqa: BLE001
+        return None
+    return all(abs(v - vals[0]) < 1e-9 * max(1, abs(vals[0])) for v in vals)
+
+
+def brackets_balanced(tex: str) -> bool:
+    t = re.sub(r"\\[{}]|\\left.|\\right.", "", tex)
+    depth = {"(": 0, "[": 0}
+    for ch in t:
+        if ch == "(":
+            depth["("] += 1
+        elif ch == ")":
+            depth["("] -= 1
+        if depth["("] < 0:
+            return False
+    return depth["("] == 0
+
+
+# ---- consensus ------------------------------------------------------------------------------------------------------------
+
+def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de") -> tuple[str, list[dict], dict]:
+    """Mark passages where the second reading disagrees, plus mathematical inconsistencies and known confusions.
+    tex = sanitised primary reading with review markers already applied. Returns (tex, new items, stats)."""
+    items: list[dict] = []
+    stats = {"word_disagree": 0, "math_disagree": 0, "math_agree": 0, "math_unchecked": 0, "math_inconsistent": 0,
+             "known_confusion": 0}
+    vocab = profile.vocabulary if profile is not None and not profile.empty else set()
+    inserts: list[tuple[int, int, str, dict]] = []
+    marked = [(m.start(), m.end()) for m in re.finditer(r"\\(unsicher(\[[^\]]*\])?\{(?:[^{}]|\{[^{}]*\})*\}|pruefen\{[^{}]*\})", tex)]
+
+    def is_marked(a: int, b: int) -> bool:
+        return any(x <= a < y or x < b <= y for x, y in marked)
+
+    # words
+    if second:
+        pw = text_words(tex)
+        sw = plain_words(second)
+        sm = difflib.SequenceMatcher(None, [_norm_word(w[2]) for w in pw], [_norm_word(w) for w in sw], autojunk=False)
+        for op, i1, i2, j1, j2 in sm.get_opcodes():
+            if op != "replace" or (i2 - i1) > 3 or (j2 - j1) > 3:
+                continue
+            alts = sw[j1:j2]
+            for k in range(i1, i2):
+                a, b, w = pw[k]
+                if is_marked(a, b) or len(w) < 2 or w in vocab or w.lower() in {v.lower() for v in vocab}:
+                    continue
+                alt = alts[min(k - i1, len(alts) - 1)] if alts else ""
+                if not alt or _norm_word(alt) == _norm_word(w):
+                    continue
+                marker = f"\\unsicher[{LF._esc_alt(alt)}]{{{w}}}"
+                inserts.append((a, b, marker, {"kind": "word", "reading": w, "alternatives": [alt], "marker": marker,
+                                               "source": "disagreement"}))
+                stats["word_disagree"] += 1
+    # formulas
+    from ..notebook.recognize import tex_distance
+    second_math = [m[2] for m in math_list(LF.sanitize(second))] if second else []
+    used = set()
+    known = profile.confusions if profile is not None and not profile.empty else {}
+    for a, b, inner, display in math_list(tex):
+        if is_marked(a, b) or not inner.strip():
+            continue
+        reasons, alts = [], []
+        best, bd = None, 9.0
+        for j, s in enumerate(second_math):
+            if j in used:
+                continue
+            d = tex_distance(inner, s)
+            if d < bd:
+                best, bd = j, d
+        if best is not None and bd <= 0.6:
+            used.add(best)
+            if bd > MATH_AGREE:
+                pairs = confusion_pairs(inner, second_math[best])
+                what = ", ".join(f"„{x}“ oder „{y}“" for x, y in pairs if x != "∅" and y != "∅")
+                reasons.append(("Leser uneinig" + (": " + what + "?" if what else "")) if lang == "de" else "Readers disagree")
+                alts.append(second_math[best])
+                stats["math_disagree"] += 1
+            else:
+                stats["math_agree"] += 1
+        elif second:
+            stats["math_unchecked"] += 1
+            if display:
+                reasons.append(LF.PRUEFEN_UNCONFIRMED)
+        ok = numeric_check(inner)
+        if ok is False:
+            reasons.append("Rechnung geht nicht auf – Lesung prüfen" if lang == "de" else "Arithmetic does not hold – check")
+            stats["math_inconsistent"] += 1
+        if not brackets_balanced(inner):
+            reasons.append("Klammern unvollständig" if lang == "de" else "Unbalanced brackets")
+            stats["math_inconsistent"] += 1
+        if not reasons and known:
+            # both readers agree, but the formula contains a symbol this writer's handwriting is known to be misread as
+            hits = [f"„{x}“ (oft für „{y}“)" for x, y in known.items() if x and x in inner]
+            if hits:
+                reasons.append("Bekannte Verwechslung: " + ", ".join(hits[:2]))
+                stats["known_confusion"] += 1
+        if not reasons:
+            continue
+        seg = tex[a:b]
+        why = LF._esc_alt("; ".join(dict.fromkeys(reasons)))[:150]
+        if display:
+            marker = "\\pruefen{" + why + "}" + seg
+            kind = "display_math"
+        else:
+            marker = f"\\unsicher[{LF._esc_alt(', '.join('$' + x + '$' for x in alts[:2]) or why)}]{{{seg}}}"
+            kind = "inline_math"
+        inserts.append((a, b, marker, {"kind": kind, "reading": seg if display else seg, "alternatives": alts[:3],
+                                       "marker": marker, "source": "consensus", "why": "; ".join(reasons)}))
+    # formulas only the second reader found (the first reader dropped them)
+    missing = [s for j, s in enumerate(second_math) if j not in used and len(re.sub(r"\W", "", s)) >= 3
+               and all(tex_distance(s, m[2]) > 0.6 for m in math_list(tex))]
+    for a, b, marker, item in sorted(inserts, key=lambda x: -x[0]):
+        tex = tex[:a] + marker + tex[b:]
+        items.insert(0, item)
+    for s in missing:
+        note = "Formel nur vom zweiten Leser gefunden" if lang == "de" else "Formula found only by the second reader"
+        marker = "\\pruefen{" + note + "}\\[ " + s + " \\]"
+        tex = tex.rstrip() + "\n" + marker
+        items.append({"kind": "display_math", "reading": "\\[ " + s + " \\]", "alternatives": [], "marker": marker,
+                      "source": "second_only"})
+        stats.setdefault("math_second_only", 0)
+        stats["math_second_only"] += 1
+    return tex, items, stats
+
+
+def word_box(region_box: tuple[int, int, int, int], plain: str, word: str) -> tuple[int, int, int, int]:
+    """Approximate position of a word inside a one-line region: proportional to its character offset (review crop)."""
+    x0, y0, x1, y1 = region_box
+    i = plain.find(word)
+    if i < 0 or not plain:
+        return region_box
+    w = x1 - x0
+    a = x0 + w * max(0.0, i / len(plain) - 0.08)
+    b = x0 + w * min(1.0, (i + len(word)) / len(plain) + 0.08)
+    return int(a), y0, int(b), y1

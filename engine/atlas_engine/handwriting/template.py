@@ -23,6 +23,8 @@ LABELS = {
            "Nach der Prüfung die Markierung im Quelltext entfernen; mit \\texttt{\\textbackslash atlasreviewfalse} entsteht eine Fassung ohne Markierungen.",
            "page": "S.", "original": "Original", "illegible": "unleserlich", "check": "prüfen", "figure": "Abbildung",
            "unreconstructed": "Skizze nicht zuverlässig rekonstruiert -- Ausschnitt aus dem Original zur Prüfung",
+           "unread": "Nicht gelesen -- Ausschnitt aus dem Original (bitte abtippen)",
+           "manual": "Manuell rekonstruieren -- Entwurf als TikZ im Quelltext",
            "source": "Handschriftliche Notizen", "transcribed": "Gesetzt mit ATLAS aus handschriftlichen Notizen"},
     "en": {"babel": "english", "definition": "Definition", "theorem": "Theorem", "lemma": "Lemma", "corollary": "Corollary",
            "example": "Example", "remark": "Remark", "note": "Note", "proof": "Proof", "contents": "Contents",
@@ -30,6 +32,8 @@ LABELS = {
            "source after checking; \\texttt{\\textbackslash atlasreviewfalse} produces a version without markers.",
            "page": "p.", "original": "original", "illegible": "illegible", "check": "check", "figure": "Figure",
            "unreconstructed": "Sketch not reliably reconstructed -- excerpt from the original for checking",
+           "unread": "Not read -- excerpt from the original (please type it)",
+           "manual": "Reconstruct manually -- TikZ draft in the source",
            "source": "Handwritten notes", "transcribed": "Typeset by ATLAS from handwritten notes"},
 }
 
@@ -136,6 +140,10 @@ PREAMBLE = r"""%% --------------------------------------------------------------
 \newenvironment{originalskizze}{\begin{tcolorbox}[colback=atlasorange!3,colframe=atlasorange!70,boxrule=0.5pt,arc=1pt,
   title={\small\sffamily %(unreconstructed)s},fonttitle=\bfseries,coltitle=atlasorange!40!black,colbacktitle=atlasorange!10]\centering}
   {\end{tcolorbox}}
+%% a written line no reader could read: shown as the original crop, explicitly marked (never presented as text)
+\newcommand{\originalzeile}[1]{\par\noindent\begin{tcolorbox}[colback=atlasorange!3,colframe=atlasorange!70,boxrule=0.5pt,
+  arc=1pt,left=2pt,right=2pt,top=1pt,bottom=1pt]{\scriptsize\sffamily\color{atlasorange!40!black}%(unread)s}\par
+  \includegraphics[width=\linewidth,height=2.2cm,keepaspectratio]{#1}\end{tcolorbox}}
 
 \title{%(title)s}
 %(subtitle_cmd)s

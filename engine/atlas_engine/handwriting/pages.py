@@ -86,7 +86,7 @@ def load(p: Path) -> Image.Image:
     return ImageOps.exif_transpose(Image.open(p)).convert("RGB")
 
 
-def ink_mask(img: Image.Image, side: int = WORK_SIDE) -> tuple[np.ndarray, float]:
+def ink_mask(img: Image.Image, side: int = WORK_SIDE, despeckle: bool = True, grid_pct: float = 90) -> tuple[np.ndarray, float]:
     """Boolean pen-stroke mask of a downscaled copy and the scale factor (mask px → image px).
 
     Background is estimated with a large median-like blur, so uneven phone lighting does not matter. A pixel is ink
@@ -102,15 +102,37 @@ def ink_mask(img: Image.Image, side: int = WORK_SIDE) -> tuple[np.ndarray, float
     grid = grid_lines(m0)
     if grid.sum() > 0.002 * grid.size:
         # squared paper: pen strokes are clearly darker than the printed grid on the same photo
-        level = float(np.percentile(diff[grid & m0], 90))
-        ink = (m0 & ~grid) | (diff > max(38.0, level * 1.25))
+        if grid_pct > 0:
+            level = float(np.percentile(diff[grid & m0], grid_pct))
+            ink = (m0 & ~grid) | (diff > max(38.0, level * 1.25))
+        else:
+            # drawing crops: long pen strokes (box edges, axes) are themselves detected as "grid" rows, so the grid
+            # level cannot be taken from those rows; pen vs printed grid by Otsu on darkness instead
+            ink = (m0 & ~grid) | (diff > max(38.0, otsu(diff[m0])))
     else:
         ink = m0
     # coloured pen: saturated and reasonably dark; highlighter is saturated but bright → excluded
     ink |= (sat > 110) & (val < 170) & (diff > 22) & ~grid
+    if not despeckle:                   # drawings: a median filter erases thin pen lines; callers drop specks by area
+        return ink, scale
     # remove isolated specks
     m = Image.fromarray((ink * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3))
     return np.asarray(m) > 127, scale
+
+
+def otsu(values: np.ndarray) -> float:
+    """Otsu threshold of a 1-D sample (0–255 scale)."""
+    if values.size == 0:
+        return 0.0
+    hist, edges = np.histogram(values, bins=64, range=(0, 255))
+    w = hist.cumsum()
+    m = (hist * (edges[:-1] + edges[1:]) / 2).cumsum()
+    total, mt = w[-1], m[-1]
+    w1 = total - w
+    with np.errstate(divide="ignore", invalid="ignore"):
+        between = (mt * w / total - m) ** 2 / (w * w1)
+    between[~np.isfinite(between)] = 0
+    return float(edges[int(np.argmax(between)) + 1])
 
 
 def grid_lines(m: np.ndarray, strips: int = 6, cover: float = 0.55) -> np.ndarray:

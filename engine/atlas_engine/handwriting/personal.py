@@ -41,6 +41,18 @@ class Profile:
     def empty(self) -> bool:
         return self.confirmed == 0
 
+    @property
+    def confusions(self) -> dict[str, str]:
+        """Symbols this writer's handwriting is repeatedly misread as (machine symbol → what was really written),
+        from at least two confirmed corrections. A formula containing such a symbol is marked for checking even when
+        both readers agree (both make the same mistake on this handwriting)."""
+        out: dict[str, str] = {}
+        for m, c, n in self.symbol_notes:
+            m1, c1 = m.strip(), c.strip()
+            if n >= 2 and m1 and c1 and m1 != c1 and len(m1) <= 8:
+                out.setdefault(m1, c1)
+        return out
+
     def prompt_block(self, lang: str = "de") -> str:
         """Text for the reader prompt. Empty when nothing has been confirmed yet."""
         if self.empty:

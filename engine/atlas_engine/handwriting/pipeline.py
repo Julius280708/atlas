@@ -8,7 +8,10 @@ from pathlib import Path
 
 from ..db import Database, jdumps, now_iso
 from . import compiler as C
+from . import drawing as DR
 from . import latexfix as LF
+from . import layout as LY
+from . import lines as LN
 from . import pages as P
 from . import personal as PS
 from . import reader as R
@@ -192,7 +195,7 @@ async def compile_with_repair(llm, paths, doc: dict, header: dict, pages_out: li
         if key[0] == "figure":
             f = figures[key[1]]
             f["result"]["status"] = "flagged"
-            f["latex"] = TZ.figure_latex(f["result"], f["label"], f["original_rel"], lang)
+            f["latex"] = DR.figure_latex(f["result"], f["label"], f["original_rel"], lang)
             if f.get("outside_failed"):
                 continue
             extra = TZ.outside_text_latex(f["result"], lang)
@@ -230,27 +233,208 @@ async def compile_with_repair(llm, paths, doc: dict, header: dict, pages_out: li
         band["failed"] = True
 
 
-async def process(db: Database, llm, paths, did: int, progress) -> dict:
-    doc = S.get(db, did)
-    if not doc:
-        raise ValueError("Dokument nicht gefunden")
-    t_start = time.time()
-    imgs = S.page_images(paths, doc)
-    prof = PS.load(db, paths.hw_profile)
-    S.set_status(db, did, status="processing", stage="Seiten lesen")
-    db.exec("DELETE FROM hw_items WHERE doc_id=?", (did,))
-    ddir = S.doc_dir(paths, doc)
-    figdir, revdir = ddir / "figures", ddir / "review"
-    for d in (figdir, revdir):
-        if d.exists():
-            for f in d.iterdir():
-                if f.is_file():
-                    f.unlink()
-        d.mkdir(exist_ok=True)
-    use_tt = (db.get_setting("hw.texteller_check") if hasattr(db, "get_setting") else None)
-    use_tt = True if use_tt is None else bool(use_tt)
-    rec = {"model": llm.role_config("vision").model, "profile_confirmed_samples": prof.confirmed,
-           "profile_examples": [e["id"] for e in prof.examples], "pages": [], "started": now_iso()}
+RUNIN = re.compile(r"^(\s*)((?:Definition|Def\.|Satz|Lemma|Folgerung|Bemerkung|Merke|Beweis|Bsp\.?|Beispiele?|Lsg\.?|Lösung|"
+                   r"Trick|Hinweis|Achtung)\s*(?:\d+[a-z]?)?\s*[:.]?)(?=\s|$)")
+
+
+def _runin_labels(tex: str) -> str:
+    """A label written at the start of a line ("Definition 3:", "Bsp.:") → bold run-in label (V2 reads line by line,
+    so environments that would span several lines are not built)."""
+    out = []
+    for ln in tex.split("\n"):
+        m = RUNIN.match(ln)
+        if m and not ln.lstrip().startswith("\\"):
+            ln = m.group(1) + "\\par\\noindent\\textbf{" + m.group(2).strip() + "}" + ln[m.end():]
+        out.append(ln)
+    return "\n".join(out)
+
+
+def _dash_items(tex: str) -> str:
+    """Consecutive lines starting with "- " → itemize (bullet lines are read one region at a time)."""
+    return re.sub(r"^\s*-\s+(?=\S)", r"\\textendash\\ ", tex, flags=re.M)
+
+
+async def _texteller_region(crop, tex: str, lang: str) -> tuple[str, list[dict], dict]:
+    """Formula-only region: TexTeller reads the same crop; disagreement marks the formula (third, independent reader)."""
+    from ..notebook.recognize import tex_distance
+    from ..notebook.texteller import TexTeller
+    st = {"texteller": None}
+    eqs = [m for m in LN.math_list(tex) if m[3]]
+    if len(eqs) != 1:
+        return tex, [], st
+    a, b, inner, _ = eqs[0]
+    rest = (tex[:a] + tex[b:]).strip()
+    if re.search(r"[A-Za-zÄÖÜäöüß]{4,}", re.sub(r"\\[A-Za-z]+(\{[^{}]*\})?", " ", rest)):
+        return tex, [], st                               # the region also has text: TexTeller would read it as maths
+    tt = await asyncio.to_thread(TexTeller.get)
+    if tt is None:
+        return tex, [], st
+    try:
+        r = await asyncio.to_thread(tt.recognize, crop)
+    except Exception:  # noqa: BLE001
+        return tex, [], st
+    other = (r or {}).get("latex") or ""
+    clean = lambda s: re.sub(r"\\\\|&|\\(left|right)[.()|\[\]]?|\\[,;!]|\\quad|\\tag\{[^}]*\}", "", s)  # noqa: E731
+    d = tex_distance(clean(inner), clean(other)) if other else None
+    st["texteller"] = {"reading": other, "distance": round(d, 3) if d is not None else None}
+    if d is None or d <= 0.15 or "\\pruefen{" in tex[max(0, a - 80):a]:
+        return tex, [], st
+    marker = "\\pruefen{" + LF.PRUEFEN_SECOND + "}" + tex[a:b]
+    return tex[:a] + marker + tex[b:], [{"kind": "display_math", "reading": tex[a:b], "alternatives": [other],
+                                         "marker": marker, "source": "texteller"}], st
+
+
+async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, prof, progress, ddir, revdir) -> dict:
+    """V2: figures + regions per page; second reader pass, primary reader pass, consensus, completeness."""
+    n = len(imgs)
+    lang = doc["lang"]
+    primary = llm.handwriting_model() if hasattr(llm, "handwriting_model") else None
+    vision = llm.role_config("vision").model
+    second = vision if (primary and primary != vision) else None
+    pages: list[dict] = []
+    all_figs: list[dict] = []
+    fig_no = 0
+    # pass A — vision model: drawings and the second reading of every region
+    for pi, ip in enumerate(imgs, 1):
+        progress(0.03 + 0.25 * (pi - 1) / n, "Zeichnungen erkennen", pi - 1, n)
+        img = P.load(ip)
+        mask, sc = P.ink_mask(img)
+        figs = await R.detect_figures(llm, img, mask, sc)
+        for f in figs:
+            fig_no += 1
+            f["n"], f["page"] = fig_no, pi
+            rel = f"figures/fig-{fig_no}-original.jpg"
+            P.crop(img, f["box"], ddir / rel)
+            f["original_rel"] = rel
+            all_figs.append(f)
+        regions = LY.text_regions(mask, sc, pi, [f["box"] for f in figs])
+        inks = sorted(r.meta.get("ink", 0) for r in regions)
+        med = inks[len(inks) // 2] if inks else 0
+        crops = {r.rid: LN.crop_for(img, r, regions) for r in regions}
+        seconds: dict[str, str] = {}
+        if second:
+            for k, r in enumerate(regions):
+                progress(0.03 + 0.25 * (pi - 1 + (k + 1) / (len(regions) + 1)) / n,
+                         f"Zweiter Leser · Seite {pi}/{n} · Zeile {k + 1}/{len(regions)}", pi - 1, n)
+                try:
+                    seconds[r.rid] = await LN.read_second(llm, second, crops[r.rid])
+                except Exception:  # noqa: BLE001 - a missing second reading only weakens the check
+                    seconds[r.rid] = ""
+        pages.append({"page": pi, "img": img, "regions": regions, "crops": crops, "second": seconds, "figs": figs,
+                      "median_ink": med})
+    if second and primary and hasattr(llm, "unload"):
+        await llm.unload(second)                          # never two 6–7 GB models in memory at once
+    # pass B — primary reader
+    total = sum(len(pg["regions"]) for pg in pages) or 1
+    done = 0
+    for pg in pages:
+        pg["primary"] = {}
+        for r in pg["regions"]:
+            done += 1
+            progress(0.28 + 0.42 * done / total, f"Handschrift lesen · Seite {pg['page']}/{n} · Zeile "
+                     f"{pg['regions'].index(r) + 1}/{len(pg['regions'])}", pg["page"] - 1, n)
+            small = r.meta.get("ink", 0) < 0.35 * pg["median_ink"]
+            if second and small and not pg["second"].get(r.rid):
+                pg["primary"][r.rid] = {"empty": True, "skipped": True}
+                continue                                  # tiny speck region the second reader saw nothing in
+            try:
+                pg["primary"][r.rid] = await LN.read_primary(llm, primary, pg["crops"][r.rid], profile=prof, lang=lang,
+                                                             subject=doc["subject"] or "")
+            except Exception as e:  # noqa: BLE001
+                pg["primary"][r.rid] = {"empty": True, "error": str(e)}
+    if primary and primary != vision and hasattr(llm, "unload"):
+        await llm.unload(primary)
+    # combine
+    pages_out, pending, rec_pages = [], [], []
+    comp = {"regions": 0, "read": 0, "second_only": 0, "unread": 0, "empty": 0, "figure_like": 0, "formulas": 0,
+            "formulas_second_only": 0}
+    cstats_all: dict[str, int] = {}
+    for pg in pages:
+        pi, img = pg["page"], pg["img"]
+        bands, rregs = [], []
+        prev_texts: list[str] = []
+        for k, r in enumerate(pg["regions"]):
+            comp["regions"] += 1
+            prim = pg["primary"].get(r.rid) or {"empty": True}
+            sec = pg["second"].get(r.rid, "")
+            crop = pg["crops"][r.rid]
+            status, items, tex, cst = "read", [], "", {}
+            substantial = r.meta.get("ink", 0) >= 0.35 * pg["median_ink"]
+            if prim.get("figure") and r.lines >= 3:
+                comp["figure_like"] += 1
+            if prim.get("empty"):
+                if sec.strip():
+                    status = "second_only"
+                    note = "Nur vom zweiten Leser gelesen" if lang == "de" else "Read by the second reader only"
+                    body = LF.sanitize(sec)
+                    tex = "\\pruefen{" + note + "}" + body
+                    items.append({"kind": "region", "reading": body, "alternatives": [], "marker": tex, "source": "second_only"})
+                elif substantial and not prim.get("skipped"):
+                    status = "unread"
+                    name = f"region-{r.rid}.png"
+                    crop.save(revdir / name)
+                    note = "Zeile nicht gelesen" if lang == "de" else "Line not read"
+                    tex = "\\pruefen{" + note + "}\\originalzeile{review/" + name + "}"
+                    items.append({"kind": "region", "reading": "", "alternatives": [], "marker": tex, "source": "unread",
+                                  "crop": f"review/{name}"})
+                else:
+                    status = "empty"
+            else:
+                tex = LF.sanitize(prim["raw"])
+                tex = _drop_repeats(tex, prev_texts)
+                tex, flagged = LF.apply_marks(tex, prim["marks"])
+                for f in flagged:
+                    f["source"] = "reader"
+                items += flagged
+                tex, citems, cst = LN.consensus(tex, sec, prof, lang)
+                items += citems
+                tex, titems, tst = await _texteller_region(crop, tex, lang)
+                items += titems
+                cst.update(tst)
+                tex = _runin_labels(_dash_items(tex))
+                comp["formulas"] += len(LN.math_list(tex))
+                comp["formulas_second_only"] += cst.get("math_second_only", 0)
+                for kk, v in cst.items():
+                    if isinstance(v, int):
+                        cstats_all[kk] = cstats_all.get(kk, 0) + v
+            comp[status] += 1
+            # review crops: the region itself (words: the approximate word position)
+            for j, it in enumerate(items):
+                if it.get("crop"):
+                    continue
+                box = r.box
+                if it["kind"] == "word":
+                    box = LN.word_box(r.box, prim.get("plain") or "", it["reading"])
+                name = f"item-{r.rid}-{j}.png"
+                P.crop(img, (box[0], max(0, box[1] - int(0.3 * (box[3] - box[1]))), box[2],
+                             min(img.height, box[3] + int(0.3 * (box[3] - box[1])))), revdir / name)
+                it["crop"], it["bbox"], it["page"] = f"review/{name}", list(box), pi
+            for it in items:
+                it.setdefault("page", pi)
+            pending += items
+            if tex.strip():
+                prev_texts.append(tex)
+                bands.append({"band": k, "y": [r.box[1], r.box[3]], "tex": tex, "mean_p": prim.get("mean_p"),
+                              "profile_actions": prim.get("profile_actions", []), "flagged": len(items), "rid": r.rid})
+            rregs.append({**r.as_dict(), "status": status, "primary": (prim.get("plain") or "")[:400],
+                          "second": sec[:400], "items": len(items), "consensus": cst})
+        # drawings at their place in the reading order
+        for f in pg["figs"]:
+            pos = next((i for i, b in enumerate(bands) if b["y"][0] >= f["box"][1]), len(bands))
+            bands.insert(pos, {"band": 1000 + f["n"], "y": [f["box"][1], f["box"][3]], "tex": f"\\ABBILDUNG{{{f['n']}}}",
+                               "mean_p": None, "profile_actions": [], "flagged": 0, "rid": f"fig-{f['n']}"})
+        pages_out.append({"page": pi, "bands": bands, "figures": pg["figs"]})
+        rec_pages.append({"page": pi, "figures": [{"n": f["n"], "box": f["box"], "kind": f["kind"],
+                                                   "description": f["description"]} for f in pg["figs"]],
+                          "regions": rregs, "bands": [{k2: v for k2, v in b.items() if k2 != "tex"} for b in bands]})
+    return {"pages_out": pages_out, "all_figs": all_figs, "pending": pending, "rec_pages": rec_pages,
+            "completeness": comp, "consensus": cstats_all, "readers": {"primary": primary or vision, "second": second}}
+
+
+async def _read_pages_strips(db: Database, llm, paths, doc: dict, imgs: list, prof, progress, ddir, revdir, rec: dict,
+                             use_tt: bool) -> tuple[list, list, list]:
+    """V1 reading (strips of several lines, one reader + TexTeller); kept selectable with the setting hw.reading=strips."""
+    did = doc["id"]
     n = len(imgs)
     pages_out: list[dict] = []
     all_figs: list[dict] = []
@@ -311,6 +495,41 @@ async def process(db: Database, llm, paths, did: int, progress) -> dict:
         rec["pages"].append({"page": pi, "seconds": round(time.time() - tp, 1), "figures": [
             {"n": f["n"], "box": f["box"], "kind": f["kind"], "description": f["description"]} for f in figs],
             "bands": [{k: v for k, v in b.items() if k != "tex"} for b in out_bands]})
+    return pages_out, all_figs, pending_items
+
+
+async def process(db: Database, llm, paths, did: int, progress) -> dict:
+    doc = S.get(db, did)
+    if not doc:
+        raise ValueError("Dokument nicht gefunden")
+    t_start = time.time()
+    imgs = S.page_images(paths, doc)
+    prof = PS.load(db, paths.hw_profile)
+    S.set_status(db, did, status="processing", stage="Seiten lesen")
+    db.exec("DELETE FROM hw_items WHERE doc_id=?", (did,))
+    ddir = S.doc_dir(paths, doc)
+    figdir, revdir = ddir / "figures", ddir / "review"
+    for d in (figdir, revdir):
+        if d.exists():
+            for f in d.iterdir():
+                if f.is_file():
+                    f.unlink()
+        d.mkdir(exist_ok=True)
+    use_tt = (db.get_setting("hw.texteller_check") if hasattr(db, "get_setting") else None)
+    use_tt = True if use_tt is None else bool(use_tt)
+    rec = {"model": llm.role_config("vision").model, "profile_confirmed_samples": prof.confirmed,
+           "profile_examples": [e["id"] for e in prof.examples], "pages": [], "started": now_iso()}
+    n = len(imgs)
+    mode = (db.get_setting("hw.reading") if hasattr(db, "get_setting") else None) or "regions"
+    rec["reading"] = mode
+    if mode == "regions":
+        out = await read_pages_regions(db, llm, paths, doc, imgs, prof, progress, ddir, revdir)
+        pages_out, all_figs, pending_items = out["pages_out"], out["all_figs"], out["pending"]
+        rec["pages"] = out["rec_pages"]
+        rec.update({"completeness": out["completeness"], "consensus": out["consensus"], "readers": out["readers"]})
+    else:
+        pages_out, all_figs, pending_items = await _read_pages_strips(db, llm, paths, doc, imgs, prof, progress, ddir,
+                                                                      revdir, rec, use_tt)
     # drawings → TikZ
     figures: dict[int, dict] = {}
     width_page = None
@@ -319,14 +538,20 @@ async def process(db: Database, llm, paths, did: int, progress) -> dict:
         crop = P.load(ddir / f["original_rel"])
         page_w = P.load(imgs[f["page"] - 1]).width if width_page is None else width_page
         width_cm = max(5.0, min(12.5, 16.0 * (f["box"][2] - f["box"][0]) / page_w))
-        res = await TZ.reconstruct(llm, crop, figdir, f"fig-{f['n']}", subject=doc["subject"] or "", lang=doc["lang"],
-                                   width_cm=width_cm)
+        if mode == "regions":
+            res = await DR.reconstruct(llm, crop, figdir, f"fig-{f['n']}", subject=doc["subject"] or "", lang=doc["lang"],
+                                       width_cm=width_cm)
+        else:
+            res = await TZ.reconstruct(llm, crop, figdir, f"fig-{f['n']}", subject=doc["subject"] or "", lang=doc["lang"],
+                                       width_cm=width_cm)
         label = f"fig:{f['n']}"
-        latex = TZ.figure_latex(res, label, f["original_rel"], doc["lang"], width_cm)
+        latex = DR.figure_latex(res, label, f["original_rel"], doc["lang"], width_cm)
         extra = TZ.outside_text_latex(res, doc["lang"])
         figures[f["n"]] = {"result": res, "label": label, "original_rel": f["original_rel"],
                            "latex": latex + ("\n\n" + extra if extra else "")}
         rec.setdefault("figures", []).append({"n": f["n"], "page": f["page"], "status": res["status"], "score": res.get("score"),
+                                              "method": res.get("method"), "geometry": res.get("geometry"),
+                                              "labels": [l.get("text") for l in res.get("labels") or []],
                                               "similarity": res.get("similarity"), "kind": res.get("kind"),
                                               "rounds": res.get("rounds"), "problems": res.get("problems"),
                                               "preview": Path(res["preview"]).name if res.get("preview") else None})
@@ -463,6 +688,9 @@ def resolve_item(db: Database, paths, iid: int, action: str, text: str | None = 
         elif kind == "inline_math":
             inner = reading if action in ("confirm", "ignore") else "$" + (text or "").strip().strip("$") + "$"
             new_text = tex.replace(marker, inner, 1)
+        elif kind == "region":
+            body = reading if action in ("confirm", "ignore") else LF.sanitize(text or "")
+            new_text = tex.replace(marker, body, 1)
         elif kind == "display_math":
             seg = re.sub(r"^\\pruefen\{[^{}]*\}", "", marker)
             if action == "correct":
@@ -508,7 +736,7 @@ async def redo_figure(db: Database, llm, paths, did: int, n: int) -> dict:
                                lang=doc["lang"])
     return {"status": res["status"], "score": res.get("score"), "problems": res.get("problems"), "tikz": res.get("tikz"),
             "preview": ("figures/" + Path(res["preview"]).name) if res.get("preview") else None,
-            "latex": TZ.figure_latex(res, f"fig:{n}", rel, doc["lang"])}
+            "latex": DR.figure_latex(res, f"fig:{n}", rel, doc["lang"])}
 
 
 # ---- integration with the notebook (search, subjects, knowledge graph) ------------------------------------------------

@@ -21,7 +21,9 @@ from .config import OLLAMA_URL
 ROLES = ("tutor", "research", "evaluator", "document", "vision", "embedding")
 
 PREFERRED_CHAT = ["qwen3.5:9b", "gemma4:12b", "qwen3.5:4b", "qwen2.5:latest", "qwen2.5:7b", "llama3.1:latest", "gemma3:4b"]
-PREFERRED_VISION = ["qwen3.5:9b", "qwen3-vl:8b", "gemma4:e4b", "qwen3-vl:4b", "gemma3:4b"]
+PREFERRED_VISION = ["qwen3.5:9b", "qwen3-vl:8b-instruct", "gemma4:e4b", "qwen3-vl:4b", "gemma3:4b"]
+# dedicated handwriting reader (handwriting studio V2); falls back to the vision role model when not installed
+PREFERRED_HANDWRITING = ["qwen3-vl:8b-instruct"]
 PREFERRED_EMBED = ["qwen3-embedding:0.6b", "embeddinggemma:300m", "bge-m3:latest", "nomic-embed-text:latest"]
 
 # Models users can download from Settings. Sizes are the Ollama Q4 download sizes.
@@ -34,8 +36,9 @@ CATALOG = [
      "note": "Excellent explanations; tight on 16 GB with other apps open."},
     {"name": "gemma4:e4b", "size_gb": 6.6, "kind": "chat+vision", "ram_gb": 7,
      "note": "Efficient multimodal Gemma variant."},
-    {"name": "qwen3-vl:8b", "size_gb": 6.2, "kind": "vision", "ram_gb": 8,
-     "note": "Specialised vision-language model for document and handwriting transcription."},
+    {"name": "qwen3-vl:8b-instruct", "size_gb": 6.2, "kind": "vision", "ram_gb": 8,
+     "note": "Handwriting reader: most accurate on handwritten notes (measured: text CER 0.16 vs 0.24). The plain "
+             "qwen3-vl:8b tag is the thinking variant and ignores think=false."},
     {"name": "deepseek-r1:8b", "size_gb": 5.2, "kind": "chat", "ram_gb": 7,
      "note": "Reasoning-focused; slow (long thinking traces)."},
     {"name": "qwen3-embedding:0.6b", "size_gb": 0.6, "kind": "embedding", "ram_gb": 1,
@@ -137,6 +140,14 @@ class LLM:
         if role == "vision":
             return _pick(installed, PREFERRED_VISION) or PREFERRED_VISION[0]
         return _pick(installed, PREFERRED_CHAT) or PREFERRED_CHAT[0]
+
+    def handwriting_model(self) -> str | None:
+        """The dedicated handwriting reader if installed (setting hw.reader_model overrides), else None."""
+        saved = (self.db.get_setting("hw.reader_model") or "") if hasattr(self.db, "get_setting") else ""
+        installed = self._installed_cache()
+        if saved and saved in installed:
+            return saved
+        return _pick(installed, PREFERRED_HANDWRITING)
 
     def _installed_cache(self) -> list[str]:
         import time
@@ -251,7 +262,7 @@ class LLM:
             self._idle.set()
 
     async def chat_detailed(self, role: str, messages: list[dict], *, options: dict | None = None, timeout: float = 900,
-                            top_logprobs: int = 4) -> dict:
+                            top_logprobs: int = 4, model: str | None = None) -> dict:
         """Like chat(), but returns {"text", "tokens"} where tokens are (token, probability, [(alternative, p), ...]).
         Images go on the messages themselves ("images": [b64, ...]), so earlier example turns can carry their own
         image (used for personal handwriting examples). Used by the handwriting reader for per-word confidence."""
@@ -259,8 +270,11 @@ class LLM:
         try:
             cfg = self.role_config(role)
             opts = self._options(cfg, options)
+            if model and model != cfg.model:
+                # another model than the role's (handwriting: a dedicated reader) — its own context size
+                opts["num_ctx"] = int((options or {}).get("num_ctx") or 8192)
             opts.setdefault("num_predict", 3072)
-            body: dict[str, Any] = {"model": cfg.model, "messages": messages, "stream": True, "options": opts,
+            body: dict[str, Any] = {"model": model or cfg.model, "messages": messages, "stream": True, "options": opts,
                                     "keep_alive": cfg.keep_alive, "think": cfg.think,
                                     "logprobs": True, "top_logprobs": top_logprobs}
             self._active[role] = self._active.get(role, 0) + 1
