@@ -682,3 +682,55 @@ documents (Kant notes 2, econometrics 2, …); manual reassignment kept after re
   before the embedding unload change and 10–13 % after. Other applications were running (a 1 GB whisper-server,
   another app's 0.5 GB). With that background load a single research evaluation step once took 90 min: on a 16 GB
   Mac ATLAS needs the 9B model to fit without other large processes.
+
+## Handwritten notes → LaTeX studio (2026-11-20)
+
+### Investigation
+- **Dataset** `~/Downloads/handwritting` (read-only; checksums unchanged): 18 PDFs, 27 pages, all phone scans
+  (Google ML Kit document scanner, one JPEG per page, 1900–2700 px wide), no text layer, **no transcriptions**.
+  Subjects from file names: Mathematik 7, Mathe-Vertiefungskurs 5, Religion 5, one chemistry/physics test.
+  One writer (stroke width consistent across pages, variation 16 %; confirmed visually): German school/university
+  notes on squared paper, blue pen with colour highlighting, many function graphs, one set diagram, one particle
+  lattice. Typical difficulties: the writer's "1" (long up-stroke) reads as 4/a/5, "t" looks like "+",
+  annotations with arrows to parts of formulas, crossed-out passages, grid lines, uneven phone lighting.
+- **Existing pipeline** (notebook): Apple Vision OCR + qwen3.5 transcription to *Markdown*, TexTeller/qwen
+  cross-check of equations, blocks → LaTeX. The new studio does not generate Markdown anywhere; it reuses
+  TexTeller, the unicode→LaTeX tables, the latexmk installation and the job/progress system.
+- **Models evaluated (installed, no download)**: Apple Vision on these pages reads poorly ("Goll" for "Gott",
+  whole lines missing) and reports confidence 1.0 for every line — unusable as a signal. qwen3.5:9b (vision)
+  reads a cropped third of a page almost perfectly. Ollama 0.32 returns token log-probabilities: the
+  low-probability tokens are exactly the doubtful words (e.g. "kontroll" p=0.27 with "konkret" 0.67), which
+  gives a real per-word confidence. TexTeller stays as the independent second reader for formulas.
+- **LaTeX**: MacTeX/TeX Live 2025 already installed (latexmk, pdflatex, KOMA, Libertinus, pgfplots, siunitx,
+  mhchem, tcolorbox) — nothing installed.
+
+### Design
+Separate components (engine `atlas_engine/handwriting/`): `pages` (import, ink mask with grid suppression,
+bands at blank rows), `reader` (drawing detection, band → LaTeX with token confidence, locating readings,
+TexTeller check), `latexfix` (mode-aware sanitiser, review markers), `tikz` (scene → TikZ, compile, compare,
+correct), `template` (one professional template; review markers are LaTeX macros so the list of passages to
+check stays correct after editing), `compiler` (latexmk, errors with line numbers and hints, atomic PDF
+replacement only on success), `personal` (profile), `store`, `pipeline`, `training`, `api`. App: section
+"Handschriftliche Notizen" with PDF|LaTeX split workspace, review, figures, original pages, profile.
+
+### Version 1 → 2: what the live runs on the user's pages showed
+Version 1 (3 pages scored): text CER 0.46 / WER 0.64, maths 38 % exact with 9 of 10 wrong formulas
+unflagged, every drawing flagged, 0 of 19 drawing labels. Causes found and fixed:
+- drawing boxes grew into neighbouring handwriting, and the grey card that covered a drawing hid formulas
+  inside the box → boxes are only tightened, drawings are outlined instead of covered, the reader is told to
+  transcribe text inside a frame;
+- the model answered the locate prompt with `"label"` instead of `"n"` → all boxes were discarded, so no review
+  crops and no TexTeller check ran; parser accepts labels/order;
+- in coordinate systems the model mixed 0–1000 image coordinates into data coordinates → pgfplots overflow →
+  every graph failed to compile; such elements are dropped (logged), one retry without them;
+- the comparison prompt gave an empty coordinate system 9/10 → element-by-element comparison, score computed
+  from the list, empty plots never "ok", stroke similarity < 0.35 blocks "ok";
+- a nearly empty last strip made the model repeat the previous strip it got as context → no context, repeated
+  lines removed;
+- the sanitised previous strip (with internal macros) as context made the model invent `\nexample` →
+  undefined commands are unwrapped deterministically before any model repair;
+- `\pruefen` used `\marginpar` (illegal in floats and boxes) → `marginnote`; TikZ quotes syntax broke under
+  German babel → `pic text=` and the TikZ babel library;
+- strips were sent at 1700 px: on the Religion page plain transcription failed (CER 0.87–0.91) where 2300 px
+  read it almost perfectly (0.04) → 2300 px;
+- the text metric counted displayed maths as text → fixed (maths is scored separately).

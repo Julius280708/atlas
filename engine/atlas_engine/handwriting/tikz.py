@@ -191,6 +191,26 @@ def _opts(*parts: str) -> str:
     return "[" + ",".join(parts) + "]" if parts else ""
 
 
+def sanitize_scene(scene: dict) -> tuple[dict, list[str]]:
+    """Drop elements the generator cannot place: in a coordinate system, points far outside the axis ranges (the model
+    sometimes mixes 0–1000 image coordinates into data coordinates). Returns the cleaned scene and what was dropped."""
+    a = scene.get("axes") if isinstance(scene.get("axes"), dict) else None
+    if not a or not _axes_ok(a):
+        return scene, []
+    xmin, xmax, ymin, ymax = (float(a[k]) for k in ("x_min", "x_max", "y_min", "y_max"))
+    w, h = xmax - xmin, ymax - ymin
+    keep, dropped = [], []
+    for e in scene.get("elements") or []:
+        pts = [p for p in (e.get("points") or []) if isinstance(p, list) and len(p) >= 2]
+        inside = all(xmin - 0.6 * w <= float(p[0]) <= xmax + 0.6 * w and ymin - 0.6 * h <= float(p[1]) <= ymax + 0.6 * h
+                     for p in pts if isinstance(p[0], (int, float)) and isinstance(p[1], (int, float)))
+        if pts and inside:
+            keep.append(e)
+        else:
+            dropped.append(f"{e.get('type')} {e.get('text') or ''}".strip())
+    return {**scene, "elements": keep}, dropped
+
+
 def generate(scene: dict, crop_size: tuple[int, int], width_cm: float = 9.0) -> str:
     """Deterministic TikZ for a scene. crop_size = (w, h) of the original crop in pixels."""
     w, h = crop_size
@@ -343,6 +363,7 @@ def standalone(tikz: str) -> str:
 \usepackage{libertinus}
 \usepackage{amsmath,amssymb}
 \usepackage{stmaryrd}
+\usepackage{cancel}
 \usepackage{siunitx}
 \usepackage[version=4]{mhchem}
 \usepackage{xcolor}
@@ -452,6 +473,9 @@ async def reconstruct(llm, crop_img: Image.Image, workdir: Path, name: str, *, s
         if not scene.get("readable", True):
             log.append({"round": rnd, "note": "model: drawing not readable"})
             break
+        scene, dropped = sanitize_scene(scene)
+        if dropped:
+            log.append({"round": rnd, "dropped_elements": dropped})
         tikz = generate(scene, crop_img.size, width_cm)
         n_draw = len(re.findall(r"\\(draw|fill|node|addplot|pic)\b", tikz))
         if n_draw == 0:
@@ -461,7 +485,18 @@ async def reconstruct(llm, crop_img: Image.Image, workdir: Path, name: str, *, s
         (workdir / f"{name}-r{rnd}.json").write_text(json.dumps(scene, ensure_ascii=False, indent=1))
         if rendered is None:
             log.append({"round": rnd, "compile_errors": comp["errors"][:3]})
-            break
+            # one retry with only the parts that are known to compile: axes/functions or plain elements
+            slim = {**scene, "elements": [e for e in scene.get("elements") or [] if e.get("type") in
+                                          ("line", "arrow", "point", "label", "polyline", "curve", "circle", "rectangle", "polygon")]}
+            for e in slim["elements"]:
+                if e.get("text"):
+                    e["text"] = re.sub(r"[^\w$\\^_{}+\-=()., ]", "", str(e["text"]))[:40]
+            tikz = generate(slim, crop_img.size, width_cm)
+            comp, rendered = _render(tikz, workdir, f"{name}-r{rnd}b")
+            if rendered is None:
+                log.append({"round": rnd, "compile_errors_retry": comp["errors"][:3]})
+                break
+            scene = slim
         sim = P.shape_similarity(crop_img, rendered)
         try:
             cmp = await _compare(llm, crop_img, rendered)

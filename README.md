@@ -69,6 +69,9 @@ Models can also be downloaded, loaded, unloaded and deleted from **Settings → 
 │   notebook/   import · Apple Vision + vision-model OCR ·    │
 │               structure · LaTeX build/compile/repair ·      │
 │               exports                                       │
+│   handwriting/ pages · layout · reader (vision model with   │
+│               token confidence + TexTeller) · personal     │
+│               profile · TikZ · template · compiler         │
 │   knowledge/  concepts · chunks + embeddings (FTS5 + RRF) · │
 │               examinations · mastery · graph                │
 │   srs/        FSRS-5                                        │
@@ -99,6 +102,7 @@ Selection was made in November 2026 for a 16 GB M1 Pro with ~16 GB free disk:
 |---|---|---|
 | Tutor, research, examiner, documents | `qwen3.5:9b` (Q4, 6.6 GB) | Best reasoning/German/English/structured-JSON quality that fits 16 GB; image input |
 | Handwriting & vision | `qwen3.5:9b` | One model for text and vision avoids swapping two ~6 GB models through 16 GB RAM |
+| Handwritten formulas (second reader) | TexTeller 3.0 (in-process, ~300 M parameters) | Independent check of every displayed equation in the handwriting studio |
 | Embeddings | `qwen3-embedding:0.6b` | Multilingual (German + English), small |
 
 Measured on this Mac: ~13 tokens/s, 7 s cold load, 5.3–5.7 GB GPU memory at 8k context.
@@ -210,6 +214,55 @@ Alternatives offered in Settings: `gemma4:12b` (excellent explanations, tight on
 
 Keyboard: ⌘1–⌘9 sections, ⌘N new note, ⇧⌘I import notes, ⇧⌘K ask the professor,
 ⇧⌘R start revision, ⌘, settings.
+
+## Handwritten notes → LaTeX studio
+
+Sidebar → **Handschriftliche Notizen** (⌘0). Turns handwritten university notes into a genuine LaTeX
+document with TikZ figures and a compiled PDF. Markdown is not used anywhere in this workflow.
+
+**Workflow.** *Importieren* (PDF scans or photos, several images become pages of one document; or
+*Aus dem Notizbuch übernehmen* for notes that are already in the notebook). Processing runs in the
+background with live progress (page *n* of *m*, figure *n* of *m*):
+
+1. every page is split into horizontal strips at blank rows (paper grid and highlighter are ignored);
+2. drawings are detected and outlined (not covered — text next to a drawing is never lost);
+3. each strip is read by the local vision model directly into LaTeX body code: headings with the
+   writer's own numbering, `definition`/`theorem`/`example`/`remark`/`note` environments, lists,
+   inline and display maths, tables; crossed-out text is left out;
+4. every word gets a confidence from the model's token probabilities; where the model hesitated
+   between different words the reading is marked `\unsicher[alternatives]{reading}`;
+5. each displayed formula is read a second time by TexTeller from an enlarged crop; a disagreement
+   marks it `\pruefen{…}` — uncertain mathematics is flagged, never silently replaced;
+6. each drawing is described as a structured scene, generated as editable TikZ (pgfplots for graphs:
+   functions are plotted from their formula), compiled, rendered and compared element by element
+   with the original; failures are shown as a clearly marked excerpt of the original, never as a
+   guessed technical drawing;
+7. the document is assembled in one template (KOMA-Script, Libertinus, numbered figures, headers and
+   footers, table of contents for longer documents, clickable references) and compiled with latexmk;
+   compiler errors are mapped to the strip that caused them and repaired or isolated.
+
+**Files.** `~/Library/Application Support/ATLAS/handwritten/<nr>-<name>/<name>.tex` and `<name>.pdf`,
+plus `source/` (copies of the imported files — originals are never modified), `pages/`, `figures/`
+(original crop, scene JSON, every TikZ rendering), `review/` (crops of uncertain passages),
+`history/` (every earlier version of the source) and `recognition.json` (what the readers saw).
+
+**Workspace.** *Dokument*: PDF on the left (page navigation, zoom), LaTeX source on the right
+(syntax highlighting, line numbers, error markers; ⌘B or *Übersetzen* saves and recompiles). Edits
+are saved automatically and survive switching documents; a failed compilation shows the errors with
+line numbers and hints and keeps the last good PDF. *Prüfen*: every uncertain word or formula with
+the crop from your handwriting — *Stimmt*, *Korrigieren* or *Markierung entfernen*. *Zeichnungen*:
+original and TikZ reconstruction side by side, *Neu rekonstruieren*. *Originalseiten*: the scans.
+`\atlasreviewfalse` in the preamble prints a version without review markers.
+
+**Personal handwriting profile** (*Handschrift-Profil*). Only examples you confirm count. Sources:
+corrections and confirmations in *Prüfen*, and lines prepared from a folder of your notes
+(*Beispielordner* → *Analysieren* → *Zeilen zur Bestätigung vorbereiten*, then confirm or correct
+each line). The profile is used at recognition time — confirmed crops are shown to the model as
+examples of your handwriting, your confirmed vocabulary decides between the model's own alternatives
+for an uncertain word, and known misreadings ("kontroll" → "konkret") are applied to uncertain
+readings. This is personalisation, not training: no model weights are changed (see Limitations).
+*Wirkung messen* reads confirmed lines with and without the profile (held out) and reports
+character and word error rates.
 
 ## Testing
 

@@ -41,6 +41,21 @@ EXTRA_MATH = {"↯": "\\lightning ", "≙": "\\entspricht ", "⇔": "\\Leftright
 EXTRA_TEXT = {k: "$" + v.strip() + "$" for k, v in EXTRA_MATH.items() if k != "°"}
 
 
+def _text_inner(ch: str) -> str:
+    import unicodedata
+    if ord(ch) <= 127:
+        return ch
+    if unicodedata.category(ch) in ("Mn", "Cf", "Cc", "Co"):
+        return ""                               # zero-width / combining / private characters
+    if ch in EXTRA_TEXT:
+        return EXTRA_TEXT[ch]
+    t = text_char(ch)
+    if t == r"\textbf{?}":
+        m = unicode_math(ch)
+        return f"\\ensuremath{{{m}}}" if m else ""
+    return t
+
+
 def _markdown_remnants(s: str) -> str:
     lines = s.split("\n")
     out, in_list = [], False
@@ -178,6 +193,18 @@ def sanitize(src: str) -> str:
                 continue
             m = re.match(r"\\([A-Za-z]+|.)", s[i:])
             tok = m.group(0) if m else "\\"
+            if math is not None and tok in ("\\text", "\\textrm", "\\textit", "\\textbf", "\\mathrm", "\\operatorname",
+                                            "\\mbox") and s[i + len(tok):i + len(tok) + 1] == "{":
+                # a text argument inside maths keeps its letters (umlauts) — copy the balanced group as text
+                j, depth = i + len(tok) + 1, 1
+                while j < n and depth:
+                    depth += {"{": 1, "}": -1}.get(s[j], 0)
+                    j += 1
+                inner = s[i + len(tok) + 1:j - 1]
+                inner = re.sub(r"(?<!\\)\$((?:[^$\\]|\\.)*?)(?<!\\)\$", r"\\ensuremath{\1}", inner)   # no nested $…$
+                out.append(tok + "{" + "".join(_text_inner(ch) for ch in inner) + "}")
+                i = j
+                continue
             if tok == "\\":
                 out.append("\\textbackslash{}" if math is None else "")
             else:
@@ -239,6 +266,8 @@ def sanitize(src: str) -> str:
     t = _line_breaks(t)
     t = _orphan_items(t)
     t = _env_titles(t)
+    # a sentence put into display maths as \text{...}: it is text
+    t = re.sub(r"\\\[\s*\\text\{([^{}$]*)\}\s*\\\]", lambda m: m.group(1).strip(), t)
     t = re.sub(r"\n{3,}", "\n\n", t)
     t = re.sub(r"\\\[\s*\\\]", "", t)
     return t.strip()
@@ -323,7 +352,7 @@ def _balance_braces(t: str) -> str:
 
 PRUEFEN_FORMULA = "Formel unsicher gelesen"
 PRUEFEN_SECOND = "Zweiter Leser liest die Formel anders"
-_MATH_SEG = re.compile(r"(\$[^$]+\$|\\\[.*?\\\]|\\begin\{(equation|align|gather|multline)\*?\}.*?\\end\{\2\*?\})", re.S)
+_MATH_SEG = re.compile(r"((?<!\\)\$(?:[^$\\]|\\.)+?(?<!\\)\$|\\\[.*?\\\]|\\begin\{(equation|align|gather|multline)\*?\}.*?\\end\{\2\*?\})", re.S)
 _SENT = re.compile(S_OPEN + r"(\d+)" + S_SEP + r"(.*?)" + S_CLOSE, re.S)
 
 

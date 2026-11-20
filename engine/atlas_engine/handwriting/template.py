@@ -51,6 +51,7 @@ PREAMBLE = r"""%% --------------------------------------------------------------
 \usepackage{csquotes}
 \usepackage{amsmath,amsthm,mathtools}
 \usepackage{stmaryrd}
+\usepackage{cancel}
 \usepackage{siunitx}
 \usepackage[version=4]{mhchem}
 \usepackage{booktabs,tabularx,array,longtable}

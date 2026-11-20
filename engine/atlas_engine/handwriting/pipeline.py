@@ -19,6 +19,25 @@ from . import tikz as TZ
 INK_MIN = 0.0015          # bands with less ink (after grid removal) are blank paper
 
 
+def _drop_repeats(tex: str, earlier: list[str]) -> str:
+    """Remove lines that repeat a line of an earlier strip of the same page (strips are cut at blank rows, so a real
+    line never appears twice; a repetition is the model copying)."""
+    import difflib
+    prev = [ln.strip() for t in earlier for ln in t.split("\n") if len(ln.strip()) > 18]
+    if not prev:
+        return tex
+    out = []
+    for ln in tex.split("\n"):
+        st = ln.strip()
+        if len(st) > 18 and any(difflib.SequenceMatcher(None, st, p).ratio() > 0.9 for p in prev):
+            continue
+        out.append(ln)
+    t = "\n".join(out)
+    t = re.sub(r"\\begin\{(itemize|enumerate)\}\s*\\end\{\1\}", "", t)
+    t = re.sub(r"\\n(?:sub){0,2}section\{[^{}]*\}\{\s*\d*\s*\}\s*$", "", t.strip())   # a heading left without content
+    return t
+
+
 def _plain(s: str) -> str:
     s = re.sub(r"\\(unsicher|term|textbf|emph)(\[[^\]]*\])?\{([^{}]*)\}", r"\3", s)
     return re.sub(r"\s+", " ", s).strip()
@@ -219,8 +238,10 @@ async def process(db: Database, llm, paths, did: int, progress) -> dict:
                 continue
             progress(0.05 + 0.6 * (pi - 1 + (bi + 1) / (len(bands) + 1)) / n, "Handschrift lesen", pi - 1, n)
             bimg = P.band_image(img, (y0, y1), figs)
-            r = await R.read_band(llm, bimg, profile=prof, lang=doc["lang"], subject=doc["subject"] or "", previous_tail=tail)
+            # no context from the previous strip: with it, the model tends to repeat that text on a nearly empty strip
+            r = await R.read_band(llm, bimg, profile=prof, lang=doc["lang"], subject=doc["subject"] or "")
             tex = LF.sanitize(r["raw"])
+            tex = _drop_repeats(tex, [b["tex"] for b in out_bands])
             tex, flagged = LF.apply_marks(tex, r["marks"])
             # second, independent reading of displayed equations + positions of uncertain readings
             eqs = R.display_equations(tex)

@@ -194,6 +194,7 @@ final class LineNumberRuler: NSRulerView {
         guard let tv = textView, let lm = tv.layoutManager, let tc = tv.textContainer else { return }
         NSColor.windowBackgroundColor.withAlphaComponent(0.6).setFill()
         rect.fill()
+        guard lm.numberOfGlyphs > 0 else { return }
         let s = tv.string as NSString
         let visible = tv.visibleRect
         let glyphs = lm.glyphRange(forBoundingRect: visible, in: tc)
@@ -216,8 +217,7 @@ final class LineNumberRuler: NSRulerView {
         while idx <= end && idx <= s.length {
             let r = s.lineRange(for: NSRange(location: min(idx, s.length), length: 0))
             let g = lm.glyphRange(forCharacterRange: NSRange(location: r.location, length: max(1, min(r.length, 1))), actualCharacterRange: nil)
-            var lineRect = lm.lineFragmentRect(forGlyphAt: min(g.location, max(0, lm.numberOfGlyphs - 1)), effectiveRange: nil)
-            if lm.numberOfGlyphs == 0 { lineRect = NSRect(x: 0, y: 0, width: 10, height: 14) }
+            let lineRect = lm.lineFragmentRect(forGlyphAt: min(g.location, lm.numberOfGlyphs - 1), effectiveRange: nil)
             let y = lineRect.minY + inset - visible.minY
             let label = "\(line)" as NSString
             let isErr = errorLines.contains(line)

@@ -28,7 +28,8 @@ ALT_MIN = 0.08
 FIGURE_PROMPT = ('Find every hand-drawn figure on this page: sketches, function graphs, coordinate systems, geometric '
                  'figures, force or free-body diagrams, mechanical systems, set diagrams, particle or lattice drawings, '
                  'flowcharts, circuit sketches. Ignore ordinary handwritten text lines, single equations, tables and '
-                 'highlighting. Include the labels that belong to a figure inside its box. Output a JSON list '
+                 'highlighting. The box contains the drawing and the labels written on it (axis names, ticks, labels '
+                 'of curves) — not formulas or sentences written above, below or beside it. Output a JSON list '
                  '[{"bbox_2d": [x1, y1, x2, y2], "kind": "...", "description": "..."}] with coordinates 0-1000 relative '
                  'to the image. Output [] if there is none.')
 
@@ -53,10 +54,24 @@ LaTeX:
   matrices pmatrix; case distinctions cases; vectors \vec{{}}; chemistry \ce{{}}. Numbered equations "(1)" → \tag{{1}}.
 - Underlined or highlighted key terms: \term{{...}}.
 - Tables: tabular with booktabs rules.
-- A grey card "ABBILDUNG n" is a drawing handled separately: write \ABBILDUNG{{n}} on its own line at that position.
+- A red frame tagged "ABBILDUNG n" marks a drawing that is handled separately: write \ABBILDUNG{{n}} once, on its own
+  line, at that position. Do not transcribe the drawing itself or its own labels (axis names, tick numbers, labels of
+  curves). But sentences and formulas that happen to lie inside the frame are normal text: transcribe them.
 - No preamble, no \begin{{document}}, no comments, no Markdown. Close every environment you open.
+- If the strip contains no handwriting at all (only paper, grid, logos), output exactly: %LEER
 {continuation}{profile}
 Output only the LaTeX code."""
+
+
+META = re.compile(r"(the (page|strip|image) (is|appears|contains)|no handwrit|nothing to (transcribe|write|output)|"
+                  r"there (is|are) no (handwritten|text|notes)|keine handschrift|nichts zu transkribieren|leere? (seite|streifen))",
+                  re.I)
+
+
+def is_meta_reply(s: str) -> bool:
+    """The model talking about the image instead of transcribing it (happens on blank strips)."""
+    t = s.strip()
+    return t.startswith("%LEER") or (len(t) < 900 and bool(META.search(t)) and not re.search(r"\\(section|item|begin)", t))
 
 
 def strip_reply(s: str) -> str:
@@ -94,8 +109,8 @@ async def detect_figures(llm, img: Image.Image, mask, scale: float) -> list[dict
         box = (int(x0 / 1000 * W), int(y0 / 1000 * H), int(x1 / 1000 * W), int(y1 / 1000 * H))
         box = P.refine_box(mask, scale, box)
         area = (box[2] - box[0]) * (box[3] - box[1]) / (W * H)
-        if area < 0.006 or area > 0.75:
-            continue
+        if area < 0.006 or area > 0.75 or (box[3] - box[1]) < 0.05 * H:
+            continue                                  # a line-height box is a row of symbols in the text, not a drawing
         out.append({"box": box, "kind": kind or "drawing", "description": str(it.get("description") or "")[:300]})
     # merge overlapping boxes (the model sometimes reports one drawing twice)
     merged: list[dict] = []
@@ -123,7 +138,7 @@ def _overlap(a, b) -> float:
 def _math_spans(t: str) -> list[tuple[int, int, int]]:
     """(start, end, content_start) of maths segments in raw model output."""
     spans = []
-    for m in re.finditer(r"\$\$(.+?)\$\$|\$([^$]+)\$|\\\[(.+?)\\\]|\\\((.+?)\\\)|"
+    for m in re.finditer(r"(?<!\\)\$\$(.+?)\$\$|(?<!\\)\$((?:[^$\\]|\\.)+?)(?<!\\)\$|\\\[(.+?)\\\]|\\\((.+?)\\\)|"
                          r"\\begin\{(equation|align|gather|multline)(\*?)\}(.+?)\\end\{\5\6\}", t, re.S):
         g = next(i for i in (1, 2, 3, 4, 7) if m.group(i) is not None)
         spans.append((m.start(), m.end(), m.start(g)))
@@ -242,7 +257,7 @@ async def read_band(llm, band_img: Image.Image, *, profile: Profile | None, lang
     msgs = []
     if profile is not None and not profile.empty:
         msgs += profile.example_messages(lambda p: P.to_b64(Image.open(p), max_side=900))
-    msgs.append({"role": "user", "content": prompt, "images": [P.to_b64(band_img, max_side=1700)]})
+    msgs.append({"role": "user", "content": prompt, "images": [P.to_b64(band_img, max_side=2300)]})
     r = await llm.chat_detailed("vision", msgs, options={"temperature": 0.0, "num_ctx": 12288, "num_predict": 2500})
     tokens = r["tokens"]
     if tokens and "".join(t[0] for t in tokens).strip():
@@ -250,6 +265,8 @@ async def read_band(llm, band_img: Image.Image, *, profile: Profile | None, lang
     else:
         raw, marks, actions = r["text"], [], []
     raw = strip_reply(raw)
+    if is_meta_reply(r["text"]):
+        return {"raw": "", "marks": [], "profile_actions": [], "mean_p": None, "tokens": len(tokens), "plain": "", "empty": True}
     words = [t for t in tokens if t[0].strip()]
     mean_p = sum(t[1] for t in words) / len(words) if words else None
     return {"raw": raw, "marks": marks, "profile_actions": actions, "mean_p": mean_p, "tokens": len(tokens),
@@ -275,13 +292,29 @@ async def locate(llm, band_img: Image.Image, readings: list[str]) -> dict[int, t
     except ValueError:
         return {}
     out = {}
-    for it in data if isinstance(data, list) else []:
+    items = [it for it in (data if isinstance(data, list) else []) if isinstance(it, dict)]
+    import difflib
+    used: set[int] = set()
+    for pos, it in enumerate(items):
         try:
-            n = int(it.get("n")) - 1
-            x0, y0, x1, y1 = [max(0.0, min(1000.0, float(v))) / 1000 for v in it.get("bbox_2d")]
-        except (TypeError, ValueError, AttributeError):
+            x0, y0, x1, y1 = [max(0.0, min(1000.0, float(v))) / 1000 for v in (it.get("bbox_2d") or it.get("bbox"))]
+        except (TypeError, ValueError):
             continue
-        if 0 <= n < len(readings) and x1 > x0 and y1 > y0:
+        if not (x1 > x0 and y1 > y0):
+            continue
+        n = None
+        if str(it.get("n", "")).strip().isdigit():
+            n = int(it["n"]) - 1
+        else:                                      # the model often answers with the reading as "label" instead of "n"
+            lab = str(it.get("label") or it.get("text") or it.get("reading") or "")
+            if lab:
+                scores = [(difflib.SequenceMatcher(None, lab, r).ratio(), i) for i, r in enumerate(readings) if i not in used]
+                if scores and max(scores)[0] >= 0.6:
+                    n = max(scores)[1]
+            if n is None and len(items) == len(readings):
+                n = pos
+        if n is not None and 0 <= n < len(readings) and n not in used:
+            used.add(n)
             out[n] = (x0, y0, x1, y1)
     return out
 

@@ -408,3 +408,20 @@ def test_long_document_tables_figures_references(tmp_path):
     assert "??" not in text                                   # every reference resolved
     assert "Werkstoff 59" in text and "äö" in text
     assert not [w for w in r["warnings"] if "nicht definiert" in w]
+
+
+def test_locate_accepts_label_replies():
+    class L:
+        async def chat(self, *a, **k):
+            return ('```json\n[{"bbox_2d": [64, 508, 97, 541], "label": "Funktion mit Parameter"},'
+                    '{"bbox_2d": [300, 140, 480, 208], "label": "f_k(x) = 2x + k"}]\n```')
+    boxes = asyncio.run(R.locate(L(), Image.new("RGB", (100, 50)), ["Funktion mit Parameter", "f_k(x) = 2x + k", "f'_k(x) = 2"]))
+    assert boxes == {0: (0.064, 0.508, 0.097, 0.541), 1: (0.3, 0.14, 0.48, 0.208)}
+
+
+def test_repeated_lines_and_text_in_maths():
+    earlier = ["\\item Gott geht uns unbedingt an - trotzdem können wir uns ihm nicht annähern"]
+    new = "Neue Zeile hier\n\\begin{itemize}\n\\item Gott geht uns unbedingt an - trotzdem können wir uns ihm nicht annähern\n\\end{itemize}"
+    assert PL._drop_repeats(new, earlier) == "Neue Zeile hier"
+    assert LF.sanitize("\\[ \\text{können für uns} \\]") == "können für uns"
+    assert "\\text{für }" in LF.sanitize("$f(x) = 2 \\quad \\text{für } x$")

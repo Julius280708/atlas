@@ -43,7 +43,10 @@ def levenshtein(a, b) -> int:
 
 
 def norm_text(s: str) -> str:
-    s = re.sub(r"\$[^$]*\$", " ", s or "")                    # maths is scored separately
+    s = re.sub(r"\\\[.*?\\\]|\\begin\{(align|gather|equation)\*?\}.*?\\end\{\1\*?\}", " ", s or "", flags=re.S)
+    s = re.sub(r"(?<!\\)\$(?:[^$\\]|\\.)*?(?<!\\)\$", " ", s)   # maths is scored separately
+    # the template prints environment names in full ("Bsp." → Beispiel); that is typesetting, not a misreading
+    s = re.sub(r"\b(Bsp\.?:?|Beispiele?:?)(?=\s|$)", "Beispiel", s)
     s = re.sub(r"\\[A-Za-z]+\*?(\[[^\]]*\])?", " ", s)
     s = re.sub(r"[{}\\]", " ", s)
     s = s.replace("„", '"').replace("“", '"').replace("”", '"').replace("’", "'")
