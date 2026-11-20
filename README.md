@@ -276,25 +276,28 @@ was flagged (*Verlauf deiner Korrekturen*). This is personalisation, not trainin
 *Wirkung messen* reads confirmed lines with and without the profile (held out) and reports
 character and word error rates.
 
-## Handwriting studio — measured results (2026-11-20, M1 Pro 16 GB, qwen3.5:9b + TexTeller 3.0)
+## Handwriting studio — measured results (V2, 2026-11-20, M1 Pro 16 GB)
 
-Reference: 5 of the user's own pages (2 maths with derivations, 1 complex numbers, 1 German text, 1 chemistry test;
-75 text lines, 31 formulas, 6 drawings), transcribed by the development assistant — not confirmed by the writer.
-Scripts: `tests/live/hw_eval.py`, `hw_tikz_eval.py`, `hw_profile_eval.py`, `hw_acceptance.py`.
+Readers: qwen3-vl:8b-instruct (main) + qwen3.5:9b (second) + TexTeller 3.0 (formula lines). Reference: 5 baseline pages
+and 5 held-out pages of the user's notes (held-out pages transcribed before tuning and never used for it), written by
+the development assistant — not confirmed by the writer. V1 and V2 outputs scored with the same metric
+(`tests/live/hw_rescore.py`); details in DEVELOPMENT_LOG.
 
-| | Result |
-|---|---|
-| Text, character error rate (mean of pages) | 0.24 (German text page 0.08, maths pages 0.12–0.40) |
-| Text, word error rate | 0.37 |
-| Formulas exactly right / same expression in other notation | 32 % / 36 % (symbol accuracy 0.66) |
-| Wrong formulas flagged for review | 13 of 20; 1 wrong formula unflagged (both readers agree), 6 not found in the output |
-| Correct formulas flagged anyway (review load) | 7 |
-| Pages compiled to PDF | 5 / 5 |
-| Drawings (user's pages) | 7 detected (6 real, 1 false); 0 ok, 1 "prüfen", 6 shown as marked original excerpts |
-| Drawings (7 synthetic engineering sketches) | labels 26/26, arrow directions 9/12; 1 ok, 2 "prüfen", 4 flagged |
-| Personal profile (simulated confirmations, 48 held-out lines) | CER 0.198 → 0.163, WER 0.385 → 0.267, formula symbol accuracy 0.82 → 0.87 |
-| Acceptance workflow over HTTP (import → PDF → edit → error → correction → profile used) | 9 / 9 |
-| Time per page | 3–7 min (≈ 1.5–2 min per drawing) |
+| | baseline V1 → V2 | held-out V1 → V2 |
+|---|---|---|
+| Text character error rate | 0.22 → 0.17 | 0.47 → 0.14 |
+| Word error rate | 0.34 → 0.28 | 0.72 → 0.31 |
+| Formulas exactly right | 32 % → 36 % | 19 % → 36 % |
+| Formula symbol accuracy | 0.66 → 0.76 | 0.41 → 0.70 |
+| Wrong formulas left unflagged | 7 → 5 | 28 → 12 |
+| Formulas omitted | 0 → 1 (marked, alternative shown) | 2 → 1 |
+| Pages compiled | 5/5 → 5/5 | 3/5 → 5/5 |
+| Drawings (7 synthetic sketches) | 1 ok / 2 prüfen / 4 flagged → 5 / 1 / 1; arrows 9 → 10 of 12 | |
+| Drawings (user's photographed pencil graphs) | 0 reconstructed → 2 traced TikZ "prüfen", rest labelled originals | |
+| Time per page | 3–7 min → 1–9 min | |
+| Acceptance workflow over HTTP | 9/9 | |
+
+Targets not reached: ordinary German text CER < 10 % (Religion pages 0.06–0.08 reach it, maths pages do not), WER < 15 %.
 
 ## Testing
 

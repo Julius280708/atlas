@@ -832,3 +832,82 @@ unflagged, every drawing flagged, 0 of 19 drawing labels. Causes found and fixed
   labelled reference („manuell rekonstruieren“) and the TikZ draft is kept in the source as a comment.
 - **Corrections:** every confirmation/correction stores the crop, the machine reading, the confirmed text, the context
   line, why it was flagged and by which signal; `/hw/profile` returns the history and the active confusions.
+
+### What the live runs showed (and what was fixed on the way)
+Each item was found in a measured run on the user's pages and fixed before the final runs:
+- the consensus marked an environment name (`\begin{\unsicher[…]{itemize}}`) → whole lines were commented out;
+- empty grid areas / page edges were read (second reader invents formulas there) → noise regions (ink + density);
+- a row of symbols was taken for a drawing, and drawing boxes swallowed the sentence beside a sketch → drawing areas
+  from the ink (`drawing.figure_boxes`), sentences written across a drawing are read as text;
+- a formula the main reader misread (`\sqrt{Fröhlich}` for `F_{Anziehung} …`) was neither paired nor inserted →
+  unmatched formulas of both readers are paired as disagreement;
+- a crossed-out line made the main reader loop (`$\mathrm{A}$ $\mathrm{B}$ …`) → shown as original crop;
+- maths without `$…$` and a lone trailing `$` (sanitised to `$$`, i.e. display maths) failed compilation → math-mode
+  repair, look-back to the unbalanced line, no `$$` from the sanitiser;
+- pdflatex printed a non-UTF-8 byte and the decoding error aborted a whole document → tolerant decoding, a drawing
+  can no longer abort processing;
+- the main reader skipped a line inside a multi-line region → words only the second reader saw are inserted, marked;
+- with the personal profile, the reader copied an example's transcription into empty regions → such readings are
+  discarded;
+- metric: review notes with nested braces and the "could not be translated" placeholder counted as recognised text;
+  a formula written together with others on one line counted as missing → `hw_rescore.py` re-scores every run (V1 and
+  V2) with the same, corrected metric and separates *omitted* from *merged into a longer formula*.
+
+### Final measurements (2026-11-20, MacBook Pro M1 Pro 16 GB; same metric for V1 and V2)
+Reference: the five baseline pages (`reference.json`, unchanged) and five held-out pages (`reference_holdout.json`,
+transcribed before any V2 tuning, never used for tuning). Both written by the development assistant, not confirmed by
+the writer. Results JSON: `engine/tests/live/hw_eval_results_*_rescored.json`.
+
+| | baseline V1 | baseline V2 | held-out V1 | held-out V2 |
+|---|---|---|---|---|
+| text CER (mean of pages) | 0.216 | **0.173** | 0.465 | **0.136** |
+| WER (word-weighted) | 0.344 | **0.283** | 0.718 | **0.314** |
+| formulas exact | 32 % | **36 %** | 19 % | **36 %** |
+| formula symbol accuracy | 0.66 | **0.76** | 0.41 | **0.70** |
+| wrong formulas flagged / wrong | 13 / 20 | 15 / 20 | 15 / 43 | 22 / 34 |
+| wrong formulas **unflagged** | 7 | **5** | 28 | **12** |
+| formulas omitted (not even inside a longer formula) | 0 of 31 | 1 of 31 ¹ | 2 of 53 | 1 of 53 |
+| correct formulas flagged (review cost) | 7 | 6 | 5 | 8 |
+| misread words carrying a marker | 13 of 100 | **29 of 91** | 17 of 146 | 9 of 49 |
+| pages compiled | 5 / 5 | 5 / 5 | **3 / 5** | **5 / 5** |
+| time per page | 3–7 min | 6–9 min | 1.5–7.5 min | 1–7 min |
+
+¹ Test page: the main reader read nonsense for `F_{Anziehung} \sim q^+ \cdot n_e \cdot r^3`; it is marked with the
+second reader's reading as alternative, which the metric does not count.
+
+**Drawings, synthetic engineering set** (7 sketches with known content, `hw_drawing_results_v2_synthetic.json`):
+all compile; 5 ok, 1 "prüfen", 1 flagged (V1: 1 / 2 / 4); geometric agreement F1 0.94; labels 22/26; arrow directions
+10/12 (V1 9/12); semantically fully correct (labels + arrows + axes + curve orientation) 4/7; 30 s per drawing (V1 93 s).
+Remaining errors: stress–strain axes without arrow heads and unread σ/ε, "l/2" read as "V/2", α in the triangle not
+detected as a label (the triangle still counted "ok" — a known gap of the ok-rule).
+**Drawings on the user's pages**: in the pipeline (final baseline run) 6 detected (V1: 7, one of them a row of symbols)
+→ 2 as traced TikZ marked "prüfen" (number sets, agreement 88 %; one 16-09 graph), 4 kept as labelled originals ("manuell rekonstruieren", TikZ draft in the source).
+On the five user crops evaluated separately: 0 ok, all flagged (geometric F1 0.06–0.51): photographed coloured-pencil
+graphs on grid paper — pencil axes are as light as the grid.
+
+**Personal profile — train/test split** (`hw_profile_build.py`): profile built only from the five baseline pages (110
+regions read, 61 "confirmed" by a SIMULATED learner with the assistant's reference — not by the writer), evaluated on
+the five held-out pages without vs with that profile. Maths improved (exact 36 % → 47 %, symbol accuracy 0.70 → 0.76),
+text got worse (WER 0.31 → 0.40; mean CER 0.14 → 0.42): the reader copied an example's transcription ("y - Koordinate:")
+into empty regions and skipped a line on the Religion page. Both causes were fixed afterwards (example echoes are
+discarded; words only the second reader saw are inserted) — the profile comparison was **not re-measured** with the
+fixed code (the Mac ran out of battery, see below). No real-world personalisation result exists: there are no
+confirmations by the writer yet.
+
+**Acceptance over HTTP** (`hw_acceptance.py`, V2 pipeline): 9/9 — import, processing (2 pages, 37 min on battery), .tex
++ .pdf, edit → recompile, broken edit keeps the last PDF with a German hint, corrections stored as confirmed samples,
+next document read with the profile (2 samples, 2 examples), checksums of all 18 originals unchanged.
+
+**Visual test (real clicks and typing, screen unlocked, user present).** Screens: overview, import (file dialog, live
+progress), workspace (PDF + editor), editing + ⌘B, compile error, version restore, review with reasons, confirmation
+("Stimmt" → sample in the profile), drawings, original pages, profile with correction history, dark mode, 1000 pt
+window. Defects found and fixed: header metadata wrapped letter by letter; file name wrapped; layout overflowed at
+1000 pt (sidebar pushed off-screen, tabs cut); page label wrapped; line numbers drawn over the editor header; no
+feedback while a review item is applied (7–12 s); new document row half scrolled out of the list; editor opened at the
+preamble; "1 Zeilen". Not fixed: drawing label list shows LaTeX source. Why screenshots failed in V1 (diagnosed):
+the display slept and the session locked (`CGSSessionScreenIsLocked = true`) — window captures fail while locked; a
+temporary `caffeinate -d -u` keeps the display awake during a test (no setting changed).
+
+**Regression.** Engine tests 134 (125 + 9 new; all pass), Swift contract tests 15 (Swift Testing; 14 + 1 V2), bundle builds
+(`build/ATLAS.app`, not installed). The 17-step live workflow was **not** completed after V2: the first run fell into a
+clamshell sleep (lid closed, battery), the rerun was stopped at 26 % battery.
