@@ -49,6 +49,8 @@ struct HWItem: Decodable, Identifiable, Hashable {
 
 struct HWProblem: Decodable, Hashable { let type: String?; let description: String? }
 
+struct HWGeometry: Decodable, Hashable { let precision: Double?; let recall: Double?; let f1: Double? }
+
 struct HWFigure: Decodable, Hashable, Identifiable {
     let n: Int
     let page: Int?
@@ -59,8 +61,24 @@ struct HWFigure: Decodable, Hashable, Identifiable {
     let rounds: Int?
     let problems: [HWProblem]?
     let preview: String?
+    let method: String?
+    let geometry: HWGeometry?
+    let labels: [String]?
     var id: Int { n }
 }
+
+/// V2: every written region of the pages is tracked (read / only by the second reader / not read / empty).
+struct HWCompleteness: Decodable, Hashable {
+    let regions: Int?
+    let read: Int?
+    let secondOnly: Int?
+    let unread: Int?
+    let empty: Int?
+    let formulas: Int?
+    let formulasSecondOnly: Int?
+}
+
+struct HWReaders: Decodable, Hashable { let primary: String?; let second: String? }
 
 struct HWRecognition: Decodable, Hashable {
     let model: String?
@@ -69,6 +87,9 @@ struct HWRecognition: Decodable, Hashable {
     let figures: [HWFigure]?
     let repairedBands: Int?
     let failedBands: Int?
+    let reading: String?
+    let completeness: HWCompleteness?
+    let readers: HWReaders?
 }
 
 struct HWVersion: Decodable, Hashable { let name: String; let size: Int }
@@ -391,6 +412,12 @@ struct HWWorkspace: View {
                     if let doc { Text(doc.pageCount == 1 ? "1 Seite" : "\(doc.pageCount) Seiten") }
                     if let c = doc?.confidence { Text("Lesesicherheit \(Int((c * 100).rounded())) %").help("Mittlere Wahrscheinlichkeit, die das Lesemodell seinen Wörtern gibt – ein Anhaltspunkt, keine gemessene Genauigkeit") }
                     if let doc, doc.figureCount > 0 { Text("Zeichnungen \(doc.figuresReconstructed)/\(doc.figureCount) als TikZ") }
+                    if let c = doc?.recognition?.completeness, let n = c.regions, n > 0 {
+                        let missing = (c.unread ?? 0) + (c.secondOnly ?? 0)
+                        Text(missing == 0 ? "\(n - (c.empty ?? 0)) Zeilen gelesen" : "\(n - (c.empty ?? 0)) Zeilen · \(missing) nur teilweise gelesen")
+                            .foregroundStyle(missing == 0 ? Theme.ink3 : Theme.caution)
+                            .help(completenessHelp(c))
+                    }
                 }
                 .font(Theme.caption).foregroundStyle(Theme.ink3)
             }
@@ -425,10 +452,20 @@ struct HWWorkspace: View {
         .padding(.horizontal, 16).padding(.vertical, 10)
     }
 
+    private func completenessHelp(_ c: HWCompleteness) -> String {
+        var parts = ["Jede geschriebene Zeile wird einzeln gelesen und verfolgt: \(c.read ?? 0) gelesen"]
+        if let s = c.secondOnly, s > 0 { parts.append("\(s) nur vom zweiten Leser gelesen (markiert)") }
+        if let u = c.unread, u > 0 { parts.append("\(u) nicht gelesen (als Ausschnitt des Originals eingefügt)") }
+        if let f = c.formulas { parts.append("\(f) Formeln") }
+        if let f = c.formulasSecondOnly, f > 0 { parts.append("\(f) Formeln nur vom zweiten Leser gefunden (markiert)") }
+        if let r = doc?.recognition?.readers { parts.append("Leser: \(r.primary ?? "?")" + (r.second.map { " + \($0)" } ?? "")) }
+        return parts.joined(separator: " · ")
+    }
+
     private func processing(_ d: HWDocDetail) -> some View {
         VStack(spacing: 14) {
             if let j = d.job { JobProgress(job: j.asJob, fallback: "Wird verarbeitet…") } else { ProgressLine(label: "Wird verarbeitet…") }
-            Text("ATLAS liest jede Seite in Abschnitten mit dem lokalen Bildmodell, prüft Formeln mit einem zweiten Leser, rekonstruiert Zeichnungen als TikZ und übersetzt das Dokument. Je Seite dauert das einige Minuten.")
+            Text("ATLAS liest jede geschriebene Zeile einzeln mit zwei unabhängigen lokalen Lesemodellen, markiert Stellen, an denen sie sich uneinig sind, zeichnet Skizzen als TikZ nach und übersetzt das Dokument. Je Seite dauert das einige Minuten.")
                 .font(Theme.caption).foregroundStyle(Theme.ink3).multilineTextAlignment(.center).frame(maxWidth: 460)
         }
         .padding(40).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -670,7 +707,7 @@ struct HWReviewList: View {
 }
 
 func kindLabel(_ k: String) -> String {
-    ["word": "Wort", "inline_math": "Formel im Text", "display_math": "Formel", "figure": "Zeichnung"][k] ?? k
+    ["word": "Wort", "inline_math": "Formel im Text", "display_math": "Formel", "figure": "Zeichnung", "region": "Zeile"][k] ?? k
 }
 
 struct HWReviewRow: View {
@@ -687,9 +724,7 @@ struct HWReviewRow: View {
             HStack(spacing: 8) {
                 Text(kindLabel(item.kind)).font(Theme.eyebrow).foregroundStyle(Theme.caution)
                 if let p = item.page { Text("Originalseite \(p)").font(Theme.caption).foregroundStyle(Theme.ink3) }
-                if item.meta?["source"]?.string == "texteller" {
-                    Text("zweiter Leser (TexTeller) liest anders").font(Theme.caption).foregroundStyle(Theme.ink3)
-                }
+                Text(reason).font(Theme.caption).foregroundStyle(Theme.ink2)
             }
             if let c = item.crop {
                 HWImage(path: "hw/documents/\(docId)/file?rel=\(c)", maxHeight: item.kind == "figure" ? 220 : 110)
@@ -725,11 +760,11 @@ struct HWReviewRow: View {
                     }
                 }
                 HStack(spacing: 8) {
-                    TextField(item.kind == "word" ? "Richtiges Wort" : "Richtige Formel (LaTeX)", text: $text)
+                    TextField(item.kind == "word" ? "Richtiges Wort" : item.kind == "region" ? "Richtiger Text der Zeile (LaTeX)" : "Richtige Formel (LaTeX)", text: $text)
                         .textFieldStyle(.roundedBorder).font(Theme.mono)
                         .onSubmit { if !text.isEmpty { resolve("correct") } }
                     Button("Korrigieren") { resolve("correct") }.disabled(text.trimmingCharacters(in: .whitespaces).isEmpty || busy)
-                    Button("Stimmt") { resolve("confirm") }.disabled(busy).help("Die Lesung ist richtig (wird als bestätigtes Beispiel gespeichert)")
+                    Button("Stimmt") { resolve("confirm") }.disabled(busy || (item.reading ?? "").isEmpty).help("Die Lesung ist richtig (wird als bestätigtes Beispiel gespeichert)")
                     Button("Markierung entfernen") { resolve("ignore") }.disabled(busy).help("Ohne Prüfung entfernen – kein Trainingsbeispiel")
                 }
             }
@@ -738,6 +773,21 @@ struct HWReviewRow: View {
         .padding(12)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.radius))
         .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.separator))
+    }
+
+    /// Why ATLAS marked this passage (several independent signals, see lines.py).
+    private var reason: String {
+        let why = item.meta?["why"]?.string
+        switch item.meta?["source"]?.string ?? "" {
+        case "texteller": return "Formel-Leser (TexTeller) liest anders"
+        case "disagreement": return "Zweiter Leser liest anders"
+        case "consensus": return why ?? "Leser uneinig"
+        case "second_only": return item.kind == "region" ? "Nur vom zweiten Leser gelesen – bitte prüfen" : "Nur vom zweiten Leser gefunden"
+        case "unread": return "Nicht gelesen – bitte abtippen"
+        case "unconfirmed": return "Nicht unabhängig bestätigt"
+        case "reader": return "Lesemodell unsicher"
+        default: return why ?? ""
+        }
     }
 
     private func resolve(_ action: String) {
@@ -778,7 +828,11 @@ struct HWFigures: View {
                             Text("Abbildung \(f.n)").font(Theme.heading)
                             if let p = f.page { Text("Originalseite \(p)").font(Theme.caption).foregroundStyle(Theme.ink3) }
                             statusBadge(f.status)
-                            if let s = f.score { Text("Vergleich \(Int(s))/10").font(Theme.caption).foregroundStyle(Theme.ink3).help("Bewertung des Bildmodells beim Vergleich Original ↔ Rekonstruktion") }
+                            if let g = f.geometry, let f1 = g.f1 {
+                                Text("Übereinstimmung \(Int((f1 * 100).rounded())) %").font(Theme.caption).foregroundStyle(Theme.ink3)
+                                    .help("Gemessen: Anteil der Striche der Rekonstruktion, die auf Striche des Originals fallen, und umgekehrt (\(Int(((g.precision ?? 0) * 100).rounded())) % / \(Int(((g.recall ?? 0) * 100).rounded())) %)")
+                            } else if let s = f.score { Text("Vergleich \(Int(s))/10").font(Theme.caption).foregroundStyle(Theme.ink3).help("Bewertung des Bildmodells beim Vergleich Original ↔ Rekonstruktion") }
+                            if let m = f.method { Text(m == "trace" ? "Striche nachgezeichnet" : "aus Funktionsgleichungen").font(Theme.caption).foregroundStyle(Theme.ink3) }
                             Spacer()
                             if let j = redo[f.n] { JobProgress(job: j, fallback: "Wird rekonstruiert…").font(Theme.caption) }
                             else { Button("Neu rekonstruieren") { redoFigure(f.n) }.controlSize(.small) }
@@ -800,6 +854,9 @@ struct HWFigures: View {
                             }
                             .frame(maxWidth: .infinity)
                         }
+                        if let ls = f.labels, !ls.isEmpty {
+                            Text("Gelesene Beschriftungen: " + ls.joined(separator: ", ")).font(Theme.caption).foregroundStyle(Theme.ink2)
+                        }
                         if let ps = f.problems, !ps.isEmpty, f.status != "ok" {
                             ForEach(Array(ps.enumerated()), id: \.offset) { _, p in
                                 Text("· " + (p.description ?? "")).font(Theme.caption).foregroundStyle(Theme.ink2)
@@ -811,7 +868,7 @@ struct HWFigures: View {
                     .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.radius))
                     .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.separator))
                 }
-                Text("Die TikZ-Zeichnungen stehen als bearbeitbarer Code im LaTeX-Quelltext (Reiter „Dokument“). Eine Zeichnung, die sich nicht zuverlässig rekonstruieren ließ, erscheint im PDF als markierter Ausschnitt des Originals.")
+                Text("Die TikZ-Zeichnungen stehen als bearbeitbarer Code im LaTeX-Quelltext (Reiter „Dokument“). Eine Zeichnung, die sich nicht zuverlässig rekonstruieren ließ, erscheint im PDF als deutlich markierter Ausschnitt des Originals („manuell rekonstruieren“); der TikZ-Entwurf steht dann als Kommentar im Quelltext.")
                     .font(Theme.caption).foregroundStyle(Theme.ink3)
             }
             .padding(20).frame(maxWidth: 1000, alignment: .leading)

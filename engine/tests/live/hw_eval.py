@@ -77,6 +77,9 @@ def score_page(ref: dict, tex: str) -> dict:
     res["words_wrong"] = len(wrong)
     res["words_wrong_flagged"] = sum(1 for w in wrong if w in unsure)
     res["words_flagged_total"] = len(unsure)
+    # flags on words that were read correctly (cost of the review: how much of it is unnecessary)
+    right = {w for op, i1, i2, _, _ in sm.get_opcodes() if op == "equal" for w in p_words[i1:i2]}
+    res["words_flagged_correct"] = sum(1 for w in unsure if w in right and w not in wrong)
     # maths
     segs = math_segments(body)
     used = set()
@@ -163,7 +166,9 @@ async def run(suffix: str = "") -> None:
         entry = {"file": pg["file"], "page": pg["page"], "doc_id": did, "seconds": round(time.time() - t0, 1),
                  "compile_ok": r["compile_ok"], "review_open": r["review_open"], "dir": str(S.doc_dir(eng.paths, doc)),
                  "text": score_page(pg, tex), "figures": score_figures(pg, rec, tex),
-                 "repaired_bands": rec.get("repaired_bands"), "failed_bands": rec.get("failed_bands")}
+                 "repaired_bands": rec.get("repaired_bands"), "failed_bands": rec.get("failed_bands"),
+                 "reading": rec.get("reading"), "readers": rec.get("readers"), "completeness": rec.get("completeness"),
+                 "consensus": rec.get("consensus"), "review_items": r["review_open"]}
         results["pages"].append(entry)
         out_path.write_text(json.dumps(results, ensure_ascii=False, indent=1))
         t = entry["text"]
@@ -197,7 +202,11 @@ def summarise(results: dict) -> dict:
             "figures_expected": sum(f["expected"] for f in figs), "figures_detected": sum(f["detected"] for f in figs),
             "figure_status": [s for f in figs for s in f["status"]],
             "labels_found": sum(f["labels_found"] for f in figs), "labels_expected": sum(f["labels_expected"] for f in figs),
-            "compile_ok": sum(1 for p in ps if p["compile_ok"]), "seconds_total": round(sum(p["seconds"] for p in ps), 1)}
+            "compile_ok": sum(1 for p in ps if p["compile_ok"]), "seconds_total": round(sum(p["seconds"] for p in ps), 1),
+            "words_flagged_correct": sum(p["text"].get("words_flagged_correct", 0) for p in ps),
+            "review_items": sum(p.get("review_items") or 0 for p in ps),
+            "regions_unread": sum((p.get("completeness") or {}).get("unread", 0) for p in ps),
+            "regions_second_only": sum((p.get("completeness") or {}).get("second_only", 0) for p in ps)}
 
 
 if __name__ == "__main__":

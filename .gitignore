@@ -6,3 +6,4 @@ build/
 *.pyc
 .DS_Store
 engine/tests/data/generated/
+build/swiftpm-pd/

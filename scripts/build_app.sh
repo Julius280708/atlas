@@ -2,7 +2,7 @@
 # Build ATLAS.app: SwiftUI front end + atlas-vision helper + Python engine with its own venv.
 set -euo pipefail
 ROOT=${0:A:h:h}
-SWIFT=$(env -u TOOLCHAINS xcrun --find swift)
+SWIFT=${0:A:h}/swift.sh      # CLT workarounds (see swift.sh)
 PY=${ATLAS_PYTHON:-/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13}
 OUT=${1:-$ROOT/build}
 APP=$OUT/ATLAS.app
