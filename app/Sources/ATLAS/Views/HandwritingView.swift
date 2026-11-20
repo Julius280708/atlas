@@ -76,6 +76,7 @@ struct HWCompleteness: Decodable, Hashable {
     let empty: Int?
     let formulas: Int?
     let formulasSecondOnly: Int?
+    let lines: Int?
 }
 
 struct HWReaders: Decodable, Hashable { let primary: String?; let second: String? }
@@ -230,12 +231,17 @@ struct HandwritingView: View {
             }
             .padding(.horizontal, 12).padding(.vertical, 10)
             if let error { ErrorBanner(message: error).padding(.horizontal, 10) }
-            List(selection: $selection) {
-                ForEach(docs) { d in
-                    docRow(d).tag(Selection.doc(d.id))
+            ScrollViewReader { proxy in
+                List(selection: $selection) {
+                    ForEach(docs) { d in
+                        docRow(d).tag(Selection.doc(d.id)).id(d.id)
+                    }
+                }
+                .listStyle(.sidebar)
+                .onChange(of: selection) { _, s in
+                    if case .doc(let id)? = s { withAnimation { proxy.scrollTo(id) } }   // a new import is fully visible
                 }
             }
-            .listStyle(.sidebar)
             Divider()
             Button { selection = .profile } label: {
                 HStack {
@@ -378,6 +384,7 @@ struct HWWorkspace: View {
     @State private var drafts = HWDrafts.shared
     @State private var showSource = true
     @State private var confirmReprocess = false
+    @State private var startedAtBody = false
 
     enum Tab: String, CaseIterable { case document = "Dokument", review = "Prüfen", figures = "Zeichnungen", pages = "Originalseiten" }
 
@@ -444,7 +451,8 @@ struct HWWorkspace: View {
                     if let doc, doc.figureCount > 0 { Text("Zeichnungen \(doc.figuresReconstructed)/\(doc.figureCount) als TikZ") }
                     if let c = doc?.recognition?.completeness, let n = c.regions, n > 0 {
                         let missing = (c.unread ?? 0) + (c.secondOnly ?? 0)
-                        Text(missing == 0 ? "\(n - (c.empty ?? 0)) Zeilen gelesen" : "\(n - (c.empty ?? 0)) Zeilen · \(missing) nur teilweise gelesen")
+                        let l = c.lines ?? (n - (c.empty ?? 0))
+                        Text((l == 1 ? "1 Zeile" : "\(l) Zeilen") + (missing == 0 ? " gelesen" : " · \(missing) " + (missing == 1 ? "Abschnitt" : "Abschnitte") + " nur teilweise gelesen"))
                             .foregroundStyle(missing == 0 ? Theme.ink3 : Theme.caution)
                             .help(completenessHelp(c))
                     }
@@ -563,6 +571,10 @@ struct HWWorkspace: View {
                 let s = String(decoding: src, as: UTF8.self)
                 drafts.text[docId] = s
                 drafts.saved[docId] = s
+                if !startedAtBody, let i = s.components(separatedBy: "\n").firstIndex(where: { $0.hasPrefix("% ===== Originalseite") }) {
+                    startedAtBody = true
+                    jump = -(i + 1)                  // open at the recognised content, not at the preamble
+                }
             }
             if d.pdfFile != nil { pdf = try? await api.raw("hw/documents/\(docId)/pdf") } else { pdf = nil }
             error = nil

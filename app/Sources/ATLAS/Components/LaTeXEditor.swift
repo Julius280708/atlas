@@ -6,7 +6,8 @@ import AppKit
 struct LaTeXEditor: NSViewRepresentable {
     @Binding var text: String
     var errorLines: Set<Int> = []
-    /// Set to a line number to scroll there and select it; reset to nil by the editor.
+    /// Set to a line number to scroll there and select it (a negative number only scrolls, without taking focus);
+    /// reset to nil by the editor.
     @Binding var jumpToLine: Int?
     var fontSize: CGFloat = 12.5
 
@@ -102,8 +103,9 @@ struct LaTeXEditor: NSViewRepresentable {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: w)
         }
 
-        func jump(to line: Int) {
+        func jump(to requested: Int) {
             guard let tv = textView else { return }
+            let line = abs(requested)
             let s = tv.string as NSString
             var idx = 0, current = 1
             while current < line && idx < s.length {
@@ -112,6 +114,20 @@ struct LaTeXEditor: NSViewRepresentable {
                 current += 1
             }
             let r = s.lineRange(for: NSRange(location: min(idx, s.length), length: 0))
+            if requested < 0 {
+                // opening a document: show the recognised content, not the preamble. Coming from the end of the text,
+                // scrollRangeToVisible puts the line at the top of the view. Done after highlighting (fonts settle).
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    guard let lm = tv.layoutManager, let tc = tv.textContainer, let sv = tv.enclosingScrollView else { return }
+                    lm.ensureLayout(for: tc)
+                    let g = lm.glyphRange(forCharacterRange: r, actualCharacterRange: nil)
+                    let y = lm.boundingRect(forGlyphRange: g, in: tc).minY + tv.textContainerInset.height - 6
+                    sv.contentView.scroll(to: NSPoint(x: sv.contentView.bounds.origin.x, y: max(0, y)))
+                    sv.reflectScrolledClipView(sv.contentView)
+                    self.ruler?.needsDisplay = true
+                }
+                return
+            }
             tv.window?.makeFirstResponder(tv)
             tv.setSelectedRange(NSRange(location: r.location, length: max(0, r.length - 1)))
             tv.scrollRangeToVisible(r)
