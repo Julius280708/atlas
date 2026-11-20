@@ -100,7 +100,8 @@ def main(data_dir: str) -> None:
         # 5 edit + recompile
         src = c.get(f"/hw/documents/{did}/source").text
         marker = "Ergänzung beim Lernen: Metallgitter sind dicht gepackt."
-        edited = src.replace("\\listofunsicher", marker + "\n\n\\listofunsicher", 1)
+        head, _, tail = src.rpartition("\\listofunsicher\n\\end{document}")      # the call at the end, not the definition
+        edited = head + marker + "\n\n\\listofunsicher\n\\end{document}" + tail
         res = c.post(f"/hw/documents/{did}/compile", json={"text": edited}).json()
         pdf2 = c.get(f"/hw/documents/{did}/pdf").content
         step(5, "edit and recompile", res["ok"] and "dicht gepackt" in pdf_text(pdf2).replace("\n", " ") and pdf2 != pdf,

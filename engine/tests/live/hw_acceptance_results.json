@@ -1,0 +1,112 @@
+{
+ "steps": [
+  {
+   "n": 1,
+   "name": "engine started",
+   "ok": true,
+   "vision_model": "qwen3.5:9b",
+   "texteller": true
+  },
+  {
+   "n": 2,
+   "name": "import",
+   "ok": true,
+   "doc_id": 1
+  },
+  {
+   "n": 3,
+   "name": "processing",
+   "ok": true,
+   "seconds": 331,
+   "pages": 2,
+   "figures": [
+    [
+     "flagged",
+     0.0
+    ]
+   ],
+   "review_open": 10,
+   "confidence": 0.851,
+   "error": null
+  },
+  {
+   "n": 4,
+   "name": ".tex and .pdf saved, PDF readable",
+   "ok": true,
+   "tex": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/acc/handwritten/0001-Test/Test.tex",
+   "pdf": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/acc/handwritten/0001-Test/Test.pdf",
+   "pdf_pages": 1,
+   "tikz": false
+  },
+  {
+   "n": 5,
+   "name": "edit and recompile",
+   "ok": false,
+   "seconds": 2.0
+  },
+  {
+   "n": 6,
+   "name": "broken edit: error shown, last PDF kept",
+   "ok": true,
+   "error": {
+    "file": "Test.tex",
+    "line": 85,
+    "message": "Paragraph ended before \\new@command was complete.",
+    "context": "<to be read again> \\par l.85",
+    "hint": null,
+    "in_main": true
+   }
+  },
+  {
+   "n": 7,
+   "name": "corrections stored as confirmed samples",
+   "ok": true,
+   "actions": [
+    [
+     "confirm",
+     "können",
+     null
+    ],
+    [
+     "confirm",
+     "Ladung",
+     null
+    ],
+    [
+     "correct",
+     "Atomstrukturreste",
+     "Atomstruktur"
+    ]
+   ],
+   "confirmed": 3,
+   "misreadings": [
+    {
+     "machine": "Atomstrukturreste",
+     "confirmed": "Atomstruktur",
+     "count": 1
+    }
+   ],
+   "open_words": 6
+  },
+  {
+   "n": 8,
+   "name": "next document read with the profile",
+   "ok": true,
+   "profile_samples": 3,
+   "examples": [
+    3,
+    2
+   ],
+   "profile_actions": [],
+   "compile_ok": 1
+  },
+  {
+   "n": 9,
+   "name": "originals unchanged",
+   "ok": true,
+   "files": 18
+  }
+ ],
+ "passed": 8,
+ "total": 9
+}
