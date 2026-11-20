@@ -1,0 +1,343 @@
+{
+ "model": "qwen3.5:9b",
+ "started": "2026-11-20 02:50",
+ "drawings": {
+  "force_diagram": {
+   "status": "flagged",
+   "compiled": true,
+   "score": 4.0,
+   "similarity": 0.331,
+   "rounds": 0,
+   "labels_found": 5,
+   "labels_expected": 5,
+   "labels": [
+    {
+     "label": "m",
+     "found": true
+    },
+    {
+     "label": "F_G",
+     "found": true
+    },
+    {
+     "label": "F_N",
+     "found": true
+    },
+    {
+     "label": "F",
+     "found": true
+    },
+    {
+     "label": "F_R",
+     "found": true
+    }
+   ],
+   "arrows_ok": 1,
+   "arrows_expected": 4,
+   "arrows": [
+    {
+     "label": "F_G",
+     "found": true,
+     "angle_error": 180.0,
+     "ok": false
+    },
+    {
+     "label": "F_N",
+     "found": true,
+     "angle_error": 180.0,
+     "ok": false
+    },
+    {
+     "label": "F",
+     "found": true,
+     "angle_error": 0.0,
+     "ok": true
+    },
+    {
+     "label": "F_R",
+     "found": true,
+     "angle_error": 180.0,
+     "ok": false
+    }
+   ],
+   "problems": [
+    "upward normal force F_N arrow from block center – missing in reconstruction",
+    "downward gravitational force F_G arrow from block center – missing in reconstruction; only point P2 shown below ground, not labeled as F_G or connected to mass m",
+    "leftward friction/resistance force F_R arrow from left side of block – missing in reconstruction; only point P1 shown on ground, not labeled as F_R or connected to mass m",
+    "vertical line through center of block (y-axis) – not present in reconstruction; only points P1 and P2 are shown on ground, no vertical axis",
+    "point labeled P1 on ground surface"
+   ],
+   "kind": "force_diagram",
+   "seconds": 118.9,
+   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/tikz/tikz-eval/force_diagram-r0.png"
+  },
+  "stress_strain": {
+   "status": "flagged",
+   "compiled": true,
+   "score": 5.7,
+   "similarity": 0.379,
+   "rounds": 1,
+   "labels_found": 4,
+   "labels_expected": 4,
+   "labels": [
+    {
+     "label": "σ",
+     "found": true
+    },
+    {
+     "label": "ε",
+     "found": true
+    },
+    {
+     "label": "R_e",
+     "found": true
+    },
+    {
+     "label": "R_m",
+     "found": true
+    }
+   ],
+   "arrows_ok": 2,
+   "arrows_expected": 2,
+   "arrows": [
+    {
+     "label": "ε",
+     "found": true,
+     "angle_error": 0.0,
+     "ok": true
+    },
+    {
+     "label": "σ",
+     "found": true,
+     "angle_error": 0.0,
+     "ok": true
+    }
+   ],
+   "problems": [
+    "curve starting from origin and rising to R_m then falling – The reconstruction shows a different curve that starts at σ=R_m on the vertical axis, not from the origin.",
+    "text label 'σ' for vertical axis – The reconstruction has a Greek letter that looks like σ but is positioned differently and may be intended as part of the curve's start point rather than an explicit axis label.",
+    "dotted line above R_m"
+   ],
+   "kind": "stress_strain",
+   "seconds": 132.0,
+   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/tikz/tikz-eval/stress_strain-r1.png"
+  },
+  "parabola": {
+   "status": "flagged",
+   "compiled": true,
+   "score": 5.0,
+   "similarity": 0.201,
+   "rounds": 0,
+   "labels_found": 3,
+   "labels_expected": 3,
+   "labels": [
+    {
+     "label": "x",
+     "found": true
+    },
+    {
+     "label": "y",
+     "found": true
+    },
+    {
+     "label": "f",
+     "found": true
+    }
+   ],
+   "arrows_ok": 2,
+   "arrows_expected": 2,
+   "arrows": [
+    {
+     "label": "x",
+     "found": true,
+     "angle_error": 0.0,
+     "ok": true
+    },
+    {
+     "label": "y",
+     "found": true,
+     "angle_error": 0.0,
+     "ok": true
+    }
+   ],
+   "problems": [
+    "y-axis with arrow, tick marks at 0,1,2,3 and label 'y' – The y-axis in Image 2 is labeled 'u' instead of 'y'. The scale also appears different; the ticks are not evenly spaced or aligned as they should be for a standard Cartesian grid.",
+    "text label 'f' near the right side of the parabola"
+   ],
+   "kind": "function_graph",
+   "seconds": 81.9,
+   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/tikz/tikz-eval/parabola-r0.png"
+  },
+  "triangle": {
+   "status": "ok",
+   "compiled": true,
+   "score": 10.0,
+   "similarity": 0.622,
+   "rounds": 1,
+   "labels_found": 4,
+   "labels_expected": 4,
+   "labels": [
+    {
+     "label": "a",
+     "found": true
+    },
+    {
+     "label": "b",
+     "found": true
+    },
+    {
+     "label": "c",
+     "found": true
+    },
+    {
+     "label": "α",
+     "found": true
+    }
+   ],
+   "arrows_ok": 0,
+   "arrows_expected": 0,
+   "arrows": [],
+   "problems": [],
+   "kind": "geometry",
+   "seconds": 94.7,
+   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/tikz/tikz-eval/triangle-r1.png"
+  },
+  "spring_mass": {
+   "status": "doubtful",
+   "compiled": true,
+   "score": 7.5,
+   "similarity": 0.77,
+   "rounds": 0,
+   "labels_found": 3,
+   "labels_expected": 3,
+   "labels": [
+    {
+     "label": "k",
+     "found": true
+    },
+    {
+     "label": "m",
+     "found": true
+    },
+    {
+     "label": "x",
+     "found": true
+    }
+   ],
+   "arrows_ok": 1,
+   "arrows_expected": 1,
+   "arrows": [
+    {
+     "label": "x",
+     "found": true,
+     "angle_error": 0.0,
+     "ok": true
+    }
+   ],
+   "problems": [
+    "spring in between wall and block m, labeled k – the spring is not drawn correctly"
+   ],
+   "kind": "mechanical_system",
+   "seconds": 81.7,
+   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/tikz/tikz-eval/spring_mass-r0.png"
+  },
+  "beam": {
+   "status": "doubtful",
+   "compiled": true,
+   "score": 8.3,
+   "similarity": 0.306,
+   "rounds": 0,
+   "labels_found": 4,
+   "labels_expected": 4,
+   "labels": [
+    {
+     "label": "A",
+     "found": true
+    },
+    {
+     "label": "B",
+     "found": true
+    },
+    {
+     "label": "F",
+     "found": true
+    },
+    {
+     "label": "l/2",
+     "found": true
+    }
+   ],
+   "arrows_ok": 1,
+   "arrows_expected": 1,
+   "arrows": [
+    {
+     "label": "F",
+     "found": true,
+     "angle_error": 0.0,
+     "ok": true
+    }
+   ],
+   "problems": [
+    "dimension line labeled 'l/2' from A to midpoint under F – The reconstruction shows a dimension line but it is not clearly associated with the point where force F is applied; in image 1, the label 'l/2' explicitly marks the distance from support A to the load F."
+   ],
+   "kind": "force_diagram",
+   "seconds": 107.5,
+   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/tikz/tikz-eval/beam-r0.png"
+  },
+  "flowchart": {
+   "status": "flagged",
+   "compiled": true,
+   "score": 0.0,
+   "similarity": 0.515,
+   "rounds": 0,
+   "labels_found": 3,
+   "labels_expected": 3,
+   "labels": [
+    {
+     "label": "Start",
+     "found": true
+    },
+    {
+     "label": "Messen",
+     "found": true
+    },
+    {
+     "label": "Ende",
+     "found": true
+    }
+   ],
+   "arrows_ok": 2,
+   "arrows_expected": 2,
+   "arrows": [
+    {
+     "label": null,
+     "found": true,
+     "angle_error": 0.0,
+     "ok": true
+    },
+    {
+     "label": null,
+     "found": true,
+     "angle_error": 0.0,
+     "ok": true
+    }
+   ],
+   "problems": [],
+   "kind": "flowchart",
+   "seconds": 36.7,
+   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/tikz/tikz-eval/flowchart-r0.png"
+  }
+ },
+ "summary": {
+  "n": 7,
+  "status": {
+   "ok": 1,
+   "doubtful": 2,
+   "flagged": 4
+  },
+  "compiled": 7,
+  "labels": "26/26",
+  "arrows": "9/12",
+  "seconds_mean": 93.3
+ }
+}

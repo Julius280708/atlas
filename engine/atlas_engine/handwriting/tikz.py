@@ -406,9 +406,13 @@ async def _compare(llm, crop_img: Image.Image, rendered: Image.Image) -> dict:
     """Element-by-element comparison; the score is computed from the list (share of original elements reproduced),
     not asked from the model as a single number."""
     msgs = [{"role": "user", "content": COMPARE_PROMPT}]
-    r = await llm.chat_json("vision", msgs, COMPARE_SCHEMA, images=[P.to_b64(crop_img, max_side=1000), P.to_b64(rendered, max_side=1000)],
-                            options={"temperature": 0.0, "num_ctx": 12288, "num_predict": 1500})
+    imgs = [P.to_b64(crop_img, max_side=1000), P.to_b64(rendered, max_side=1000)]
+    r = await llm.chat_json("vision", msgs, COMPARE_SCHEMA, images=imgs, options={"temperature": 0.0, "num_ctx": 12288, "num_predict": 1500})
     els = [e for e in r.get("elements") or [] if isinstance(e, dict) and e.get("element")]
+    if not els and "score" not in r:        # an empty list is a failed comparison, not "nothing matches": ask once more
+        r = await llm.chat_json("vision", msgs, COMPARE_SCHEMA, images=imgs,
+                                options={"temperature": 0.2, "num_ctx": 12288, "num_predict": 1500})
+        els = [e for e in r.get("elements") or [] if isinstance(e, dict) and e.get("element")]
     if "score" in r and not els:                    # older / simplified reply format
         return r
     yes = sum(1 for e in els if e.get("in_reconstruction") == "yes")
