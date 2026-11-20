@@ -112,6 +112,7 @@ def sanitize(src: str) -> str:
     out: list[str] = []
     env: list[str] = []
     math: str | None = None                            # None | "$" | "\\[" | "\\(" | env name
+    open_dollar = 0
     i, n = 0, len(s)
 
     def in_table() -> bool:
@@ -217,6 +218,7 @@ def sanitize(src: str) -> str:
         if c == "$":
             if math is None:
                 math = "$"
+                open_dollar = len(out)
                 out.append("$")
             elif math == "$":
                 math = None
@@ -254,7 +256,10 @@ def sanitize(src: str) -> str:
                 out.append(c)
         i += 1
     if math == "$":
-        out.append("$")
+        if "".join(out[open_dollar + 1:]).strip():
+            out.append("$")
+        else:
+            del out[open_dollar]                      # a lone trailing "$": closing it would give "$$" (display maths)
     elif math in ("\\[", "\\[auto"):
         out.append("\\]")
     elif math == "\\(":

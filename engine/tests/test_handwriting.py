@@ -584,3 +584,17 @@ def test_compile_repair_puts_bare_maths_into_math_mode(paths, tmp_path):
     header = {"title": "Reparatur", "subtitle": "", "lang": "de", "doc_date": None}
     res, tex = asyncio.run(PL.compile_with_repair(None, paths, doc, header, pages_out, {}))
     assert res["ok"] and "$\\Rightarrow HOP (-\\sqrt{a} / 2a\\sqrt{a})$" in tex and "nicht übersetzen" not in tex
+
+
+def test_sanitize_lone_trailing_dollar_is_dropped_not_doubled():
+    assert LF.sanitize("ist linksgekrümmt $\\Rightarrow$ TIP$") == "ist linksgekrümmt $\\Rightarrow$ TIP"
+    assert LF.sanitize("a $x+1") == "a $x+1$"
+
+
+def test_consensus_keeps_words_only_the_second_reader_saw():
+    from atlas_engine.handwriting import lines as LN
+    tex, items, st = LN.consensus("Religion = Sinn fürs Unendliche\n\nGlaube = Gefühl der Abhängigkeit",
+                                  "Religion = Sinn fürs Unendliche (nicht dogmatisch (Kirche), nicht ethisch (Kant)) Glaube = "
+                                  "Gefühl der Abhängigkeit", None)
+    assert st["text_second_only"] == 1 and "(nicht dogmatisch (Kirche), nicht ethisch (Kant))" in tex
+    assert any(i["source"] == "second_only" and i["kind"] == "region" for i in items)

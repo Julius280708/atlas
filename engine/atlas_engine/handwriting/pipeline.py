@@ -213,6 +213,13 @@ async def compile_with_repair(llm, paths, doc: dict, header: dict, pages_out: li
         span = next((a for a, b, k in spans if k == key), None)
         rel = (err["line"] - 1 - body_start - span) if span is not None else None
         lines = band["tex"].split("\n")
+        # an error reported at a blank/comment line was caused above it (e.g. a "$" left open): use the nearest earlier
+        # line of this fragment with an odd number of unescaped dollars
+        if rel is not None and 0 <= rel < len(lines) and (not lines[rel].strip() or lines[rel].lstrip().startswith("%")):
+            for j in range(rel - 1, -1, -1):
+                if not lines[j].lstrip().startswith("%") and len(re.findall(r"(?<!\\)\$", lines[j])) % 2 == 1:
+                    rel = j
+                    break
         # 0. maths written without $…$ (e.g. "\Rightarrow HOP (-\sqrt{a} / 2a\sqrt{a})"): put the line in math mode
         if ("Missing $ inserted" in (err.get("message") or "") and rel is not None and 0 <= rel < len(lines)
                 and "$" not in lines[rel] and "\\[" not in lines[rel] and not band.get(f"mathwrap{rel}")

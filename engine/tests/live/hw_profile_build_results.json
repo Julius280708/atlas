@@ -1,0 +1,658 @@
+{
+ "note": "SIMULATED learner: training pages = the five baseline pages; confirmations = the assistant's reference",
+ "samples": 87,
+ "confirmed": 71,
+ "vocabulary": 202,
+ "misreadings": 24,
+ "symbol_notes": [
+  [
+   "+",
+   "-",
+   2
+  ],
+  [
+   ";",
+   ":",
+   1
+  ],
+  [
+   "8",
+   "3",
+   1
+  ],
+  [
+   "6",
+   "f _",
+   1
+  ],
+  [
+   "p",
+   "a",
+   1
+  ],
+  [
+   "C",
+   "$",
+   1
+  ]
+ ],
+ "confusions": {
+  "+": "-"
+ },
+ "examples": [
+  86,
+  85,
+  83
+ ],
+ "log": [
+  {
+   "rid": "16-09-2026 Mathe H.pdf p1-r01",
+   "kind": "line",
+   "machine": "\\unleserlich",
+   "confirmed": null,
+   "q": 0.55
+  },
+  {
+   "rid": "16-09-2026 Mathe H.pdf p1-r03",
+   "kind": "line",
+   "machine": "\\section{51. Untersuchungen von Funktionen I - Weitere Ableitungsregeln und die natürliche Exponentialfunktion}",
+   "confirmed": "1. Untersuchungen von Funktionen I - Weitere Ableitungsregeln und die natürliche Exponentialfunktion",
+   "q": 0.95
+  },
+  {
+   "rid": "16-09-2026 Mathe H.pdf p1-r04",
+   "kind": "line",
+   "machine": "\\section{1. Verschiedenes und weitere Ableitungsregeln}",
+   "confirmed": "1 Verschiedenes und weitere Ableitungsregeln",
+   "q": 0.89
+  },
+  {
+   "rid": "16-09-2026 Mathe H.pdf p1-r05",
+   "kind": "line",
+   "machine": "\\section{1. Funktionsscharen}",
+   "confirmed": "1.1. Funktionenscharen",
+   "q": 0.71
+  },
+  {
+   "rid": "16-09-2026 Mathe H.pdf p1-r06",
+   "kind": "line",
+   "machine": "Funktionen und Parameter heißer Scharr",
+   "confirmed": "Funktionen mit Parameter heißen Schar",
+   "q": 0.88
+  },
+  {
+   "rid": "16-09-2026 Mathe H.pdf p1-r07",
+   "kind": "line",
+   "machine": "Bsp. $f_k(x) = 2x + k$ (Parameter $\\uparrow$, Variable $\\uparrow$)\n\nSchneidet alle Geraden mit der Steigung 2\n\n%ABBILDUN",
+   "confirmed": "Bsp. $f_k(x) = 2x + k$ Parameter Variable Schar aller Geraden mit der Steigung 2",
+   "q": 0.77
+  },
+  {
+   "rid": "16-09-2026 Mathe H.pdf p1-r08",
+   "kind": "equation",
+   "machine": "f_{x}^{\\prime}(x) = 2",
+   "confirmed": "$f_k'(x) = 2$",
+   "q": 0.61
+  },
+  {
+   "rid": "16-09-2026 Mathe H.pdf p1-r09",
+   "kind": "line",
+   "machine": "Beim Ableiten wird der Parameter wie eine Zahl behandelt.",
+   "confirmed": "Beim Ableiten wird der Parameter wie eine Zahl behandelt.",
+   "q": 1.0
+  },
+  {
+   "rid": "16-09-2026 Mathe H.pdf p1-r10",
+   "kind": "line",
+   "machine": "Bsp: $f_{+}(x) = + \\cdot x^2$ $\\quad$ $f_{6}(x) = 6 \\cdot x^2$\n\n(Parameters) $\\uparrow$ (Variable) $\\quad$ (Parameter) $",
+   "confirmed": null,
+   "q": 0.52
+  },
+  {
+   "rid": "16-09-2026 Mathe H.pdf p1-r12",
+   "kind": "line",
+   "machine": "$f^{\\prime}(x) = 2t \\cdot x$ $\\quad$ $f_{x}^{\\prime}(1) = x^{2}$",
+   "confirmed": null,
+   "q": 0.48
+  },
+  {
+   "rid": "16-09-2026 Mathe H.pdf p1-r13",
+   "kind": "line",
+   "machine": "\\unleserlich",
+   "confirmed": null,
+   "q": 0.55
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r01",
+   "kind": "line",
+   "machine": ".Mathe - VK",
+   "confirmed": "Mathe _ VK",
+   "q": 0.86
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r02",
+   "kind": "line",
+   "machine": "\\section{1. Komplexe Zahlen}\n\\subsection{1.1. Zahlbereichserweiterungen}",
+   "confirmed": "1.1. Zahlbereichserweiterungen",
+   "q": 0.59
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r03",
+   "kind": "equation",
+   "machine": "\\mathbb{R}^{\\sqrt{3}}",
+   "confirmed": null,
+   "q": 0.54
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r04",
+   "kind": "equation",
+   "machine": "C i",
+   "confirmed": "$i$",
+   "q": 0.75
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r06",
+   "kind": "line",
+   "machine": "\\section{1.2 Definition komplexer Zahl}",
+   "confirmed": "1.2 Definition komplexer Zahlen",
+   "q": 0.83
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r07",
+   "kind": "line",
+   "machine": "a) Die imagin\\\"are Einheit",
+   "confirmed": "a) Die imaginär Einheit",
+   "q": 0.9
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r08",
+   "kind": "line",
+   "machine": "Definition 1: $i = \\sqrt{-1}$",
+   "confirmed": "Definition 2. kann man $i = \\pm\\sqrt{-1}$",
+   "q": 0.77
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r09",
+   "kind": "line",
+   "machine": "Folgerung: $\\sqrt{-1} \\cdot \\sqrt{-1} = \\sqrt{(-1) \\cdot (-1)} = \\sqrt{1} = 1$ $\\quad$ $i^2 = -1$\n\n$\\sqrt{-1} \\cdot \\sqr",
+   "confirmed": "Folgerung: $\\sqrt{-1} \\cdot \\sqrt{-1} = \\sqrt{(-1) \\cdot (-1)} = \\sqrt{1} = 1$ $\\sqrt{-1} \\cdot \\sqrt{-1} = i \\cdot i = i^2 = -1$",
+   "q": 0.93
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r10",
+   "kind": "line",
+   "machine": "Definition 2.",
+   "confirmed": "Definition 2.",
+   "q": 1.0
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r11",
+   "kind": "line",
+   "machine": "Die imaginäre Einheit $i$ mit der Eigenschaft $i^2 = -1$ heißt Imaginäre",
+   "confirmed": "Die Zahl $i$ mit der Eigenschaft $i^2 = -1$ heißt imaginäre",
+   "q": 0.87
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r12",
+   "kind": "line",
+   "machine": "Bemerkung: Aus Definition 2. kann man $i = \\pm\\sqrt{-1}$ folgern, aber nicht $i = \\sqrt{-1}$.",
+   "confirmed": "Bemerkung: Aus Definition 2. kann man $i = \\pm\\sqrt{-1}$ folgern, aber nicht $i = \\sqrt{-1}$",
+   "q": 0.99
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r13",
+   "kind": "line",
+   "machine": "b) Komplexe Zahlen",
+   "confirmed": "b) Komplexe Zahlen",
+   "q": 1.0
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r14",
+   "kind": "line",
+   "machine": "Definition 3:",
+   "confirmed": "Definition 3:",
+   "q": 1.0
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r15",
+   "kind": "line",
+   "machine": "Wenn $a$ und $b$ beliebige reelle Zahlen sind, dann liegt $a + i \\cdot b$ komplexe Zahl",
+   "confirmed": "Wenn a und b beliebige reele Zahlen sind, dann heißt $a + i \\cdot b$ komplexe Zahl",
+   "q": 0.93
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r16",
+   "kind": "line",
+   "machine": "\\unleserlich",
+   "confirmed": null,
+   "q": 0.47
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r17",
+   "kind": "line",
+   "machine": "$1+2i,\\ 5+3i,\\ 4-i,\\ \\sqrt{3}+i\\sqrt{3},\\ 2i,\\ -67$\n\nDefinition 4:",
+   "confirmed": "$5 + 3i$ , $4 - i$ , $\\sqrt{3} + i\\sqrt{5}$",
+   "q": 0.56
+  },
+  {
+   "rid": "30-09-2026 VK H.pdf p1-r18",
+   "kind": "line",
+   "machine": "Wenn $ z = a + i \\cdot b $ eine beliebige komplexe Zahl ist, dann heißt $ a $ der Realteil von $ z $, kurz $ \\operatorna",
+   "confirmed": "Wenn $z = a + i \\cdot b$ eine beliebige komplexe Zahl ist, dann heißt a der Realteil von z, kurz $Re(z) = a$",
+   "q": 0.88
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r01",
+   "kind": "line",
+   "machine": "c) „Woran du dein Herz hängst, das ist dem Gott“ -Luthers  \nAuslegung zum 1. Gebot",
+   "confirmed": "c) „Woran du dein Herz hängst, das ist dein Gott\" - Luthers Auslegung zum 1. Gebot",
+   "q": 0.96
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r02",
+   "kind": "line",
+   "machine": "$\\diamondsuit \\rightarrow$ Gott",
+   "confirmed": null,
+   "q": 0.45
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r03",
+   "kind": "line",
+   "machine": "$\\text{\\$} \\heartsuit \\text{ } \\text{\\$}, 15\\mathrm{NP}, \\text{\\textcircled{\\scriptsize{8}}} \\ldots \\rightarrow \\text{Ma",
+   "confirmed": null,
+   "q": 0.36
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r04",
+   "kind": "line",
+   "machine": "können für uns zum Gott werden, wenn wir uns komplett darauf verlassen und ihnen zu viel Wichtigkeit schenken\n\n1. Gebot:",
+   "confirmed": "können für uns zum Gott werden, wenn wir uns komplett darauf verlassen und ihnen zu viel Wichtigkeit schenken",
+   "q": 0.62
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r05",
+   "kind": "line",
+   "machine": "$\\rightarrow$ Im Gegenzug verspricht Gott: „Ich will dir genug geben und dir aus aller Not helfen.“",
+   "confirmed": "→ Im Gegenzug verspricht Gott: „Ich will dir genug geben und dir aus aller Not helfen.\"",
+   "q": 0.91
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r06",
+   "kind": "line",
+   "machine": "\\section{2) Paul Tillich - Was der Mensch unbedingt angeht}\n- Ausgangspunkt : Kriege $\\Rightarrow$ Erfahrungen von Angst",
+   "confirmed": "- Gott (Kraft des Seins, Ja zum Leben) gibt Mut, sich der Angst zu stellen und sie als menschliche Eigenschaft zu akzeptieren",
+   "q": 0.61
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r07",
+   "kind": "line",
+   "machine": "$\\rightarrow$ $\\simeq$ Sinn des Lebens",
+   "confirmed": "→ ≙ Sinn des Lebens",
+   "q": 0.6
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r08",
+   "kind": "line",
+   "machine": "\\unleserlich",
+   "confirmed": "unsere Wirklichkeit,",
+   "q": 0.56
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r09",
+   "kind": "line",
+   "machine": "$\\Rightarrow$ Gott ist das, was uns unbedingt / absolut angibt.",
+   "confirmed": "⇒ Gott ist das, was uns unbedingt / absolut angeht",
+   "q": 0.83
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r10",
+   "kind": "line",
+   "machine": "- Gott geht uns unbedingt an; trotzdem können wir uns ihm nicht konkret annähern, ihn nicht konkret erfassen",
+   "confirmed": "- Gott geht uns unbedingt an, trotzdem können wir uns ihm nicht konkret annähern, ihn nicht konkret erfassen",
+   "q": 0.99
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r11",
+   "kind": "line",
+   "machine": "\\section{- abs : Gott kann uns in der Wirklichkeit begegnen und Gott transzendiert unsere Wirklichkeit , gibt Antworten ",
+   "confirmed": "- aber: Gott kann uns in der Wirklichkeit begegnen und Gott transzendiert unsere Wirklichkeit, gibt Antworten auf Fragen des Sinns → Gott ist das, was uns unbedingt angeht.",
+   "q": 0.92
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r17",
+   "kind": "line",
+   "machine": "\\unleserlich",
+   "confirmed": "unsere Wirklichkeit,",
+   "q": 0.56
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r24",
+   "kind": "line",
+   "machine": "\\unleserlich",
+   "confirmed": "unsere Wirklichkeit,",
+   "q": 0.56
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r25",
+   "kind": "line",
+   "machine": "\\unleserlich",
+   "confirmed": "unsere Wirklichkeit,",
+   "q": 0.56
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r26",
+   "kind": "line",
+   "machine": "\\unleserlich",
+   "confirmed": "unsere Wirklichkeit,",
+   "q": 0.56
+  },
+  {
+   "rid": "21-10-2026 Religion H.pdf p1-r28",
+   "kind": "line",
+   "machine": "\\unleserlich",
+   "confirmed": "unsere Wirklichkeit,",
+   "q": 0.56
+  },
+  {
+   "rid": "Test.pdf p1-r01",
+   "kind": "line",
+   "machine": "Metallische Bindung und Elektronengas",
+   "confirmed": "Metallische Bindung und Elektronengas",
+   "q": 1.0
+  },
+  {
+   "rid": "Test.pdf p1-r02",
+   "kind": "line",
+   "machine": "1. Konzept",
+   "confirmed": "1. Konzept",
+   "q": 1.0
+  },
+  {
+   "rid": "Test.pdf p1-r03",
+   "kind": "line",
+   "machine": "- metallisches Katalysator",
+   "confirmed": "- metallisches Kristallgitter",
+   "q": 0.76
+  },
+  {
+   "rid": "Test.pdf p1-r05",
+   "kind": "line",
+   "machine": "- Ocklealisierung, da Valenzelektronen sich frei bewegen",
+   "confirmed": "- Delokalisierung, da Valenzelektronen sich frei bewegen",
+   "q": 0.95
+  },
+  {
+   "rid": "Test.pdf p1-r06",
+   "kind": "line",
+   "machine": "können",
+   "confirmed": "können",
+   "q": 1.0
+  },
+  {
+   "rid": "Test.pdf p1-r07",
+   "kind": "line",
+   "machine": "$\\Rightarrow$ „Elektronengas“ oder „Elektronensee“",
+   "confirmed": "⇒ „Elektronengas\" oder „Elektronensee\"",
+   "q": 0.8
+  },
+  {
+   "rid": "Test.pdf p1-r08",
+   "kind": "line",
+   "machine": "Mechanismus der Bindung",
+   "confirmed": "Mechanismus der Bindung",
+   "q": 1.0
+  },
+  {
+   "rid": "Test.pdf p1-r09",
+   "kind": "line",
+   "machine": "- elektrostatische Anziehung",
+   "confirmed": "- elektrostatische Anziehung",
+   "q": 1.0
+  },
+  {
+   "rid": "Test.pdf p1-r10",
+   "kind": "line",
+   "machine": "- passive Alkohole mit db, abc",
+   "confirmed": null,
+   "q": 0.53
+  },
+  {
+   "rid": "Test.pdf p1-r11",
+   "kind": "line",
+   "machine": "hagier das Elektroenergie werden",
+   "confirmed": "wegen dem Elektronengas werden",
+   "q": 0.71
+  },
+  {
+   "rid": "Test.pdf p1-r12",
+   "kind": "line",
+   "machine": "Sie zu den Feldern im Metall",
+   "confirmed": "sie zu den Elektronen im Metall",
+   "q": 0.88
+  },
+  {
+   "rid": "Test.pdf p1-r13",
+   "kind": "line",
+   "machine": "\\unleserlich",
+   "confirmed": null,
+   "q": 0.52
+  },
+  {
+   "rid": "Test.pdf p1-r14",
+   "kind": "line",
+   "machine": "Ator bzw. brennadius",
+   "confirmed": "Atom- bzw. Ionenradius",
+   "q": 0.76
+  },
+  {
+   "rid": "Test.pdf p1-r15",
+   "kind": "line",
+   "machine": "$\\sqrt{\\text{F}r\\ddot{o}hlich}$ $\\sim$ $9 \\cdot 10^{-3}$",
+   "confirmed": null,
+   "q": 0.42
+  },
+  {
+   "rid": "Test.pdf p1-r16",
+   "kind": "line",
+   "machine": "Zahl der Elektronen",
+   "confirmed": "Zahl der Elektronen",
+   "q": 1.0
+  },
+  {
+   "rid": "Test.pdf p1-r17",
+   "kind": "line",
+   "machine": "Medal Kationen die jedes Atom abgibt",
+   "confirmed": "Elektronen die jedes Atom abgibt",
+   "q": 0.88
+  },
+  {
+   "rid": "Test.pdf p1-r18",
+   "kind": "line",
+   "machine": "Folge: - Metalle sind keine feste Atomstruktur.",
+   "confirmed": "Folge: - Metalle sind keine feste Atomstruktur.",
+   "q": 1.0
+  },
+  {
+   "rid": "Test.pdf p1-r19",
+   "kind": "line",
+   "machine": "- Die positiven Atomrümpfe können sich verschieben",
+   "confirmed": "- Die positiven Atomrümpfe können sich verschieben",
+   "q": 1.0
+  },
+  {
+   "rid": "Test.pdf p1-r20",
+   "kind": "line",
+   "machine": "\\unleserlich",
+   "confirmed": null,
+   "q": 0.52
+  },
+  {
+   "rid": "Test.pdf p1-r21",
+   "kind": "line",
+   "machine": "- Elektrolytgas sonst auch innerer Color an.",
+   "confirmed": "- Elektronengas passt sich immer sofort an.",
+   "q": 0.71
+  },
+  {
+   "rid": "Test.pdf p1-r22",
+   "kind": "line",
+   "machine": "\\unleserlich",
+   "confirmed": null,
+   "q": 0.52
+  },
+  {
+   "rid": "Test.pdf p1-r23",
+   "kind": "line",
+   "machine": "$\\Rightarrow$ Metalle sind duktil (verformbar), elektrisch leitfähig",
+   "confirmed": "⇒ Metalle sind duktil (verformbar), elektrisch leitfähig",
+   "q": 0.89
+  },
+  {
+   "rid": "Test.pdf p1-r24",
+   "kind": "line",
+   "machine": "\\section{2. Verbindung zum makroskopischen Verhalten: Warum brechen oder verformen sich Metalle?}",
+   "confirmed": "2. Verbindung zum makroskopischen Verhalten: Warum brechen oder verformen sich Metalle?",
+   "q": 0.95
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r01",
+   "kind": "line",
+   "machine": "\\unleserlich",
+   "confirmed": null,
+   "q": 0.47
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r02",
+   "kind": "equation",
+   "machine": "y\\text{-Koordinate}:",
+   "confirmed": "y - Koordinate:",
+   "q": 0.7
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r03",
+   "kind": "equation",
+   "machine": "f_a(\\sqrt{a}) = \\sqrt{a^3} - 3a \\cdot \\sqrt{a} = \\sqrt{a} (\\sqrt{a^2} - 3a) = \\sqrt{a} \\cdot (a - 3a)",
+   "confirmed": "f_a(\\sqrt{a}) = \\sqrt{a}^3 - 3a \\cdot \\sqrt{a} = \\sqrt{a}(\\sqrt{a}^2 - 3a) = \\sqrt{a} \\cdot (a - 3a)",
+   "q": 1.0
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r04",
+   "kind": "equation",
+   "machine": "\\sqrt{a} \\cdot (-2a) = -2a \\cdot \\sqrt{a}",
+   "confirmed": "= \\sqrt{a} \\cdot (-2a) = -2a \\cdot \\sqrt{a}",
+   "q": 0.96
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r05",
+   "kind": "equation",
+   "machine": "f_a(-\\sqrt{a}) = (-\\sqrt{a})^3 - 3a \\cdot -\\sqrt{a} = +\\sqrt{a}(-\\sqrt{a^2} + 3a) \\Rightarrow TIP (\\sqrt{a} - 2a\\sqrt{a}",
+   "confirmed": "f_a(\\sqrt{a}) = \\sqrt{a}^3 - 3a \\cdot \\sqrt{a} = \\sqrt{a}(\\sqrt{a}^2 - 3a) = \\sqrt{a} \\cdot (a - 3a)",
+   "q": 0.66
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r06",
+   "kind": "equation",
+   "machine": "-\\sqrt{a} \\cdot (+2a - 4x) = 2a\\sqrt{a}",
+   "confirmed": "= -\\sqrt{a} \\cdot (-2a) = 2a\\sqrt{a}",
+   "q": 0.8
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r07",
+   "kind": "line",
+   "machine": "\\Rightarrow HOP (-\\sqrt{a} / 2a\\sqrt{a})",
+   "confirmed": "$\\Rightarrow HOP(-\\sqrt{a} | 2a\\sqrt{a})$",
+   "q": 0.94
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r08",
+   "kind": "line",
+   "machine": "2. Fall i $\\frac{a=0}{60} = x^3$: Skizze: \\[ \\text{ } \\] keine Extremwerte statt dessen TEP(0|0)",
+   "confirmed": "$f_0 = x^3$ Skizze: keine Extrempunkte stattdessen TEP(0|0)",
+   "q": 0.69
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r09",
+   "kind": "line",
+   "machine": "3. Fall : $a < 0$ : \\unleserlich",
+   "confirmed": "3. Fall: $a < 0$ :",
+   "q": 0.72
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r10",
+   "kind": "line",
+   "machine": "Da $\\sqrt{a}$ und $-\\sqrt{a}$ für $a<0$ nicht definiert sind",
+   "confirmed": "Da $\\sqrt{a}$ und $-\\sqrt{a}$ für $a < 0$ nicht definiert sind",
+   "q": 0.98
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r11",
+   "kind": "line",
+   "machine": "gibt es keine Extremwerte.",
+   "confirmed": "gibt es keine Extrempunkte.",
+   "q": 0.87
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r12",
+   "kind": "line",
+   "machine": "-Wendepunkte:\n$f''(x) = 6x \\overset{!}{=} 0$",
+   "confirmed": "$f_a''(x) = 6x \\overset{!}{=} 0$",
+   "q": 0.79
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r13",
+   "kind": "equation",
+   "machine": "p = 0",
+   "confirmed": "a = 0",
+   "q": 0.67
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r14",
+   "kind": "equation",
+   "machine": "f_{a}''(x) = 6 \\Rightarrow 6a''(0) = 6 \\neq 0 \\Rightarrow \\text{WEP bei } x=0",
+   "confirmed": "f_a'''(x) = 6 \\Rightarrow f_a'''(0) = 6 \\neq 0 \\Rightarrow",
+   "q": 0.76
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r15",
+   "kind": "equation",
+   "machine": "f_a(0) = 0^3 - 8 \\cdot 0 = 0",
+   "confirmed": "f_a(0) = 0^3 - 3 \\cdot 0 = 0",
+   "q": 0.94
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r16",
+   "kind": "equation",
+   "machine": "y\\text{-Koordinate};",
+   "confirmed": "y - Koordinate:",
+   "q": 0.65
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r17",
+   "kind": "equation",
+   "machine": "b_a(0) = 0 \\Rightarrow \\underline{\\underline{WEP\\,(010)}}",
+   "confirmed": null,
+   "q": 0.53
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r18",
+   "kind": "line",
+   "machine": "$\\Rightarrow$ Alle Kurven des Stars haben in $(0|10)$ ihren",
+   "confirmed": "⇒ Alle Kurven der Schar haben in (0|0) ihren",
+   "q": 0.78
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r19",
+   "kind": "line",
+   "machine": "Wendepunkt",
+   "confirmed": "Wendepunkt",
+   "q": 1.0
+  },
+  {
+   "rid": "24-09-2026 Mathe H.pdf p1-r21",
+   "kind": "line",
+   "machine": "\\unleserlich",
+   "confirmed": null,
+   "q": 0.47
+  }
+ ]
+}

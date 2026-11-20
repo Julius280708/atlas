@@ -157,6 +157,15 @@ def text_words(tex: str) -> list[tuple[int, int, str]]:
     return out
 
 
+def plain_word_spans(text: str) -> list[tuple[int, int, str]]:
+    """Words of a reading with their positions (maths and LaTeX syntax blanked with spaces of equal length)."""
+    blank = lambda m: " " * (m.end() - m.start())  # noqa: E731
+    t = LF._MATH_SEG.sub(blank, text)
+    t = NON_TEXT_ARG.sub(blank, t)
+    t = re.sub(r"\\[A-Za-z@]+\*?(\[[^\]]*\])?", blank, t)
+    return [(m.start(), m.end(), m.group(0)) for m in WORD_RE.finditer(t)]
+
+
 def plain_words(text: str) -> list[str]:
     t = LF._MATH_SEG.sub(" ", text)
     t = NON_TEXT_ARG.sub(" ", t)
@@ -229,6 +238,7 @@ def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de") 
              "known_confusion": 0}
     vocab = profile.vocabulary if profile is not None and not profile.empty else set()
     inserts: list[tuple[int, int, str, dict]] = []
+    missing_words: list[str] = []
     marked = [(m.start(), m.end()) for m in re.finditer(r"\\(unsicher(\[[^\]]*\])?\{(?:[^{}]|\{[^{}]*\})*\}|pruefen\{[^{}]*\})", tex)]
 
     def is_marked(a: int, b: int) -> bool:
@@ -237,9 +247,18 @@ def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de") 
     # words
     if second:
         pw = text_words(tex)
-        sw = plain_words(second)
+        sws = plain_word_spans(second)
+        sw = [w for _, _, w in sws]
         sm = difflib.SequenceMatcher(None, [_norm_word(w[2]) for w in pw], [_norm_word(w) for w in sw], autojunk=False)
         for op, i1, i2, j1, j2 in sm.get_opcodes():
+            # words only the second reader saw (the main reader skipped a line or part of it): kept, marked
+            if (op == "insert" and (j2 - j1) >= 3) or (op == "replace" and (j2 - j1) - (i2 - i1) >= 4):
+                a_, b_ = sws[j1][0], sws[j2 - 1][1]
+                if j2 < len(sws) and second[b_:sws[j2][0]].strip(" ").startswith((")", ".", ",", ";", ":")):
+                    b_ += len(second[b_:sws[j2][0]]) - len(second[b_:sws[j2][0]].lstrip(" ").lstrip(").,;:"))
+                a_ = second.rfind("(", max(0, a_ - 2), a_) if second[max(0, a_ - 2):a_].strip() == "(" else a_
+                missing_words.append(re.sub(r"\s+", " ", second[a_:b_]).strip())
+                continue
             if op != "replace" or (i2 - i1) > 3 or (j2 - j1) > 3:
                 continue
             alts = sw[j1:j2]
@@ -338,6 +357,14 @@ def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de") 
     for a, b, marker, item in sorted(inserts, key=lambda x: -x[0]):
         tex = tex[:a] + marker + tex[b:]
         items.insert(0, item)
+    for words in missing_words:
+        note = ("Text nur vom zweiten Leser gelesen – Position prüfen" if lang == "de"
+                else "Text read only by the second reader – check position")
+        body = LF.sanitize(words)
+        marker = "\\pruefen{" + note + "}" + body
+        tex = tex.rstrip() + "\n\n" + marker
+        items.append({"kind": "region", "reading": body, "alternatives": [], "marker": marker, "source": "second_only"})
+        stats["text_second_only"] = stats.get("text_second_only", 0) + 1
     for s in missing:
         note = "Formel nur vom zweiten Leser gefunden" if lang == "de" else "Formula found only by the second reader"
         marker = "\\pruefen{" + note + "}\\[ " + s + " \\]"
