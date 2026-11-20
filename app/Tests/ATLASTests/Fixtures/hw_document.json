@@ -13,17 +13,17 @@
  "status": "ready",
  "stage": null,
  "confidence": 0.951,
- "review_open": 1,
+ "review_open": 2,
  "figure_count": 1,
  "figures_reconstructed": 1,
  "compile_ok": 1,
  "compile_errors": [],
- "compiled_at": "2026-11-19T23:56:27+00:00",
+ "compiled_at": "2026-11-20T12:45:04+00:00",
  "source_edited_at": null,
  "note_id": 1,
  "meta": {},
- "created_at": "2026-11-19T23:56:16+00:00",
- "updated_at": "2026-11-19T23:56:27+00:00",
+ "created_at": "2026-11-20T12:44:44+00:00",
+ "updated_at": "2026-11-20T12:45:04+00:00",
  "items": [
   {
    "id": 1,
@@ -45,13 +45,40 @@
    "corrected": "konkret",
    "meta": {
     "marker": "\\unsicher[konkret]{kontroll}",
-    "source": "reader"
+    "source": "reader",
+    "why": null,
+    "rid": null
    },
-   "created_at": "2026-11-19T23:56:22+00:00",
-   "updated_at": "2026-11-19T23:56:22+00:00"
+   "created_at": "2026-11-20T12:44:55+00:00",
+   "updated_at": "2026-11-20T12:44:55+00:00"
   },
   {
    "id": 2,
+   "doc_id": 1,
+   "page": 1,
+   "kind": "display_math",
+   "reading": "\\[ F = ma \\]",
+   "alternatives": [],
+   "crop": "review/eq-p1-b0-0.png",
+   "bbox": [
+    0.1,
+    0.2,
+    0.4,
+    0.5
+   ],
+   "status": "open",
+   "corrected": null,
+   "meta": {
+    "marker": "\\pruefen{Formel nicht unabhängig bestätigt}\\[ F = ma \\]",
+    "source": "unconfirmed",
+    "why": null,
+    "rid": null
+   },
+   "created_at": "2026-11-20T12:44:55+00:00",
+   "updated_at": null
+  },
+  {
+   "id": 3,
    "doc_id": 1,
    "page": 1,
    "kind": "figure",
@@ -67,7 +94,7 @@
     "problems": [],
     "preview": "figures/fig-1-r0.png"
    },
-   "created_at": "2026-11-19T23:56:22+00:00",
+   "created_at": "2026-11-20T12:44:55+00:00",
    "updated_at": null
   }
  ],
@@ -78,7 +105,7 @@
   "pages": [
    {
     "page": 1,
-    "seconds": 0.2,
+    "seconds": 0.3,
     "figures": [
      {
       "n": 1,
@@ -116,13 +143,17 @@
     ]
    }
   ],
-  "started": "2026-11-19T23:56:16+00:00",
+  "started": "2026-11-20T12:44:44+00:00",
+  "reading": "strips",
   "figures": [
    {
     "n": 1,
     "page": 1,
     "status": "doubtful",
     "score": 10.0,
+    "method": null,
+    "geometry": null,
+    "labels": [],
     "similarity": 0.029,
     "kind": "force_diagram",
     "rounds": 0,
@@ -130,12 +161,12 @@
     "preview": "fig-1-r0.png"
    }
   ],
-  "finished": "2026-11-19T23:56:22+00:00",
-  "seconds": 6.3,
+  "finished": "2026-11-20T12:44:55+00:00",
+  "seconds": 11.2,
   "compile": {
    "ok": true,
    "errors": [],
-   "seconds": 5.1
+   "seconds": 9.6
   },
   "repaired_bands": 0,
   "failed_bands": 0
@@ -143,12 +174,12 @@
  "pages": [
   "page-001.png"
  ],
- "tex_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmpj7ycinf_/data/handwritten/0001-Krafte_01-10-2026/Krafte_01-10-2026.tex",
- "pdf_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmpj7ycinf_/data/handwritten/0001-Krafte_01-10-2026/Krafte_01-10-2026.pdf",
+ "tex_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmp5n1imy_p/data/handwritten/0001-Krafte_01-10-2026/Krafte_01-10-2026.tex",
+ "pdf_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmp5n1imy_p/data/handwritten/0001-Krafte_01-10-2026/Krafte_01-10-2026.pdf",
  "history": [
   {
-   "name": "20261120-005622-807293-review-1.tex",
-   "size": 7412
+   "name": "20261120-134455-340157-review-1.tex",
+   "size": 7961
   }
  ],
  "job": null

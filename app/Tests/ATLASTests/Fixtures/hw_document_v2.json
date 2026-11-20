@@ -1,0 +1,369 @@
+{
+ "id": 2,
+ "title": "Kräfte V2",
+ "name": "Krafte_V2",
+ "subject": "Physik",
+ "lang": "de",
+ "doc_date": "02.10.2026",
+ "dir": "handwritten/0002-Krafte_V2",
+ "source_files": [
+  "Kraefte 02-10-2026.png"
+ ],
+ "page_count": 1,
+ "status": "ready",
+ "stage": null,
+ "confidence": 0.97,
+ "review_open": 2,
+ "figure_count": 1,
+ "figures_reconstructed": 1,
+ "compile_ok": 1,
+ "compile_errors": [],
+ "compiled_at": "2026-11-20T12:45:39+00:00",
+ "source_edited_at": null,
+ "note_id": 2,
+ "meta": {},
+ "created_at": "2026-11-20T12:45:14+00:00",
+ "updated_at": "2026-11-20T12:45:39+00:00",
+ "items": [
+  {
+   "id": 4,
+   "doc_id": 2,
+   "page": 1,
+   "kind": "word",
+   "reading": "kontroll",
+   "alternatives": [
+    "konkret"
+   ],
+   "crop": "review/item-p1-r02-0.png",
+   "bbox": [
+    334,
+    299,
+    561,
+    357
+   ],
+   "status": "corrected",
+   "corrected": "konkret",
+   "meta": {
+    "marker": "\\unsicher[konkret]{kontroll}",
+    "source": "disagreement",
+    "why": null,
+    "rid": "p1-r02"
+   },
+   "created_at": "2026-11-20T12:45:33+00:00",
+   "updated_at": "2026-11-20T12:45:33+00:00"
+  },
+  {
+   "id": 5,
+   "doc_id": 2,
+   "page": 1,
+   "kind": "display_math",
+   "reading": "\\[ F = m a \\]",
+   "alternatives": [
+    "F = m \\cdot b"
+   ],
+   "crop": "review/item-p1-r03-0.png",
+   "bbox": [
+    141,
+    459,
+    279,
+    504
+   ],
+   "status": "open",
+   "corrected": null,
+   "meta": {
+    "marker": "\\pruefen{Leser uneinig: ,,a`` oder ,,$\\cdot$b``?}\\[ F = m a \\]",
+    "source": "consensus",
+    "why": "Leser uneinig: „a“ oder „·b“?",
+    "rid": "p1-r03"
+   },
+   "created_at": "2026-11-20T12:45:33+00:00",
+   "updated_at": null
+  },
+  {
+   "id": 6,
+   "doc_id": 2,
+   "page": 1,
+   "kind": "region",
+   "reading": "Zusatz am Rand",
+   "alternatives": [],
+   "crop": "review/item-p1-r04-0.png",
+   "bbox": [
+    141,
+    616,
+    450,
+    664
+   ],
+   "status": "open",
+   "corrected": null,
+   "meta": {
+    "marker": "\\pruefen{Nur vom zweiten Leser gelesen}Zusatz am Rand",
+    "source": "second_only",
+    "why": null,
+    "rid": "p1-r04"
+   },
+   "created_at": "2026-11-20T12:45:33+00:00",
+   "updated_at": null
+  }
+ ],
+ "recognition": {
+  "model": "fake-model",
+  "profile_confirmed_samples": 1,
+  "profile_examples": [
+   1
+  ],
+  "pages": [
+   {
+    "page": 1,
+    "figures": [
+     {
+      "n": 1,
+      "box": [
+       741,
+       1032,
+       978,
+       1469
+      ],
+      "kind": "force_diagram",
+      "description": "Kräfte"
+     }
+    ],
+    "regions": [
+     {
+      "rid": "p1-r01",
+      "page": 1,
+      "box": [
+       142,
+       139,
+       299,
+       184
+      ],
+      "kind": "text",
+      "lines": 1,
+      "ink": 944,
+      "density": 0.282,
+      "edge": false,
+      "noise": false,
+      "status": "read",
+      "primary": "\\section{1.1 Kräfte}",
+      "second": "1.1 Kräfte",
+      "items": 0,
+      "consensus": {
+       "word_disagree": 0,
+       "math_disagree": 0,
+       "math_agree": 0,
+       "math_unchecked": 0,
+       "math_inconsistent": 0,
+       "known_confusion": 0,
+       "texteller": null
+      }
+     },
+     {
+      "rid": "p1-r02",
+      "page": 1,
+      "box": [
+       141,
+       299,
+       704,
+       357
+      ],
+      "kind": "text",
+      "lines": 1,
+      "ink": 3143,
+      "density": 0.203,
+      "edge": false,
+      "noise": false,
+      "status": "read",
+      "primary": "Die Kraft ist kontroll gerichtet.",
+      "second": "Die Kraft ist konkret gerichtet.",
+      "items": 1,
+      "consensus": {
+       "word_disagree": 1,
+       "math_disagree": 0,
+       "math_agree": 0,
+       "math_unchecked": 0,
+       "math_inconsistent": 0,
+       "known_confusion": 0,
+       "texteller": null
+      }
+     },
+     {
+      "rid": "p1-r03",
+      "page": 1,
+      "box": [
+       141,
+       459,
+       279,
+       504
+      ],
+      "kind": "text",
+      "lines": 1,
+      "ink": 551,
+      "density": 0.1871,
+      "edge": false,
+      "noise": false,
+      "status": "read",
+      "primary": "\\[ F = m a \\]",
+      "second": "\\[ F = m \\cdot b \\]",
+      "items": 1,
+      "consensus": {
+       "word_disagree": 0,
+       "math_disagree": 1,
+       "math_agree": 0,
+       "math_unchecked": 0,
+       "math_inconsistent": 0,
+       "known_confusion": 0,
+       "texteller": {
+        "reading": "F=ma",
+        "distance": 0.0
+       }
+      }
+     },
+     {
+      "rid": "p1-r04",
+      "page": 1,
+      "box": [
+       141,
+       616,
+       450,
+       664
+      ],
+      "kind": "text",
+      "lines": 1,
+      "ink": 1784,
+      "density": 0.2538,
+      "edge": false,
+      "noise": false,
+      "status": "second_only",
+      "primary": "",
+      "second": "Zusatz am Rand",
+      "items": 1,
+      "consensus": {}
+     }
+    ],
+    "bands": [
+     {
+      "band": 0,
+      "y": [
+       139,
+       184
+      ],
+      "mean_p": 0.97,
+      "profile_actions": [],
+      "flagged": 0,
+      "rid": "p1-r01"
+     },
+     {
+      "band": 1,
+      "y": [
+       299,
+       357
+      ],
+      "mean_p": 0.97,
+      "profile_actions": [],
+      "flagged": 1,
+      "rid": "p1-r02"
+     },
+     {
+      "band": 2,
+      "y": [
+       459,
+       504
+      ],
+      "mean_p": 0.9700000000000001,
+      "profile_actions": [],
+      "flagged": 1,
+      "rid": "p1-r03"
+     },
+     {
+      "band": 3,
+      "y": [
+       616,
+       664
+      ],
+      "mean_p": null,
+      "profile_actions": [],
+      "flagged": 1,
+      "rid": "p1-r04"
+     },
+     {
+      "band": 1001,
+      "y": [
+       1032,
+       1469
+      ],
+      "mean_p": null,
+      "profile_actions": [],
+      "flagged": 0,
+      "rid": "fig-1"
+     }
+    ]
+   }
+  ],
+  "started": "2026-11-20T12:45:14+00:00",
+  "reading": "regions",
+  "completeness": {
+   "regions": 4,
+   "read": 3,
+   "second_only": 1,
+   "unread": 0,
+   "empty": 0,
+   "figure_like": 0,
+   "formulas": 2,
+   "formulas_second_only": 0,
+   "cache_hits": 0
+  },
+  "consensus": {
+   "word_disagree": 1,
+   "math_disagree": 1,
+   "math_agree": 0,
+   "math_unchecked": 0,
+   "math_inconsistent": 0,
+   "known_confusion": 0
+  },
+  "readers": {
+   "primary": "fake-hw",
+   "second": "fake-model"
+  },
+  "figures": [
+   {
+    "n": 1,
+    "page": 1,
+    "status": "ok",
+    "score": 10.0,
+    "method": "trace",
+    "geometry": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "labels": [],
+    "similarity": 1.0,
+    "kind": "force_diagram",
+    "rounds": 0,
+    "problems": [],
+    "preview": "fig-1-trace.png"
+   }
+  ],
+  "finished": "2026-11-20T12:45:33+00:00",
+  "seconds": 19.2,
+  "compile": {
+   "ok": true,
+   "errors": [],
+   "seconds": 9.6
+  },
+  "repaired_bands": 0,
+  "failed_bands": 0
+ },
+ "pages": [
+  "page-001.png"
+ ],
+ "tex_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmp5n1imy_p/data/handwritten/0002-Krafte_V2/Krafte_V2.tex",
+ "pdf_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmp5n1imy_p/data/handwritten/0002-Krafte_V2/Krafte_V2.pdf",
+ "history": [
+  {
+   "name": "20261120-134533-587073-review-4.tex",
+   "size": 7380
+  }
+ ],
+ "job": null
+}

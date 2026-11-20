@@ -33,6 +33,7 @@ def main(out: Path) -> None:
     eng.jobs = Jobs(eng.db)
     eng.http_override = None
     eng.db.set_setting("hw.texteller_check", False)
+    eng.db.set_setting("hw.reading", "strips")          # first document: V1 reading (fake model scripted for strips)
     did = S.create(eng.db, paths, [TH._page(td / "Kraefte 01-10-2026.png")], title="Kräfte 01-10-2026", subject="Physik")
     asyncio.run(PL.process(eng.db, eng.llm, paths, did, lambda *a, **k: None))
     item = next(i for i in S.items(eng.db, did, "open") if i["kind"] == "word")
@@ -48,6 +49,16 @@ def main(out: Path) -> None:
             "hw_samples": c.get("/hw/samples", params={"status": "confirmed"}).json(),
         }
         c.post(f"/hw/documents/{did}/compile", json={"text": S.read_source(paths, S.get(eng.db, did)).replace("\\oops\n", "")})
+    # V2 document (regions, two readers, consensus, completeness, traced drawing)
+    eng.llm = TH.FakeV2(eng.db)
+    eng.db.set_setting("hw.reading", "regions")
+    did2 = S.create(eng.db, paths, [TH._page4(td / "Kraefte 02-10-2026.png")], title="Kräfte V2", subject="Physik")
+    asyncio.run(PL.process(eng.db, eng.llm, paths, did2, lambda *a, **k: None))
+    w = next(i for i in S.items(eng.db, did2, "open") if i["kind"] == "word")
+    PL.resolve_item(eng.db, paths, w["id"], "correct", "konkret")
+    with TestClient(create_app(eng)) as c:
+        dump["hw_document_v2"] = c.get(f"/hw/documents/{did2}").json()
+        dump["hw_profile_v2"] = c.get("/hw/profile").json()
     for k, v in dump.items():
         (out / f"{k}.json").write_text(json.dumps(v, ensure_ascii=False, indent=1))
         print("wrote", k)

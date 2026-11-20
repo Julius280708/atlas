@@ -10,14 +10,14 @@
   "status": "ready",
   "stage": null,
   "confidence": 0.951,
-  "review_open": 1,
+  "review_open": 2,
   "figure_count": 1,
   "figures_reconstructed": 1,
   "compile_ok": 1,
-  "compiled_at": "2026-11-19T23:56:27+00:00",
+  "compiled_at": "2026-11-20T12:45:04+00:00",
   "source_edited_at": null,
-  "created_at": "2026-11-19T23:56:16+00:00",
-  "updated_at": "2026-11-19T23:56:27+00:00",
+  "created_at": "2026-11-20T12:44:44+00:00",
+  "updated_at": "2026-11-20T12:45:04+00:00",
   "job": null
  }
 ]

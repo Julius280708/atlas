@@ -1,0 +1,56 @@
+{
+ "by": [
+  {
+   "status": "confirmed",
+   "kind": "word",
+   "origin": "correction",
+   "n": 2
+  }
+ ],
+ "confirmed": 2,
+ "pending": 0,
+ "rejected": 0,
+ "vocabulary": 1,
+ "misreadings": [
+  {
+   "machine": "kontroll",
+   "confirmed": "konkret",
+   "count": 2
+  }
+ ],
+ "symbol_notes": [],
+ "confusions": [],
+ "examples": [
+  2,
+  1
+ ],
+ "corrections": [
+  {
+   "id": 2,
+   "kind": "word",
+   "machine": "kontroll",
+   "text": "konkret",
+   "origin": "correction",
+   "source": "Kräfte V2, S. 1",
+   "doc_id": 2,
+   "context": "Die Kraft ist kontroll gerichtet.",
+   "why": null,
+   "flag_source": "disagreement",
+   "at": "2026-11-20T12:45:33+00:00"
+  },
+  {
+   "id": 1,
+   "kind": "word",
+   "machine": "kontroll",
+   "text": "konkret",
+   "origin": "correction",
+   "source": "Kräfte 01-10-2026, S. 1",
+   "doc_id": 1,
+   "context": "1.1 Kräfte Die Kraft ist kontroll gerichtet. \\[ F = ma \\] [htbp] \\centering \\begin{tikzpi",
+   "why": null,
+   "flag_source": "reader",
+   "at": "2026-11-20T12:44:55+00:00"
+  }
+ ],
+ "evaluations": []
+}

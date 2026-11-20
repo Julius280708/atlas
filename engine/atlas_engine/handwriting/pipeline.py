@@ -494,6 +494,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 it["crop"], it["bbox"], it["page"] = f"review/{name}", list(box), pi
             for it in items:
                 it.setdefault("page", pi)
+                it.setdefault("rid", r.rid)
             pending += items
             if tex.strip():
                 prev_texts.append(tex)

@@ -162,4 +162,23 @@ struct ScreenContractTests {
         let samples = try decode([HWSample].self, "hw_samples")
         #expect(samples.first?.origin == "correction")
     }
+
+    @Test func testHandwritingV2RegionsConsensusAndDrawing() throws {
+        let d = try decode(HWDocDetail.self, "hw_document_v2")
+        let c = try #require(d.recognition?.completeness)
+        #expect(c.regions == 4 && c.read == 3 && c.secondOnly == 1 && c.unread == 0)
+        #expect(d.recognition?.readers?.primary == "fake-hw")
+        #expect(d.recognition?.reading == "regions")
+        let f = try #require(d.recognition?.figures?.first)
+        #expect(f.method == "trace" && (f.geometry?.f1 ?? 0) > 0.5)
+        let sources = Set(d.items.compactMap { $0.meta?["source"]?.string })
+        #expect(sources.isSuperset(of: ["disagreement", "consensus", "second_only"]))
+        #expect(d.items.contains { $0.kind == "region" && $0.status == "open" })
+        let why = d.items.first { $0.meta?["source"]?.string == "consensus" }?.meta?["why"]?.string ?? ""
+        #expect(why.hasPrefix("Leser uneinig"))
+        let p = try decode(HWProfileStats.self, "hw_profile_v2")
+        let h = try #require(p.corrections)
+        #expect(h.contains { $0.origin == "correction" && $0.text == "konkret" && $0.machine == "kontroll" })
+        #expect(h.first { $0.text == "konkret" }?.context?.contains("gerichtet") == true)
+    }
 }

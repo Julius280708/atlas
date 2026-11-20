@@ -262,7 +262,7 @@ def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de") 
             used.add(best)
             if bd > MATH_AGREE:
                 pairs = confusion_pairs(inner, second_math[best])
-                what = ", ".join(f"„{x}“ oder „{y}“" for x, y in pairs if x != "∅" and y != "∅")
+                what = ", ".join(f"„{x}“ oder „{y}“".replace("*", "·") for x, y in pairs if x != "∅" and y != "∅")
                 reasons.append(("Leser uneinig" + (": " + what + "?" if what else "")) if lang == "de" else "Readers disagree")
                 alts.append(second_math[best])
                 stats["math_disagree"] += 1
