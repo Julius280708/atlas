@@ -192,6 +192,7 @@ final class LineNumberRuler: NSRulerView {
 
     override func drawHashMarksAndLabels(in rect: NSRect) {
         guard let tv = textView, let lm = tv.layoutManager, let tc = tv.textContainer else { return }
+        NSBezierPath(rect: bounds).setClip()          // never draw numbers outside the gutter (over the header)
         NSColor.windowBackgroundColor.withAlphaComponent(0.6).setFill()
         rect.fill()
         guard lm.numberOfGlyphs > 0 else { return }
@@ -219,6 +220,12 @@ final class LineNumberRuler: NSRulerView {
             let g = lm.glyphRange(forCharacterRange: NSRange(location: r.location, length: max(1, min(r.length, 1))), actualCharacterRange: nil)
             let lineRect = lm.lineFragmentRect(forGlyphAt: min(g.location, lm.numberOfGlyphs - 1), effectiveRange: nil)
             let y = lineRect.minY + inset - visible.minY
+            if y + lineRect.height < 0 || y > bounds.height {
+                if NSMaxRange(r) <= idx { break }
+                idx = NSMaxRange(r); line += 1
+                if idx >= s.length { break }
+                continue
+            }
             let label = "\(line)" as NSString
             let isErr = errorLines.contains(line)
             let a = isErr ? errAttrs : attrs

@@ -33,10 +33,10 @@ from .reader import strip_reply
 F1_OK = 0.80              # geometric agreement for "ok" (calibrated on the synthetic set, see DEVELOPMENT_LOG)
 F1_DOUBT = 0.62
 
-LABEL_PROMPT = ("This is a small label written inside a hand-drawn figure (axis name, tick value, point name, force, "
-                "symbol). Write exactly what is written, as LaTeX maths without dollar signs if it is a symbol or "
-                "formula (e.g. F_G, \\sigma, x, -2, R_m, \\sqrt{3}), or as plain text if it is a word. If it is not "
-                "writing (a stroke, a dot, part of a drawing), output exactly: NONE. Output only the label.")
+LABEL_PROMPT = ("This is a small label written inside a hand-drawn figure (axis name, tick value, point name, symbol). "
+                "Write exactly the characters that are written — as LaTeX maths without dollar signs if it is a symbol or "
+                "formula, as plain text if it is a word. Do not guess a typical label; if it is not clearly writing "
+                "(a stroke, a dot, part of a line), output exactly: NONE. Output only the label.")
 
 KIND_PROMPT = """This is a hand-drawn figure from {subject}lecture notes ({language}). The strokes have already been
 traced; you only say what it shows. Return JSON: {{"kind": one of {kinds}, "caption": a short caption in {language}

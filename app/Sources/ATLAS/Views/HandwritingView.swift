@@ -403,31 +403,17 @@ struct HWWorkspace: View {
     }
 
     private var header: some View {
+        VStack(alignment: .leading, spacing: 6) {
         HStack(alignment: .center, spacing: 14) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(doc?.title ?? "…").font(Theme.title(17)).lineLimit(1)
-                HStack(spacing: 8) {
-                    if let s = doc?.subject, !s.isEmpty { Text(s) }
-                    if let d = doc?.docDate { Text(d) }
-                    if let doc { Text(doc.pageCount == 1 ? "1 Seite" : "\(doc.pageCount) Seiten") }
-                    if let c = doc?.confidence { Text("Lesesicherheit \(Int((c * 100).rounded())) %").help("Mittlere Wahrscheinlichkeit, die das Lesemodell seinen Wörtern gibt – ein Anhaltspunkt, keine gemessene Genauigkeit") }
-                    if let doc, doc.figureCount > 0 { Text("Zeichnungen \(doc.figuresReconstructed)/\(doc.figureCount) als TikZ") }
-                    if let c = doc?.recognition?.completeness, let n = c.regions, n > 0 {
-                        let missing = (c.unread ?? 0) + (c.secondOnly ?? 0)
-                        Text(missing == 0 ? "\(n - (c.empty ?? 0)) Zeilen gelesen" : "\(n - (c.empty ?? 0)) Zeilen · \(missing) nur teilweise gelesen")
-                            .foregroundStyle(missing == 0 ? Theme.ink3 : Theme.caution)
-                            .help(completenessHelp(c))
-                    }
-                }
-                .font(Theme.caption).foregroundStyle(Theme.ink3)
-            }
-            Spacer()
+            Text(doc?.title ?? "…").font(Theme.title(17)).lineLimit(1).truncationMode(.middle)
+                .layoutPriority(1)
+            Spacer(minLength: 8)
             Picker("", selection: $tab) {
                 ForEach(Tab.allCases, id: \.self) { t in
                     if t == .review, let n = doc?.reviewOpen, n > 0 { Text("Prüfen (\(n))").tag(t) } else { Text(t.rawValue).tag(t) }
                 }
             }
-            .pickerStyle(.segmented).frame(width: 420).labelsHidden()
+            .pickerStyle(.segmented).frame(minWidth: 360, idealWidth: 420, maxWidth: 420).labelsHidden()
             Menu {
                 Button("Neu verarbeiten (Handschrift erneut lesen)…") { confirmReprocess = true }
                 if let h = doc?.history, !h.isEmpty {
@@ -441,13 +427,28 @@ struct HWWorkspace: View {
                 Button("PDF in Vorschau öffnen") { openExternally(pdf: true) }
                 Button("LaTeX-Datei im Finder zeigen") { openExternally(pdf: false) }
             } label: { Image(systemName: "ellipsis.circle") }
-            .menuStyle(.borderlessButton).frame(width: 30)
+            .menuStyle(.borderlessButton).frame(width: 30).padding(.leading, 4)
             .confirmationDialog("Handschrift neu lesen?", isPresented: $confirmReprocess) {
                 Button("Neu verarbeiten") { Task { await reprocess() } }
                 Button("Abbrechen", role: .cancel) {}
             } message: {
                 Text("Der LaTeX-Quelltext wird aus der Handschrift neu erzeugt. Die bisherige Fassung (mit deinen Änderungen) bleibt unter „Frühere Fassung wiederherstellen“ erhalten.")
             }
+        }
+            HStack(spacing: 10) {
+                    if let s = doc?.subject, !s.isEmpty { Text(s) }
+                    if let d = doc?.docDate { Text(d) }
+                    if let doc { Text(doc.pageCount == 1 ? "1 Seite" : "\(doc.pageCount) Seiten") }
+                    if let c = doc?.confidence { Text("Lesesicherheit \(Int((c * 100).rounded())) %").help("Mittlere Wahrscheinlichkeit, die das Lesemodell seinen Wörtern gibt – ein Anhaltspunkt, keine gemessene Genauigkeit") }
+                    if let doc, doc.figureCount > 0 { Text("Zeichnungen \(doc.figuresReconstructed)/\(doc.figureCount) als TikZ") }
+                    if let c = doc?.recognition?.completeness, let n = c.regions, n > 0 {
+                        let missing = (c.unread ?? 0) + (c.secondOnly ?? 0)
+                        Text(missing == 0 ? "\(n - (c.empty ?? 0)) Zeilen gelesen" : "\(n - (c.empty ?? 0)) Zeilen · \(missing) nur teilweise gelesen")
+                            .foregroundStyle(missing == 0 ? Theme.ink3 : Theme.caution)
+                            .help(completenessHelp(c))
+                    }
+            }
+            .font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
     }
@@ -489,8 +490,8 @@ struct HWWorkspace: View {
                 }
                 PDFPane(data: pdf, placeholder: "Noch kein PDF – nach dem Übersetzen erscheint es hier.")
             }
-            .frame(minWidth: 360, idealWidth: 560)
-            if showSource { editorPane.frame(minWidth: 360, idealWidth: 520) }
+            .frame(minWidth: 260, idealWidth: 560)
+            if showSource { editorPane.frame(minWidth: 260, idealWidth: 520) }
         }
     }
 
@@ -498,6 +499,7 @@ struct HWWorkspace: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 Text("\(doc?.name ?? "dokument").tex").font(Theme.mono).foregroundStyle(Theme.ink2)
+                    .lineLimit(1).truncationMode(.middle)
                 if drafts.saving.contains(docId) { Text("Speichert…").font(Theme.caption).foregroundStyle(Theme.ink3) }
                 else if drafts.isDirty(docId) { Text("Ungespeichert").font(Theme.caption).foregroundStyle(Theme.caution) }
                 else { Text("Gespeichert").font(Theme.caption).foregroundStyle(Theme.ink3) }
@@ -766,6 +768,12 @@ struct HWReviewRow: View {
                     Button("Korrigieren") { resolve("correct") }.disabled(text.trimmingCharacters(in: .whitespaces).isEmpty || busy)
                     Button("Stimmt") { resolve("confirm") }.disabled(busy || (item.reading ?? "").isEmpty).help("Die Lesung ist richtig (wird als bestätigtes Beispiel gespeichert)")
                     Button("Markierung entfernen") { resolve("ignore") }.disabled(busy).help("Ohne Prüfung entfernen – kein Trainingsbeispiel")
+                }
+            }
+            if busy {
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.small)
+                    Text("Wird übernommen und neu übersetzt…").font(Theme.caption).foregroundStyle(Theme.ink3)
                 }
             }
             if let error { Text(error).font(Theme.caption).foregroundStyle(Theme.bad) }

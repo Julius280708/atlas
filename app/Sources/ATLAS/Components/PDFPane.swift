@@ -92,7 +92,7 @@ struct PDFPane: View {
                     .help("Vorherige Seite").disabled(controller.pageIndex <= 0)
                 Button { controller.go(1) } label: { Image(systemName: "chevron.down") }
                     .help("Nächste Seite").disabled(controller.pageIndex >= controller.pageCount - 1)
-                Text(controller.pageCount > 0 ? "Seite \(controller.pageIndex + 1) von \(controller.pageCount)" : "–")
+                Text(controller.pageCount > 0 ? "Seite \(controller.pageIndex + 1) von \(controller.pageCount)" : "–").lineLimit(1).fixedSize()
                     .font(Theme.caption.monospacedDigit()).foregroundStyle(Theme.ink2)
                 Spacer()
                 Button { controller.zoom(1 / 1.2) } label: { Image(systemName: "minus.magnifyingglass") }.help("Verkleinern")
