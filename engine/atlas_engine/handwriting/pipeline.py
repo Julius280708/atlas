@@ -367,6 +367,22 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             f["original_rel"] = rel
             all_figs.append(f)
         regions = LY.text_regions(mask, sc, pi, [f["box"] for f in figs])
+        if figs:
+            # written lines inside a drawing area (a sentence or formula written across a sketch) are read as text too;
+            # after reading, only those with real words or an equation are kept (tick-label rows are dropped)
+            hs = sorted(r.box[3] - r.box[1] for r in regions) or [60]
+            lh = hs[len(hs) // 2]
+            for r in LY.text_regions(mask, sc, pi, []):
+                for f in figs:
+                    fx0, fy0, fx1, fy1 = f["box"]
+                    if (r.box[1] >= fy0 and r.box[3] <= fy1 and r.box[0] >= fx0 - 20 and r.box[2] <= fx1 + 20
+                            and (r.box[2] - r.box[0]) >= 0.45 * (fx1 - fx0) and (r.box[3] - r.box[1]) <= 1.6 * lh):
+                        r.meta["in_figure"] = f["n"] if "n" in f else True
+                        regions.append(r)
+                        break
+            regions.sort(key=lambda r: (r.box[1], r.box[0]))
+            for k, r in enumerate(regions):
+                r.rid = f"p{pi}-r{k + 1:02d}"
         inks = sorted(r.meta.get("ink", 0) for r in regions)
         med = inks[len(inks) // 2] if inks else 0
         crops = {r.rid: LN.crop_for(img, r, regions) for r in regions}
@@ -453,6 +469,13 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                     continue
             if only_illegible and sec_words:
                 prim = {"empty": True}                       # the second reader read words: use them (marked)
+            if r.meta.get("in_figure"):
+                txt = (prim.get("plain") or "") + " " + sec
+                words = re.findall(r"[A-Za-zÄÖÜäöüß]{3,}", re.sub(r"\\[A-Za-z]+", " ", txt))
+                if prim.get("empty") or (len(words) < 2 and "=" not in txt):
+                    rregs.append({**r.as_dict(), "status": "in_figure_dropped", "primary": (prim.get("plain") or "")[:200],
+                                  "second": sec[:200], "items": 0, "consensus": {}})
+                    continue
             if re.fullmatch(r"\s*(BRUNNEN|OXFORD|LEITZ|HERLITZ|STAEDTLER|LANDRÉ|LANDRE)\W*\s*", sec, re.I):
                 sec = ""                                  # printed brand logo of the paper, not handwriting
             if prim.get("degenerate") and substantial:

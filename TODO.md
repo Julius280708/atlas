@@ -48,7 +48,7 @@
       training, api); SwiftUI section with PDF|LaTeX workspace, review, figures, pages, profile
 - [x] Folder `~/Downloads/handwritting` analysed (read-only); reference transcriptions of 5 pages for measurement
 - [x] Live evaluation on the user's pages (v1 → v2), TikZ test set (7 engineering drawings), acceptance workflow
-- [ ] Visual inspection of the new screens (display was asleep during development)
+- [x] Visual inspection of the new screens — done in V2 with real clicks/typing (light, dark, 1280 and 1000 pt)
 - [ ] The writer's "1" is read as 4/a/5: needs confirmed examples in the profile (first thing to confirm)
 - [ ] TexTeller fine-tuning on the writer's equations once ≥ 300 equations are confirmed (training.finetune_status)
 - [ ] Apple Vision `customWords` from the profile (Vision is only used for line cutting at the moment)
@@ -56,3 +56,21 @@
       a stronger vision model for scenes would need a download (ask first)
 - [ ] Comparison check too lenient on some sketches (beam passed as "prüfen"); geometric similarity calibration
 - [ ] Words: only 13 of 139 misread words are marked — token probability misses confident errors
+
+## Handwriting studio V2 (2026-11-20)
+- [x] Region layout, two readers (qwen3-vl:8b-instruct + qwen3.5:9b), consensus marks, completeness tracking per region
+- [x] Held-out test set (5 further pages, transcribed before tuning) and same-metric rescoring of V1/V2 runs
+- [x] Traced-stroke TikZ with geometric validation; ink-based drawing boxes (text beside a sketch stays text)
+- [x] Correction history with context and reason; known symbol confusions mark formulas even when readers agree
+- [x] Visual test with real interactions; 9 UI defects found and fixed (see DEVELOPMENT_LOG)
+- [ ] Real coloured-pencil graphs on photographed grid paper are not reconstructed (0/5 ok): pencil axes are as light as
+      the grid; label reader (qwen3.5) falls into token-spaced OCR output on small crops — read labels with qwen3-vl
+- [ ] Line segmentation merges lines connected by long strokes (a whole Religion page became one region; it was read
+      correctly, but review crops are then coarse)
+- [ ] Word errors the readers share are not caught (e.g. „Geschick“ for „Geschmack“): a German word list / spell
+      checker as an additional signal (NSSpellChecker via atlas-vision) — never as automatic replacement
+- [ ] Processing time 7–10 min per page (qwen3-vl ≈ 11 s per line at 1400 px); test 1000 px crops for speed
+- [ ] Profile measured only with simulated confirmations (assistant's transcriptions); real effect needs the writer's own
+      confirmations
+- [ ] The CLT-only toolchain needs scripts/swift.sh (stale PackageDescription interface, SwiftUI macro plugin missing for
+      the macOS 27 SDK, flaky Swift Testing plugin) — reinstalling Xcode removes the need

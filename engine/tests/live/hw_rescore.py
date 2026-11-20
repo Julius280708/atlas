@@ -39,7 +39,7 @@ def main(res_path: str, ref_name: str | None) -> None:
               f"missing {t.get('math_missing')} wrong_flagged {t.get('math_wrong_flagged')}/{t.get('math_wrong')}")
     s = res["summary"]
     print({k: s[k] for k in ("cer_mean", "wer_weighted", "math_n", "math_exact", "math_symbol_acc", "math_wrong",
-                             "math_wrong_flagged", "math_silent_errors", "math_correct_flagged", "words_wrong",
+                             "math_wrong_flagged", "math_silent_errors", "math_not_own_segment", "math_omitted", "math_correct_flagged", "words_wrong",
                              "words_wrong_flagged", "compile_ok")})
 
 

@@ -73,7 +73,8 @@
     "math_symbol_acc": 0.834,
     "math_wrong": 4,
     "math_wrong_flagged": 2,
-    "math_missing": 0
+    "math_missing": 0,
+    "math_omitted": 0
    },
    "figures": {
     "expected": 3,
@@ -172,7 +173,8 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "\\sqrt{-1} \\cdot \\sqrt{-1} = i \\cdot i = i^2 = -1"
      },
      {
       "ref": "i = \\pm\\sqrt{-1}",
@@ -195,14 +197,16 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "a + i \\cdot b   (\\text{Komplexe Zahl})"
      },
      {
       "ref": "\\sqrt{3} + i\\sqrt{5}",
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "1+2i,\\;5+3i,\\;4-i,\\;\\sqrt{8}+\\mathrm{i}\\sqrt{8},\\;2i,\\;-67"
      },
      {
       "ref": "z = a + i \\cdot b",
@@ -226,7 +230,8 @@
     "math_symbol_acc": 0.593,
     "math_wrong": 5,
     "math_wrong_flagged": 2,
-    "math_missing": 3
+    "math_missing": 3,
+    "math_omitted": 0
    },
    "figures": {
     "expected": 1,
@@ -370,7 +375,8 @@
     "math_symbol_acc": 0.926,
     "math_wrong": 1,
     "math_wrong_flagged": 1,
-    "math_missing": 0
+    "math_missing": 0,
+    "math_omitted": 0
    },
    "figures": {
     "expected": 1,
@@ -431,7 +437,8 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "= \\sqrt a (-2a) = -2a\\sqrt a \\Rightarrow TIP(\\sqrt a / -2a\\sqrt a)"
      },
      {
       "ref": "\\Rightarrow TIP(\\sqrt{a} | -2a\\sqrt{a})",
@@ -454,7 +461,8 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "= \\sqrt a (-2a) = -2a\\sqrt a \\Rightarrow TIP(\\sqrt a / -2a\\sqrt a)"
      },
      {
       "ref": "\\Rightarrow HOP(-\\sqrt{a} | 2a\\sqrt{a})",
@@ -485,7 +493,8 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "\\underline{\\boldsymbol{a<0}}"
      },
      {
       "ref": "f_a''(x) = 6x \\overset{!}{=} 0",
@@ -533,7 +542,8 @@
     "math_symbol_acc": 0.61,
     "math_wrong": 11,
     "math_wrong_flagged": 8,
-    "math_missing": 3
+    "math_missing": 3,
+    "math_omitted": 0
    },
    "figures": {
     "expected": 1,
@@ -570,6 +580,8 @@
   "math_wrong_flagged": 13,
   "math_silent_errors": 7,
   "math_correct_flagged": 7,
+  "math_not_own_segment": 6,
+  "math_omitted": 0,
   "figures_expected": 6,
   "figures_detected": 7,
   "figure_status": [

@@ -64,7 +64,8 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "f_{x}^{\\prime}(1) = x^{2}"
      }
     ],
     "math_exact": 0.167,
@@ -72,7 +73,8 @@
     "math_symbol_acc": 0.551,
     "math_wrong": 5,
     "math_wrong_flagged": 4,
-    "math_missing": 1
+    "math_missing": 1,
+    "math_omitted": 0
    },
    "figures": {
     "expected": 3,
@@ -229,7 +231,8 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "1+2i,\\ 5+3i,\\ 4-i,\\ \\sqrt{3}+i\\sqrt{3},\\ 2i,\\ -67"
      },
      {
       "ref": "z = a + i \\cdot b",
@@ -253,7 +256,8 @@
     "math_symbol_acc": 0.85,
     "math_wrong": 2,
     "math_wrong_flagged": 1,
-    "math_missing": 1
+    "math_missing": 1,
+    "math_omitted": 0
    },
    "figures": {
     "expected": 1,
@@ -431,7 +435,8 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": null
      }
     ],
     "math_exact": 0.0,
@@ -439,7 +444,8 @@
     "math_symbol_acc": 0.0,
     "math_wrong": 1,
     "math_wrong_flagged": 0,
-    "math_missing": 1
+    "math_missing": 1,
+    "math_omitted": 1
    },
    "figures": {
     "expected": 1,
@@ -533,7 +539,8 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "f_a(-\\sqrt{a}) = (-\\sqrt{a})^3 - 3a \\cdot -\\sqrt{a} = +\\sqrt{a}(-\\sqrt{a^2} + 3a) \\Rightarrow TIP (\\sqrt{a} - 2a\\sqrt{a})"
      },
      {
       "ref": "f_a(-\\sqrt{a}) = (-\\sqrt{a})^3 - 3a \\cdot -\\sqrt{a} = +\\sqrt{a}(-\\sqrt{a}^2 + 3a)",
@@ -556,7 +563,8 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "f_a(-\\sqrt{a}) = (-\\sqrt{a})^3 - 3a \\cdot -\\sqrt{a} = +\\sqrt{a}(-\\sqrt{a^2} + 3a) \\Rightarrow TIP (\\sqrt{a} - 2a\\sqrt{a})"
      },
      {
       "ref": "a = 0",
@@ -628,7 +636,8 @@
     "math_symbol_acc": 0.699,
     "math_wrong": 12,
     "math_wrong_flagged": 9,
-    "math_missing": 2
+    "math_missing": 2,
+    "math_omitted": 0
    },
    "figures": {
     "expected": 1,
@@ -691,6 +700,8 @@
   "math_wrong_flagged": 14,
   "math_silent_errors": 6,
   "math_correct_flagged": 5,
+  "math_not_own_segment": 5,
+  "math_omitted": 1,
   "figures_expected": 6,
   "figures_detected": 6,
   "figure_status": [

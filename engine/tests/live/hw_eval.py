@@ -101,7 +101,22 @@ def score_page(ref: dict, tex: str) -> dict:
                          "symbol_acc": round(1 - bd, 3),
                          "flagged": segs[best]["flagged"]})
         else:
-            mres.append({"ref": r["tex"], "read": None, "exact": False, "symbol_acc": 0.0, "flagged": False})
+            # not matched as its own formula: is it inside a longer output formula (several written on one line)?
+            import difflib as _dl
+            inside = None
+            for c in cands:
+                nr = norm_tex(c)
+                for s_ in segs:
+                    ns = norm_tex(s_["tex"])
+                    m = _dl.SequenceMatcher(None, nr, ns, autojunk=False)
+                    cover = sum(b.size for b in m.get_matching_blocks())
+                    if nr and cover >= 0.8 * len(nr):
+                        inside = s_["tex"]
+                        break
+                if inside:
+                    break
+            mres.append({"ref": r["tex"], "read": None, "exact": False, "symbol_acc": 0.0, "flagged": False,
+                         "inside_other": inside})
     res["math"] = mres
     n = len(mres)
     if n:
@@ -112,6 +127,7 @@ def score_page(ref: dict, tex: str) -> dict:
         res["math_wrong"] = len(wrong_m)
         res["math_wrong_flagged"] = sum(1 for m in wrong_m if m["flagged"])
         res["math_missing"] = sum(1 for m in mres if m["read"] is None)
+        res["math_omitted"] = sum(1 for m in mres if m["read"] is None and not m.get("inside_other"))
     return res
 
 
@@ -199,6 +215,8 @@ def summarise(results: dict) -> dict:
             "math_wrong": len(wrong), "math_wrong_flagged": sum(m["flagged"] for m in wrong),
             "math_silent_errors": sum(1 for m in wrong if not m["flagged"]),
             "math_correct_flagged": sum(1 for m in allm if m.get("equivalent", m["exact"]) and m["flagged"]),
+            "math_not_own_segment": sum(1 for m in allm if m["read"] is None),
+            "math_omitted": sum(1 for m in allm if m["read"] is None and not m.get("inside_other")),
             "figures_expected": sum(f["expected"] for f in figs), "figures_detected": sum(f["detected"] for f in figs),
             "figure_status": [s for f in figs for s in f["status"]],
             "labels_found": sum(f["labels_found"] for f in figs), "labels_expected": sum(f["labels_expected"] for f in figs),

@@ -32,21 +32,24 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "f(x) = a \\cdot x^n   a \\in R, n \\in N_{0}^{\\setminus 3}"
      },
      {
       "ref": "n \\in \\mathbb{N} \\setminus \\{0\\}",
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "f(x) = a \\cdot x^n   a \\in R, n \\in N_{0}^{\\setminus 3}"
      },
      {
       "ref": "f'(x) = n \\cdot a \\cdot x^{n-1}",
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "f'(x) = n \\cdot a \\cdot x^{n-1}"
      },
      {
       "ref": "F(x) = \\frac{a}{n+1} \\cdot x^{n+1} + c",
@@ -61,7 +64,8 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "f(x) = a \\cdot x^n   a \\in R, n \\in N_{0}^{\\setminus 3}"
      }
     ],
     "math_exact": 0.0,
@@ -69,7 +73,8 @@
     "math_symbol_acc": 0.199,
     "math_wrong": 6,
     "math_wrong_flagged": 2,
-    "math_missing": 4
+    "math_missing": 4,
+    "math_omitted": 0
    },
    "figures": {
     "expected": 0,
@@ -145,7 +150,8 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": null
      },
      {
       "ref": "z_1 - z_2",
@@ -160,7 +166,8 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "z_1-z_2"
      }
     ],
     "math_exact": 0.429,
@@ -168,7 +175,8 @@
     "math_symbol_acc": 0.65,
     "math_wrong": 4,
     "math_wrong_flagged": 0,
-    "math_missing": 2
+    "math_missing": 2,
+    "math_omitted": 1
    },
    "figures": {
     "expected": 2,
@@ -276,21 +284,24 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "f_a(x) = x^3 - 3ax   a \\in  R"
      },
      {
       "ref": "x^3 - 3ax = 0",
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "%             x^3 - 3ax = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x(x^2 - 3a) = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             \\underline{x_1=0}\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x^2 - 3a = 0   | +3a\n% \n%             x^2 = 3a   |\\sqrt{\\phantom{}}\n% \n%             p_{2/3} = \\pm\\sqrt{3a}   \\text{(falls } a \\geq 0)\n%"
      },
      {
       "ref": "x(x^2 - 3a) = 0",
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "%             x^3 - 3ax = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x(x^2 - 3a) = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             \\underline{x_1=0}\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x^2 - 3a = 0   | +3a\n% \n%             x^2 = 3a   |\\sqrt{\\phantom{}}\n% \n%             p_{2/3} = \\pm\\sqrt{3a}   \\text{(falls } a \\geq 0)\n%"
      },
      {
       "ref": "x_1 = 0",
@@ -305,21 +316,24 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "%             x^3 - 3ax = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x(x^2 - 3a) = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             \\underline{x_1=0}\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x^2 - 3a = 0   | +3a\n% \n%             x^2 = 3a   |\\sqrt{\\phantom{}}\n% \n%             p_{2/3} = \\pm\\sqrt{3a}   \\text{(falls } a \\geq 0)\n%"
      },
      {
       "ref": "x^2 = 3a \\quad | \\sqrt{}",
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "%             x^3 - 3ax = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x(x^2 - 3a) = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             \\underline{x_1=0}\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x^2 - 3a = 0   | +3a\n% \n%             x^2 = 3a   |\\sqrt{\\phantom{}}\n% \n%             p_{2/3} = \\pm\\sqrt{3a}   \\text{(falls } a \\geq 0)\n%"
      },
      {
       "ref": "x_{2/3} = \\pm\\sqrt{3a}",
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "%             x^3 - 3ax = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x(x^2 - 3a) = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             \\underline{x_1=0}\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x^2 - 3a = 0   | +3a\n% \n%             x^2 = 3a   |\\sqrt{\\phantom{}}\n% \n%             p_{2/3} = \\pm\\sqrt{3a}   \\text{(falls } a \\geq 0)\n%"
      },
      {
       "ref": "a \\geq 0",
@@ -342,7 +356,8 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "%             x^3 - 3ax = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x(x^2 - 3a) = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             \\underline{x_1=0}\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x^2 - 3a = 0   | +3a\n% \n%             x^2 = 3a   |\\sqrt{\\phantom{}}\n% \n%             p_{2/3} = \\pm\\sqrt{3a}   \\text{(falls } a \\geq 0)\n%"
      },
      {
       "ref": "x_3 = -\\sqrt{3a}",
@@ -365,7 +380,8 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "a < 0"
      },
      {
       "ref": "f_a'(x) = 3x^2 - 3a \\overset{!}{=} 0 \\quad | +3a",
@@ -380,14 +396,16 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "%             x^3 - 3ax = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x(x^2 - 3a) = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             \\underline{x_1=0}\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x^2 - 3a = 0   | +3a\n% \n%             x^2 = 3a   |\\sqrt{\\phantom{}}\n% \n%             p_{2/3} = \\pm\\sqrt{3a}   \\text{(falls } a \\geq 0)\n%"
      },
      {
       "ref": "x^2 = a \\quad | \\sqrt{}",
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "%             x^3 - 3ax = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x(x^2 - 3a) = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             \\underline{x_1=0}\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x^2 - 3a = 0   | +3a\n% \n%             x^2 = 3a   |\\sqrt{\\phantom{}}\n% \n%             p_{2/3} = \\pm\\sqrt{3a}   \\text{(falls } a \\geq 0)\n%"
      },
      {
       "ref": "x_{1/2} = \\pm\\sqrt{a}",
@@ -402,14 +420,16 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "%             x^3 - 3ax = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x(x^2 - 3a) = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             \\underline{x_1=0}\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x^2 - 3a = 0   | +3a\n% \n%             x^2 = 3a   |\\sqrt{\\phantom{}}\n% \n%             p_{2/3} = \\pm\\sqrt{3a}   \\text{(falls } a \\geq 0)\n%"
      },
      {
       "ref": "x_2 = -\\sqrt{a}",
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "%             x^3 - 3ax = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x(x^2 - 3a) = 0\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             \\underline{x_1=0}\n% \\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% % \n%             x^2 - 3a = 0   | +3a\n% \n%             x^2 = 3a   |\\sqrt{\\phantom{}}\n% \n%             p_{2/3} = \\pm\\sqrt{3a}   \\text{(falls } a \\geq 0)\n%"
      },
      {
       "ref": "f_a''(x) = 6x",
@@ -441,7 +461,8 @@
     "math_symbol_acc": 0.306,
     "math_wrong": 20,
     "math_wrong_flagged": 7,
-    "math_missing": 12
+    "math_missing": 12,
+    "math_omitted": 0
    },
    "figures": {
     "expected": 0,
@@ -503,21 +524,24 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "\\overline{2+5i} = 2-5i\n\\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% \n\\overline{6-7i} = 6+7i\n\\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% \n\\overline{i-2} = -i-2\n\\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% \n\\overline{38} = 38"
      },
      {
       "ref": "\\overline{i-2} = -i-2",
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "\\overline{2+5i} = 2-5i\n\\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% \n\\overline{6-7i} = 6+7i\n\\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% \n\\overline{i-2} = -i-2\n\\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% \n\\overline{38} = 38"
      },
      {
       "ref": "\\overline{33} = 33",
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "\\overline{2+5i} = 2-5i\n\\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% \n\\overline{6-7i} = 6+7i\n\\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% \n\\overline{i-2} = -i-2\n\\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% \n\\overline{38} = 38"
      },
      {
       "ref": "\\overline{\\overline{z}} = z",
@@ -532,21 +556,24 @@
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "\\overline{2+5i} = 2-5i\n\\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% \n\\overline{6-7i} = 6+7i\n\\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% \n\\overline{i-2} = -i-2\n\\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% \n\\overline{38} = 38"
      },
      {
       "ref": "\\overline{\\overline{z}} = \\overline{\\overline{a+bi}} = \\overline{a-bi} = a+bi",
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": null
      },
      {
       "ref": "z \\cdot \\overline{z} = (a+bi)(a-bi) = a^2 - (bi)^2 = a^2 + b^2",
       "read": null,
       "exact": false,
       "symbol_acc": 0.0,
-      "flagged": false
+      "flagged": false,
+      "inside_other": "\\text{a)}   \\overline{\\mathbf{z}} = \\overline{a + bi} = a - bi\n\\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% \n2 \\cdot \\overline{\\mathbf{z}} = (a + bi)(a - bi) = a^2 - (bi)^2 = a^2 + b^2\n\\pruefen{Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.}\\textit{[Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter.]}\n% \n\\text{ist eine reelle Zahl.}"
      },
      {
       "ref": "\\frac{3}{2+i} = \\frac{3 \\cdot (2-i)}{(2+i) \\cdot (2-i)} = \\frac{6-3i}{4+1} = \\frac{6}{5} - \\frac{3}{5}i",
@@ -610,7 +637,8 @@
     "math_symbol_acc": 0.514,
     "math_wrong": 13,
     "math_wrong_flagged": 6,
-    "math_missing": 6
+    "math_missing": 6,
+    "math_omitted": 1
    },
    "figures": {
     "expected": 0,
@@ -641,6 +669,8 @@
   "math_wrong_flagged": 15,
   "math_silent_errors": 28,
   "math_correct_flagged": 5,
+  "math_not_own_segment": 24,
+  "math_omitted": 2,
   "figures_expected": 2,
   "figures_detected": 3,
   "figure_status": [
