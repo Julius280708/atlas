@@ -204,6 +204,7 @@ def sanitize_scene(scene: dict) -> tuple[dict, list[str]]:
     xmin, xmax, ymin, ymax = (float(a[k]) for k in ("x_min", "x_max", "y_min", "y_max"))
     w, h = xmax - xmin, ymax - ymin
     keep, dropped = [], []
+    a = dict(a)
     for e in scene.get("elements") or []:
         pts = [p for p in (e.get("points") or []) if isinstance(p, list) and len(p) >= 2]
         inside = all(xmin - 0.6 * w <= float(p[0]) <= xmax + 0.6 * w and ymin - 0.6 * h <= float(p[1]) <= ymax + 0.6 * h
@@ -212,7 +213,14 @@ def sanitize_scene(scene: dict) -> tuple[dict, list[str]]:
             keep.append(e)
         else:
             dropped.append(f"{e.get('type')} {e.get('text') or ''}".strip())
-    return {**scene, "elements": keep}, dropped
+            # the model drew an axis as an element: keep at least its label
+            txt = re.sub(r"[$\s]", "", str(e.get("text") or ""))
+            if e.get("type") in ("arrow", "line") and txt and len(pts) >= 2:
+                horizontal = abs(float(pts[-1][0]) - float(pts[0][0])) >= abs(float(pts[-1][1]) - float(pts[0][1]))
+                key = "x_label" if horizontal else "y_label"
+                if not str(a.get(key) or "").strip():
+                    a[key] = str(e.get("text"))
+    return {**scene, "axes": a, "elements": keep}, dropped
 
 
 def generate(scene: dict, crop_size: tuple[int, int], width_cm: float = 9.0) -> str:
@@ -260,8 +268,7 @@ def _axis_picture(scene: dict, a: dict, els: list[dict], width_cm: float, height
             "scale only axis", "clip=false", "enlargelimits=false", "tick label style={font=\\footnotesize}",
             f"xtick={{{','.join(_num(t) for t in xt)}}}" if xt else "xtick=\\empty",
             f"ytick={{{','.join(_num(t) for t in yt)}}}" if yt else "ytick=\\empty",
-            "x label style={anchor=west}", "y label style={anchor=south}",
-            "xlabel style={at={(ticklabel* cs:1)}}", "ylabel style={at={(ticklabel* cs:1)},rotate=-90}"]
+            "xlabel style={at={(ticklabel* cs:1)},anchor=west}", "ylabel style={at={(ticklabel* cs:1)},anchor=south,rotate=-90}"]
     if xl:
         opts.append(f"xlabel={{{xl}}}")
     if yl:

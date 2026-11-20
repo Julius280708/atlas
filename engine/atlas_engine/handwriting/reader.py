@@ -107,8 +107,9 @@ async def detect_figures(llm, img: Image.Image, mask, scale: float) -> list[dict
         box = (int(x0 / 1000 * W), int(y0 / 1000 * H), int(x1 / 1000 * W), int(y1 / 1000 * H))
         box = P.refine_box(mask, scale, box)
         area = (box[2] - box[0]) * (box[3] - box[1]) / (W * H)
-        if area < 0.006 or area > 0.75 or (box[3] - box[1]) < 0.05 * H:
-            continue                                  # a line-height box is a row of symbols in the text, not a drawing
+        bw, bh = box[2] - box[0], box[3] - box[1]
+        if area < 0.006 or area > 0.75 or bh < 0.05 * H or bw / max(1, bh) > 6:
+            continue                                  # line-height / very flat boxes are rows of symbols in the text
         out.append({"box": box, "kind": kind or "drawing", "description": str(it.get("description") or "")[:300]})
     # merge overlapping boxes (the model sometimes reports one drawing twice)
     merged: list[dict] = []

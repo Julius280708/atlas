@@ -133,6 +133,21 @@ async def _repair(llm, fragment: str, error: str) -> str:
     return LF.sanitize(R.strip_reply(out))
 
 
+def _close_envs(lines: list[str]) -> list[str]:
+    """After commenting out a line, \\begin/\\end may no longer pair up: drop unmatched \\end, close unmatched \\begin."""
+    text = "\n".join(lines)
+    live = "\n".join(l for l in lines if not l.lstrip().startswith("%"))
+    stack = []
+    for m in re.finditer(r"\\(begin|end)\{([^}]*)\}", live):
+        if m.group(1) == "begin":
+            stack.append(m.group(2))
+        elif stack and stack[-1] == m.group(2):
+            stack.pop()
+        else:
+            text = text.replace(m.group(0), "", 1)
+    return (text + "".join(f"\n\\end{{{e}}}" for e in reversed(stack))).split("\n")
+
+
 def _comment_out(fragment: str, lang: str) -> str:
     note = ("Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter."
             if lang == "de" else "This passage did not compile; the recognised source is commented out below.")
@@ -191,6 +206,15 @@ async def compile_with_repair(llm, paths, doc: dict, header: dict, pages_out: li
                 continue
             except Exception:  # noqa: BLE001
                 pass
+        # isolate only the failing line of the strip (the rest stays typeset)
+        span = next((a for a, b, k in spans if k == key), None)
+        rel = (err["line"] - 1 - body_start - span) if span is not None else None
+        lines = band["tex"].split("\n")
+        if n <= 3 and rel is not None and 0 <= rel < len(lines) and not lines[rel].startswith("% "):
+            lines[rel] = _comment_out(lines[rel], lang)
+            band["tex"] = "\n".join(_close_envs(lines))
+            band["line_failed"] = band.get("line_failed", 0) + 1
+            continue
         band["tex"] = _comment_out(band["tex"], lang)
         band["failed"] = True
 
