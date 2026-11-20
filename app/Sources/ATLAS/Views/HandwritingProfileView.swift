@@ -9,6 +9,18 @@ struct HWEvaluation: Decodable, Hashable {
     let werWithout: Double
     let werWith: Double
 }
+struct HWConfusion: Decodable, Hashable { let machine: String; let confirmed: String }
+struct HWCorrection: Decodable, Hashable, Identifiable {
+    let id: Int
+    let kind: String
+    let machine: String?
+    let text: String?
+    let origin: String
+    let source: String?
+    let context: String?
+    let why: String?
+    let at: String?
+}
 struct HWProfileStats: Decodable {
     let confirmed: Int
     let pending: Int
@@ -16,7 +28,9 @@ struct HWProfileStats: Decodable {
     let vocabulary: Int
     let misreadings: [HWMisreading]
     let symbolNotes: [HWMisreading]
+    let confusions: [HWConfusion]?
     let examples: [Int]
+    let corrections: [HWCorrection]?
     let evaluations: [HWEvaluation]
 }
 struct HWSample: Decodable, Identifiable, Hashable {
@@ -113,6 +127,17 @@ struct HWProfileView: View {
                     Text("Formelzeichen: " + s.symbolNotes.map { "\($0.machine) → \($0.confirmed)" }.joined(separator: ", "))
                         .font(Theme.caption).foregroundStyle(Theme.ink2)
                 }
+                if let c = s.confusions, !c.isEmpty {
+                    Text("Aktive Zeichen-Verwechslungen: Formeln mit " + c.map { "„\($0.machine)“ (oft eigentlich „\($0.confirmed)“)" }.joined(separator: ", ") + " werden auch dann zur Prüfung markiert, wenn beide Leser übereinstimmen.")
+                        .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+                if let h = s.corrections, !h.isEmpty {
+                    DisclosureGroup {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(h) { c in correctionRow(c) }
+                        }.padding(.top, 4)
+                    } label: { Text("Verlauf deiner Korrekturen und Bestätigungen (\(h.count))").font(Theme.caption) }
+                }
                 if s.confirmed == 0 {
                     Text("Noch keine bestätigten Beispiele: ATLAS liest deine Handschrift derzeit ohne persönliche Anpassung. Bestätige unten vorbereitete Zeilen oder korrigiere unsichere Stellen im Reiter „Prüfen“ eines Dokuments.")
                         .font(Theme.caption).foregroundStyle(Theme.caution).fixedSize(horizontal: false, vertical: true)
@@ -124,6 +149,25 @@ struct HWProfileView: View {
                 } label: { Text("Bestätigte Beispiele verwalten (\(s.confirmed))").font(Theme.caption) }
                 .onChange(of: showConfirmed) { _, v in if v { Task { await loadConfirmed() } } }
             } else { ProgressView().controlSize(.small) }
+        }
+    }
+
+    private func correctionRow(_ c: HWCorrection) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            HWImage(path: "hw/samples/\(c.id)/image", maxHeight: 44).frame(width: 160, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(c.origin == "correction" ? "korrigiert" : "bestätigt").font(Theme.eyebrow)
+                        .foregroundStyle(c.origin == "correction" ? Theme.caution : Theme.good)
+                    if let src = c.source { Text(src).font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1) }
+                }
+                if c.origin == "correction", let m = c.machine {
+                    Text("gelesen: \(m)").font(Theme.mono).foregroundStyle(Theme.ink3).strikethrough().lineLimit(1)
+                }
+                Text(c.text ?? "").font(Theme.mono).lineLimit(2)
+                if let w = c.why, !w.isEmpty { Text("markiert, weil: \(w)").font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1) }
+                if let ctx = c.context, !ctx.isEmpty { Text("Zusammenhang: \(ctx)").font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(2) }
+            }
         }
     }
 

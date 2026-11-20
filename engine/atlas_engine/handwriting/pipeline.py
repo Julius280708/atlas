@@ -233,6 +233,13 @@ async def compile_with_repair(llm, paths, doc: dict, header: dict, pages_out: li
         band["failed"] = True
 
 
+def _contains(a, b) -> bool:
+    """b lies (almost) entirely inside a — the same drawing reported twice."""
+    ix = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    return ix * iy >= 0.8 * max(1, (b[2] - b[0]) * (b[3] - b[1]))
+
+
 RUNIN = re.compile(r"^(\s*)((?:Definition|Def\.|Satz|Lemma|Folgerung|Bemerkung|Merke|Beweis|Bsp\.?|Beispiele?|Lsg\.?|Lösung|"
                    r"Trick|Hinweis|Achtung)\s*(?:\d+[a-z]?)?\s*[:.]?)(?=\s|$)")
 
@@ -284,9 +291,46 @@ async def _texteller_region(crop, tex: str, lang: str) -> tuple[str, list[dict],
                                          "marker": marker, "source": "texteller"}], st
 
 
+class _ReadCache:
+    """Region readings of a document, keyed by crop pixels + reader + prompt + profile state. Reprocessing a document
+    reads only regions whose input changed (e.g. after the profile grew, every region is read again)."""
+
+    def __init__(self, path: Path, salt: str):
+        import hashlib
+        import json
+        self.path, self.salt, self._h = path, salt, hashlib.sha1
+        try:
+            self.data = json.loads(path.read_text()) if path.exists() else {}
+        except ValueError:
+            self.data = {}
+        self.hits = 0
+
+    def key(self, kind: str, model: str | None, crop) -> str:
+        import io
+        b = io.BytesIO()
+        crop.save(b, "PNG")
+        return self._h(b.getvalue() + f"|{kind}|{model}|{self.salt}".encode()).hexdigest()
+
+    def get(self, k: str):
+        v = self.data.get(k)
+        if v is not None:
+            self.hits += 1
+        return v
+
+    def put(self, k: str, v) -> None:
+        import json
+        self.data[k] = v
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps(self.data, ensure_ascii=False))
+
+
 async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, prof, progress, ddir, revdir) -> dict:
     """V2: figures + regions per page; second reader pass, primary reader pass, consensus, completeness."""
     n = len(imgs)
+    import hashlib
+    psig = hashlib.sha1((LN.PRIMARY_PROMPT + LN.SECOND_PROMPT + str(prof.confirmed) + str([e["id"] for e in prof.examples])
+                         + str(sorted(prof.misreadings.items()))).encode()).hexdigest()[:16]
+    cache = _ReadCache(ddir / "cache" / "regions.json", psig)
     lang = doc["lang"]
     primary = llm.handwriting_model() if hasattr(llm, "handwriting_model") else None
     vision = llm.role_config("vision").model
@@ -300,6 +344,13 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
         img = P.load(ip)
         mask, sc = P.ink_mask(img)
         figs = await R.detect_figures(llm, img, mask, sc)
+        checked = []
+        for f, fb in zip(figs, DR.figure_boxes(img, [f["box"] for f in figs])):
+            if not fb["drawing"]:
+                continue                                  # a row of symbols in the text, not a drawing: read it as text
+            f["detected_box"], f["box"] = f["box"], fb["box"]     # extent of the actual strokes (+ their labels)
+            checked.append(f)
+        figs = [f for i, f in enumerate(checked) if not any(_contains(g["box"], f["box"]) for g in checked[:i])]
         for f in figs:
             fig_no += 1
             f["n"], f["page"] = fig_no, pi
@@ -316,8 +367,17 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             for k, r in enumerate(regions):
                 progress(0.03 + 0.25 * (pi - 1 + (k + 1) / (len(regions) + 1)) / n,
                          f"Zweiter Leser · Seite {pi}/{n} · Zeile {k + 1}/{len(regions)}", pi - 1, n)
+                if r.meta.get("noise"):
+                    seconds[r.rid] = ""
+                    continue
+                ck = cache.key("second", second, crops[r.rid])
+                hit = cache.get(ck)
+                if hit is not None:
+                    seconds[r.rid] = hit
+                    continue
                 try:
                     seconds[r.rid] = await LN.read_second(llm, second, crops[r.rid])
+                    cache.put(ck, seconds[r.rid])
                 except Exception:  # noqa: BLE001 - a missing second reading only weakens the check
                     seconds[r.rid] = ""
         pages.append({"page": pi, "img": img, "regions": regions, "crops": crops, "second": seconds, "figs": figs,
@@ -333,13 +393,24 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             done += 1
             progress(0.28 + 0.42 * done / total, f"Handschrift lesen · Seite {pg['page']}/{n} · Zeile "
                      f"{pg['regions'].index(r) + 1}/{len(pg['regions'])}", pg["page"] - 1, n)
-            small = r.meta.get("ink", 0) < 0.35 * pg["median_ink"]
+            # weak region (few strokes, sparse): grid remnants and specks; read by the main reader only when the second
+            # reader saw writing in it (measured: on the Religion page 15 such regions were all empty)
+            small = r.meta.get("ink", 0) < 0.45 * pg["median_ink"] and r.meta.get("density", 1) < 0.085
+            if r.meta.get("noise") and not pg["second"].get(r.rid):
+                pg["primary"][r.rid] = {"empty": True, "skipped": True}
+                continue
             if second and small and not pg["second"].get(r.rid):
                 pg["primary"][r.rid] = {"empty": True, "skipped": True}
                 continue                                  # tiny speck region the second reader saw nothing in
+            ck = cache.key("primary", primary, pg["crops"][r.rid])
+            hit = cache.get(ck)
+            if hit is not None:
+                pg["primary"][r.rid] = hit
+                continue
             try:
                 pg["primary"][r.rid] = await LN.read_primary(llm, primary, pg["crops"][r.rid], profile=prof, lang=lang,
                                                              subject=doc["subject"] or "")
+                cache.put(ck, pg["primary"][r.rid])
             except Exception as e:  # noqa: BLE001
                 pg["primary"][r.rid] = {"empty": True, "error": str(e)}
     if primary and primary != vision and hasattr(llm, "unload"):
@@ -359,9 +430,21 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             sec = pg["second"].get(r.rid, "")
             crop = pg["crops"][r.rid]
             status, items, tex, cst = "read", [], "", {}
-            substantial = r.meta.get("ink", 0) >= 0.35 * pg["median_ink"]
+            substantial = not (r.meta.get("ink", 0) < 0.45 * pg["median_ink"] and r.meta.get("density", 1) < 0.085)
             if prim.get("figure") and r.lines >= 3:
                 comp["figure_like"] += 1
+            only_illegible = not prim.get("empty") and re.fullmatch(r"\s*(\\unleserlich\s*)+", prim.get("raw") or "") is not None
+            sec_words = re.findall(r"[A-Za-zÄÖÜäöüß]{3,}", re.sub(r"\\[A-Za-z]+", " ", LF._MATH_SEG.sub(" ", sec)))
+            if (prim.get("empty") or only_illegible) and (not sec.strip() or (LN._spaced_ocr(sec) and len(sec_words) < 2)):
+                if not substantial or prim.get("skipped") or r.meta.get("noise") or r.meta.get("edge"):
+                    status = "noise"                         # paper edge, shadow, specks: nothing written that a reader saw
+                    comp.setdefault("noise", 0)
+                    comp["noise"] += 1
+                    rregs.append({**r.as_dict(), "status": status, "primary": (prim.get("plain") or "")[:200],
+                                  "second": sec[:200], "items": 0, "consensus": {}})
+                    continue
+            if only_illegible and sec_words:
+                prim = {"empty": True}                       # the second reader read words: use them (marked)
             if prim.get("empty"):
                 if sec.strip():
                     status = "second_only"
@@ -427,6 +510,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
         rec_pages.append({"page": pi, "figures": [{"n": f["n"], "box": f["box"], "kind": f["kind"],
                                                    "description": f["description"]} for f in pg["figs"]],
                           "regions": rregs, "bands": [{k2: v for k2, v in b.items() if k2 != "tex"} for b in bands]})
+    comp["cache_hits"] = cache.hits
     return {"pages_out": pages_out, "all_figs": all_figs, "pending": pending, "rec_pages": rec_pages,
             "completeness": comp, "consensus": cstats_all, "readers": {"primary": primary or vision, "second": second}}
 
@@ -566,7 +650,8 @@ async def process(db: Database, llm, paths, did: int, progress) -> dict:
         db.exec("INSERT INTO hw_items(doc_id,page,kind,reading,alternatives,crop,bbox,status,meta,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
                 (did, it["page"], it["kind"], it["reading"], jdumps(it.get("alternatives") or []), it.get("crop"),
                  jdumps(it.get("bbox")) if it.get("bbox") else None, "open" if it.get("marker", "") in tex else "dismissed",
-                 jdumps({"marker": it.get("marker"), "source": it.get("source", "reader")}), ts))
+                 jdumps({"marker": it.get("marker"), "source": it.get("source", "reader"), "why": it.get("why"),
+                         "rid": it.get("rid")}), ts))
     for nfig, f in figures.items():
         r_ = f["result"]
         if r_["status"] != "ok":
@@ -657,6 +742,17 @@ def _sync_open_items(db: Database, paths, did: int) -> None:
     S.refresh_counts(db, did)
 
 
+def _context(tex: str, marker: str, n: int = 140) -> str:
+    """The written line around a review marker, as plain text (stored with a correction)."""
+    i = tex.find(marker) if marker else -1
+    if i < 0:
+        return ""
+    a = tex.rfind("\n\n", 0, i)
+    b = tex.find("\n\n", i + len(marker))
+    seg = tex[max(0, a, i - n):(b if 0 <= b < i + len(marker) + n else i + len(marker) + n)]
+    return re.sub(r"\s+", " ", detex("\\begin{document}" + seg + "\\end{document}"))[:2 * n]
+
+
 def resolve_item(db: Database, paths, iid: int, action: str, text: str | None = None, *, recompile: bool = True) -> dict:
     """confirm: the reading is right; correct: replace by text; ignore: remove the marker without verification.
     confirm/correct also store a confirmed sample for the personal profile (with the original crop)."""
@@ -717,7 +813,9 @@ def resolve_item(db: Database, paths, iid: int, action: str, text: str | None = 
                                    text=final, status="confirmed",
                                    origin="confirmation" if action == "confirm" else "correction",
                                    source=f"{doc['title']}, S. {it['page']}", doc_id=doc["id"],
-                                   meta={"item": iid, "alternatives": jloads(it["alternatives"], [])})
+                                   meta={"item": iid, "alternatives": jloads(it["alternatives"], []),
+                                         "context": _context(tex, marker), "why": meta.get("why"),
+                                         "flag_source": meta.get("source"), "action": action})
     S.refresh_counts(db, it["doc_id"])
     out = {"ok": True, "source_changed": new_text is not None and new_text != tex, "marker_found": found, "sample_id": sample}
     if recompile and out["source_changed"]:
@@ -750,6 +848,9 @@ def detex(tex: str) -> str:
     body = re.sub(r"\\(maketitle|listofunsicher|tableofcontents|originalseite\{\d+\}|thispagestyle\{[^}]*\})", " ", body)
     body = re.sub(r"\\n(?:sub){0,2}section\{([^{}]*)\}\{([^{}]*)\}", r"\n\1 \2\n", body)
     body = re.sub(r"\\pruefen\{[^{}]*\}", "", body)
+    body = re.sub(r"\\originalzeile\{[^{}]*\}", " ", body)
+    body = re.sub(r"\\(unleserlich|par|noindent|smallskip|medskip|bigskip|newline)\b", " ", body)
+    body = body.replace("\\textendash\\ ", "– ").replace("\\textendash", "–")
     body = re.sub(r"\\(unsicher)(\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})*)\}", r"\3", body)
     body = re.sub(r"\\(term|textbf|emph|textit)\{([^{}]*)\}", r"\2", body)
     body = re.sub(r"\\begin\{(definition|theorem|lemma|corollary|example|remark|note)\}(\[[^\]]*\])?", lambda m: "\n" + {

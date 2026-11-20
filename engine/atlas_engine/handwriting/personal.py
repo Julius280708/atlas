@@ -193,7 +193,24 @@ def stats(db: Database, profile_dir: Path) -> dict:
             "vocabulary": len(prof.vocabulary), "misreadings": [{"machine": w, "confirmed": r, "count": n}
                                                                for w, (r, n) in sorted(prof.misreadings.items(), key=lambda kv: -kv[1][1])[:40]],
             "symbol_notes": [{"machine": m, "confirmed": c, "count": n} for m, c, n in prof.symbol_notes],
-            "examples": [e["id"] for e in prof.examples]}
+            "confusions": [{"machine": m, "confirmed": c} for m, c in prof.confusions.items()],
+            "examples": [e["id"] for e in prof.examples],
+            "corrections": history(db, limit=60)}
+
+
+def history(db: Database, limit: int = 60) -> list[dict]:
+    """Confirmed and corrected readings, newest first: original crop (sample image), machine reading, confirmed text,
+    context line and why the passage had been flagged."""
+    rows = db.q("SELECT id, kind, machine, text, origin, source, doc_id, meta, confirmed_at FROM hw_samples "
+                "WHERE status='confirmed' AND origin IN ('correction','confirmation') ORDER BY confirmed_at DESC, id DESC LIMIT ?",
+                (limit,))
+    out = []
+    for r in rows:
+        m = jloads(r["meta"], {}) if isinstance(r["meta"], str) else (r["meta"] or {})
+        out.append({"id": r["id"], "kind": r["kind"], "machine": r["machine"], "text": r["text"], "origin": r["origin"],
+                    "source": r["source"], "doc_id": r["doc_id"], "context": m.get("context"), "why": m.get("why"),
+                    "flag_source": m.get("flag_source"), "at": r["confirmed_at"]})
+    return out
 
 
 def custom_words(db: Database, profile_dir: Path, limit: int = 400) -> list[str]:

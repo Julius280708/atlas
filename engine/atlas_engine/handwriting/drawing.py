@@ -252,3 +252,113 @@ def figure_latex(fig: dict, label: str, original_rel: str | None, lang: str = "d
                  + "\n".join("% " + ln for ln in fig["tikz"].split("\n")))
     return (f"\\begin{{figure}}[htbp]\n\\centering\n\\pruefen{{{note}}}\n\\begin{{originalskizze}}\n{img}\n"
             f"\\end{{originalskizze}}{draft}\n\\caption{{{cap}}}\\label{{{label}}}\n\\end{{figure}}")
+
+
+def check_figure(img: Image.Image, box: tuple[int, int, int, int]) -> dict:  # noqa: C901
+    """Is the detected box really a drawing, and where are its strokes? The vision model's boxes often include
+    handwriting next to a sketch (measured on the user's pages: text beside a sketch disappeared behind the figure)
+    or are a row of symbols in the text. Returns {"drawing": bool, "box": tightened box in page px}."""
+    x0, y0, x1, y1 = box
+    crop = img.crop(box)
+    tr = V.trace(crop)
+    W, H = crop.size
+    diag = math.hypot(W, H)
+    def extent(s):
+        if s.kind == "circle":
+            (cx, cy), r = s.points[0], s.radius
+            return cx - r, cy - r, cx + r, cy + r
+        xs, ys = [p[0] for p in s.points], [p[1] for p in s.points]
+        return min(xs), min(ys), max(xs), max(ys)
+
+    def two_d(s):
+        ex0, ey0, ex1, ey1 = extent(s)
+        return (ey1 - ey0) > 0.25 * max(1.0, ex1 - ex0)      # not a horizontal underline
+    # long = long on the PAGE (the detected box may be much larger than the drawing)
+    L_long = max(0.06 * img.width, 0.05 * diag)
+    core = [s for s in tr.strokes if (s.length >= L_long and two_d(s)) or s.kind in ("circle", "rect", "closed")]
+    if not [s for s in core if s.length >= L_long] and len([s for s in core if s.kind in ("circle", "rect", "closed")]) < 3:
+        return {"drawing": False, "box": box, "strokes": len(tr.strokes), "texts": len(tr.texts)}
+    bx0 = min(extent(s)[0] for s in core)
+    by0 = min(extent(s)[1] for s in core)
+    bx1 = max(extent(s)[2] for s in core)
+    by1 = max(extent(s)[3] for s in core)
+    # strokes that cross or touch the core (axes, arrows, ticks) belong to the drawing
+    changed = True
+    while changed:
+        changed = False
+        for s in tr.strokes:
+            ex0, ey0, ex1, ey1 = extent(s)
+            if s.length >= 0.03 * diag and ex1 >= bx0 and ex0 <= bx1 and ey1 >= by0 and ey0 <= by1 and \
+                    (ex0 < bx0 or ey0 < by0 or ex1 > bx1 or ey1 > by1):
+                bx0, by0, bx1, by1 = min(bx0, ex0), min(by0, ey0), max(bx1, ex1), max(by1, ey1)
+                changed = True
+    hs = sorted(t.box[3] - t.box[1] for t in tr.texts) or [int(0.04 * H)]
+    ch = hs[len(hs) // 2]
+    # labels belong to the drawing when they are close to its strokes
+    for t in tr.texts:
+        tx0, ty0, tx1, ty1 = t.box
+        if tx1 >= bx0 - 1.6 * ch and tx0 <= bx1 + 1.6 * ch and ty1 >= by0 - 1.6 * ch and ty0 <= by1 + 1.6 * ch:
+            bx0, by0, bx1, by1 = min(bx0, tx0), min(by0, ty0), max(bx1, tx1), max(by1, ty1)
+    m = int(0.6 * ch)
+    nb = (max(x0, int(x0 + bx0) - m), max(y0, int(y0 + by0) - m), min(x1, int(x0 + bx1) + m), min(y1, int(y0 + by1) + m))
+    return {"drawing": True, "box": nb, "strokes": len(tr.strokes), "texts": len(tr.texts)}
+
+
+def figure_boxes(img: Image.Image, model_boxes: list[tuple[int, int, int, int]]) -> list[dict]:
+    """Drawing areas from the ink, guided by the vision model's (imprecise) boxes.
+
+    The model's boxes often cut a graph or contain the sentence written beside a sketch. Here a drawing is made of
+    stroke structures that extend in two dimensions (taller than two text lines, or long axes with something attached)
+    or of several round shapes (lattice); the box is the extent of those strokes plus the small marks (labels, ticks)
+    right next to them. Writing beside the drawing stays outside and is read as text. Returns
+    [{"box": page px, "model_box": ..., "drawing": bool}] in the order of model_boxes."""
+    from . import layout as L
+    s = max(img.size) / 1100 if max(img.size) > 1100 else 1.0
+    work = img.resize((round(img.width / s), round(img.height / s)), Image.LANCZOS) if s > 1 else img
+    m = V.drawing_mask(work.convert("RGB"))
+    comps, _ = L.components(m)
+    H, W = m.shape
+    hs = sorted(c[2] - c[0] for c in comps if c[4] >= 8 and (c[2] - c[0]) < 0.05 * H)
+    th = hs[len(hs) // 2] if hs else 0.02 * H
+    # highlighter: a thick, horizontal band (area / length ≈ the band height); coloured-pencil graph lines are thin
+    highlight = {i for i, c in enumerate(comps) if (c[3] - c[1]) > 3 * (c[2] - c[0]) and c[4] / max(1, c[3] - c[1]) >= 0.45 * th}
+    boxes = [(c[1], c[0], c[3], c[2]) for i, c in enumerate(comps) if c[4] >= 8 and i not in highlight]   # x0, y0, x1, y1
+
+    def big(b):
+        w, h = b[2] - b[0], b[3] - b[1]
+        return (h >= 2.4 * th and w >= 1.2 * th) or (w >= 0.2 * W and h >= 1.3 * th)
+
+    def roundish(b):
+        w, h = b[2] - b[0], b[3] - b[1]
+        return 0.6 <= w / max(1, h) <= 1.6 and max(w, h) >= 1.3 * th
+
+    out = []
+    for mb in model_boxes:
+        x0, y0, x1, y1 = (v / s for v in mb)
+        gx, gy = 0.15 * (x1 - x0), 0.15 * (y1 - y0)
+        ex = (x0 - gx, y0 - gy, x1 + gx, y1 + gy)
+        inter = [b for b in boxes if b[2] >= ex[0] and b[0] <= ex[2] and b[3] >= ex[1] and b[1] <= ex[3]]
+        def inside(b):          # share of the component's box inside the (expanded) model box
+            ix = max(0.0, min(b[2], ex[2]) - max(b[0], ex[0]))
+            iy = max(0.0, min(b[3], ex[3]) - max(b[1], ex[1]))
+            return ix * iy / max(1.0, (b[2] - b[0]) * (b[3] - b[1]))
+        core = [b for b in inter if big(b) and inside(b) >= 0.5]
+        rounds = [b for b in inter if roundish(b) and b[0] >= x0 and b[2] <= x1 and b[1] >= y0 and b[3] <= y1]
+        if not core and len(rounds) >= 4:
+            core = rounds
+        if not core:
+            out.append({"box": tuple(mb), "model_box": tuple(mb), "drawing": False})
+            continue
+        bx0, by0 = min(b[0] for b in core), min(b[1] for b in core)
+        bx1, by1 = max(b[2] for b in core), max(b[3] for b in core)
+        # labels and ticks: small marks right next to the strokes (within one text height of the CORE — not chained)
+        cx0, cy0, cx1, cy1 = bx0, by0, bx1, by1
+        for b in boxes:
+            cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+            if cx0 - th <= cx <= cx1 + th and cy0 - th <= cy <= cy1 + th and (b[2] - b[0]) < 0.12 * W:
+                bx0, by0, bx1, by1 = min(bx0, b[0]), min(by0, b[1]), max(bx1, b[2]), max(by1, b[3])
+        mg = 0.5 * th
+        nb = (max(0, int((bx0 - mg) * s)), max(0, int((by0 - mg) * s)), min(img.width, int((bx1 + mg) * s)),
+              min(img.height, int((by1 + mg) * s)))
+        out.append({"box": nb, "model_box": tuple(mb), "drawing": True})
+    return out

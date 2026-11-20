@@ -46,6 +46,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         from . import compiler as C
         from ..notebook.texteller import available as tt_available
         return {"latex": C.tex_available(), "vision_model": llm.role_config("vision").model,
+                "reader_model": llm.handwriting_model(), "reading": db.get_setting("hw.reading") or "regions",
                 "texteller": tt_available(), "texteller_check": db.get_setting("hw.texteller_check", True)}
 
     @app.get("/hw/documents")
@@ -253,4 +254,10 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     async def hw_settings(body: dict[str, Any]):
         if "texteller_check" in body:
             db.set_setting("hw.texteller_check", bool(body["texteller_check"]))
-        return {"texteller_check": db.get_setting("hw.texteller_check", True)}
+        if body.get("reading") in ("regions", "strips"):
+            db.set_setting("hw.reading", body["reading"])          # strips = V1 reading (kept for comparison)
+        if "reader_model" in body:
+            db.set_setting("hw.reader_model", str(body["reader_model"] or ""))
+        return {"texteller_check": db.get_setting("hw.texteller_check", True),
+                "reading": db.get_setting("hw.reading") or "regions",
+                "reader_model": llm.handwriting_model(), "second_reader": llm.role_config("vision").model}

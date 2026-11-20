@@ -114,14 +114,14 @@ def text_regions(mask: np.ndarray, scale: float, page: int = 1,
         segs = [[a, b]]
         while True:
             a2, b2 = segs[-1]
-            if b2 - a2 < 1.7 * med:
+            if b2 - a2 < 1.55 * med:
                 break
             lo, hi = a2 + int(0.6 * med), b2 - int(0.6 * med)
             if hi <= lo:
                 break
             yv = lo + int(np.argmin(sm[lo:hi]))
             peak = min(sm[a2:yv].max(), sm[yv:b2].max())
-            if sm[yv] > 0.22 * peak:
+            if sm[yv] > 0.30 * peak:
                 break
             segs[-1] = [a2, yv]
             segs.append([yv, b2])
@@ -143,7 +143,12 @@ def text_regions(mask: np.ndarray, scale: float, page: int = 1,
         cols = np.where(m[a:b].sum(axis=0) > 0)[0]
         box = (int(cols[0] * scale), int(a * scale), int((cols[-1] + 1) * scale), int(b * scale))
         lines = max(1, round((b - a) / max(1, med)))
-        out.append(Region(rid="", page=page, box=box, lines=lines, meta={"ink": ink}))
+        area = max(1, (b - a) * (int(cols[-1]) + 1 - int(cols[0])))
+        density = ink / area
+        edge = a < 0.035 * H or b > 0.965 * H
+        # a wide, almost empty band (shadow at the page edge, specks along a fold) is not a written line
+        out.append(Region(rid="", page=page, box=box, lines=lines,
+                          meta={"ink": ink, "density": round(density, 4), "edge": edge, "noise": density < 0.012}))
     for k, r in enumerate(out):
         r.rid = f"p{page}-r{k + 1:02d}"
     return out

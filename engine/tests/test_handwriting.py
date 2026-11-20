@@ -558,3 +558,17 @@ def test_pipeline_v2_regions_two_readers(paths, tmp_path):
     reg = next(i for i in items if i["kind"] == "region")
     PL.resolve_item(db, paths, reg["id"], "confirm")
     assert "Nur vom zweiten Leser gelesen" not in S.read_source(paths, doc) and "Zusatz am Rand" in S.read_source(paths, doc)
+
+
+@needs_tex
+def test_v2_reprocess_uses_reading_cache(paths, tmp_path):
+    from atlas_engine.db import Database
+    db = Database(paths)
+    db.set_setting("hw.texteller_check", False)
+    llm = FakeV2(db)
+    did = S.create(db, paths, [_page4(tmp_path / "Kraefte 03-10-2026.png")], title="Cache", subject="Physik")
+    asyncio.run(PL.process(db, llm, paths, did, lambda *a, **k: None))
+    calls = dict(llm.n)
+    asyncio.run(PL.process(db, llm, paths, did, lambda *a, **k: None))      # unchanged input → no model reading
+    rec = S.load_recognition(paths, S.get(db, did))
+    assert llm.n == calls and rec["completeness"]["cache_hits"] >= 7

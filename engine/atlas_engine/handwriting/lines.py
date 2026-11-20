@@ -121,9 +121,15 @@ async def read_second(llm, model: str | None, crop: Image.Image) -> str:
 
 # ---- comparison helpers ------------------------------------------------------------------------------------------------
 
+NON_TEXT_ARG = re.compile(r"\\(begin|end|label|ref|eqref|cite|includegraphics|originalzeile|pruefen|tag|ABBILDUNG|hspace|vspace|"
+                          r"textcolor|color|ce|url|href)\*?(\[[^\]]*\])?\{[^{}]*\}")
+
+
 def _mask_spans(tex: str) -> list[tuple[int, int]]:
-    """Spans that are not plain written words: maths, commands with their names, review markers' optional args."""
+    """Spans that are not written words: maths, command names, arguments that are LaTeX syntax (environment names,
+    labels, file names, review notes)."""
     spans = [(m.start(), m.end()) for m in LF._MATH_SEG.finditer(tex)]
+    spans += [(m.start(), m.end()) for m in NON_TEXT_ARG.finditer(tex)]
     spans += [(m.start(), m.end()) for m in re.finditer(r"\\[A-Za-z@]+\*?(\[[^\]]*\])?", tex)]
     return spans
 
@@ -140,6 +146,7 @@ def text_words(tex: str) -> list[tuple[int, int, str]]:
 
 def plain_words(text: str) -> list[str]:
     t = LF._MATH_SEG.sub(" ", text)
+    t = NON_TEXT_ARG.sub(" ", t)
     t = re.sub(r"\\[A-Za-z@]+\*?(\[[^\]]*\])?", " ", t)
     return WORD_RE.findall(t)
 
@@ -250,7 +257,8 @@ def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de") 
             d = tex_distance(inner, s)
             if d < bd:
                 best, bd = j, d
-        if best is not None and bd <= 0.6:
+        far_pair = (best is not None and bd > 0.6 and len(second_math) == len(math_list(tex)) and _mathy(second_math[best]))
+        if best is not None and (bd <= 0.6 or far_pair):
             used.add(best)
             if bd > MATH_AGREE:
                 pairs = confusion_pairs(inner, second_math[best])
@@ -290,8 +298,11 @@ def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de") 
         inserts.append((a, b, marker, {"kind": kind, "reading": seg if display else seg, "alternatives": alts[:3],
                                        "marker": marker, "source": "consensus", "why": "; ".join(reasons)}))
     # formulas only the second reader found (the first reader dropped them)
-    missing = [s for j, s in enumerate(second_math) if j not in used and len(re.sub(r"\W", "", s)) >= 3
-               and all(tex_distance(s, m[2]) > 0.6 for m in math_list(tex))]
+    plain_primary = " ".join(w[2].lower() for w in text_words(tex))
+    missing = [s for j, s in enumerate(second_math) if j not in used and _mathy(s) and not _spaced_ocr(s)
+               and len(math_list(tex)) < len(second_math)
+               and all(tex_distance(s, m[2]) > 0.6 for m in math_list(tex))
+               and not _words_present(s, plain_primary)]
     for a, b, marker, item in sorted(inserts, key=lambda x: -x[0]):
         tex = tex[:a] + marker + tex[b:]
         items.insert(0, item)
@@ -304,6 +315,24 @@ def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de") 
         stats.setdefault("math_second_only", 0)
         stats["math_second_only"] += 1
     return tex, items, stats
+
+
+def _mathy(s: str) -> bool:
+    """Looks like a formula (operators, digits, maths commands) rather than a sentence wrapped in maths delimiters."""
+    words = re.findall(r"[A-Za-zÄÖÜäöüß]{4,}", re.sub(r"\\[A-Za-z]+", " ", s))
+    signal = len(re.findall(r"[=<>+\-*/^_]|\\(frac|sqrt|sum|int|cdot|Rightarrow|leq|geq|neq|pm)|\d", s))
+    return signal >= 2 and len(words) <= 2
+
+
+def _spaced_ocr(s: str) -> bool:
+    """'f _ { a } ( x ) = ...' — token-spaced OCR style; on empty paper the second reader produces such fantasy formulas,
+    so a formula found only in this style is not inserted as missing content."""
+    return len(re.findall(r"(?:^|\s)[\w{}^_](?=\s)", s)) >= 8
+
+
+def _words_present(s: str, plain_primary: str) -> bool:
+    ws = [w.lower() for w in re.findall(r"[A-Za-zÄÖÜäöüß]{3,}", re.sub(r"\\[A-Za-z]+", " ", s))]
+    return bool(ws) and sum(1 for w in ws if w in plain_primary) >= 0.6 * len(ws)
 
 
 def word_box(region_box: tuple[int, int, int, int], plain: str, word: str) -> tuple[int, int, int, int]:
