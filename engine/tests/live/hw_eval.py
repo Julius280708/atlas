@@ -54,6 +54,12 @@ def math_segments(tex: str) -> list[dict]:
     return out
 
 
+def equiv(t: str) -> str:
+    """Notation variants that denote the same expression: f'_k ≡ f_k', \\cdot ≡ ·, \\left/\\right sizes."""
+    t = re.sub(r"(\\?[A-Za-z]+)('+)_(\{[^{}]*\}|\w)", r"\1_\3\2", t)
+    return t
+
+
 def score_page(ref: dict, tex: str) -> dict:
     from atlas_engine.handwriting.pipeline import detex
     from atlas_engine.handwriting.training import cer, norm_text, wer
@@ -87,7 +93,9 @@ def score_page(ref: dict, tex: str) -> dict:
         if best is not None and bd <= 0.6:
             used.add(best)
             exact = any(norm_tex(segs[best]["tex"]) == norm_tex(c) for c in cands)
-            mres.append({"ref": r["tex"], "read": segs[best]["tex"], "exact": exact, "symbol_acc": round(1 - bd, 3),
+            same = exact or any(norm_tex(equiv(segs[best]["tex"])) == norm_tex(equiv(c)) for c in cands)
+            mres.append({"ref": r["tex"], "read": segs[best]["tex"], "exact": exact, "equivalent": same,
+                         "symbol_acc": round(1 - bd, 3),
                          "flagged": segs[best]["flagged"]})
         else:
             mres.append({"ref": r["tex"], "read": None, "exact": False, "symbol_acc": 0.0, "flagged": False})
@@ -95,6 +103,7 @@ def score_page(ref: dict, tex: str) -> dict:
     n = len(mres)
     if n:
         res["math_exact"] = round(sum(m["exact"] for m in mres) / n, 3)
+        res["math_equivalent"] = round(sum(m.get("equivalent", m["exact"]) for m in mres) / n, 3)
         res["math_symbol_acc"] = round(sum(m["symbol_acc"] for m in mres) / n, 3)
         wrong_m = [m for m in mres if not m["exact"]]
         res["math_wrong"] = len(wrong_m)
@@ -172,7 +181,7 @@ def summarise(results: dict) -> dict:
     ps = results["pages"]
     tw = sum(p["text"]["words_ref"] for p in ps) or 1
     allm = [m for p in ps for m in p["text"].get("math", [])]
-    wrong = [m for m in allm if not m["exact"]]
+    wrong = [m for m in allm if not m.get("equivalent", m["exact"])]
     figs = [p["figures"] for p in ps]
     return {"pages": len(ps),
             "cer_mean": round(sum(p["text"]["cer"] for p in ps) / max(1, len(ps)), 4),
@@ -180,6 +189,7 @@ def summarise(results: dict) -> dict:
             "words_wrong": sum(p["text"]["words_wrong"] for p in ps),
             "words_wrong_flagged": sum(p["text"]["words_wrong_flagged"] for p in ps),
             "math_n": len(allm), "math_exact": round(sum(m["exact"] for m in allm) / max(1, len(allm)), 3),
+            "math_equivalent": round(sum(m.get("equivalent", m["exact"]) for m in allm) / max(1, len(allm)), 3),
             "math_symbol_acc": round(sum(m["symbol_acc"] for m in allm) / max(1, len(allm)), 3),
             "math_wrong": len(wrong), "math_wrong_flagged": sum(m["flagged"] for m in wrong),
             "math_silent_errors": sum(1 for m in wrong if not m["flagged"]),

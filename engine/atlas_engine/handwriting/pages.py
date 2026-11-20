@@ -241,24 +241,20 @@ def _font(size: int) -> ImageFont.ImageFont:
 
 
 def band_image(img: Image.Image, band: tuple[int, int], figures: list[dict], max_side: int = 2300) -> Image.Image:
-    """The band with every drawing outlined by a thin frame tagged "ABBILDUNG n". The drawing is not covered: a detected
-    box can include a formula or sentence next to the drawing, and covering it would silently lose that text. The reader
-    is told to write \\ABBILDUNG{n} for the drawing and to skip only the drawing's own labels."""
+    """The band with every drawing covered by a grey card "ABBILDUNG n" (the drawing goes through the TikZ pipeline).
+    Measured: with only a frame the reader transcribed the drawing's contents as text/maths. Text that lies inside a
+    drawing box is not lost: the drawing analysis returns it separately (tikz.reconstruct → "text_outside")."""
     y0, y1 = band
     b = img.crop((0, y0, img.width, y1)).copy()
-    d = ImageDraw.Draw(b, "RGBA")
+    d = ImageDraw.Draw(b)
     for f in figures:
         x0, fy0, x1, fy1 = f["box"]
         if fy1 <= y0 or fy0 >= y1:
             continue
         r = (x0, max(0, fy0 - y0), x1, min(y1 - y0, fy1 - y0))
-        d.rectangle(r, outline=(200, 30, 30, 255), width=7)
-        size = max(30, min(70, int(img.width * 0.022)))
-        font = _font(size)
-        tag = f"ABBILDUNG {f['n']}"
-        tw = d.textlength(tag, font=font)
-        d.rectangle((r[0], r[1], r[0] + tw + 20, r[1] + size + 14), fill=(200, 30, 30, 235))
-        d.text((r[0] + 10, r[1] + 6), tag, fill=(255, 255, 255, 255), font=font)
+        d.rectangle(r, fill=(228, 228, 228), outline=(90, 90, 90), width=6)
+        size = max(28, min(110, int((r[3] - r[1]) * 0.22)))
+        d.text(((r[0] + r[2]) / 2, (r[1] + r[3]) / 2), f"ABBILDUNG {f['n']}", fill=(40, 40, 40), font=_font(size), anchor="mm")
     if max(b.size) > max_side:
         b.thumbnail((max_side, max_side), Image.LANCZOS)
     return b

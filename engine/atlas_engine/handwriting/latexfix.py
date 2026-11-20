@@ -265,6 +265,7 @@ def sanitize(src: str) -> str:
     t = _headings(t)
     t = _line_breaks(t)
     t = _orphan_items(t)
+    t = _label_headings(t)
     t = _env_titles(t)
     # a sentence put into display maths as \text{...}: it is text
     t = re.sub(r"\\\[\s*\\text\{([^{}$]*)\}\s*\\\]", lambda m: m.group(1).strip(), t)
@@ -276,6 +277,25 @@ def sanitize(src: str) -> str:
 ENV_WORDS = {"definition": r"Definition|Def\.?", "theorem": r"Satz|Theorem", "lemma": r"Lemma",
              "corollary": r"Folgerung|Korollar|Corollary", "example": r"Beispiele?|Bsp\.?|Example",
              "remark": r"Bemerkung|Bem\.?|Remark", "note": r"Merke|Note", "proof": r"Beweis|Bew\.?|Proof"}
+
+
+def _label_headings(t: str) -> str:
+    """Labels written as headings: \\nsection{}{Definition 2: Die Zahl …} → definition environment; a heading that is only
+    a label (\\nsection{}{Folgerung}) → run-in bold label."""
+    def rep(m):
+        num, title = m.group(2).strip(), m.group(3).strip()
+        if num:
+            return m.group(0)
+        for env, words in ENV_WORDS.items():
+            mm = re.match(r"^(?:\\textbf\{)?(" + words + r")\}?\s*([0-9]+[a-z]?|[IVX]+)?\s*[:.]?\s*(.*)$", title, re.S)
+            if not mm:
+                continue
+            label, no, rest = mm.group(1), (mm.group(2) or "").strip(), mm.group(3).strip()
+            if rest:
+                return f"\\begin{{{env}}}" + (f"[{no}]" if no else "") + f"\n{rest}\n\\end{{{env}}}"
+            return "\\par\\noindent\\textbf{" + label + (" " + no if no else "") + ":}"
+        return m.group(0)
+    return re.sub(r"\\n((?:sub){0,2}section)\{([^{}]*)\}\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}", rep, t)
 
 
 def _env_titles(t: str) -> str:

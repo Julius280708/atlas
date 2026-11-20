@@ -41,6 +41,7 @@ SCENE_SCHEMA = {
         "kind": {"type": "string", "enum": KINDS},
         "caption": {"type": "string"},
         "readable": {"type": "boolean"},
+        "text_outside": {"type": "string"},
         "axes": {"type": ["object", "null"], "properties": {
             "x_label": {"type": "string"}, "y_label": {"type": "string"},
             "x_min": {"type": "number"}, "x_max": {"type": "number"}, "y_min": {"type": "number"}, "y_max": {"type": "number"},
@@ -59,7 +60,7 @@ SCENE_SCHEMA = {
             "color": {"type": "string"}, "style": {"type": "string"}, "fill": {"type": "string"}},
             "required": ["type", "points"]}},
     },
-    "required": ["kind", "caption", "readable", "axes", "functions", "elements"],
+    "required": ["kind", "caption", "readable", "text_outside", "axes", "functions", "elements"],
 }
 
 ANALYSE_PROMPT = """This is a hand-drawn figure from {subject}lecture notes ({language}). Describe it as a scene so that it can
@@ -70,6 +71,8 @@ Return JSON:
 - kind: one of {kinds}
 - caption: a short caption in {language} saying what the figure shows (from the drawing and its labels only)
 - readable: false if you cannot make out what the drawing shows
+- text_outside: formulas or sentences in the image that are NOT part of the drawing (e.g. a formula written below the
+  sketch), transcribed exactly in LaTeX body code; "" if there are none. Labels of the drawing are not text_outside.
 - axes: if there is a coordinate system: x_label, y_label, x_min, x_max, y_min, y_max (data range visible on the axes),
   x_ticks, y_ticks (only tick values that are written or marked), else null
 - functions: graphs of functions you can identify: expr in pgfplots syntax with variable x (e.g. 2*x+1, x^2, -0.5*x^2+1,
@@ -83,6 +86,7 @@ Return JSON:
   line), dimension (measurement arrow with text).
   Write text exactly as in the drawing; use LaTeX maths in $...$ for symbols, e.g. $F_G$, $\\vec v$, $\\sigma$.
   color: ink (the normal pen), blue, lightblue, red, orange, green, purple, gray; style: solid, dashed, dotted, thick.
+  At most 40 elements; keep the JSON compact.
 Output only JSON."""
 
 COORDS_IMAGE = ("positions in the 0-1000 grid of this image: x from 0 (left edge) to 1000 (right edge), y from 0 (top "
@@ -388,7 +392,7 @@ async def _analyse(llm, crop_img: Image.Image, subject: str, lang: str) -> dict:
                                    coords=COORDS_DATA)
     return await llm.chat_json("vision", [{"role": "user", "content": prompt}], SCENE_SCHEMA,
                                images=[P.to_b64(crop_img, max_side=1200)], options={"temperature": 0.0, "num_ctx": 12288,
-                                                                                   "num_predict": 2600})
+                                                                                   "num_predict": 4000})
 
 
 async def _compare(llm, crop_img: Image.Image, rendered: Image.Image) -> dict:
@@ -416,7 +420,7 @@ async def _refine(llm, crop_img: Image.Image, scene: dict, problems: list[dict])
                                   scene=json.dumps(scene, ensure_ascii=False), coords=COORDS_DATA)
     return await llm.chat_json("vision", [{"role": "user", "content": prompt}], SCENE_SCHEMA,
                                images=[P.to_b64(crop_img, max_side=1200)], options={"temperature": 0.0, "num_ctx": 12288,
-                                                                                   "num_predict": 2600})
+                                                                                   "num_predict": 4000})
 
 
 def _render(tikz: str, workdir: Path, name: str) -> tuple[dict, Image.Image | None]:
@@ -525,9 +529,18 @@ async def reconstruct(llm, crop_img: Image.Image, workdir: Path, name: str, *, s
                 "problems": [{"type": "render", "description": "Keine kompilierbare Rekonstruktion."}], "rounds": len(log),
                 "preview": None, "log": log}
     best.update({"caption": str(best["scene"].get("caption") or ""), "kind": str(best["scene"].get("kind") or "other"),
-                 "log": log})
+                 "text_outside": str(best["scene"].get("text_outside") or "").strip(), "log": log})
     (workdir / f"{name}-result.json").write_text(json.dumps({k: v for k, v in best.items() if k != "scene"}, ensure_ascii=False, indent=1))
     return best
+
+
+def outside_text_latex(fig: dict, lang: str = "de") -> str:
+    """Formulas or sentences that were inside the drawing box (covered while the page was read) — kept, flagged."""
+    t = (fig.get("text_outside") or "").strip()
+    if not t or len(t) < 2:
+        return ""
+    note = "Text aus dem Bereich der Zeichnung – Position prüfen" if lang == "de" else "Text from the drawing area – check position"
+    return "\\pruefen{" + note + "}" + LF.sanitize(t)
 
 
 def figure_latex(fig: dict, label: str, original_rel: str | None, lang: str = "de", width_cm: float = 9.0) -> str:

@@ -54,9 +54,7 @@ LaTeX:
   matrices pmatrix; case distinctions cases; vectors \vec{{}}; chemistry \ce{{}}. Numbered equations "(1)" → \tag{{1}}.
 - Underlined or highlighted key terms: \term{{...}}.
 - Tables: tabular with booktabs rules.
-- A red frame tagged "ABBILDUNG n" marks a drawing that is handled separately: write \ABBILDUNG{{n}} once, on its own
-  line, at that position. Do not transcribe the drawing itself or its own labels (axis names, tick numbers, labels of
-  curves). But sentences and formulas that happen to lie inside the frame are normal text: transcribe them.
+- A grey card "ABBILDUNG n" is a drawing handled separately: write \ABBILDUNG{{n}} on its own line at that position.
 - No preamble, no \begin{{document}}, no comments, no Markdown. Close every environment you open.
 - If the strip contains no handwriting at all (only paper, grid, logos), output exactly: %LEER
 {continuation}{profile}

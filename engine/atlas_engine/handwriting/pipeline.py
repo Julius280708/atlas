@@ -171,6 +171,13 @@ async def compile_with_repair(llm, paths, doc: dict, header: dict, pages_out: li
             f = figures[key[1]]
             f["result"]["status"] = "flagged"
             f["latex"] = TZ.figure_latex(f["result"], f["label"], f["original_rel"], lang)
+            if f.get("outside_failed"):
+                continue
+            extra = TZ.outside_text_latex(f["result"], lang)
+            if extra and n == 0:
+                f["latex"] += "\n\n" + extra
+            else:
+                f["outside_failed"] = True
             continue
         band = next(b for pg in pages_out if pg["page"] == key[1] for b in pg["bands"] if b["band"] == key[2])
         undefined = _undefined_command(err)
@@ -279,8 +286,10 @@ async def process(db: Database, llm, paths, did: int, progress) -> dict:
         res = await TZ.reconstruct(llm, crop, figdir, f"fig-{f['n']}", subject=doc["subject"] or "", lang=doc["lang"],
                                    width_cm=width_cm)
         label = f"fig:{f['n']}"
+        latex = TZ.figure_latex(res, label, f["original_rel"], doc["lang"], width_cm)
+        extra = TZ.outside_text_latex(res, doc["lang"])
         figures[f["n"]] = {"result": res, "label": label, "original_rel": f["original_rel"],
-                           "latex": TZ.figure_latex(res, label, f["original_rel"], doc["lang"], width_cm)}
+                           "latex": latex + ("\n\n" + extra if extra else "")}
         rec.setdefault("figures", []).append({"n": f["n"], "page": f["page"], "status": res["status"], "score": res.get("score"),
                                               "similarity": res.get("similarity"), "kind": res.get("kind"),
                                               "rounds": res.get("rounds"), "problems": res.get("problems"),
