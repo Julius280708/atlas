@@ -11,7 +11,7 @@ echo "→ Building Swift targets (release)"
 cd $ROOT/app
 $SWIFT build -c release --product ATLAS
 $SWIFT build -c release --product atlas-vision
-BIN=$($SWIFT build -c release --show-bin-path)
+BIN=$($SWIFT build -c release --show-bin-path 2>/dev/null | tail -1)
 
 echo "→ Assembling $APP"
 rm -rf $APP
