@@ -22,4 +22,14 @@ if [[ -z ${SDKROOT:-} && ! -e $CLT/usr/lib/swift/host/plugins/libSwiftUIMacros.d
   done
 fi
 cd $ROOT/app
+if [[ ${1:-} == test ]]; then
+  # the CLT's Swift Testing macro plugin is sometimes not found on the first compile after a change (observed
+  # repeatedly, second run always fine) → retry once in exactly that case
+  out=$(env -u TOOLCHAINS xcrun swift "$@" 2>&1) && { print -r -- "$out"; exit 0; }
+  if [[ $out == *"plugin for module 'TestingMacros' not found"* ]]; then
+    echo "(retrying: Swift Testing macro plugin not found on first compile)" >&2
+    exec env -u TOOLCHAINS xcrun swift "$@"
+  fi
+  print -r -- "$out"; exit 1
+fi
 exec env -u TOOLCHAINS xcrun swift "$@"
