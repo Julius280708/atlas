@@ -220,11 +220,14 @@ async def reconstruct(llm, crop: Image.Image, workdir: Path, name: str, *, subje
         problems.append({"type": "missing", "description": f"Nur {round(100 * best['geometry']['recall'])} % der Striche nachgebildet"})
     if best["geometry"]["precision"] < 0.75:
         problems.append({"type": "extra", "description": f"{round(100 * (1 - best['geometry']['precision']))} % der Striche ohne Vorbild"})
-    if n_blobs and placed < 0.6 * n_blobs:
+    if n_blobs and placed < n_blobs:
+        # every label must be read for "ok"; a missing label is a problem (doubtful), many missing ones are serious
         problems.append({"type": "label", "description": f"Nur {placed} von {n_blobs} Beschriftungen gelesen"})
     if not meaning.get("readable", True):
         problems.append({"type": "meaning", "description": "Bedeutung der Zeichnung unklar"})
-    status = "ok" if f1 >= F1_OK and not problems else "doubtful" if f1 >= F1_DOUBT else "flagged"
+    serious = [p for p in problems if p["type"] != "label"] + \
+        [p for p in problems if p["type"] == "label" and placed < 0.6 * n_blobs]
+    status = "ok" if f1 >= F1_OK and not problems else "doubtful" if f1 >= F1_DOUBT and len(serious) <= 1 else "flagged"
     result = {"status": status, "tikz": best["tikz"], "method": best["method"], "caption": meaning.get("caption", ""),
               "kind": meaning.get("kind", "other"), "score": round(10 * f1, 1), "similarity": f1, "geometry": best["geometry"],
               "labels": labels, "problems": problems, "rounds": 0, "preview": best["preview"], "text_outside": "",

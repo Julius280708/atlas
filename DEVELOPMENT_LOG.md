@@ -779,3 +779,56 @@ unflagged, every drawing flagged, 0 of 19 drawing labels. Causes found and fixed
   17-step live workflow 17/17 (1366 s) after all changes.
 - **Not done**: visual inspection of the new screens — every capture failed ("could not create image from window",
   display asleep); TexTeller fine-tuning (no confirmed equations exist yet).
+
+## Handwriting studio V2 — accuracy, completeness, traced TikZ, visual verification (2026-11-20)
+
+### Investigation (what limited V1)
+- **Readers.** Local candidates were measured on the five baseline pages, one region (line/block) at a time, same crops,
+  same metric (`hw_eval.score_page`):
+  | reader (per region) | text CER | WER | formulas exact | symbol acc. | time / 5 pages |
+  |---|---|---|---|---|---|
+  | glm-ocr 0.9B (downloaded, 1.8 GB) | 0.39 | 0.72 | 32 % | 0.72 | 90 s |
+  | qwen3.5:9b | 0.34 | 0.60 | 32 % | 0.75 | 440 s |
+  | **qwen3-vl:8b-instruct** (downloaded, 6.2 GB) | **0.16** | **0.29** | **42 %** | 0.69 | 1180 s |
+  | V1 (qwen3.5 strips of several lines) | 0.24 | 0.37 | 32 % | 0.66 | 1400 s |
+  The plain `qwen3-vl:8b` tag is the *thinking* variant and ignores `think=false` (its output was empty); only the
+  `-instruct` tag works. Dedicated HTR models for modern German handwriting with open weights were not found (web
+  search: Transkribus models are not open; Kraken/PyLaia models target historical scripts); Chandra/olmOCR (7–9B,
+  licence restrictions) were not tried — qwen3-vl already fills that slot.
+- **Preprocessing.** A grid-removing enhancement erased pale pen strokes on light pages and was rejected; a
+  non-destructive lighting flattening + contrast curve (`layout.enhance`) keeps every stroke but was not adopted as the
+  reader input (no measured gain was established within the session).
+- **Why formulas disappeared (V1):** strips merged neighbouring lines, a drawing box swallowed the text beside a
+  sketch, a failed strip was commented out, and the metric matched each reference formula to one output formula.
+- **Build environment:** Xcode had been removed from the Mac during the session (disk clean-up); the Command Line Tools
+  alone cannot link any `Package.swift` (stale `PackageDescription` private interface) and lack the SwiftUI macro
+  plugin and XCTest. `scripts/swift.sh` works around both (cleaned copy of the manifest API under `build/swiftpm-pd`,
+  macOS 26.5 SDK); the Swift contract tests moved from XCTest to Swift Testing.
+
+### Design (V2)
+- `layout.py` — every written line/block of a page is a **region** with an ID (`p1-r07`) and page coordinates
+  (connected components on the ink mask, binding/edge/printed-line residue removed, runs split at valleys, dots and
+  superscripts merged). Sparse grid remnants and page-edge shadows are marked as noise (ink + density).
+- `lines.py` — each region is read by the **primary reader** (qwen3-vl:8b-instruct, token log-probabilities) and an
+  **independent second reader** (qwen3.5:9b). Consensus marks words and formulas where they disagree (the other reading
+  is the alternative, the reason says e.g. „t“ oder „+“?). Agreement is not proof: formulas whose arithmetic does not
+  hold or whose brackets do not close are marked, and once the writer has corrected the same symbol confusion twice
+  (profile), formulas containing that symbol are marked even when both readers agree. A formula-only region is also
+  read by TexTeller (third reader).
+- **Completeness:** every region ends in the document or is explicitly flagged — the second reading fills a region the
+  primary returned empty („Nur vom zweiten Leser gelesen“), a formula only the second reader found is inserted and
+  marked, a region nobody could read appears as a labelled crop of the original (`\originalzeile`, „nicht gelesen –
+  bitte abtippen“). `recognition.json` records every region with its status, both readings and its consensus.
+- **Models run one after the other:** pass A (qwen3.5: drawing detection + second readings), unload, pass B
+  (qwen3-vl: primary readings), unload — never two 6–7 GB models in memory. Readings are cached per document (crop +
+  reader + prompt + profile state), so reprocessing reads only what changed.
+- **Drawings** (`vectorize.py`, `drawing.py`): drawing areas from the ink (two-dimensional stroke structures near the
+  vision model's box, labels within one text height, highlighter bands excluded); geometry traced from the strokes
+  (Zhang–Suen skeleton, crossing-number junctions, Douglas–Peucker, collinear merging, arrow heads detected at line
+  ends, axes + ticks, circles, rectangles, colours); labels read one by one; editable TikZ grouped and commented
+  (axes, ticks, lines/arrows, curves, boxes/circles, labels). For function graphs the V1 formula scene is a second
+  candidate. Validation is geometric (rendered strokes vs an independent liberal content mask, precision/recall/F1),
+  plus labels read. ok ≥ 0.80 F1 without problems, doubtful ≥ 0.62, else flagged: the original stays as a clearly
+  labelled reference („manuell rekonstruieren“) and the TikZ draft is kept in the source as a comment.
+- **Corrections:** every confirmation/correction stores the crop, the machine reading, the confirmed text, the context
+  line, why it was flagged and by which signal; `/hw/profile` returns the history and the active confusions.

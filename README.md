@@ -41,11 +41,13 @@ Run from a development checkout without building a bundle:
 
 ```sh
 cd engine && python3.13 -m venv .venv && .venv/bin/pip install -e '.[test]'
-cd ../app && env -u TOOLCHAINS xcrun swift build && ./.build/debug/ATLAS
+cd ../app && ../scripts/swift.sh build && ./.build/debug/ATLAS
 ```
 
-> On this Mac the `swift` on `PATH` is a swiftly 6.1 toolchain that cannot build against
-> the macOS 26 SDK; the scripts call Xcode's toolchain through `xcrun`.
+> On this Mac the `swift` on `PATH` is a swiftly 6.1 toolchain that cannot build against the installed SDKs, and
+> Xcode is no longer installed. `scripts/swift.sh` uses the Command Line Tools and works around their two defects
+> (a stale PackageDescription interface that breaks every `Package.swift`, and the missing SwiftUI macro plugin for
+> the macOS 27 SDK — it builds against the bundled macOS 26.5 SDK). No system files are changed.
 
 Models can also be downloaded, loaded, unloaded and deleted from **Settings → Models**.
 
@@ -222,24 +224,32 @@ document with TikZ figures and a compiled PDF. Markdown is not used anywhere in 
 
 **Workflow.** *Importieren* (PDF scans or photos, several images become pages of one document; or
 *Aus dem Notizbuch übernehmen* for notes that are already in the notebook). Processing runs in the
-background with live progress (page *n* of *m*, figure *n* of *m*):
+background with live progress (page *n* of *m*, line *n* of *m*, figure *n* of *m*):
 
-1. every page is split into horizontal strips at blank rows (paper grid and highlighter are ignored);
-2. drawings are detected and outlined (not covered — text next to a drawing is never lost);
-3. each strip is read by the local vision model directly into LaTeX body code: headings with the
-   writer's own numbering, `definition`/`theorem`/`example`/`remark`/`note` environments, lists,
-   inline and display maths, tables; crossed-out text is left out;
-4. every word gets a confidence from the model's token probabilities; where the model hesitated
-   between different words the reading is marked `\unsicher[alternatives]{reading}`;
-5. each displayed formula is read a second time by TexTeller from an enlarged crop; a disagreement
-   marks it `\pruefen{…}` — uncertain mathematics is flagged, never silently replaced;
-6. each drawing is described as a structured scene, generated as editable TikZ (pgfplots for graphs:
-   functions are plotted from their formula), compiled, rendered and compared element by element
-   with the original; failures are shown as a clearly marked excerpt of the original, never as a
-   guessed technical drawing;
-7. the document is assembled in one template (KOMA-Script, Libertinus, numbered figures, headers and
-   footers, table of contents for longer documents, clickable references) and compiled with latexmk;
-   compiler errors are mapped to the strip that caused them and repaired or isolated.
+1. **drawings** are found (vision model as a hint) and their area is taken from the ink itself — the
+   strokes of the sketch plus its labels; writing beside a sketch stays text;
+2. every written **line/block** becomes a region with an ID and page coordinates; empty grid areas and page
+   edges are recognised and skipped;
+3. every region is read by **two independent local readers**: qwen3-vl:8b-instruct (main reader, token
+   confidence) and qwen3.5:9b (second reader); the models run one after the other, never together;
+4. **consensus**: where the readers disagree, the passage is marked with the other reading as alternative
+   (`\unsicher[…]{…}`, `\pruefen{Leser uneinig: „t“ oder „+“?}`); formulas whose arithmetic does not hold or whose
+   brackets do not close are marked even if both agree, as are formulas with a symbol you have corrected
+   repeatedly (both readers can make the same mistake on your handwriting); formula-only lines are read a third
+   time by TexTeller;
+5. **completeness**: no line disappears silently — a line only the second reader could read, or a formula only it
+   found, is inserted and marked; a line nobody could read is shown as a labelled crop of the original
+   (*nicht gelesen – bitte abtippen*); the header shows how many lines were read;
+6. **drawings → TikZ**: the strokes are traced (lines, curves, arrows with their heads, axes and ticks, circles,
+   boxes, colours), labels are read one by one, and an editable TikZ picture is generated (grouped and commented:
+   axes, curves, labels …); it is compiled and compared geometrically with the original. Below the thresholds it is
+   marked *rekonstruiert, prüfen* or — if unreliable — the original stays as a clearly labelled reference
+   (*manuell rekonstruieren*) and the TikZ draft is kept in the source as a comment;
+7. the document is assembled in one template (KOMA-Script, Libertinus, numbered figures, headers and footers,
+   clickable references) and compiled with latexmk; compiler errors are mapped to the line that caused them and
+   repaired (maths put into math mode, undefined commands unwrapped) or isolated.
+
+The V1 strip reading (one reader + TexTeller) is still selectable: `POST /hw/settings {"reading": "strips"}`.
 
 **Files.** `~/Library/Application Support/ATLAS/handwritten/<nr>-<name>/<name>.tex` and `<name>.pdf`,
 plus `source/` (copies of the imported files — originals are never modified), `pages/`, `figures/`
@@ -260,7 +270,9 @@ corrections and confirmations in *Prüfen*, and lines prepared from a folder of 
 each line). The profile is used at recognition time — confirmed crops are shown to the model as
 examples of your handwriting, your confirmed vocabulary decides between the model's own alternatives
 for an uncertain word, and known misreadings ("kontroll" → "konkret") are applied to uncertain
-readings. This is personalisation, not training: no model weights are changed (see Limitations).
+readings; a symbol you corrected at least twice (e.g. your "t" read as "+") marks every formula containing it for
+checking. Every correction keeps the crop, the machine reading, your version, the context line and why the passage
+was flagged (*Verlauf deiner Korrekturen*). This is personalisation, not training: no model weights are changed.
 *Wirkung messen* reads confirmed lines with and without the profile (held out) and reports
 character and word error rates.
 
@@ -288,7 +300,7 @@ Scripts: `tests/live/hw_eval.py`, `hw_tikz_eval.py`, `hw_profile_eval.py`, `hw_a
 
 ```sh
 cd engine && .venv/bin/python -m pytest                    # 74 unit/integration tests (offline, fake model)
-cd app && env -u TOOLCHAINS xcrun swift test                  # 10 contract tests: every screen decodes real engine JSON
+scripts/swift.sh test                                       # Swift contract tests (Swift Testing): screens decode real engine JSON
 scripts/ui_smoke.sh light && scripts/ui_smoke.sh dark       # renders Notebook, Examinations, Revision, Graph, Library,
                                                             # Research and the offline state; asserts on-screen text by OCR
 cd engine

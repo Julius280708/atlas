@@ -105,7 +105,8 @@ def score(truth: dict, res: dict) -> dict:
                        "angle_error": round(best, 1) if best is not None else None, "ok": best is not None and best < 35})
     orient = None
     if truth.get("function") == "x^2-1" or truth.get("kind") == "stress_strain":
-        big = max(P["curves"], key=lambda c: abs(c[-1][0] - c[0][0]) + abs(c[-1][1] - c[0][1]), default=None)
+        # a curve crossing the axes is traced in pieces: use all curve points together
+        big = [p for c in P["curves"] for p in c] or None
         if big:
             ys = [p[1] for p in sorted(big, key=lambda p: p[0])]
             if truth.get("function") == "x^2-1":          # opens upwards: ends above the middle
