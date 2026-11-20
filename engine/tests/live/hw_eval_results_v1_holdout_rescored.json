@@ -1,0 +1,660 @@
+{
+ "model": "qwen3.5:9b",
+ "started": "2026-11-20 08:09",
+ "pages": [
+  {
+   "file": "01-10-2026 Mathe H.pdf",
+   "page": 1,
+   "doc_id": 1,
+   "seconds": 234.6,
+   "compile_ok": false,
+   "review_open": 3,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v1hold/handwritten/0001-01-10-2026_Mathe_H_S1",
+   "text": {
+    "cer": 0.8519,
+    "wer": 1.4,
+    "words_ref": 5,
+    "words_wrong": 6,
+    "words_wrong_flagged": 1,
+    "words_flagged_total": 1,
+    "words_flagged_correct": 0,
+    "math": [
+     {
+      "ref": "f(x) = a \\cdot x^n",
+      "read": "f'(x) = n \\cdot a \\cdot x^{n-1}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.667,
+      "flagged": true
+     },
+     {
+      "ref": "a \\in \\mathbb{R}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "n \\in \\mathbb{N} \\setminus \\{0\\}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "f'(x) = n \\cdot a \\cdot x^{n-1}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "F(x) = \\frac{a}{n+1} \\cdot x^{n+1} + c",
+      "read": "F(x) = \\frac{a}{n+1} \\cdot x^{n+1} + c,   c \\in R \\end{definition}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.524,
+      "flagged": true
+     },
+     {
+      "ref": "c \\in \\mathbb{R}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     }
+    ],
+    "math_exact": 0.0,
+    "math_equivalent": 0.0,
+    "math_symbol_acc": 0.199,
+    "math_wrong": 6,
+    "math_wrong_flagged": 2,
+    "math_missing": 4
+   },
+   "figures": {
+    "expected": 0,
+    "detected": 1,
+    "status": [
+     "flagged"
+    ],
+    "scores": [
+     null
+    ],
+    "similarity": [
+     null
+    ],
+    "labels": [],
+    "labels_found": 0,
+    "labels_expected": 0,
+    "tikz_in_document": 0
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0
+  },
+  {
+   "file": "14-10-2026 VK H.pdf",
+   "page": 1,
+   "doc_id": 2,
+   "seconds": 448.4,
+   "compile_ok": true,
+   "review_open": 19,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v1hold/handwritten/0002-14-10-2026_VK_H_S1",
+   "text": {
+    "cer": 0.4113,
+    "wer": 0.4932,
+    "words_ref": 73,
+    "words_wrong": 32,
+    "words_wrong_flagged": 13,
+    "words_flagged_total": 16,
+    "words_flagged_correct": 3,
+    "math": [
+     {
+      "ref": "z = a + ib",
+      "read": "z=a+ib",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "(a|b)",
+      "read": "(a,b)",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.8,
+      "flagged": false
+     },
+     {
+      "ref": "z_1",
+      "read": "z_1",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "z_2",
+      "read": "-z_2",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.75,
+      "flagged": false
+     },
+     {
+      "ref": "z_1 - z_2 = z_1 + (-z_2)",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "z_1 - z_2",
+      "read": "z_1-z_2",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "-z_2",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     }
+    ],
+    "math_exact": 0.429,
+    "math_equivalent": 0.429,
+    "math_symbol_acc": 0.65,
+    "math_wrong": 4,
+    "math_wrong_flagged": 0,
+    "math_missing": 2
+   },
+   "figures": {
+    "expected": 2,
+    "detected": 2,
+    "status": [
+     "flagged",
+     "flagged"
+    ],
+    "scores": [
+     4.0,
+     null
+    ],
+    "similarity": [
+     0.443,
+     null
+    ],
+    "labels": [
+     {
+      "label": "Re",
+      "found": false
+     },
+     {
+      "label": "Im",
+      "found": false
+     },
+     {
+      "label": "3+2i",
+      "found": false
+     },
+     {
+      "label": "z_1",
+      "found": false
+     },
+     {
+      "label": "z_2",
+      "found": false
+     }
+    ],
+    "labels_found": 0,
+    "labels_expected": 5,
+    "tikz_in_document": 0
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0
+  },
+  {
+   "file": "13-10-2026 Religion H.pdf",
+   "page": 1,
+   "doc_id": 3,
+   "seconds": 94.3,
+   "compile_ok": true,
+   "review_open": 1,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v1hold/handwritten/0003-13-10-2026_Religion_H_S1",
+   "text": {
+    "cer": 0.0547,
+    "wer": 0.3333,
+    "words_ref": 54,
+    "words_wrong": 13,
+    "words_wrong_flagged": 1,
+    "words_flagged_total": 1,
+    "words_flagged_correct": 0,
+    "math": []
+   },
+   "figures": {
+    "expected": 0,
+    "detected": 0,
+    "status": [],
+    "scores": [],
+    "similarity": [],
+    "labels": [],
+    "labels_found": 0,
+    "labels_expected": 0,
+    "tikz_in_document": 0
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0
+  },
+  {
+   "file": "22-09-2026 Mathe H.pdf",
+   "page": 1,
+   "doc_id": 4,
+   "seconds": 345.4,
+   "compile_ok": false,
+   "review_open": 9,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v1hold/handwritten/0004-22-09-2026_Mathe_H_S1",
+   "text": {
+    "cer": 0.827,
+    "wer": 1.5692,
+    "words_ref": 65,
+    "words_wrong": 87,
+    "words_wrong_flagged": 2,
+    "words_flagged_total": 1,
+    "words_flagged_correct": 0,
+    "math": [
+     {
+      "ref": "f_a(x) = x^3 - 3ax",
+      "read": "f_a(x) = x^3 - 3ax   a \\in  R",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.737,
+      "flagged": true
+     },
+     {
+      "ref": "a \\in \\mathbb{R}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "x^3 - 3ax = 0",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "x(x^2 - 3a) = 0",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "x_1 = 0",
+      "read": "a=0",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.4,
+      "flagged": true
+     },
+     {
+      "ref": "x^2 - 3a = 0 \\quad | +3a",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "x^2 = 3a \\quad | \\sqrt{}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "x_{2/3} = \\pm\\sqrt{3a}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "a \\geq 0",
+      "read": "a > 0",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.4,
+      "flagged": false
+     },
+     {
+      "ref": "a > 0",
+      "read": "a < 0",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.667,
+      "flagged": true
+     },
+     {
+      "ref": "x_2 = \\sqrt{3a}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "x_3 = -\\sqrt{3a}",
+      "read": "x_1 = 0;   x_2 = \\sqrt{3a};   x_3 = -\\sqrt{3a}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.4,
+      "flagged": true
+     },
+     {
+      "ref": "f_0(x) = x^3 - 3 \\cdot 0 \\cdot x = x^3",
+      "read": "f_0(x)  = x^3 - 3 \\cdot 0 \\cdot x = x^3",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "a < 0",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "f_a'(x) = 3x^2 - 3a \\overset{!}{=} 0 \\quad | +3a",
+      "read": "f_a'(x) = 3x^2 - 3a \\stackrel{!}{=} 0   | + 3a",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "3x^2 = 3a \\quad | :3",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "x^2 = a \\quad | \\sqrt{}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "x_{1/2} = \\pm\\sqrt{a}",
+      "read": "x_{min} = \\pm \\sqrt{a}   (\\text{falls } a \\geq 0)",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.429,
+      "flagged": true
+     },
+     {
+      "ref": "x_1 = \\sqrt{a}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "x_2 = -\\sqrt{a}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "f_a''(x) = 6x",
+      "read": "f_a''(x) = 6x",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "f_a''(\\sqrt{a}) = 6\\sqrt{a} > 0",
+      "read": "f_a''(\\sqrt{a}) = 6\\sqrt{a} > 0   f_{6a} \\text{ ist linksgekrümmt}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.535,
+      "flagged": true
+     },
+     {
+      "ref": "f_a''(-\\sqrt{a}) = 6 \\cdot -\\sqrt{a} < 0",
+      "read": "f_a''(-\\sqrt{a}) = 6 - (-\\sqrt{a}) < 0   f_{6a} \\ddot{\\to} rechtsgekrummt",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.463,
+      "flagged": true
+     }
+    ],
+    "math_exact": 0.13,
+    "math_equivalent": 0.13,
+    "math_symbol_acc": 0.306,
+    "math_wrong": 20,
+    "math_wrong_flagged": 7,
+    "math_missing": 12
+   },
+   "figures": {
+    "expected": 0,
+    "detected": 0,
+    "status": [],
+    "scores": [],
+    "similarity": [],
+    "labels": [],
+    "labels_found": 0,
+    "labels_expected": 0,
+    "tikz_in_document": 0
+   },
+   "repaired_bands": 0,
+   "failed_bands": 1
+  },
+  {
+   "file": "07-10-2026 VK H.pdf",
+   "page": 1,
+   "doc_id": 5,
+   "seconds": 287.0,
+   "compile_ok": true,
+   "review_open": 8,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v1hold/handwritten/0005-07-10-2026_VK_H_S1",
+   "text": {
+    "cer": 0.1791,
+    "wer": 0.3273,
+    "words_ref": 55,
+    "words_wrong": 8,
+    "words_wrong_flagged": 0,
+    "words_flagged_total": 0,
+    "words_flagged_correct": 0,
+    "math": [
+     {
+      "ref": "z = a + b \\cdot i",
+      "read": "z = a + b \\cdot i",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "\\overline{z} = a - b \\cdot i",
+      "read": "\\bar{z} = a - b \\cdot i",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\overline{2+5i} = 2-5i",
+      "read": "2 \\cdot \\overline{\\mathbf{z}}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.421,
+      "flagged": true
+     },
+     {
+      "ref": "\\overline{6-7i} = 6+7i",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\overline{i-2} = -i-2",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\overline{33} = 33",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\overline{\\overline{z}} = z",
+      "read": "\\overline{\\mathbf{z}} = \\mathbf{z}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.423,
+      "flagged": true
+     },
+     {
+      "ref": "z \\cdot \\overline{z}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\overline{\\overline{z}} = \\overline{\\overline{a+bi}} = \\overline{a-bi} = a+bi",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "z \\cdot \\overline{z} = (a+bi)(a-bi) = a^2 - (bi)^2 = a^2 + b^2",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\frac{3}{2+i} = \\frac{3 \\cdot (2-i)}{(2+i) \\cdot (2-i)} = \\frac{6-3i}{4+1} = \\frac{6}{5} - \\frac{3}{5}i",
+      "read": "\\frac{\\mathbf{3}}{\\mathbf{2+i}} = \\frac{\\mathbf{3} \\cdot (\\mathbf{2-i})}{(\\mathbf{2+i})(\\mathbf{2-i})} = \\frac{\\mathbf{6-3i}}{\\mathbf{4+1}} = \\frac{\\mathbf{6}}{\\mathbf{5}} - \\frac{\\mathbf{3}}{\\mathbf{5}} i",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.418,
+      "flagged": true
+     },
+     {
+      "ref": "z = a + ib",
+      "read": "z = a + ib",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "\\frac{1}{z}",
+      "read": "\\frac{1}{2}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.857,
+      "flagged": true
+     },
+     {
+      "ref": "\\frac{1}{z} = x + iy",
+      "read": "\\frac{1}{2} = x + iy",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.917,
+      "flagged": false
+     },
+     {
+      "ref": "(z \\neq 0)",
+      "read": "z \\neq 0",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\frac{2-3i}{3+4i} = \\frac{(2-3i) \\cdot (3-4i)}{(3+4i) \\cdot (3-4i)} = \\frac{6-8i-9i+12i^2}{9+16}",
+      "read": "\\frac{2-3i}{8+4i} = \\frac{(2-3i)\\cdot(5-4i)}{(8+4i)\\cdot(5-4i)} = \\frac{6 - 8i - 9i + i^2(-12)}{8\\cdot 5 + 16}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.808,
+      "flagged": true
+     },
+     {
+      "ref": "= \\frac{-17i-6}{25} = -\\frac{6}{25} - \\frac{17i}{25}",
+      "read": "= \\frac{-73i - 6}{25} = -\\frac{6}{25} - \\frac{42i}{25}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.886,
+      "flagged": true
+     }
+    ],
+    "math_exact": 0.235,
+    "math_equivalent": 0.235,
+    "math_symbol_acc": 0.514,
+    "math_wrong": 13,
+    "math_wrong_flagged": 6,
+    "math_missing": 6
+   },
+   "figures": {
+    "expected": 0,
+    "detected": 0,
+    "status": [],
+    "scores": [],
+    "similarity": [],
+    "labels": [],
+    "labels_found": 0,
+    "labels_expected": 0,
+    "tikz_in_document": 0
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0
+  }
+ ],
+ "summary": {
+  "pages": 5,
+  "cer_mean": 0.4648,
+  "wer_weighted": 0.7183,
+  "words_wrong": 146,
+  "words_wrong_flagged": 17,
+  "math_n": 53,
+  "math_exact": 0.189,
+  "math_equivalent": 0.189,
+  "math_symbol_acc": 0.406,
+  "math_wrong": 43,
+  "math_wrong_flagged": 15,
+  "math_silent_errors": 28,
+  "math_correct_flagged": 5,
+  "figures_expected": 2,
+  "figures_detected": 3,
+  "figure_status": [
+   "flagged",
+   "flagged",
+   "flagged"
+  ],
+  "labels_found": 0,
+  "labels_expected": 5,
+  "compile_ok": 3,
+  "seconds_total": 1409.7,
+  "words_flagged_correct": 3,
+  "review_items": 0,
+  "regions_unread": 0,
+  "regions_second_only": 0
+ }
+}

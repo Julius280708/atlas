@@ -213,6 +213,14 @@ async def compile_with_repair(llm, paths, doc: dict, header: dict, pages_out: li
         span = next((a for a, b, k in spans if k == key), None)
         rel = (err["line"] - 1 - body_start - span) if span is not None else None
         lines = band["tex"].split("\n")
+        # 0. maths written without $…$ (e.g. "\Rightarrow HOP (-\sqrt{a} / 2a\sqrt{a})"): put the line in math mode
+        if ("Missing $ inserted" in (err.get("message") or "") and rel is not None and 0 <= rel < len(lines)
+                and "$" not in lines[rel] and "\\[" not in lines[rel] and not band.get(f"mathwrap{rel}")
+                and re.search(r"\\[A-Za-z]+|[_^]", lines[rel]) and not lines[rel].lstrip().startswith(("\\begin", "\\end", "%"))):
+            band[f"mathwrap{rel}"] = True
+            lines[rel] = "$" + lines[rel].strip() + "$"
+            band["tex"] = "\n".join(lines)
+            continue
         if n <= 3 and rel is not None and 0 <= rel < len(lines) and not lines[rel].lstrip().startswith("%"):
             lines[rel] = _comment_out(lines[rel], lang)
             band["tex"] = "\n".join(_close_envs(lines))
@@ -445,7 +453,17 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                     continue
             if only_illegible and sec_words:
                 prim = {"empty": True}                       # the second reader read words: use them (marked)
-            if prim.get("empty"):
+            if prim.get("degenerate") and substantial:
+                # the main reader looped (typically on a crossed-out line): show the original, the second reading only
+                # as a suggestion in the review — never as text of the document
+                status = "unread"
+                name = f"region-{r.rid}.png"
+                crop.save(revdir / name)
+                note = "Zeile nicht sicher gelesen (evtl. durchgestrichen)" if lang == "de" else "Line not read reliably"
+                tex = "\\pruefen{" + note + "}\\originalzeile{review/" + name + "}"
+                items.append({"kind": "region", "reading": "", "alternatives": [LF.sanitize(sec)] if sec.strip() else [],
+                              "marker": tex, "source": "unread", "crop": f"review/{name}"})
+            elif prim.get("empty"):
                 if sec.strip():
                     status = "second_only"
                     note = "Nur vom zweiten Leser gelesen" if lang == "de" else "Read by the second reader only"
@@ -849,6 +867,7 @@ def detex(tex: str) -> str:
     body = re.sub(r"\\(maketitle|listofunsicher|tableofcontents|originalseite\{\d+\}|thispagestyle\{[^}]*\})", " ", body)
     body = re.sub(r"\\n(?:sub){0,2}section\{([^{}]*)\}\{([^{}]*)\}", r"\n\1 \2\n", body)
     body = re.sub(r"\\pruefen\{[^{}]*\}", "", body)
+    body = re.sub(r"\\textit\{\[(Dieser Abschnitt ließ sich nicht übersetzen|This passage did not compile)[^\]]*\]\}", " ", body)
     body = re.sub(r"\\originalzeile\{[^{}]*\}", " ", body)
     body = re.sub(r"\\(unleserlich|par|noindent|smallskip|medskip|bigskip|newline)\b", " ", body)
     body = body.replace("\\textendash\\ ", "– ").replace("\\textendash", "–")

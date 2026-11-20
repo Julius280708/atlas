@@ -84,6 +84,16 @@ def crop_for(img: Image.Image, region: L.Region, regions: list[L.Region]) -> Ima
     return c
 
 
+def degenerate(text: str) -> bool:
+    """A reader caught in a loop (often on crossed-out lines): '$\\mathrm{A}$ $\\mathrm{B}$ $\\mathrm{C}$ …' or the same few
+    tokens repeated. Such output is not a reading."""
+    toks = re.findall(r"\S+", text)
+    if len(toks) >= 12 and len(set(toks)) / len(toks) < 0.3:
+        return True
+    singles = re.findall(r"\$\s*(?:\\math(?:rm|bf|it)\{)?[A-Za-z]\}?\s*\$", text)
+    return len(singles) >= 6 and len(singles) >= 0.5 * max(1, len(toks))
+
+
 async def read_primary(llm, model: str | None, crop: Image.Image, *, profile: Profile | None, lang: str,
                        subject: str = "") -> dict:
     language = "German" if lang == "de" else "English"
@@ -100,6 +110,9 @@ async def read_primary(llm, model: str | None, crop: Image.Image, *, profile: Pr
         return {"raw": "", "marks": [], "profile_actions": [], "mean_p": None, "plain": "", "empty": True, "figure": False}
     if text.strip().startswith("%ABBILDUNG"):
         return {"raw": "", "marks": [], "profile_actions": [], "mean_p": None, "plain": "", "empty": True, "figure": True}
+    if degenerate(text):
+        return {"raw": "", "marks": [], "profile_actions": [], "mean_p": None, "plain": text[:200], "empty": True,
+                "figure": False, "degenerate": True}
     if tokens and "".join(t[0] for t in tokens).strip():
         raw, marks, actions = R.mark_uncertain(tokens, profile)
     else:

@@ -572,3 +572,15 @@ def test_v2_reprocess_uses_reading_cache(paths, tmp_path):
     asyncio.run(PL.process(db, llm, paths, did, lambda *a, **k: None))      # unchanged input → no model reading
     rec = S.load_recognition(paths, S.get(db, did))
     assert llm.n == calls and rec["completeness"]["cache_hits"] >= 7
+
+
+@needs_tex
+def test_compile_repair_puts_bare_maths_into_math_mode(paths, tmp_path):
+    from atlas_engine.db import Database
+    db = Database(paths)
+    did = S.create(db, paths, [_page(tmp_path / "x.png")], title="Reparatur", subject="Mathematik")
+    doc = S.get(db, did)
+    pages_out = [{"page": 1, "figures": [], "bands": [{"band": 0, "tex": "y-Koordinaten:\n\\Rightarrow HOP (-\\sqrt{a} / 2a\\sqrt{a})"}]}]
+    header = {"title": "Reparatur", "subtitle": "", "lang": "de", "doc_date": None}
+    res, tex = asyncio.run(PL.compile_with_repair(None, paths, doc, header, pages_out, {}))
+    assert res["ok"] and "$\\Rightarrow HOP (-\\sqrt{a} / 2a\\sqrt{a})$" in tex and "nicht übersetzen" not in tex

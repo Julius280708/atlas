@@ -1,0 +1,111 @@
+{
+ "model": "qwen3.5:9b",
+ "started": "2026-11-20 14:24",
+ "drawings": {
+  "m16_lines": {
+   "status": "flagged",
+   "method": "trace",
+   "compiled": true,
+   "geometry": {
+    "precision": 0.693,
+    "recall": 0.398,
+    "f1": 0.506
+   },
+   "labels_found": 2,
+   "labels_expected": 2,
+   "labels": [
+    {
+     "label": "x",
+     "found": true
+    },
+    {
+     "label": "y",
+     "found": true
+    }
+   ],
+   "arrows_ok": 0,
+   "arrows_expected": 2,
+   "arrows": [
+    {
+     "label": "x",
+     "found": false,
+     "angle_error": null,
+     "ok": false
+    },
+    {
+     "label": "y",
+     "found": false,
+     "angle_error": null,
+     "ok": false
+    }
+   ],
+   "orientation_ok": null,
+   "semantic_ok": false,
+   "read_labels": [
+    "A",
+    "A"
+   ],
+   "problems": [
+    "Nur 40 % der Striche nachgebildet",
+    "31 % der Striche ohne Vorbild",
+    "Nur 2 von 19 Beschriftungen gelesen"
+   ],
+   "kind": "function_graph",
+   "seconds": 65.5,
+   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2draw/drawing-eval/m16_lines-trace.png",
+   "tikz": "\\begin{tikzpicture}[x=1cm,y=1cm,font=\\small,line width=0.6pt]\n  % Linien und Pfeile\n  \\draw[black] (3.952,8.984) -- (2.968,6.71);\n  \\draw[<-,orange!90!black] (1.887,8.71) -- (0.548,5.726);\n  \\draw[black] (3.403,8.339) -- (3.484,8.032);\n  \\draw[black] (3.855,8.081) -- (3.726,7.758);\n  \\draw[orange!90!black] (1.258,7.887) -- (0.758,6.968);\n  \\draw[orange!90!black] (1.548,7.726) -- (1.145,7.661);\n  \\draw[black] (2.774,6.177) -- (2.339,5.629);\n  \\draw[black] (2.339,5.629) -- (2.339,5.274);\n  \\draw[black] (2.339,5.274) -- (1.532,3.694);\n  \\draw[black] (8.806,5.274) -- (8.468,5);\n  \\draw[black] (1.532,3.629) -- (1.097,3.613);\n  \\draw[black] (1.532,3.468) -- (1.855,3.161);\n  \\draw[black] (1.758,1.823) -- (1.161,1.645);\n  % Kurven\n  \\draw[orange!90!black] plot[smooth,tension=0.55] coordinates {(2.29,9.048) (2.163,9) (2.039,8.942) (1.919,8.853) (1.887,8.71)};\n  \\draw[black] plot[smooth,tension=0.55] coordinates {(3.532,7.387) (3.435,7.205) (3.343,7) (3.233,6.823) (3.048,6.71)};\n  \\draw[black] plot[smooth,tension=0.55] coordinates {(5.387,5.919) (5.339,5.745) (5.177,5.694) (4.981,5.71) (4.774,5.694)};\n  \\draw[black] plot[smooth,tension=0.55] coordinates {(0.548,5.726) (0.959,5.677) (1.428,5.67) (1.899,5.661) (2.339,5.629)};\n  \\draw[black] plot[smooth,tension=0.55] coordinates {(2.597,5.645) (2.597,5.5) (2.548,5.384) (2.449,5.336) (2.339,5.274)};\n  \\draw[orange!90!black] plot[smooth,tension=0.55] coordinates {(0.419,5.484) (0.306,5.225) (0.174,4.964) (0.048,4.701) (0,4.387)};\n  \\draw[black] plot[smooth,tension=0.55] coordinates {(1.274,3.242) (1.161,3.022) (1.13,2.758) (0.968,2.597) (0.855,2.387)};\n  \\draw[black] plot[smooth,tension=0.55] coordinates {(0.548,1.677) (0.503,1.561) (0.624,1.521) (0.763,1.5) (0.903,1.484)};\n  % Kästen, Kreise und geschlossene Formen\n  \\draw[orange!90!black] plot[smooth cycle,tension=0.55] coordinates {(1.323,7.387) (1.387,7.242)};\n  \\draw[black] plot[smooth cycle,tension=0.55] coordinates {(2.968,6.71) (2.846,6.636) (2.774,6.485) (2.726,6.325) (2.774,6.177) (2.774,6.177) (2.904,6.258) (3.001,6.372) (3.048,6.545)};\n  \\draw[black] plot[smooth cycle,tension=0.55] coordinates {(6.887,5.016) (7.129,5.194) (7.258,4.968)};\n  % Beschriftungen\n  \\node[black,inner sep=1pt] at (8.524,5.403) {$A$};\n  \\node[black,inner sep=1pt] at (3.355,4.863) {$A$};\n\\end{tikzpicture}"
+  },
+  "m16_parabolas": {
+   "status": "flagged",
+   "method": "trace",
+   "compiled": true,
+   "geometry": {
+    "precision": 0.467,
+    "recall": 0.359,
+    "f1": 0.406
+   },
+   "labels_found": 2,
+   "labels_expected": 2,
+   "labels": [
+    {
+     "label": "x",
+     "found": true
+    },
+    {
+     "label": "y",
+     "found": true
+    }
+   ],
+   "arrows_ok": 0,
+   "arrows_expected": 2,
+   "arrows": [
+    {
+     "label": "x",
+     "found": false,
+     "angle_error": null,
+     "ok": false
+    },
+    {
+     "label": "y",
+     "found": false,
+     "angle_error": null,
+     "ok": false
+    }
+   ],
+   "orientation_ok": null,
+   "semantic_ok": false,
+   "read_labels": [
+    "Y"
+   ],
+   "problems": [
+    "Nur 36 % der Striche nachgebildet",
+    "53 % der Striche ohne Vorbild",
+    "Nur 1 von 6 Beschriftungen gelesen"
+   ],
+   "kind": "function_graph",
+   "seconds": 47.6,
+   "preview": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v2/v2draw/drawing-eval/m16_parabolas-trace.png",
+   "tikz": "\\begin{tikzpicture}[x=1cm,y=1cm,font=\\small,line width=0.6pt]\n  % Linien und Pfeile\n  \\draw[orange!90!black] (4.44,4.918) -- (4.142,4.56);\n  \\draw[black] (4.42,3.843) -- (4.082,3.704);\n  \\draw[black] (4.082,3.704) -- (3.684,3.624);\n  \\draw[black] (1.374,3.644) -- (2.31,3.624);\n  \\draw[black] (0.956,3.624) -- (0.338,3.584);\n  \\draw[orange!90!black] (3.584,2.588) -- (2.808,0.378);\n  % Kurven\n  \\draw[atlasblue] plot[smooth,tension=0.55] coordinates {(7.527,7.308) (7.199,7.069) (6.967,6.77) (6.731,6.452) (6.483,6.164) (6.201,5.843) (5.941,5.555) (5.685,5.257) (5.436,4.998) (5.151,4.799) (4.892,4.48) (4.631,4.193) (4.42,3.843)};\n  \\draw[orange!90!black] plot[smooth,tension=0.55] coordinates {(5.217,7.268) (5.077,6.784) (4.918,6.321) (4.819,5.809) (4.648,5.356) (4.44,4.918)};\n  \\draw[black] plot[smooth,tension=0.55] coordinates {(4.42,3.843) (4.905,3.743) (5.378,3.765) (5.829,3.728) (6.304,3.815) (6.778,3.704) (7.293,3.718) (7.765,3.763)};\n  \\draw[black] plot[smooth,tension=0.55] coordinates {(4.082,3.704) (4.026,3.608) (3.952,3.524) (3.825,3.487) (3.684,3.485)};\n  \\draw[black] plot[smooth,tension=0.55] coordinates {(2.469,3.664) (2.742,3.704) (3.079,3.723) (3.391,3.723) (3.684,3.624)};\n  \\draw[black] plot[smooth,tension=0.55] coordinates {(3.684,3.485) (3.445,3.15) (3.131,2.892) (2.833,2.594) (2.54,2.31) (2.23,2.011) (1.917,1.718) (1.653,1.394)};\n  % Beschriftungen\n  \\node[black,inner sep=1pt] at (4.799,8.462) {$Y$};\n\\end{tikzpicture}"
+  }
+ }
+}
