@@ -243,7 +243,7 @@ def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de") 
                 stats["word_disagree"] += 1
     # formulas
     from ..notebook.recognize import tex_distance
-    second_math = [m[2] for m in math_list(LF.sanitize(second))] if second else []
+    second_math = [despace(m[2]) for m in math_list(LF.sanitize(second))] if second else []
     used = set()
     known = profile.confusions if profile is not None and not profile.empty else {}
     for a, b, inner, display in math_list(tex):
@@ -297,10 +297,29 @@ def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de") 
             kind = "inline_math"
         inserts.append((a, b, marker, {"kind": kind, "reading": seg if display else seg, "alternatives": alts[:3],
                                        "marker": marker, "source": "consensus", "why": "; ".join(reasons)}))
+    # primary formulas without a counterpart while the second reader has unmatched formulas in the same region:
+    # the readers saw the same formula differently (e.g. one read nonsense) → mark with the other reading
+    left = [j for j, s_ in enumerate(second_math) if j not in used and _mathy(s_)]
+    if left:
+        for a, b, inner, display in math_list(tex):
+            if not left or is_marked(a, b) or any(x[0] == a for x in inserts) or not inner.strip():
+                continue
+            j = left.pop(0)
+            used.add(j)
+            seg = tex[a:b]
+            why = "Leser uneinig" if lang == "de" else "Readers disagree"
+            if display:
+                marker = "\\pruefen{" + why + "}" + seg
+                kind = "display_math"
+            else:
+                marker = f"\\unsicher[{LF._esc_alt('$' + second_math[j] + '$')}]{{{seg}}}"
+                kind = "inline_math"
+            inserts.append((a, b, marker, {"kind": kind, "reading": seg, "alternatives": [second_math[j]], "marker": marker,
+                                           "source": "consensus", "why": why}))
+            stats["math_disagree"] += 1
     # formulas only the second reader found (the first reader dropped them)
     plain_primary = " ".join(w[2].lower() for w in text_words(tex))
-    missing = [s for j, s in enumerate(second_math) if j not in used and _mathy(s) and not _spaced_ocr(s)
-               and len(math_list(tex)) < len(second_math)
+    missing = [s for j, s in enumerate(second_math) if j not in used and _mathy(s)
                and all(tex_distance(s, m[2]) > 0.6 for m in math_list(tex))
                and not _words_present(s, plain_primary)]
     for a, b, marker, item in sorted(inserts, key=lambda x: -x[0]):
@@ -322,6 +341,22 @@ def _mathy(s: str) -> bool:
     words = re.findall(r"[A-Za-zÄÖÜäöüß]{4,}", re.sub(r"\\[A-Za-z]+", " ", s))
     signal = len(re.findall(r"[=<>+\-*/^_]|\\(frac|sqrt|sum|int|cdot|Rightarrow|leq|geq|neq|pm)|\d", s))
     return signal >= 2 and len(words) <= 2
+
+
+def despace(s: str) -> str:
+    """'F _ { A n z i e h u n g } = q ^ { + }' → 'F_{Anziehung} = q^{+}' (spaces kept only after command names)."""
+    if not _spaced_ocr(s):
+        return s
+    toks = s.split(" ")
+    out = ""
+    for t in toks:
+        if not t:
+            continue
+        if out and (re.search(r"\\[A-Za-z]+$", out) and re.match(r"[A-Za-z]", t) or t in ("=", "+", "-", "\\cdot", "<", ">")
+                    or out.endswith(("=", "+", "<", ">"))):
+            out += " "
+        out += t
+    return out
 
 
 def _spaced_ocr(s: str) -> bool:

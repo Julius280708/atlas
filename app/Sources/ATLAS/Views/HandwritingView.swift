@@ -262,10 +262,11 @@ struct HandwritingView: View {
                 if let s = d.subject, !s.isEmpty { Text(s) }
                 Text(d.pageCount == 1 ? "1 Seite" : "\(d.pageCount) Seiten")
                 if d.status == "ready" && d.reviewOpen > 0 {
-                    Text("\(d.reviewOpen) zu prüfen").foregroundStyle(Theme.caution)
+                    // on the selected row (accent background) the hierarchical style stays readable
+                    Text("\(d.reviewOpen) zu prüfen").foregroundStyle(selection == .doc(d.id) ? AnyShapeStyle(.primary) : AnyShapeStyle(Theme.caution))
                 }
             }
-            .font(Theme.caption).foregroundStyle(Theme.ink3)
+            .font(Theme.caption).foregroundStyle(.secondary)
             if let j = d.job {
                 Text(stepLabel(j)).font(Theme.caption).foregroundStyle(Theme.info).lineLimit(1)
             } else if d.status == "failed" {
