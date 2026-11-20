@@ -775,6 +775,7 @@ unflagged, every drawing flagged, 0 of 19 drawing labels. Causes found and fixed
   edit → recompile → change in the PDF, broken edit → error with hint, last PDF kept, corrections stored as confirmed
   samples ("Atomstrukturreste" → "Atomstruktur"), second document processed with 3 profile samples and 2 examples,
   checksums of all 18 originals unchanged (also verified across the whole session).
-- **Regression**: 125 engine tests (103 existing + 22 new), 14 Swift contract tests (12 + 2 new), bundle builds.
+- **Regression**: 125 engine tests (103 existing + 22 new), 14 Swift contract tests (12 + 2 new), bundle builds;
+  17-step live workflow 17/17 (1366 s) after all changes.
 - **Not done**: visual inspection of the new screens — every capture failed ("could not create image from window",
   display asleep); TexTeller fine-tuning (no confirmed equations exist yet).

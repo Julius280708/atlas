@@ -2,7 +2,7 @@
  [
   "01 Open ATLAS (engine healthy, local AI reachable)",
   true,
-  "data dir /var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/atlas-e2e-64yq_vv_"
+  "data dir /var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/atlas-e2e-n2rj3d45"
  ],
  [
   "02 Natural-language request understood",
@@ -12,27 +12,27 @@
  [
   "03 Learning roadmap",
   true,
-  "Quantenmechanik: Vom klassischen Weltbild zur Wellenfunktion: 6 modules after 164s (rest continue in background): Der Zusammenbruch des Determinismus: Welle und Teilchen | Die Sprache der Quanten: Der Hilbertraum und Zustände als Vektoren | Der Hamilton-Operator: Energie, Zeitentwicklung und die Schrödinger-Gleichung | Eigenwerte als Messergebnisse: Quantisierung, Unschärfe und Superposition | Der Kollaps: Messprozess, Wahrscheinlichkeitsinterpretation und Verschränkung | Anwendungen im Grundzustand: Der harmonische Oszillator und der quantisierte Harmonikale Potentialtopf"
+  "Quantenmechanik: Vom klassischen Weltbild zur Wellenfunktion: 6 modules after 151s (rest continue in background): Derbruch mit dem Klassischen: Welle-Teilchen-Dualität und Unschärfe | Der formale Rahmen: Der Hilbertraum und die Zustandsvektoren | Beobachtung und Realität: Der Messprozess und die Wellenfunktionskollaps | Energiequantisierung: Der harmonische Oszillator als Lehrmodell | Der Drehimpuls: Spin und nicht-kommutierende Observablen | Kontrollierte Manipulation: Einführung in Quantengatter und Superpositionen"
  ],
  [
   "04 High-quality books (catalogue-verified)",
   true,
-  "Introduction to Quantum Mechanics (2nd Edition) — David Jeffrey Griffiths, Darrell F. Schroeter; The Principles of Quantum Mechanics — Paul Adrian Maurice Dirac; Modern quantum mechanics — Jun John Sakurai"
+  "Introduction to Quantum Mechanics (2nd Edition) — David Jeffrey Griffiths, Darrell F. Schroeter; The Principles of Quantum Mechanics — Paul Adrian Maurice Dirac"
  ],
  [
   "05 YouTube lectures (oEmbed-verified)",
   true,
-  "Quantum Mechanics by Prof. Dr. H C VERMA [Complete [Physics Lectures]; 3. Wave-Particle Duality of Light [MIT OpenCourseWare]; 4. Wave-Particle Duality of Matter; Schrödinger Eq [MIT OpenCourseWare]; 19. Quantum Mechanics I: The key experiments and w [YaleCourses]"
+  "Lecture 1: Introduction to Superposition [MIT OpenCourseWare]; 19. Quantum Mechanics I: The key experiments and w [YaleCourses]; Lecture 5: Operators and the Schrödinger Equation [MIT OpenCourseWare]; Quantum Mechanics by Prof. Dr. H C VERMA [Complete [Physics Lectures]"
  ],
  [
   "06 TUM/LMU courses and material",
   true,
-  "Quantenmechanik (CH4108) (Technical University of Munich (TUM), enrolment, lecturer: Frank Ortmann); Quantenmechanik 2 (Technical University of Munich (TUM), enrolment, lecturer: Andreas Weiler); Molekülspektroskopie und Quantenmechanik für LAG ( (Technical University of Munich (TUM), enrolment, lecturer: Sebastian Günther); Theoretische Physik 3 (Quantenmechanik) (Technical University of Munich (TUM), enrolment, lecturer: Norbert Kaiser); Fortgeschrittene Quantenmechanik (Technical University of Munich (TUM), enrolment, lecturer: Laura Classen) — 868s"
+  "Theoretische Physik 3 - Quantenmechanik (Technical University of Munich (TUM), open, lecturer: None); Theoretische Physik 3 (Quantenmechanik) (Technical University of Munich (TUM), enrolment, lecturer: Prof. N. Kaiser) — 812s"
  ],
  [
   "07 AI Professor teaches in context",
   true,
-  "4896 chars in 65s: 'Sehr gerne, mein Kollege. Das ist eine hervorragende Frage, die direkt an den Rand unserer aktuellen Vorlesung stößt und uns zu einem der wichtigsten Konfliktfe'"
+  "5544 chars in 76s: 'Willkommen zurück in unserem Quantenmechanik-Programm. Eine hervorragende Frage, die uns direkt an den Kern der Krise des späten 19. Jahrhunderts führt: das sog'"
  ],
  [
   "08 Upload handwritten notes (2 pages)",
@@ -42,22 +42,22 @@
  [
   "09 Converted into a structured academic document",
   true,
-  "title 'Linear Algebra - Lecture 7', block types ['definition', 'equation', 'example', 'heading', 'observation', 'remark', 'theorem'], 1 page(s) flagged for review, 120s"
+  "title 'Linear Algebra - Lecture 7', block types ['definition', 'equation', 'example', 'heading', 'observation', 'remark', 'theorem'], 1 page(s) flagged for review, 153s"
  ],
  [
   "10 Valid LaTeX (compiled locally)",
   true,
-  "validation {'ok': True, 'repairs': [], 'warnings': 0, 'compiler': 'latexmk/pdflatex', 'at': '2026-11-19T14:50:09+00:00'}"
+  "validation {'ok': True, 'repairs': [], 'warnings': 0, 'compiler': 'latexmk/pdflatex', 'at': '2026-11-20T03:37:19+00:00'}"
  ],
  [
   "11 Overleaf / ZIP export",
   true,
-  "zip 1499 bytes"
+  "zip 1498 bytes"
  ],
  [
   "12 Questions generated from the uploaded notes",
   true,
-  "[mcq] Welche Eigenschaft definiert eine lineare Abbildung? | [mcq] Welche Aussage über Determinanten ist korrekt? | [definition] Definieren Sie den Begriff 'Eigenvektor' basierend auf dem Kontext der | [explain] Erklären Sie einem Studienanfänger den Unterschied zwischen Erwartungs | [apply] Stellen Sie sich vor, ein Student misst die Länge und Breite eines Rec (95s)"
+  "[mcq] Welche Eigenschaft definiert eine lineare Abbildung? | [mcq] Welche Aussage über Determinanten ist korrekt? | [definition] Definieren Sie den Begriff der linearen Unabhängigkeit im Kontext von  | [explain] Erklären Sie in eigenen Worten: Warum ist der Erwartungswert linear, w | [apply] Angenommen, Sie haben zwei Zufallsvariablen $X$ und $Y$, die stark kor (78s)"
  ],
  [
   "13 Complete examination",
@@ -67,21 +67,21 @@
  [
   "14 Evaluation",
   true,
-  "overall 0.205, dimensions {'accuracy': 0.26, 'understanding': 0.233, 'completeness': 0.6, 'application': 0.0, 'reasoning': 0.0}, weaknesses ['lineare Abbildung', 'Determinant eines Produkts', 'Eigenvektor und linearer Unabhängigkeits', 'Linearität des Erwartungswerts vs. Produktregel'] (70s)"
+  "overall 0.126, dimensions {'accuracy': 0.14, 'understanding': 0.133, 'completeness': 0.15, 'application': 0.0, 'reasoning': 0.0}, weaknesses ['lineare Abbildung', 'Determinante eines Produkts', 'lineare Unabhängigkeit', 'Lineare Eigenschaften des Erwartungswerts vs. Varianz', 'Lineare Eigenschaften vs. Nicht-Linearität in der Praxis'] (95s)"
  ],
  [
   "15 Weak concepts scheduled for revision (FSRS)",
   true,
-  "5 cards; next: lineare Abbildung (2026-11-20), Determinant eines Produkts (2026-11-20), Eigenvektor und linearer Unabhängigkeits (2026-11-20), Linearität des Erwartungswerts vs. Produktregel (2026-11-20)"
+  "5 cards; next: lineare Abbildung (2026-11-21), Determinante eines Produkts (2026-11-21), lineare Unabhängigkeit (2026-11-21), Lineare Eigenschaften des Erwartungswerts vs. Varianz (2026-11-21)"
  ],
  [
   "16 Concepts appear in the knowledge graph",
   true,
-  "69 nodes, 196 edges, 5 assessed concepts"
+  "71 nodes, 206 edges, 5 assessed concepts"
  ],
  [
   "17 Return later and continue where you left off",
   true,
-  "continue: Quantenmechanik: Vom klassischen Weltbild zur Wellenfunktion → module {'id': 1, 'title': 'Der Zusammenbruch des Determinismus: Welle und Teilchen', 'position': 1}; stats 1 assessments, 0.2 h"
+  "continue: Quantenmechanik: Vom klassischen Weltbild zur Wellenfunktion → module {'id': 1, 'title': 'Derbruch mit dem Klassischen: Welle-Teilchen-Dualität und Unschärfe', 'position': 1}; stats 1 assessments, 0.2 h"
  ]
 ]
