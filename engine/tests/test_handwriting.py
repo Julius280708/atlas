@@ -91,7 +91,7 @@ def test_profile_resolves_uncertain_words(paths):
     PS.add_sample(db, paths.hw_profile, kind="word", image=img, machine="kontroll", text="konkret", status="confirmed", origin="correction")
     PS.add_sample(db, paths.hw_profile, kind="line", image=img, machine="Ya zum Leben", text="Ja zum Leben", status="confirmed", origin="correction")
     PS.add_sample(db, paths.hw_profile, kind="line", image=img, machine="Unsinn", text=None, status="pending", origin="training_review")
-    prof = PS.load(db, paths.hw_profile)
+    prof = PS.load(db, paths.hw_profile, mode="legacy")
     assert prof.confirmed == 2                                  # pending samples never count
     assert prof.misreadings["kontroll"][0] == "konkret" and prof.misreadings["Ya"][0] == "Ja"
     assert "Unsinn" not in prof.vocabulary
@@ -113,7 +113,7 @@ def test_profile_examples_match_line_kind(paths):
         PS.add_sample(db, paths.hw_profile, kind="equation", image=img, machine=t, text=t, status="confirmed", origin="training_review")
     PS.add_sample(db, paths.hw_profile, kind="line", image=img, machine="Wirklichkeit", text="Wirklichkeit", status="confirmed",
                   origin="training_review")
-    prof = PS.load(db, paths.hw_profile)
+    prof = PS.load(db, paths.hw_profile, mode="legacy")
     assert {e["cls"] for e in prof.examples} == {"math", "text"}
     assert all(e["text"] != "Wirklichkeit" for e in prof.examples)        # confirmed fragment: not an example
     text_turns = [m["content"] for m in prof.example_messages(lambda p: "b64", "text") if m["role"] == "assistant"]
@@ -628,3 +628,63 @@ def test_reading_that_copies_a_personal_example_is_discarded():
     from atlas_engine.handwriting.personal import Profile
     prof = Profile(confirmed=2, examples=[{"image": None, "text": "y - Koordinate:", "kind": "line", "id": 1}])
     assert LN._echoes_example("y-Koordinate:", prof) and not LN._echoes_example("Stammfunktion:", prof)
+
+
+def test_profile_modes_keep_images_away_from_text(paths):
+    """Default: no image examples at all. text_math_img: formula examples only for formula lines. text: no maths notes."""
+    from atlas_engine.db import Database
+    db = Database(paths)
+    img = Image.new("RGB", (60, 20), "white")
+    PS.add_sample(db, paths.hw_profile, kind="line", image=img, machine="Gott geht uns unbedingt an", text="Gott geht uns unbedingt an",
+                  status="confirmed", origin="training_review")
+    for _ in range(2):
+        PS.add_sample(db, paths.hw_profile, kind="equation", image=img, machine="a + b = c", text="a - b = c", status="confirmed",
+                      origin="correction")
+    b64 = lambda p: "b64"  # noqa: E731
+    d = PS.load(db, paths.hw_profile)
+    assert d.mode == PS.DEFAULT_MODE == "text_math"
+    assert all(not d.example_messages(b64, c) for c in ("text", "math", None))
+    assert d.confusions == {"+": "-"} and "Maths symbols" in d.prompt_block()
+    t = PS.load(db, paths.hw_profile, mode="text")
+    assert not t.confusions and "Maths symbols" not in t.prompt_block() and "Gott" in t.prompt_block()
+    m = PS.load(db, paths.hw_profile, mode="text_math_img")
+    assert not m.example_messages(b64, "text") and not m.example_messages(b64, None)
+    shown = [x["content"] for x in m.example_messages(b64, "math") if x["role"] == "assistant"]
+    assert shown and all("=" in x for x in shown)
+    db.set_setting("hw.profile_mode", "legacy")
+    assert PS.load(db, paths.hw_profile).mode == "legacy"                  # previous behaviour can be restored
+
+
+def test_leak_check_finds_copied_and_neighbour_text():
+    from atlas_engine.handwriting import lines as LN
+    r = LN.leak_check("Da a und b gibt es keine Extrempunkte.", "Da a und b nicht definiert", ["gibt es keine Extrempunkte."], [])
+    assert r["example"] == ["gibt es keine extrempunkte"]
+    r = LN.leak_check("Glaube/Frömmigkeit = Gefühl des vollkommenen Abhängigkeits", "(nicht dogmatisch (Kirche), nicht ethisch (Kant))",
+                      [], ["Glaube/Frömmigkeit = Gefühl des vollkommenen Abhängigkeits von"])
+    assert r["neighbour"] and r["unlocated"] and not r["example"]
+    r = LN.leak_check("Gott = Quelle des Gefühls", "Gott = Quelle des Gefühls", ["Gott ist Quelle des Gefühls"], [])
+    assert r == {"example": [], "neighbour": [], "unlocated": False}      # also in the crop's own second reading: fine
+    assert not LN.leak_check("f(0) = 0 0 0 3", "", ["0 0 0 3 x"], [])["example"]   # number runs are not phrases
+
+
+class FakeLeak(FakeV2):
+    """The main reader reads the line below (neighbour contamination) for region 2."""
+    PRIMARY = ["\\section{1.1 Kräfte}", "Zusatz am Rand steht hier unten.", "\\[ F = m a \\]", "%LEER"]
+    SECOND = ["1.1 Kräfte", "Die Kraft ist konkret gerichtet.", "\\[ F = m a \\]", "Zusatz am Rand steht hier unten."]
+
+
+@needs_tex
+def test_pipeline_replaces_reading_of_neighbouring_line(paths, tmp_path):
+    from atlas_engine.db import Database
+    db = Database(paths)
+    db.set_setting("hw.texteller_check", False)
+    did = S.create(db, paths, [_page4(tmp_path / "Kraefte 04-10-2026.png")], title="Leak", subject="Physik")
+    out = asyncio.run(PL.process(db, FakeLeak(db), paths, did, lambda *a, **k: None))
+    doc = S.get(db, did)
+    tex = S.read_source(paths, doc)
+    c = S.load_recognition(paths, doc)["completeness"]
+    assert out["compile_ok"]
+    assert "Die Kraft ist konkret gerichtet." in tex and "zweite Lesung verwendet" in tex
+    assert c["leak_neighbour"] >= 1 and c["leak_replaced"] == 1
+    it = next(i for i in S.items(db, did, "open") if i["kind"] == "region" and "Kraft" in (i.get("reading") or ""))
+    assert any("Zusatz am Rand" in a for a in it["alternatives"])          # the main reading stays reviewable

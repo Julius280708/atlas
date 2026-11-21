@@ -96,6 +96,49 @@ def _echoes_example(text: str, profile: Profile) -> bool:
     return False
 
 
+_NG_WORD = re.compile(r"[A-Za-zÄÖÜäöüß0-9]+")
+
+
+def _words(tex: str) -> list[str]:
+    """Written words of a reading (LaTeX commands removed), lower case — the unit of the copy checks."""
+    return [w.lower() for w in _NG_WORD.findall(re.sub(r"\\[A-Za-z]+", " ", tex or ""))]
+
+
+def ngrams(tex: str, n: int = 4) -> set[tuple[str, ...]]:
+    """Runs of n written words with at least two real words (number runs like '0 0 0 3' recur in any maths page)."""
+    w = [x for x in _words(tex) if len(x) >= 2 or x.isdigit()]
+    grams = (tuple(w[i:i + n]) for i in range(len(w) - n + 1))
+    return {g for g in grams if sum(1 for x in g if len(x) >= 3 and not x.isdigit()) >= 2}
+
+
+def leak_check(reading: str, second: str, example_texts: list[str], neighbour_seconds: list[str], n: int = 4) -> dict:
+    """Signs that a reading is not (only) what is written in this crop. Measured failure: with personal image
+    examples the reader copied sentences of the examples ("gibt es keine Extrempunkte") into unrelated pages and read
+    neighbouring lines instead of the cropped one.
+
+      example     a run of n words that occurs in a personal example text but not in this crop's second reading
+                  (also a short reading completely contained in an example text)
+      neighbour   a run of n words that the second reader found in a NEIGHBOURING region but not in this one
+      unlocated   the second reader read a clearly different text in the same crop (word overlap < 25 %)
+    The second reader never sees the personal examples, so it is the independent witness of what the crop contains."""
+    own, sec = ngrams(reading, n), ngrams(second, n)
+    ex = set().union(*(ngrams(t, n) for t in example_texts)) if example_texts else set()
+    nb = set().union(*(ngrams(t, n) for t in neighbour_seconds)) if neighbour_seconds else set()
+    ex_hits = sorted(" ".join(g) for g in own if g in ex and g not in sec)
+    rw, sw = _words(reading), _words(second)
+    if not ex_hits and 2 <= len(rw) < n:
+        joined = " ".join(rw)
+        if any(joined in " ".join(_words(t)) for t in example_texts) and joined not in " ".join(sw):
+            ex_hits = [joined]
+    nb_hits = sorted(" ".join(g) for g in own if g in nb and g not in sec and g not in ex)
+    unlocated = False
+    if len(sw) >= 3 and len(rw) >= 4:
+        sm = difflib.SequenceMatcher(None, rw, sw, autojunk=False)
+        overlap = sum(b.size for b in sm.get_matching_blocks()) / max(1, min(len(rw), len(sw)))
+        unlocated = overlap < 0.25
+    return {"example": ex_hits[:5], "neighbour": nb_hits[:5], "unlocated": unlocated}
+
+
 def degenerate(text: str) -> bool:
     """A reader caught in a loop (often on crossed-out lines): '$\\mathrm{A}$ $\\mathrm{B}$ $\\mathrm{C}$ …' or the same few
     tokens repeated. Such output is not a reading."""
@@ -115,7 +158,7 @@ async def read_primary(llm, model: str | None, crop: Image.Image, *, profile: Pr
     prompt = PRIMARY_PROMPT.format(subject=(subject + " ") if subject else "", language=language, profile=prof)
     msgs = []
     if profile is not None and not profile.empty:
-        cls = example_class(second) if second else None
+        cls = example_class(second) if second else None     # unknown → no images (except in legacy mode)
         msgs += profile.example_messages(lambda p: P.to_b64(Image.open(p), max_side=900), cls)
     msgs.append({"role": "user", "content": prompt, "images": [P.to_b64(crop, max_side=1400)]})
     r = await llm.chat_detailed("vision", msgs, model=model, options={"temperature": 0.0, "num_ctx": 8192, "num_predict": 900})

@@ -27,6 +27,14 @@ from ..db import Database, jdumps, jloads, now_iso
 
 WORD = re.compile(r"[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\-]{1,}")
 MAX_EXAMPLES = 3                 # few-shot examples per reading
+# What of the profile reaches the reader (setting hw.profile_mode):
+#   text           confirmed vocabulary, abbreviations, word corrections — no maths notes, no images
+#   text_math      + confirmed symbol corrections (prompt) and known confusions (consensus check) — no images
+#   text_math_img  + confirmed formula crops as image examples, ONLY for isolated formula lines
+#   legacy         every line gets image examples (behaviour up to tag pre-profile-noimg; measured: copies text from
+#                  the examples into unrelated pages)
+PROFILE_MODES = ("text", "text_math", "text_math_img", "legacy")
+DEFAULT_MODE = "text_math"
 POOL_PER_CLASS = 3               # examples kept per class (maths / text) so each line gets examples of its own kind
 MATH_SEG = re.compile(r"\$[^$]*\$|\\\[.*?\\\]|\\\(.*?\\\)", re.S)
 
@@ -54,6 +62,7 @@ class Profile:
     symbol_notes: list[tuple[str, str, int]] = field(default_factory=list)   # (machine, confirmed, count)
     examples: list[dict] = field(default_factory=list)                       # {"image": Path, "text", "kind"}
     confirmed: int = 0
+    mode: str = DEFAULT_MODE
 
     @property
     def empty(self) -> bool:
@@ -65,6 +74,8 @@ class Profile:
         from at least two confirmed corrections. A formula containing such a symbol is marked for checking even when
         both readers agree (both make the same mistake on this handwriting)."""
         out: dict[str, str] = {}
+        if self.mode == "text":
+            return out
         for m, c, n in self.symbol_notes:
             m1, c1 = m.strip(), c.strip()
             if n >= 2 and m1 and c1 and m1 != c1 and len(m1) <= 8:
@@ -80,7 +91,7 @@ class Profile:
             pairs = sorted(self.misreadings.items(), key=lambda kv: -kv[1][1])[:14]
             parts.append("- Earlier misreadings and the correct words: " +
                          "; ".join(f"read \"{w}\" → actually \"{r}\"" for w, (r, _) in pairs))
-        if self.symbol_notes:
+        if self.symbol_notes and self.mode != "text":
             parts.append("- Maths symbols: " + "; ".join(f"what looked like `{m}` was `{c}`" for m, c, _ in self.symbol_notes[:10]))
         words = [w for w, _ in self.vocabulary.most_common(60) if len(w) >= 4]
         if words:
@@ -90,8 +101,15 @@ class Profile:
         return "\n".join(parts)
 
     def pick_examples(self, cls: str | None = None) -> list[dict]:
-        """Up to MAX_EXAMPLES examples; cls='math'/'text' → only examples of that class (none rather than the wrong
-        kind), None → the first ones of the pool (mixed)."""
+        """Image examples allowed for a line of class cls ('math'/'text'/None = unknown) under the profile mode:
+        text/text_math → none; text_math_img → formula examples for formula lines only; legacy → as before (cls
+        'math'/'text' → that class, None → the first of the pool)."""
+        if self.mode in ("text", "text_math"):
+            return []
+        if self.mode == "text_math_img":
+            if cls != "math":
+                return []
+            return [e for e in self.examples if e.get("cls") == "math"][:MAX_EXAMPLES]
         if cls is None:
             return self.examples[:MAX_EXAMPLES]
         return [e for e in self.examples if e.get("cls", example_class(e.get("text", ""), e.get("kind", "line"))) == cls][:MAX_EXAMPLES]
@@ -145,13 +163,22 @@ def _symbol_pairs(machine: str, text: str) -> list[tuple[str, str]]:
             if op == "replace" and i2 - i1 <= 2 and j2 - j1 <= 2]
 
 
-def load(db: Database, profile_dir: Path, *, exclude_docs: set[int] | None = None, limit_ids: set[int] | None = None) -> Profile:
+def profile_mode(db: Database) -> str:
+    try:
+        m = db.get_setting("hw.profile_mode")
+    except Exception:  # noqa: BLE001 - settings table missing in a bare test database
+        m = None
+    return m if m in PROFILE_MODES else DEFAULT_MODE
+
+
+def load(db: Database, profile_dir: Path, *, exclude_docs: set[int] | None = None, limit_ids: set[int] | None = None,
+         mode: str | None = None) -> Profile:
     rows = db.q("SELECT * FROM hw_samples WHERE status='confirmed' ORDER BY confirmed_at DESC, id DESC")
     if exclude_docs:
         rows = [r for r in rows if r["doc_id"] not in exclude_docs]
     if limit_ids is not None:
         rows = [r for r in rows if r["id"] in limit_ids]
-    prof = Profile(confirmed=len(rows))
+    prof = Profile(confirmed=len(rows), mode=mode if mode in PROFILE_MODES else profile_mode(db))
     sym = Counter()
     for r in rows:
         text = r["text"] or ""

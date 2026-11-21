@@ -343,7 +343,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
     """V2: figures + regions per page; second reader pass, primary reader pass, consensus, completeness."""
     n = len(imgs)
     import hashlib
-    psig = hashlib.sha1((LN.PRIMARY_PROMPT + LN.SECOND_PROMPT + "ex-by-class" + str(prof.confirmed) + str([e["id"] for e in prof.examples])
+    psig = hashlib.sha1((LN.PRIMARY_PROMPT + LN.SECOND_PROMPT + "ex-by-class" + prof.mode + str(prof.confirmed) + str([e["id"] for e in prof.examples])
                          + str(sorted(prof.misreadings.items()))).encode()).hexdigest()[:16]
     cache = _ReadCache(ddir / "cache" / "regions.json", psig)
     lang = doc["lang"]
@@ -450,7 +450,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
     # combine
     pages_out, pending, rec_pages = [], [], []
     comp = {"regions": 0, "read": 0, "second_only": 0, "unread": 0, "empty": 0, "figure_like": 0, "formulas": 0,
-            "formulas_second_only": 0}
+            "formulas_second_only": 0, "leak_example": 0, "leak_neighbour": 0, "unlocated": 0, "leak_replaced": 0}
+    ex_texts = [e["text"] for e in prof.examples] if prof is not None and not prof.empty else []
     cstats_all: dict[str, int] = {}
     for pg in pages:
         pi, img = pg["page"], pg["img"]
@@ -462,6 +463,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             sec = pg["second"].get(r.rid, "")
             crop = pg["crops"][r.rid]
             status, items, tex, cst = "read", [], "", {}
+            leak, replace = {"example": [], "neighbour": [], "unlocated": False}, False
             substantial = not (r.meta.get("ink", 0) < 0.45 * pg["median_ink"] and r.meta.get("density", 1) < 0.085)
             if prim.get("figure") and r.lines >= 3:
                 comp["figure_like"] += 1
@@ -516,6 +518,26 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 else:
                     status = "empty"
             else:
+                nb_secs = [pg["second"].get(x.rid, "") for x in pg["regions"][max(0, k - 2):k + 3] if x.rid != r.rid]
+                leak = LN.leak_check(prim.get("plain") or "", sec, ex_texts, nb_secs)
+                if leak["example"]:
+                    comp["leak_example"] += 1
+                if leak["neighbour"]:
+                    comp["leak_neighbour"] += 1
+                if leak["unlocated"]:
+                    comp["unlocated"] += 1
+                replace = bool(sec.strip()) and (bool(leak["example"]) or (bool(leak["neighbour"]) and leak["unlocated"]))
+            if not prim.get("empty") and replace:
+                # the main reading contains text that is not in this crop (copied from a personal example or read from a
+                # neighbouring line): the independent second reading is used, marked, the main reading kept as alternative
+                note = ("Hauptlesung enthielt fremden Text (" + ("aus Beispiel" if leak["example"] else "aus Nachbarzeile")
+                        + ") – zweite Lesung verwendet") if lang == "de" else "Main reading contained foreign text – second reading used"
+                body = LF.sanitize(sec)
+                tex = "\\pruefen{" + note + "}" + body
+                items.append({"kind": "region", "reading": body, "alternatives": [LF.sanitize(prim.get("raw") or "")],
+                              "marker": tex, "source": "leak_example" if leak["example"] else "leak_neighbour"})
+                comp["leak_replaced"] += 1
+            elif not prim.get("empty"):
                 tex = LF.sanitize(prim["raw"])
                 tex = _drop_repeats(tex, prev_texts)
                 tex, flagged = LF.apply_marks(tex, prim["marks"])
@@ -528,6 +550,15 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 items += titems
                 cst.update(tst)
                 tex = _runin_labels(_dash_items(tex))
+                if leak["example"] or leak["neighbour"] or leak["unlocated"]:
+                    # suspicious but not clear enough to replace: never accepted silently
+                    why = ("Text evtl. aus einem Beispiel übernommen" if leak["example"] else
+                           "Text evtl. aus Nachbarzeile" if leak["neighbour"] else "Leser lesen verschiedenen Text")
+                    if lang != "de":
+                        why = "Possibly foreign text in this line"
+                    tex = "\\pruefen{" + why + "}" + tex
+                    items.append({"kind": "region", "reading": tex, "alternatives": [LF.sanitize(sec)] if sec.strip() else [],
+                                  "marker": "\\pruefen{" + why + "}", "source": "leak_suspect"})
                 comp["formulas"] += len(LN.math_list(tex))
                 comp["formulas_second_only"] += cst.get("math_second_only", 0)
                 for kk, v in cst.items():
@@ -657,7 +688,7 @@ async def process(db: Database, llm, paths, did: int, progress) -> dict:
     use_tt = (db.get_setting("hw.texteller_check") if hasattr(db, "get_setting") else None)
     use_tt = True if use_tt is None else bool(use_tt)
     rec = {"model": llm.role_config("vision").model, "profile_confirmed_samples": prof.confirmed,
-           "profile_examples": [e["id"] for e in prof.examples], "pages": [], "started": now_iso()}
+           "profile_examples": [e["id"] for e in prof.examples], "profile_mode": prof.mode, "pages": [], "started": now_iso()}
     n = len(imgs)
     mode = (db.get_setting("hw.reading") if hasattr(db, "get_setting") else None) or "regions"
     rec["reading"] = mode

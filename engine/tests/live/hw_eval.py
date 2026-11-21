@@ -159,6 +159,8 @@ async def run(suffix: str = "") -> None:
     from atlas_engine.handwriting import store as S
     ref = json.loads(REF.read_text())
     eng = Engine()
+    if os.environ.get("HW_PROFILE_MODE"):              # benchmark arm: text / text_math / text_math_img / legacy
+        eng.db.set_setting("hw.profile_mode", os.environ["HW_PROFILE_MODE"])
     out_path = ROOT / "tests" / "live" / f"hw_eval_results{suffix}.json"
     results = {"model": eng.llm.role_config("vision").model, "started": time.strftime("%Y-%m-%d %H:%M"), "pages": []}
     only = os.environ.get("HW_ONLY")

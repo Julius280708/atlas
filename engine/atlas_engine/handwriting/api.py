@@ -47,7 +47,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         from ..notebook.texteller import available as tt_available
         return {"latex": C.tex_available(), "vision_model": llm.role_config("vision").model,
                 "reader_model": llm.handwriting_model(), "reading": db.get_setting("hw.reading") or "regions",
-                "texteller": tt_available(), "texteller_check": db.get_setting("hw.texteller_check", True)}
+                "profile_mode": PS.profile_mode(db), "texteller": tt_available(), "texteller_check": db.get_setting("hw.texteller_check", True)}
 
     @app.get("/hw/documents")
     async def hw_list():
@@ -258,6 +258,8 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
             db.set_setting("hw.reading", body["reading"])          # strips = V1 reading (kept for comparison)
         if "reader_model" in body:
             db.set_setting("hw.reader_model", str(body["reader_model"] or ""))
+        if body.get("profile_mode") in PS.PROFILE_MODES:
+            db.set_setting("hw.profile_mode", body["profile_mode"])  # legacy = image examples on every line (old)
         return {"texteller_check": db.get_setting("hw.texteller_check", True),
-                "reading": db.get_setting("hw.reading") or "regions",
+                "reading": db.get_setting("hw.reading") or "regions", "profile_mode": PS.profile_mode(db),
                 "reader_model": llm.handwriting_model(), "second_reader": llm.role_config("vision").model}
