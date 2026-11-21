@@ -915,3 +915,49 @@ temporary `caffeinate -d -u` keeps the display awake during a test (no setting c
 **Regression.** Engine tests 134 (125 + 9 new; all pass), Swift contract tests 15 (Swift Testing; 14 + 1 V2), bundle builds
 (`build/ATLAS.app`, not installed). 17-step live workflow after V2: **17/17** (2019 s,
 on battery, 2026-11-21; a first run on 2026-11-20 had fallen into a clamshell sleep and was discarded).
+
+## 2026-11-21 — Profile example leakage: images off by default, leak detection, four-arm benchmark
+
+**Finding.** Matching the profile's image examples to the line type (prose / formula) did not repair text: held-out
+CER 0.136 → 0.552. The reader copied sentences of the example crops into unrelated pages ("Alle Kurven der Schar haben
+in (0|0) ihren", "gibt es keine Extrempunkte" — from the training pages) and, on the Religion page, skipped a line
+inside a large region. The image examples themselves are the problem, not their kind.
+
+**Changes.** `hw.profile_mode` (personal.py): `text` (vocabulary, abbreviations, word corrections), `text_math`
+(+ confirmed symbol corrections in the prompt, known confusions in the consensus check) — **default**, `text_math_img`
+(+ confirmed formula crops as image examples, only when the second reading classes the line as a formula),
+`legacy` (image examples on every line; previous code at tag `pre-profile-noimg`). `lines.leak_check` on every reading:
+4-word phrases of a personal example not in the crop's second reading; phrases the second reader found in a
+neighbouring region (±2) but not in this one; readings whose words the second reader cannot find (overlap < 25 %).
+Example copy, or neighbour text + no overlap → the second reading is used, marked "zweite Lesung verwendet", the main
+reading kept as alternative; any other signal → "prüfen". The second reader never sees the examples, so it is the
+independent witness. Number runs ("0 0 0 3") are not phrases. `tests/live/hw_leak.py`: leakage metric = 4-word phrases
+of the training pages in a held-out output that are not on that held-out page.
+
+**Benchmark** (same five held-out pages, references unchanged; profile built from the five baseline pages only, by the
+simulated learner; all arms with the final code incl. leak detection; `hw_eval_results_arm_*.json`):
+
+| Arm | Text CER | WER | Formulas exact | Symbol acc. | Wrong formulas unflagged | Formula omitted / merged | Leaked phrases |
+|---|---|---|---|---|---|---|---|
+| A no profile | 0.136 | 0.314 | 36 % | 0.70 | 12 / 34 | 1 / 8 | 0 |
+| B text facts | 0.129 | 0.302 | 36 % | 0.71 | 16 / 34 | 1 / 8 | 0 |
+| **C text + maths corrections (default)** | **0.126** | 0.306 | 36 % | 0.70 | 15 / 34 | 1 / 9 | 0 |
+| D C + formula images (formula lines only) | 0.137 | 0.302 | 49 % | 0.80 | 9 / 27 | 1 / 6 | 0 |
+| D2 as D, examples shown as `\[ … \]` | 0.140 | 0.310 | 34 % | 0.66 | 16 / 35 | 1 / 10 | 0 |
+| earlier: images on every line, matched by type | 0.552 | 0.433 | 49 % | 0.80 | 8 / 27 | – | 8 |
+
+The detector fired 0 times in arms A–D2 (nothing to catch; no false alarms). Applied offline to the stored readings of
+the leaking run it finds the one region that carries all 8 leaked phrases and would replace it with the second reading.
+D2 was a format fix found by looking at D's held-out output (bare formulas escaped by the sanitizer); it made D worse
+and was reverted — no further iteration against the held-out pages.
+
+**Decision (measured).** Default `text_math` (C): best text CER (0.126, below the 0.136 baseline), no leakage, no images
+in ordinary transcription; maths unchanged in exact/symbol accuracy, but 3 more wrong formulas unflagged than without a
+profile (15 vs 12 of 34 — small numbers). `text_math_img` (D) has the clearly best formula results but text CER 0.1 pp
+above the baseline (a maths page), and one presentation change swung it by 15 pp — not safe as a default on five pages;
+kept selectable. **Acceptance criteria:** no image contamination in text recognition — met (default shows no images;
+0 leaked phrases); text CER not above 13.6 % — met by C (12.6 %); maths improves without damaging text — **not met**
+(only D improves maths, and it does not keep text CER); copied phrases detected — met offline on the leaking run, no live
+occurrence in the final arms; no missing formulas — **not met** (1 omitted, 6–10 merged into neighbouring formulas, in
+every arm); uncertain results reviewable — yes (all detector actions are review items with the alternative reading).
+Still simulated confirmations only.

@@ -70,7 +70,13 @@
 - [ ] Word errors the readers share are not caught (e.g. „Geschick“ for „Geschmack“): a German word list / spell
       checker as an additional signal (NSSpellChecker via atlas-vision) — never as automatic replacement
 - [ ] Processing time 7–10 min per page (qwen3-vl ≈ 11 s per line at 1400 px); test 1000 px crops for speed
-- [ ] Profile examples should match the page type (maths examples worsened a German text page: CER 0.08 → 0.31)
+- [x] Profile image examples leaked text into unrelated pages → off by default (hw.profile_mode=text_math), leak
+      detection in every reading (2026-11-21)
+- [ ] Formula image examples (text_math_img) gave 36 → 49 % exact formulas on the held-out pages but text CER
+      0.136 → 0.137 and were unstable (showing the same examples as `\[ … \]` instead of bare: 34 %); needs more
+      held-out pages than five before it can be the default
+- [ ] With text facts in the prompt more wrong formulas go unflagged (12 → 15 of 34) — check with more pages
+- [ ] One formula omitted and 6–10 merged into neighbouring formulas on the held-out pages in every arm
 - [ ] Profile measured only with simulated confirmations (assistant's transcriptions); real effect needs the writer's own
       confirmations
 - [ ] The CLT-only toolchain needs scripts/swift.sh (stale PackageDescription interface, SwiftUI macro plugin missing for

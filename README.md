@@ -267,11 +267,16 @@ original and TikZ reconstruction side by side, *Neu rekonstruieren*. *Originalse
 **Personal handwriting profile** (*Handschrift-Profil*). Only examples you confirm count. Sources:
 corrections and confirmations in *Prüfen*, and lines prepared from a folder of your notes
 (*Beispielordner* → *Analysieren* → *Zeilen zur Bestätigung vorbereiten*, then confirm or correct
-each line). The profile is used at recognition time — confirmed crops are shown to the model as
-examples of your handwriting, your confirmed vocabulary decides between the model's own alternatives
-for an uncertain word, and known misreadings ("kontroll" → "konkret") are applied to uncertain
-readings; a symbol you corrected at least twice (e.g. your "t" read as "+") marks every formula containing it for
-checking. Every correction keeps the crop, the machine reading, your version, the context line and why the passage
+each line). The profile is used at recognition time as *facts*, not as images: your confirmed vocabulary and
+abbreviations decide between the model's own alternatives for an uncertain word, known misreadings ("kontroll" →
+"konkret") are applied to uncertain readings, confirmed symbol corrections go into the reader prompt, and a symbol you
+corrected at least twice (e.g. your "t" read as "+") marks every formula containing it for checking. Confirmed crops
+are **not** shown to the reader by default (setting `hw.profile_mode`: `text_math`, default · `text` · `text_math_img`
+= formula crops as image examples, only for isolated formula lines · `legacy` = image examples on every line, the
+behaviour up to tag `pre-profile-noimg`). Measured reason: with image examples the reader copied sentences of the
+examples into unrelated pages. Every reading is checked for such copies (phrases from an example, text of a
+neighbouring line, text the second reader cannot find in the crop); clear cases use the second reading, all are marked
+for review. Every correction keeps the crop, the machine reading, your version, the context line and why the passage
 was flagged (*Verlauf deiner Korrekturen*). This is personalisation, not training: no model weights are changed.
 *Wirkung messen* reads confirmed lines with and without the profile (held out) and reports
 character and word error rates.
@@ -358,7 +363,8 @@ See `DEVELOPMENT_LOG.md` for full tables.
   German text page) but maths pages reach CER 0.12–0.40; about a third of formulas are exactly right. The
   studio therefore flags generously: every displayed formula must be confirmed by a second reader.
 - **Shared confusions are invisible to the cross-check**: the writer's "t" is read as "+" and "1" as 4/a/5 by
-  *both* readers. Only confirmed examples in the profile address this.
+  *both* readers. Only confirmed corrections in the profile address this (≥ 2 corrections of a symbol → every
+  formula with it is flagged).
 - **Drawings**: qwen3.5:9b describes hand-drawn graphs and engineering sketches only roughly (slopes, curve shapes,
   arrow directions are often wrong); most drawings end up as marked excerpts of the original rather than TikZ.
   Detection boxes are imprecise (the model's grounding) and can cover a neighbouring text line; that text is
