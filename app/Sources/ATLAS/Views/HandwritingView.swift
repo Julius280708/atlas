@@ -876,7 +876,7 @@ struct HWFigures: View {
                             .frame(maxWidth: .infinity)
                         }
                         if let ls = f.labels, !ls.isEmpty {
-                            Text("Gelesene Beschriftungen: " + ls.joined(separator: ", ")).font(Theme.caption).foregroundStyle(Theme.ink2)
+                            Text("Gelesene Beschriftungen: " + ls.map { plainLabel("$" + $0.trimmingCharacters(in: CharacterSet(charactersIn: "$")) + "$") }.joined(separator: ", ")).font(Theme.caption).foregroundStyle(Theme.ink2)
                         }
                         if let ps = f.problems, !ps.isEmpty, f.status != "ok" {
                             ForEach(Array(ps.enumerated()), id: \.offset) { _, p in
