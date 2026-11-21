@@ -70,6 +70,7 @@
 - [ ] Word errors the readers share are not caught (e.g. „Geschick“ for „Geschmack“): a German word list / spell
       checker as an additional signal (NSSpellChecker via atlas-vision) — never as automatic replacement
 - [ ] Processing time 7–10 min per page (qwen3-vl ≈ 11 s per line at 1400 px); test 1000 px crops for speed
+- [ ] Profile examples should match the page type (maths examples worsened a German text page: CER 0.08 → 0.31)
 - [ ] Profile measured only with simulated confirmations (assistant's transcriptions); real effect needs the writer's own
       confirmations
 - [ ] The CLT-only toolchain needs scripts/swift.sh (stale PackageDescription interface, SwiftUI macro plugin missing for

@@ -890,8 +890,12 @@ regions read, 61 "confirmed" by a SIMULATED learner with the assistant's referen
 the five held-out pages without vs with that profile. Maths improved (exact 36 % → 47 %, symbol accuracy 0.70 → 0.76),
 text got worse (WER 0.31 → 0.40; mean CER 0.14 → 0.42): the reader copied an example's transcription ("y - Koordinate:")
 into empty regions and skipped a line on the Religion page. Both causes were fixed afterwards (example echoes are
-discarded; words only the second reader saw are inserted) — the profile comparison was **not re-measured** with the
-fixed code (the Mac ran out of battery, see below). No real-world personalisation result exists: there are no
+discarded; words only the second reader saw are inserted). Re-measured with the fixed code (2026-11-21; the "without"
+arm is the final held-out run of 2026-11-20, whose code differs only by these two profile fixes — its repeat was stopped
+at 20 % battery): formulas exact 36 % → **47 %**, symbol accuracy 0.70 → **0.76**, wrong formulas unflagged 12 → 12,
+but correct formulas flagged 8 → 19 (more review), text CER 0.136 → 0.195, WER 0.31 → 0.35 — almost entirely the
+Religion page (0.08 → 0.31): the examples are maths lines from maths pages and disturb reading a German text page.
+Consequence (open item): choose examples by subject / page type. No real-world personalisation result exists: there are no
 confirmations by the writer yet.
 
 **Acceptance over HTTP** (`hw_acceptance.py`, V2 pipeline): 9/9 — import, processing (2 pages, 37 min on battery), .tex
