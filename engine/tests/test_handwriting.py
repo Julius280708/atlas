@@ -120,8 +120,8 @@ def test_profile_examples_match_line_kind(paths):
     math_turns = [m["content"] for m in prof.example_messages(lambda p: "b64", "math") if m["role"] == "assistant"]
     assert text_turns and all("=" not in t for t in text_turns)
     assert math_turns and all("=" in t for t in math_turns)
-    assert LN.example_class("Die Zahl $i$ mit der Eigenschaft $i^2 = -1$ heißt imaginäre") == "text"
-    assert LN.example_class("$\\sqrt{-1} \\cdot \\sqrt{-1} = 1$") == "math"
+    assert PS.example_class("Die Zahl $i$ mit der Eigenschaft $i^2 = -1$ heißt imaginäre") == "text"
+    assert PS.example_class("$\\sqrt{-1} \\cdot \\sqrt{-1} = 1$") == "math"
 
 
 # ---- template and compiler -------------------------------------------------------------------------------------------
