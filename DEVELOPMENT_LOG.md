@@ -909,5 +909,5 @@ the display slept and the session locked (`CGSSessionScreenIsLocked = true`) —
 temporary `caffeinate -d -u` keeps the display awake during a test (no setting changed).
 
 **Regression.** Engine tests 134 (125 + 9 new; all pass), Swift contract tests 15 (Swift Testing; 14 + 1 V2), bundle builds
-(`build/ATLAS.app`, not installed). The 17-step live workflow was **not** completed after V2: the first run fell into a
-clamshell sleep (lid closed, battery), the rerun was stopped at 26 % battery.
+(`build/ATLAS.app`, not installed). 17-step live workflow after V2: **17/17** (2019 s,
+on battery, 2026-11-21; a first run on 2026-11-20 had fallen into a clamshell sleep and was discarded).

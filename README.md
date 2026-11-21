@@ -296,6 +296,7 @@ the development assistant — not confirmed by the writer. V1 and V2 outputs sco
 | Drawings (user's photographed pencil graphs) | 0 reconstructed → 2 traced TikZ "prüfen", rest labelled originals | |
 | Time per page | 3–7 min → 1–9 min | |
 | Acceptance workflow over HTTP | 9/9 | |
+| 17-step live workflow (whole app) | 17/17 | |
 
 Targets not reached: ordinary German text CER < 10 % (Religion pages 0.06–0.08 reach it, maths pages do not), WER < 15 %.
 
