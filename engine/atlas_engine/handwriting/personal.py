@@ -26,7 +26,25 @@ from pathlib import Path
 from ..db import Database, jdumps, jloads, now_iso
 
 WORD = re.compile(r"[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\-]{1,}")
-MAX_EXAMPLES = 3
+MAX_EXAMPLES = 3                 # few-shot examples per reading
+POOL_PER_CLASS = 3               # examples kept per class (maths / text) so each line gets examples of its own kind
+MATH_SEG = re.compile(r"\$[^$]*\$|\\\[.*?\\\]|\\\(.*?\\\)", re.S)
+
+
+def example_class(text: str, kind: str = "line") -> str:
+    """'math' for formula lines, 'text' for written sentences. Measured reason: on a German prose page (Religion) the
+    maths-only few-shot examples raised CER from 0.08 to 0.31, so a prose line must be shown prose examples."""
+    t = (text or "").strip()
+    if not t:
+        return "text"
+    if kind in ("equation", "symbol"):
+        return "math"
+    inside = sum(m.end() - m.start() for m in MATH_SEG.finditer(t))
+    words = len(re.findall(r"[A-Za-zÄÖÜäöüß]{4,}", MATH_SEG.sub(" ", t)))
+    if inside >= 0.5 * len(t) and words <= 3:
+        return "math"
+    signal = len(re.findall(r"[=<>+^_]|\\(frac|sqrt|sum|int|cdot|Rightarrow)", t))
+    return "math" if signal >= 3 and words <= 2 else "text"
 
 
 @dataclass
@@ -71,10 +89,17 @@ class Profile:
                      "that are not on the page.")
         return "\n".join(parts)
 
-    def example_messages(self, b64) -> list[dict]:
+    def pick_examples(self, cls: str | None = None) -> list[dict]:
+        """Up to MAX_EXAMPLES examples; cls='math'/'text' → only examples of that class (none rather than the wrong
+        kind), None → the first ones of the pool (mixed)."""
+        if cls is None:
+            return self.examples[:MAX_EXAMPLES]
+        return [e for e in self.examples if e.get("cls", example_class(e.get("text", ""), e.get("kind", "line"))) == cls][:MAX_EXAMPLES]
+
+    def example_messages(self, b64, cls: str | None = None) -> list[dict]:
         """Few-shot turns: [user: image + 'transcribe', assistant: confirmed text] for up to MAX_EXAMPLES samples."""
         msgs: list[dict] = []
-        for ex in self.examples[:MAX_EXAMPLES]:
+        for ex in self.pick_examples(cls):
             try:
                 img = b64(ex["image"])
             except OSError:
@@ -142,16 +167,22 @@ def load(db: Database, profile_dir: Path, *, exclude_docs: set[int] | None = Non
     prof.symbol_notes = [(m, c, n) for (m, c), n in sym.most_common(12)]
     # examples: corrections first (the model got those wrong), then confirmations; prefer short crops
     ranked = sorted(rows, key=lambda r: (r["origin"] != "correction", len(r["text"] or "") > 120, -(r["id"])))
-    seen_kinds = Counter()
+    seen_cls = Counter()
+    seen_text = set()
     for r in ranked:
         img = profile_dir / r["image"]
-        if not img.exists() or not (r["text"] or "").strip():
+        text = (r["text"] or "").strip()
+        if not img.exists() or not text or text in seen_text:
             continue
-        if seen_kinds[r["kind"]] >= 2:
+        cls = example_class(text, r["kind"])
+        if cls == "text" and len(text) < 15 and r["origin"] != "correction":
+            continue                                    # a confirmed two-word fragment shows little of the handwriting
+        if seen_cls[cls] >= POOL_PER_CLASS:
             continue
-        seen_kinds[r["kind"]] += 1
-        prof.examples.append({"image": img, "text": r["text"], "kind": r["kind"], "id": r["id"]})
-        if len(prof.examples) >= MAX_EXAMPLES:
+        seen_cls[cls] += 1
+        seen_text.add(text)
+        prof.examples.append({"image": img, "text": text, "kind": r["kind"], "id": r["id"], "cls": cls})
+        if len(prof.examples) >= 2 * POOL_PER_CLASS:
             break
     return prof
 

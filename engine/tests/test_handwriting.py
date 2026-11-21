@@ -101,6 +101,29 @@ def test_profile_resolves_uncertain_words(paths):
     assert "kontroll" in prof.prompt_block() and len(prof.example_messages(lambda p: "b64")) == 4
 
 
+def test_profile_examples_match_line_kind(paths):
+    """A prose line gets prose examples, a formula line formula examples (maths examples on a German text page raised
+    CER 0.08 → 0.31 in the held-out measurement)."""
+    from atlas_engine.db import Database
+    db = Database(paths)
+    img = Image.new("RGB", (60, 20), "white")
+    for t in ("Gott geht uns unbedingt an, trotzdem", "Metalle sind duktil und leitfähig"):
+        PS.add_sample(db, paths.hw_profile, kind="line", image=img, machine=t, text=t, status="confirmed", origin="training_review")
+    for t in ("f_a(0) = 0^3 - 3 \\cdot 0 = 0", "a = 0"):
+        PS.add_sample(db, paths.hw_profile, kind="equation", image=img, machine=t, text=t, status="confirmed", origin="training_review")
+    PS.add_sample(db, paths.hw_profile, kind="line", image=img, machine="Wirklichkeit", text="Wirklichkeit", status="confirmed",
+                  origin="training_review")
+    prof = PS.load(db, paths.hw_profile)
+    assert {e["cls"] for e in prof.examples} == {"math", "text"}
+    assert all(e["text"] != "Wirklichkeit" for e in prof.examples)        # confirmed fragment: not an example
+    text_turns = [m["content"] for m in prof.example_messages(lambda p: "b64", "text") if m["role"] == "assistant"]
+    math_turns = [m["content"] for m in prof.example_messages(lambda p: "b64", "math") if m["role"] == "assistant"]
+    assert text_turns and all("=" not in t for t in text_turns)
+    assert math_turns and all("=" in t for t in math_turns)
+    assert LN.example_class("Die Zahl $i$ mit der Eigenschaft $i^2 = -1$ heißt imaginäre") == "text"
+    assert LN.example_class("$\\sqrt{-1} \\cdot \\sqrt{-1} = 1$") == "math"
+
+
 # ---- template and compiler -------------------------------------------------------------------------------------------
 
 BODY = r"""\originalseite{1}

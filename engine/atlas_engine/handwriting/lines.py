@@ -23,7 +23,7 @@ from . import latexfix as LF
 from . import layout as L
 from . import pages as P
 from . import reader as R
-from .personal import Profile
+from .personal import Profile, example_class
 
 PRIMARY_PROMPT = r"""You transcribe one cut-out of a handwritten {subject}page (normally a single line, sometimes a small
 block) into LaTeX body code.
@@ -89,7 +89,7 @@ def _echoes_example(text: str, profile: Profile) -> bool:
     out = norm(text)
     if len(out) < 3:
         return False
-    for ex in profile.examples[:4]:
+    for ex in profile.examples:
         e = norm(ex.get("text") or "")
         if e and difflib.SequenceMatcher(None, out, e, autojunk=False).ratio() >= 0.85:
             return True
@@ -107,13 +107,16 @@ def degenerate(text: str) -> bool:
 
 
 async def read_primary(llm, model: str | None, crop: Image.Image, *, profile: Profile | None, lang: str,
-                       subject: str = "") -> dict:
+                       subject: str = "", second: str | None = None) -> dict:
+    """second = the second reader's text for this crop (already read in pass A): decides whether the personal
+    examples shown are formula lines or prose lines."""
     language = "German" if lang == "de" else "English"
     prof = ("\n" + profile.prompt_block(lang) + "\n") if profile is not None and not profile.empty else ""
     prompt = PRIMARY_PROMPT.format(subject=(subject + " ") if subject else "", language=language, profile=prof)
     msgs = []
     if profile is not None and not profile.empty:
-        msgs += profile.example_messages(lambda p: P.to_b64(Image.open(p), max_side=900))
+        cls = example_class(second) if second else None
+        msgs += profile.example_messages(lambda p: P.to_b64(Image.open(p), max_side=900), cls)
     msgs.append({"role": "user", "content": prompt, "images": [P.to_b64(crop, max_side=1400)]})
     r = await llm.chat_detailed("vision", msgs, model=model, options={"temperature": 0.0, "num_ctx": 8192, "num_predict": 900})
     text = r["text"]

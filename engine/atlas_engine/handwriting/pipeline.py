@@ -343,7 +343,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
     """V2: figures + regions per page; second reader pass, primary reader pass, consensus, completeness."""
     n = len(imgs)
     import hashlib
-    psig = hashlib.sha1((LN.PRIMARY_PROMPT + LN.SECOND_PROMPT + str(prof.confirmed) + str([e["id"] for e in prof.examples])
+    psig = hashlib.sha1((LN.PRIMARY_PROMPT + LN.SECOND_PROMPT + "ex-by-class" + str(prof.confirmed) + str([e["id"] for e in prof.examples])
                          + str(sorted(prof.misreadings.items()))).encode()).hexdigest()[:16]
     cache = _ReadCache(ddir / "cache" / "regions.json", psig)
     lang = doc["lang"]
@@ -440,7 +440,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 continue
             try:
                 pg["primary"][r.rid] = await LN.read_primary(llm, primary, pg["crops"][r.rid], profile=prof, lang=lang,
-                                                             subject=doc["subject"] or "")
+                                                             subject=doc["subject"] or "",
+                                                             second=pg["second"].get(r.rid))
                 cache.put(ck, pg["primary"][r.rid])
             except Exception as e:  # noqa: BLE001
                 pg["primary"][r.rid] = {"empty": True, "error": str(e)}
