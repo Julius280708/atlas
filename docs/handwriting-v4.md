@@ -147,3 +147,59 @@ popover). A new inspection hook `hwreport` opens the report without a click.
 Not inspected in this session: the correction flow with real clicks (it would take the focus of the Mac while it is in
 use); a weak point seen in passing: the crop of a single-word review item can be a narrow strip that does not show the
 word.
+
+## 4. Maths coverage (no handwritten examples manufactured)
+
+| construct | in the real notes | where |
+|---|---|---|
+| fractions, exponents, indices, Greek letters | yes | dev and final pages |
+| derivatives (f', f_t'(x)) | yes | 16-09, 22-09, 24-09 Mathe |
+| square roots | yes — first in the final set | reference_v4 (3 pages), 30-09 VK (dev) |
+| overlines (conjugates), complex numbers | yes | VK pages |
+| multi-line derivations | yes | 22-09 Mathe, 07-10 VK |
+| integrals, sums, limits, matrices | **no** — none in the 26 available pages | coverage gap, not measured |
+
+V4 does not change maths recognition: maths units and every group containing a maths unit keep the V3 block reading;
+in prose units the formulas of the paragraph reading are replaced by the block's formulas (`take_formulas`). The
+formula ledger (every formula detected is accounted for: set, uncertain, original only, missing) is unchanged, apart
+from the placeholder fix above.
+
+## 7. Personalisation
+
+Unchanged in behaviour since V3 (storage per confirmed correction, contradictions not applied, a correction is applied
+only once it occurred in ≥ 2 documents, never inside its own document, inspect/disable in the profile screen). New:
+`training.validation_status` and the profile badge — **UNVALIDATED** while fewer than 6 confirmed corrections from 2
+documents exist (now: 0). Tested: dedup / contradiction / document spread / switch-off (`test_profile_dedup_…`),
+per-document evaluation that refuses too little data (`test_personalisation_evaluation_…`), example leakage
+(`test_leak_check_…`, `test_reading_that_copies_a_personal_example_is_discarded`), UNVALIDATED status
+(`test_personalisation_is_unvalidated_…`). Effectiveness: **not measured** — no real corrections exist and none were
+generated.
+
+## 8. Drawings / TikZ
+
+Measured with the label-free drawing benchmark (`geo_eval.py`; stroke-coverage F1 of the TikZ draft against the
+drawing's ink):
+
+| set | before | after |
+|---|---|---|
+| synthetic drawings (generated, not handwriting) | 0.943 | 0.982 |
+| the user's drawing crops (real) | 0.325 | 0.362 — all still flagged for manual reconstruction |
+
+* Pencil axes drawn along a printed grid line were removed with the grid; strong grid lines (darker / wider than the
+  page's grid) are now kept (`strong_grid_lines`, at most 4 per direction, only the darker pixels).
+* Empty grid areas detected as "drawings" are rejected (ink share ≥ 0.02 or a stroke ≥ 1.5 character heights needed;
+  the false positive had 0.009 / 0.76, real drawings ≥ 0.032 / ≥ 1.86).
+* Status per drawing stays explicit: TikZ (verified by stroke coverage) / TikZ draft to check / original image with a
+  commented TikZ draft. An embedded image is never reported as TikZ. On real pencil graphs the TikZ drafts are not
+  good enough to be used without review; that is what the app says.
+* Remaining false positive: a highlighted text passage (16-09) detected as a sketch; its text is still transcribed.
+
+## 6. Segmentation and reading order
+
+* Units: V3 lines → blocks of ≤ 3 lines (unchanged) → V4 paragraph groups (consecutive blocks, ≤ 8 lines by the page
+  line pitch, gap ≤ 1.2 character heights, horizontal overlap ≥ 30 %). Headings, lists, columns, figures: V2/V3
+  detection, unchanged. Tables: only a reader instruction; no real table in the notes — **not tested**.
+* Reading order inside a unit: when the second reader has the same lines in another order, the main reading is
+  reordered and marked (`order_by_second`); lines a paragraph reading moved are put back to their unit (`assign`).
+* The "segmentation accuracy" of the report (share of reference lines alone in their region) measures granularity, not
+  correctness — blocks lower it by design; it is reported but not used to choose.
