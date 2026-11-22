@@ -198,3 +198,13 @@ def test_drawing_needs_written_strokes_and_strong_axes_survive():
     # the pencil axis is kept (V3 removed it with the grid), the plain grid line beyond it is not
     assert m[400, 300] or m[401, 300] or m[399, 300]
     assert not (m[400, 900] or m[401, 900] or m[399, 900])
+
+
+def test_personalisation_is_unvalidated_without_enough_real_corrections(paths):
+    from atlas_engine.db import Database
+    from atlas_engine.handwriting import training as TR
+    db = Database(paths)
+    v = TR.validation_status(db)
+    assert v["status"] == "UNVALIDATED" and v["samples"] == 0 and not v["ready"]
+    db.set_setting("hw.evaluations", [{"summary": {"error_base": 0.2, "error_all": 0.18, "n": 8, "documents": 2}}])
+    assert TR.validation_status(db)["status"] == "MEASURED"

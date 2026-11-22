@@ -242,6 +242,24 @@ def evaluations(db: Database) -> list[dict]:
     return db.get_setting("hw.evaluations", []) or []
 
 
+def validation_status(db: Database) -> dict:
+    """Is the effect of personalisation measured? UNVALIDATED until a leave-one-document-out evaluation ran on at least
+    6 confirmed corrections/confirmations from at least 2 documents (never claimed from fewer)."""
+    rows = db.q("SELECT id, doc_id, source FROM hw_samples WHERE status='confirmed' AND origin IN ('correction','confirmation')")
+    docs = {_doc_key(dict(r)) for r in rows}
+    evs = [e for e in evaluations(db) if (e.get("summary") or {}).get("error_base") is not None]
+    ready = len(rows) >= 6 and len(docs) >= 2
+    if evs:
+        sm = evs[-1]["summary"]
+        return {"status": "MEASURED", "samples": len(rows), "documents": len(docs), "ready": ready,
+                "latest": {k: sm.get(k) for k in ("error_base", "error_all", "error_relevant", "n", "documents") if k in sm}}
+    return {"status": "UNVALIDATED", "samples": len(rows), "documents": len(docs), "ready": ready,
+            "needed": {"samples": 6, "documents": 2},
+            "note": ("Wirkung nicht gemessen: Messung auf ungesehenen Dokumenten braucht mindestens 6 bestätigte "
+                     "Korrekturen aus 2 Dokumenten." if not ready else
+                     "Genug Korrekturen vorhanden – Messung im Profil starten.")}
+
+
 def _doc_key(r: dict) -> str:
     return f"doc:{r['doc_id']}" if r.get("doc_id") is not None else f"src:{r.get('source') or r['id']}"
 

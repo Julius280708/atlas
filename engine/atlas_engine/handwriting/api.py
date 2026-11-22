@@ -190,7 +190,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     # ---- personal handwriting profile ---------------------------------------------------------------------------------
     @app.get("/hw/profile")
     async def hw_profile():
-        return {**PS.stats(db, paths.hw_profile), "evaluations": TR.evaluations(db)}
+        return {**PS.stats(db, paths.hw_profile), "evaluations": TR.evaluations(db), "validation": TR.validation_status(db)}
 
     @app.get("/hw/samples")
     async def hw_samples(status: str | None = None, limit: int = 200, offset: int = 0):
