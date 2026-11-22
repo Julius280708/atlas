@@ -392,8 +392,11 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             P.crop(img, f["box"], ddir / rel)
             f["original_rel"] = rel
             all_figs.append(f)
-        legacy_seg = (db.get_setting("hw.segmentation") if hasattr(db, "get_setting") else None) == "v2"
-        regions = LY.text_regions(mask, sc, pi, [f["box"] for f in figs], legacy=legacy_seg)
+        seg_mode = db.get_setting("hw.segmentation") if hasattr(db, "get_setting") else None
+        legacy_seg = seg_mode == "v2"
+        # v3: lines grouped into reading blocks of ≤ 3 lines; v3-lines: every line read alone (first V3 measurement)
+        regions = LY.text_regions(mask, sc, pi, [f["box"] for f in figs], legacy=legacy_seg,
+                                  group=1 if seg_mode == "v3-lines" else 3)
         # V3 layout: components that are not characters (sketches, doodles in the margin) are kept out of the line
         # profile. Each one becomes a drawing (confirmed by the stroke analysis, highlighter excluded) or — if it is not
         # a drawing (e.g. a highlighted word block) — a text region that is read like any other line. Never dropped.
@@ -424,7 +427,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             # after reading, only those with real words or an equation are kept (tick-label rows are dropped)
             hs = sorted(r.box[3] - r.box[1] for r in regions) or [60]
             lh = hs[len(hs) // 2]
-            for r in LY.text_regions(mask, sc, pi, [], legacy=legacy_seg):
+            for r in LY.text_regions(mask, sc, pi, [], legacy=legacy_seg, group=1):
                 if r.kind != "text":
                     continue
                 for f in figs:
@@ -1098,6 +1101,26 @@ async def redo_figure(db: Database, llm, paths, did: int, n: int) -> dict:
 
 # ---- integration with the notebook (search, subjects, knowledge graph) ------------------------------------------------
 
+def strip_command(s: str, name: str) -> str:
+    """Remove every \\name{...} with balanced braces (any nesting depth; an unclosed one runs to the end)."""
+    key = "\\" + name + "{"
+    out, i = [], 0
+    while True:
+        j = s.find(key, i)
+        if j < 0:
+            out.append(s[i:])
+            return "".join(out)
+        out.append(s[i:j])
+        k, depth = j + len(key), 1
+        while k < len(s) and depth:
+            if s[k] == "\\" and k + 1 < len(s):
+                k += 2
+                continue
+            depth += {"{": 1, "}": -1}.get(s[k], 0)
+            k += 1
+        i = k
+
+
 def detex(tex: str) -> str:
     """Plain text of the document body (for search and organisation), maths kept as LaTeX."""
     m = re.search(r"\\begin\{document\}(.*)\\end\{document\}", tex, re.S)
@@ -1106,7 +1129,7 @@ def detex(tex: str) -> str:
     body = re.sub(r"\\begin\{(tikzpicture|figure|originalskizze)\}.*?\\end\{\1\}", " ", body, flags=re.S)
     body = re.sub(r"\\(maketitle|listofunsicher|tableofcontents|originalseite\{\d+\}|thispagestyle\{[^}]*\})", " ", body)
     body = re.sub(r"\\n(?:sub){0,2}section\{([^{}]*)\}\{([^{}]*)\}", r"\n\1 \2\n", body)
-    body = re.sub(r"\\pruefen\{(?:[^{}]|\{[^{}]*\})*\}", "", body)     # review notes may contain {} (\textasciicircum{})
+    body = strip_command(body, "pruefen")      # review notes (any brace depth: a noted formula can nest {{ }})
     body = re.sub(r"\\textit\{\[(Dieser Abschnitt ließ sich nicht übersetzen|This passage did not compile)[^\]]*\]\}", " ", body)
     body = re.sub(r"\\originalzeile\{[^{}]*\}", " ", body)
     body = re.sub(r"\\(unleserlich|par|noindent|smallskip|medskip|bigskip|newline)\b", " ", body)

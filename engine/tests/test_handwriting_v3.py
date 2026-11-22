@@ -37,9 +37,9 @@ def _page(lines=LINES, gap=95, extra=None, x0=180, size=(1600, 2200)) -> Image.I
     return img
 
 
-def _regions(img, legacy=False):
+def _regions(img, legacy=False, group=1):
     mask, sc = P.ink_mask(img)
-    return LY.text_regions(mask, sc, 1, legacy=legacy)
+    return LY.text_regions(mask, sc, 1, legacy=legacy, group=group)
 
 
 def test_edge_shadow_does_not_join_all_lines():
@@ -87,6 +87,43 @@ def test_two_columns_are_read_column_by_column():
     xs = [r.box[0] for r in regs]
     assert len(regs) == 6 and regs[0].meta["columns"] == 2
     assert xs[:3] == sorted(xs[:3]) and max(xs[:3]) < 900 and min(xs[3:]) > 900   # left column first
+
+
+def test_lines_are_grouped_into_reading_blocks():
+    """Lines are found one by one, then read in blocks of ≤ 3 (context for the reader); a paragraph gap, a second
+    column and a noise band end a block; every line box is kept."""
+    lines = LINES + ["Zweiter Absatz erste Zeile", "Zweiter Absatz zweite Zeile"]
+    img = Image.new("RGB", (1600, 2200), "white")
+    d = ImageDraw.Draw(img)
+    for i, t in enumerate(lines):
+        y = 200 + i * 62 + (260 if i >= 5 else 0)              # tight lines, then a paragraph gap
+        d.text((180, y), t, fill=(25, 30, 110), font=_font())
+    single = [r for r in _regions(img) if r.kind == "text"]
+    blocks = [r for r in _regions(img, group=3) if r.kind == "text"]
+    assert len(single) == 7
+    assert [r.lines for r in blocks] == [3, 2, 2]
+    assert blocks[0].meta["line_boxes"] == [list(r.box) for r in single[:3]]
+    assert all(b.rid == f"p1-r{k + 1:02d}" for k, b in enumerate(blocks))
+
+
+def test_second_reader_words_in_maths_are_not_noted_as_formulas():
+    assert V.spelled_text(r"\Rightarrow m o g l i c h e E x t r e m")
+    assert V.spelled_text(r"\text{Salz } S:")
+    assert not V.spelled_text(r"x ( x ^ { 2 } - 3 a ) = 0")
+    assert not V.spelled_text(r"\text{ und } x")
+    cands = V.formula_candidates("Text ohne Formel", r"$\mathrm{~ i s t ~ e i n e ~ Z a h l}$ und $a^2+b^2=c^2$")
+    band = {"tex": "Text ohne Formel"}
+    assert V.ensure_formulas(band, cands) == 1                 # only the real formula is noted
+    assert "a^2+b^2=c^2" in band["tex"] and "Z a h l" not in band["tex"]
+    led = V.ledger([{"rid": "p1-r01", "formulas": cands}], {"p1-r01": band["tex"]})
+    assert [e["status"] for e in led] == ["text", "unresolved"]
+    cov = V.coverage(led)
+    assert cov["second_as_text"] == 1 and cov["detected"] == 1
+
+
+def test_detex_strips_nested_review_notes():
+    tex = "\\begin{document}Wort \\pruefen{Mögliche Formel: ${ \\mathrm { ~ i s t } }$} weiter\\end{document}"
+    assert PL.detex(tex).split() == ["Wort", "weiter"]
 
 
 # ---- formula ledger --------------------------------------------------------------------------------------------------

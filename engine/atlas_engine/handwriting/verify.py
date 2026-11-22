@@ -31,6 +31,22 @@ from . import lines as LN
 TRIVIAL = re.compile(r"^[A-Za-z]$|^\\[A-Za-z]+$|^\d$")
 
 
+def spelled_text(inner: str) -> bool:
+    """A 'formula' of the second reader that is really a written word in maths markup: letters spaced one by one
+    (`m o g l i c h e`), or \\text/\\mathrm/\\mbox with a word of ≥ 4 letters (`\\text{Salz } S:`). Seen in the
+    first V3 run as 'possible formula' notes that were text the main reader had already read."""
+    t = inner or ""
+    if re.search(r"(?:(?<![A-Za-z\\])[A-Za-zäöüß]\s+){4,}[A-Za-zäöüß](?![A-Za-z])", t):
+        return True
+    words = re.findall(r"\\(?:text|mathrm|mbox|textrm)\s*\{([^{}]*)\}", t)
+    rest = re.sub(r"\\(?:text|mathrm|mbox|textrm)\s*\{[^{}]*\}", " ", t)
+    if any(re.search(r"[A-Za-zäöüß]{4,}", w.replace("~", "").replace(" ", "")) for w in words):
+        # only a word with at most two symbols beside it and no operator (`\\text{Salz } S:`); `x \\text{ und } y` stays
+        if not re.search(r"[=+\-^_<>]|\\[A-Za-z]", rest) and len(re.findall(r"[A-Za-z0-9]", rest)) <= 2:
+            return True
+    return False
+
+
 def _norm(t: str) -> str:
     from ..notebook.recognize import norm_tex
     return norm_tex(t)
@@ -69,7 +85,10 @@ def formula_candidates(primary_tex: str, second_tex: str) -> list[dict]:
             best[1]["sources"].append("second")
             best[1]["second"] = inner
         else:
-            out.append({"tex": inner, "display": display, "sources": ["second"], "second": inner})
+            c = {"tex": inner, "display": display, "sources": ["second"], "second": inner}
+            if spelled_text(inner):
+                c["as_text"] = True               # recorded, not noted in the document, not counted as a formula
+            out.append(c)
     return out
 
 
@@ -129,6 +148,8 @@ def ensure_formulas(band: dict, cands: list[dict], lang: str = "de") -> int:
     of formulas restored or noted."""
     n = 0
     for c in cands:
+        if c.get("as_text"):
+            continue
         status, _ = locate(c, band["tex"])
         if status != "missing":
             continue
@@ -153,6 +174,8 @@ def ledger(regions: list[dict], bands_by_rid: dict[str, str]) -> list[dict]:
         tex = bands_by_rid.get(r["rid"], "")
         for k, c in enumerate(r.get("formulas") or [], 1):
             status, how = locate(c, tex) if tex else ("missing", None)
+            if c.get("as_text") and status == "missing":
+                status, how = "text", "second reader wrote a word as maths"
             stage = None
             if status == "uncertain":
                 stage = "recognition"
@@ -165,9 +188,11 @@ def ledger(regions: list[dict], bands_by_rid: dict[str, str]) -> list[dict]:
 
 
 def coverage(entries: list[dict]) -> dict:
+    as_text = sum(1 for e in entries if e["status"] == "text")
+    entries = [e for e in entries if e["status"] != "text"]
     n = len(entries)
     by = {s: sum(1 for e in entries if e["status"] == s) for s in ("reconstructed", "uncertain", "unresolved", "missing")}
-    return {"detected": n, **by,
+    return {"detected": n, **by, "second_as_text": as_text,
             "coverage": round((by["reconstructed"] + by["uncertain"]) / n, 3) if n else None,
             "preserved": round((n - by["missing"]) / n, 3) if n else None,
             "failures": {"recognition": sum(1 for e in entries if e["stage"] == "recognition"),

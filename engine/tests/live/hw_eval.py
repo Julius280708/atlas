@@ -42,6 +42,10 @@ def page_body(tex: str, page: int = 1) -> str:
 def math_segments(tex: str) -> list[dict]:
     out = []
     tex = re.sub(r"\\begin\{(tikzpicture|figure)\}.*?\\end\{\1\}", " ", tex, flags=re.S)
+    # a review note's content (e.g. "possible formula, second reader only: $…$") is not part of the document body;
+    # the empty note stays so the formula right after it still counts as flagged
+    from atlas_engine.handwriting.pipeline import strip_command
+    tex = strip_command(tex.replace("\\pruefen{", "\\PRUEFENKEEP\\pruefen{"), "pruefen").replace("\\PRUEFENKEEP", "\\pruefen{}")
     for m in re.finditer(r"(\\pruefen\{[^{}]*\})?\s*(\\unsicher(?:\[[^\]]*\])?\{)?((?<!\\)\$((?:[^$\\]|\\.)+?)(?<!\\)\$|(?<!\\)\\\[(.+?)(?<!\\)\\\]|"
                          r"\\begin\{(align|gather)\*?\}(.+?)\\end\{\6\*?\})", tex, re.S):
         flagged = bool(m.group(1) or m.group(2))

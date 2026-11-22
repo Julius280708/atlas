@@ -1,0 +1,338 @@
+{
+ "run": "hw_eval_results_v3c_holdout.json",
+ "reference": "reference_holdout.json",
+ "pages": [
+  {
+   "file": "01-10-2026 Mathe H.pdf",
+   "page": 1,
+   "category": [
+    "Mathematik"
+   ],
+   "seconds": 261.1,
+   "compile_ok": true,
+   "cer": 0.037,
+   "wer": 0.2,
+   "formulas": 6,
+   "formula_exact": 0,
+   "formula_symbol_acc": 0.396,
+   "formula_omitted": 1,
+   "formula_merged": 2,
+   "formula_wrong_unflagged": 0,
+   "coverage": {
+    "detected": 9,
+    "reconstructed": 0,
+    "uncertain": 8,
+    "unresolved": 1,
+    "missing": 0,
+    "coverage": 0.889,
+    "preserved": 1.0
+   },
+   "segmentation": {
+    "ref_lines": 5,
+    "matched": 5,
+    "alone": 5,
+    "merged_lines": 0,
+    "unmatched": 0,
+    "accuracy": 1.0,
+    "regions": 10,
+    "multi_line_regions": 0
+   },
+   "pdf": {
+    "pdf": true,
+    "word_recall": 1.0,
+    "formula_recall": 1.0,
+    "verified": true
+   },
+   "drawings": {
+    "expected": 0,
+    "detected": 1,
+    "tikz": 0,
+    "original_image": 1,
+    "labels": 0,
+    "labels_in_tikz": 0
+   },
+   "verification": "UNRELIABLE"
+  },
+  {
+   "file": "14-10-2026 VK H.pdf",
+   "page": 1,
+   "category": [
+    "Mathematik"
+   ],
+   "seconds": 520.2,
+   "compile_ok": true,
+   "cer": 0.3111,
+   "wer": 0.4247,
+   "formulas": 7,
+   "formula_exact": 3,
+   "formula_symbol_acc": 0.708,
+   "formula_omitted": 0,
+   "formula_merged": 1,
+   "formula_wrong_unflagged": 0,
+   "coverage": {
+    "detected": 25,
+    "reconstructed": 2,
+    "uncertain": 19,
+    "unresolved": 4,
+    "missing": 0,
+    "coverage": 0.84,
+    "preserved": 1.0
+   },
+   "segmentation": {
+    "ref_lines": 9,
+    "matched": 6,
+    "alone": 6,
+    "merged_lines": 0,
+    "unmatched": 3,
+    "accuracy": 1.0,
+    "regions": 17,
+    "multi_line_regions": 0
+   },
+   "pdf": {
+    "pdf": true,
+    "word_recall": 0.892,
+    "formula_recall": 1.0,
+    "verified": false
+   },
+   "drawings": {
+    "expected": 2,
+    "detected": 2,
+    "tikz": 0,
+    "original_image": 2,
+    "labels": 5,
+    "labels_in_tikz": 2
+   },
+   "verification": "UNRELIABLE"
+  },
+  {
+   "file": "13-10-2026 Religion H.pdf",
+   "page": 1,
+   "category": [
+    "Religion"
+   ],
+   "seconds": 127.5,
+   "compile_ok": true,
+   "cer": 0.0417,
+   "wer": 0.2037,
+   "formulas": 0,
+   "formula_exact": 0,
+   "formula_symbol_acc": null,
+   "formula_omitted": 0,
+   "formula_merged": 0,
+   "formula_wrong_unflagged": 0,
+   "coverage": {
+    "detected": 0,
+    "reconstructed": 0,
+    "uncertain": 0,
+    "unresolved": 0,
+    "missing": 0,
+    "coverage": null,
+    "preserved": null
+   },
+   "segmentation": {
+    "ref_lines": 7,
+    "matched": 7,
+    "alone": 5,
+    "merged_lines": 2,
+    "unmatched": 0,
+    "accuracy": 0.714,
+    "regions": 6,
+    "multi_line_regions": 0
+   },
+   "pdf": {
+    "pdf": true,
+    "word_recall": 0.907,
+    "formula_recall": null,
+    "verified": true
+   },
+   "drawings": {
+    "expected": 0,
+    "detected": 0,
+    "tikz": 0,
+    "original_image": 0,
+    "labels": 0,
+    "labels_in_tikz": 0
+   },
+   "verification": "NEEDS REVIEW"
+  },
+  {
+   "file": "22-09-2026 Mathe H.pdf",
+   "page": 1,
+   "category": [
+    "Mathematik"
+   ],
+   "seconds": 451.0,
+   "compile_ok": true,
+   "cer": 0.3,
+   "wer": 0.4615,
+   "formulas": 23,
+   "formula_exact": 6,
+   "formula_symbol_acc": 0.691,
+   "formula_omitted": 0,
+   "formula_merged": 1,
+   "formula_wrong_unflagged": 2,
+   "coverage": {
+    "detected": 37,
+    "reconstructed": 9,
+    "uncertain": 26,
+    "unresolved": 1,
+    "missing": 1,
+    "coverage": 0.946,
+    "preserved": 0.973
+   },
+   "segmentation": {
+    "ref_lines": 24,
+    "matched": 21,
+    "alone": 14,
+    "merged_lines": 7,
+    "unmatched": 3,
+    "accuracy": 0.667,
+    "regions": 24,
+    "multi_line_regions": 0
+   },
+   "pdf": {
+    "pdf": true,
+    "word_recall": 0.806,
+    "formula_recall": 0.957,
+    "verified": false
+   },
+   "drawings": {
+    "expected": 0,
+    "detected": 0,
+    "tikz": 0,
+    "original_image": 0,
+    "labels": 0,
+    "labels_in_tikz": 0
+   },
+   "verification": "UNRELIABLE"
+  },
+  {
+   "file": "07-10-2026 VK H.pdf",
+   "page": 1,
+   "category": [
+    "Mathematik"
+   ],
+   "seconds": 441.7,
+   "compile_ok": true,
+   "cer": 0.1045,
+   "wer": 0.2909,
+   "formulas": 17,
+   "formula_exact": 9,
+   "formula_symbol_acc": 0.92,
+   "formula_omitted": 0,
+   "formula_merged": 0,
+   "formula_wrong_unflagged": 1,
+   "coverage": {
+    "detected": 24,
+    "reconstructed": 8,
+    "uncertain": 14,
+    "unresolved": 2,
+    "missing": 0,
+    "coverage": 0.917,
+    "preserved": 1.0
+   },
+   "segmentation": {
+    "ref_lines": 23,
+    "matched": 20,
+    "alone": 16,
+    "merged_lines": 4,
+    "unmatched": 3,
+    "accuracy": 0.8,
+    "regions": 25,
+    "multi_line_regions": 0
+   },
+   "pdf": {
+    "pdf": true,
+    "word_recall": 0.795,
+    "formula_recall": 1.0,
+    "verified": false
+   },
+   "drawings": {
+    "expected": 0,
+    "detected": 0,
+    "tikz": 0,
+    "original_image": 0,
+    "labels": 0,
+    "labels_in_tikz": 0
+   },
+   "verification": "UNRELIABLE"
+  }
+ ],
+ "summary": {
+  "pages": 5,
+  "cer_mean": 0.1589,
+  "wer_mean": 0.3162,
+  "formulas": 53,
+  "formula_exact": 0.34,
+  "formula_symbol_acc": 0.733,
+  "formula_omission_rate": 0.019,
+  "formula_merged": 4,
+  "formula_wrong_unflagged": 3,
+  "ledger_detected": 95,
+  "formula_coverage": 0.905,
+  "formula_preserved": 0.989,
+  "formula_missing": 1,
+  "segmentation_accuracy": 0.78,
+  "lines_unmatched": 9,
+  "compile_ok": 5,
+  "pdf_word_recall": 0.88,
+  "verified_conversion": 2,
+  "drawings_expected": 2,
+  "drawings_detected": 3,
+  "drawings_tikz": 0,
+  "drawing_labels": "2/5",
+  "seconds_mean": 360.3
+ },
+ "by_category": {
+  "Mathematik": {
+   "pages": 4,
+   "cer_mean": 0.1881,
+   "wer_mean": 0.3443,
+   "formulas": 53,
+   "formula_exact": 0.34,
+   "formula_symbol_acc": 0.733,
+   "formula_omission_rate": 0.019,
+   "formula_merged": 4,
+   "formula_wrong_unflagged": 3,
+   "ledger_detected": 95,
+   "formula_coverage": 0.905,
+   "formula_preserved": 0.989,
+   "formula_missing": 1,
+   "segmentation_accuracy": 0.788,
+   "lines_unmatched": 9,
+   "compile_ok": 4,
+   "pdf_word_recall": 0.873,
+   "verified_conversion": 1,
+   "drawings_expected": 2,
+   "drawings_detected": 3,
+   "drawings_tikz": 0,
+   "drawing_labels": "2/5",
+   "seconds_mean": 418.5
+  },
+  "Religion": {
+   "pages": 1,
+   "cer_mean": 0.0417,
+   "wer_mean": 0.2037,
+   "formulas": 0,
+   "formula_exact": null,
+   "formula_symbol_acc": null,
+   "formula_omission_rate": null,
+   "formula_merged": 0,
+   "formula_wrong_unflagged": 0,
+   "ledger_detected": 0,
+   "formula_coverage": null,
+   "formula_preserved": null,
+   "formula_missing": 0,
+   "segmentation_accuracy": 0.714,
+   "lines_unmatched": 0,
+   "compile_ok": 1,
+   "pdf_word_recall": 0.907,
+   "verified_conversion": 1,
+   "drawings_expected": 0,
+   "drawings_detected": 0,
+   "drawings_tikz": 0,
+   "drawing_labels": "0/0",
+   "seconds_mean": 127.5
+  }
+ }
+}

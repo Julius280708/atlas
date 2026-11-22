@@ -156,7 +156,8 @@ def columns(m: np.ndarray, hc: int) -> list[tuple[int, int]]:
 
 
 def text_regions(mask: np.ndarray, scale: float, page: int = 1,
-                 figures: list[tuple[int, int, int, int]] | None = None, legacy: bool = False) -> list[Region]:
+                 figures: list[tuple[int, int, int, int]] | None = None, legacy: bool = False,
+                 group: int = 3) -> list[Region]:
     """Written lines/blocks of a page in reading order (figures = drawing boxes in image px, excluded).
 
     V3 (default): line height from character components, tall non-character components kept out of the line profile
@@ -179,6 +180,8 @@ def text_regions(mask: np.ndarray, scale: float, page: int = 1,
                           kind="sketch", lines=0, meta={"source": "layout", "ink": 0, "density": 0, "edge": False,
                                                         "noise": False}))
     ncol = len(columns(m, hc))
+    if group > 1:
+        out = reading_blocks(out, hc * scale, group)
     if ncol == 1:
         out.sort(key=lambda r: (r.box[1], r.box[0]))
     for k, r in enumerate(out):
@@ -219,6 +222,54 @@ def _line_regions(m: np.ndarray, hc: int | None, scale: float, page: int, H: int
     else:
         merged = _split_v2(runs, sm, med)
     return _regions_from_runs(m, merged, med, scale, page, H, trim=hc is not None)
+
+
+def reading_blocks(lines: list[Region], hc_px: float, max_lines: int = 3) -> list[Region]:
+    """Consecutive written lines of one column grouped into reading blocks of at most `max_lines` lines.
+
+    The lines are found individually (so structure, margins and sketches are separated), but the reader gets a few
+    lines together: measured with single-line crops (V3 first run), prose pages lost context and the main reader made
+    more word errors (holdout CER 0.136 → 0.193). Lines join a block when the vertical gap is at most 1.2 character
+    heights and they overlap horizontally by at least 30 % of the narrower line; noise bands and sketches stay alone.
+    The line boxes stay in meta['line_boxes']."""
+    out: list[Region] = []
+    cur: list[Region] = []
+
+    def flush() -> None:
+        if not cur:
+            return
+        if len(cur) == 1:
+            out.append(cur[0])
+        else:
+            x0 = min(r.box[0] for r in cur); y0 = min(r.box[1] for r in cur)
+            x1 = max(r.box[2] for r in cur); y1 = max(r.box[3] for r in cur)
+            ink = sum(int(r.meta.get("ink", 0)) for r in cur)
+            area = sum(max(1, (r.box[2] - r.box[0]) * (r.box[3] - r.box[1])) for r in cur)
+            dens = sum(float(r.meta.get("density", 0)) * (r.box[2] - r.box[0]) * (r.box[3] - r.box[1]) for r in cur)
+            meta = dict(cur[0].meta)
+            meta.update({"ink": ink, "density": round(dens / area, 4), "edge": any(r.meta.get("edge") for r in cur),
+                         "noise": False, "line_boxes": [list(r.box) for r in cur]})
+            out.append(Region(rid="", page=cur[0].page, box=(x0, y0, x1, y1), kind="text",
+                              lines=sum(r.lines for r in cur), meta=meta))
+        cur.clear()
+
+    for r in lines:
+        # sketches, noise bands and tall bands (fractions, stacked formulas: ≥ 2 line heights) are read on their own
+        alone = r.kind != "text" or r.meta.get("noise") or r.lines > 1
+        if alone:
+            flush()
+            out.append(r)
+            continue
+        if cur:
+            p = cur[-1]
+            gap = r.box[1] - p.box[3]
+            ov = min(p.box[2], r.box[2]) - max(p.box[0], r.box[0])
+            narrow = min(p.box[2] - p.box[0], r.box[2] - r.box[0])
+            if gap > 1.2 * hc_px or ov < 0.3 * narrow or len(cur) >= max_lines:
+                flush()
+        cur.append(r)
+    flush()
+    return out
 
 
 def _split_v3(runs: list[list[int]], sm: np.ndarray, med: int) -> list[list[int]]:
