@@ -109,11 +109,34 @@ def _tokens(tex: str) -> list[str]:
 
 
 def similarity(a: str, b: str) -> float:
+    """Agreement of two readings, 0..1: words must match exactly (in order); formulas get partial credit by the
+    character-level similarity of their letter/digit signatures ("F = m a" vs "F = m · b": 0.67, not 0), each formula
+    weighted like (signature length / 4) words."""
     ta, tb = _tokens(a), _tokens(b)
     if not ta or not tb:
         return 0.0
-    sm = difflib.SequenceMatcher(None, ta, tb, autojunk=False)
-    return 2 * sum(x.size for x in sm.get_matching_blocks()) / (len(ta) + len(tb))
+    wa, wb = [t for t in ta if not t.startswith("§")], [t for t in tb if not t.startswith("§")]
+    ma, mb = [t[1:] for t in ta if t.startswith("§")], [t[1:] for t in tb if t.startswith("§")]
+    num = den = 0.0
+    if wa or wb:
+        sm = difflib.SequenceMatcher(None, wa, wb, autojunk=False)
+        num += 2 * sum(x.size for x in sm.get_matching_blocks())
+        den += len(wa) + len(wb)
+    if ma or mb:
+        used: set[int] = set()
+        for x in ma:
+            best, bj = 0.0, None
+            for j, y in enumerate(mb):
+                if j in used:
+                    continue
+                r = difflib.SequenceMatcher(None, x, y, autojunk=False).ratio()
+                if r > best:
+                    best, bj = r, j
+            if bj is not None:
+                used.add(bj)
+            num += 2 * best * max(1.0, len(x) / 4)
+        den += sum(max(1.0, len(x) / 4) for x in ma) + sum(max(1.0, len(y) / 4) for y in mb)
+    return num / den if den else 0.0
 
 
 def _containment(line: str, unit_text: str) -> float:

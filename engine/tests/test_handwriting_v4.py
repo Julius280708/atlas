@@ -170,3 +170,31 @@ def test_pipeline_reads_prose_paragraphs_and_arbitrates(paths, tmp_path):
     fake2 = FakeAdaptive(db)
     asyncio.run(PL.process(db, fake2, paths, did2, lambda *a, **k: None))
     assert fake2.reads["paragraph"] == 0
+
+
+def test_drawing_needs_written_strokes_and_strong_axes_survive():
+    from atlas_engine.handwriting import layout as LY
+    from atlas_engine.handwriting import pages as P
+    from atlas_engine.handwriting import vectorize as VZ
+    import numpy as np
+    img = Image.new("RGB", (1200, 1200), (245, 243, 236))
+    d = ImageDraw.Draw(img)
+    for k in range(0, 1200, 40):                                    # printed grid
+        d.line((k, 0, k, 1200), fill=(200, 200, 205), width=2)
+        d.line((0, k, 1200, k), fill=(200, 200, 205), width=2)
+    d.line((100, 400, 560, 400), fill=(95, 95, 100), width=3)        # pencil axis on a grid line
+    d.line((120, 160, 120, 560), fill=(95, 95, 100), width=3)
+    d.arc((150, 180, 520, 560), 200, 340, fill=(30, 40, 140), width=4)
+    try:
+        f = ImageFont.truetype("/System/Library/Fonts/Noteworthy.ttc", 40)
+    except OSError:
+        f = ImageFont.load_default()
+    for i in range(4):                                              # some handwriting: the character height
+        d.text((620, 120 + 60 * i), "Parabel mit Scheitel", fill=(25, 30, 110), font=f)
+    mask, sc = P.ink_mask(img)
+    assert LY.drawing_has_content(mask, sc, (90, 150, 580, 580))
+    assert not LY.drawing_has_content(mask, sc, (700, 700, 1150, 1150))   # grid only
+    m = VZ.drawing_mask(img)
+    # the pencil axis is kept (V3 removed it with the grid), the plain grid line beyond it is not
+    assert m[400, 300] or m[401, 300] or m[399, 300]
+    assert not (m[400, 900] or m[401, 900] or m[399, 900])

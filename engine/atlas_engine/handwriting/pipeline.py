@@ -383,6 +383,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
         for f, fb in zip(figs, DR.figure_boxes(img, [f["box"] for f in figs])):
             if not fb["drawing"]:
                 continue                                  # a row of symbols in the text, not a drawing: read it as text
+            if not LY.drawing_has_content(mask, sc, fb["box"]):
+                continue                                  # empty paper / printed grid only (V4: grid corner was a "lattice")
             f["detected_box"], f["box"] = f["box"], fb["box"]     # extent of the actual strokes (+ their labels)
             checked.append(f)
         figs = [f for i, f in enumerate(checked) if not any(_contains(g["box"], f["box"]) for g in checked[:i])]

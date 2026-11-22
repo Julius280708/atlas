@@ -383,6 +383,22 @@ def _regions_from_runs(m: np.ndarray, merged: list[list[int]], med: int, scale: 
     return out
 
 
+def drawing_has_content(mask: np.ndarray, scale: float, box: tuple[int, int, int, int]) -> bool:
+    """A box the vision model calls a drawing must contain written strokes: share of writing ink ≥ 0.02 or a stroke at
+    least 1.5 character heights tall. Measured on the 16 development pages: the one false drawing (an empty corner of
+    printed grid, 01-10 Mathe) had 0.009 / 0.76; every real drawing ≥ 0.032 or ≥ 1.86 (one dense coloured sketch has
+    short strokes but 0.12 ink)."""
+    m = writing_mask(mask)
+    hc = char_height(m)
+    x0, y0, x1, y1 = (int(v / scale) for v in box)
+    sub = m[max(0, y0):y1, max(0, x0):x1]
+    if sub.size == 0:
+        return False
+    comps, _ = components(sub)
+    tall = max((c[2] - c[0] for c in comps if c[4] >= 12), default=0) / max(1, hc)
+    return float(sub.mean()) >= 0.02 or tall >= 1.5
+
+
 def uncovered_ink(mask: np.ndarray, scale: float, boxes: list[tuple[int, int, int, int]]) -> list[tuple[int, int, int, int]]:
     """Written ink that no region and no drawing covers (page px boxes): content the layout would otherwise lose
     silently. Thin sparse structures (page edges, long rules; density < 0.03) and specks are ignored. Measured on the
