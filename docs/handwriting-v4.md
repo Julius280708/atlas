@@ -221,3 +221,94 @@ Thresholds left as they were (0.8): lowering it gains one region. Page level: 0 
 fully correct and it was not verified (open review marks) — no false acceptance, at the price of a high false
 rejection. The region verdicts are what makes partial trust possible: about one region in five is marked confirmed and,
 on these pages, every one of them was right.
+
+## 10. Final evaluation — 10 unseen pages (`reference_v4.json`)
+
+Same images for all versions (byte-identical page renders checked for the 3 pages whose PDFs were briefly removed from
+the sample folder during the run and restored by the user), same reference, same scorer (`hw_v3_report.py`), one model
+process at a time. V2 = tag `pre-v3` (worktree atlas-baseline-v2), V3 = tag `v3-final`, V4 = tag `v4-eval-frozen`
+(code frozen before the run; nothing was changed in response to these pages before scoring). Results:
+`engine/tests/live/final/`.
+
+| | V2 | V3 | V4 |
+|---|---|---|---|
+| text CER (mean of pages, maths excluded) | **0.195** | 0.239 | 0.241 |
+| WER | **0.319** | 0.397 | 0.400 |
+| formulas exactly right (93) | **37.6 %** | 33.3 % | 33.3 % |
+| formula symbol accuracy | **0.714** | 0.657 | 0.658 |
+| formulas omitted by the reader | **2.2 %** | 7.5 % | 7.5 % |
+| formulas lost after recognition (ledger "missing") | 10 | **1** | **1** |
+| reading order (consecutive reference lines in order) | 0.949 | **0.973** | **0.973** |
+| words of the reference found in the PDF | 0.721 | 0.749 | **0.750** |
+| documents compiled | 9/10 | 9/10 | 9/10 |
+| drawings detected / TikZ / labels read (12 drawings, 63 labels) | 7 / 1 / 18 | 9 / 1 / 27 | 9 / 1 / 26 |
+| page verdicts | – | 8 UNRELIABLE, 1 REVIEW, 1 FAILED | 5 UNRELIABLE, 4 REVIEW, 1 FAILED |
+| seconds per page (uncached) | 467 | 447 | 485 |
+
+By subject (text CER; formulas exact):
+
+| subject (pages) | V2 | V3 | V4 |
+|---|---|---|---|
+| Mathe (3) | **0.311**; 9/28 | 0.401; 5/28 | 0.417; 5/28 |
+| Mathe-Vorkurs (4) | **0.107**; 26/64 | 0.155; 26/64 | 0.147; 26/64 |
+| Religion (2) | 0.241 | 0.204 | **0.195** |
+| Chemie (1) | **0.107** | 0.161 | 0.180 |
+
+By page (text CER V2 / V3 / V4): 02-10 Mathe 0.185 / 0.472 / 0.472 · 11-11 Religion p2 0.307 / 0.249 / **0.225** ·
+11-11 Religion p3 0.175 / 0.159 / 0.165 · 14-10 VK p2 0.140 / **0.029** / **0.029** · 21-10 VK p2 **0.071** / 0.377 / 0.377 ·
+25-09 Mathe 0.532 / 0.526 / 0.526 · 30-09 Mathe 0.215 / **0.205** / 0.254 · 30-09 VK p2 **0.091** / 0.142 / 0.105 ·
+30-09 VK p3 0.127 / **0.073** / 0.076 · Test p2 **0.107** / 0.161 / 0.180.
+
+**What this shows.**
+
+* **V4 ≈ V3 on unseen pages.** The adaptive layer changed little here: better on 11-11 Religion p2 and 30-09 VK p2,
+  worse on 30-09 Mathe and Test p2, means equal (0.241 vs 0.239). The development gains (holdout 0.178 → 0.133) did
+  not generalise; they were partly fitted to the development pages.
+* **V2 is better than V3 and V4 on text and on formulas exactly right** on these pages. The V3 formula gain measured on
+  the development pages (36 → 51 %) did **not** hold (37.6 → 33.3 %). What V3/V4 keep is formula *preservation*
+  (1 formula lost vs 10) and reading order.
+* Two pages decide most of the difference, both segmentation: **21-10 VK p2** — a hand-drawn frame around a theorem;
+  the V3 line segmentation cuts the framed lines at the frame, one line becomes a region neither reader sees text in, and
+  "Dabei ist r = √(a²+b²) … Polarform oder Exponentialform" is lost (V2's large region read it). **02-10 Mathe** — a
+  sketched graph is cut into text lines; axis labels and second-reader garbage become text (WER 1.10).
+* **Verification on unseen pages**: no page VERIFIED (correct — no page was error-free); 4 pages "needs review"
+  instead of "unreliable" compared with V3. Region level: 12 regions VERIFIED, **3 wrong** (precision 0.75, false
+  acceptance 0.06, false rejection 0.68): both readers misread "Man kürzt ab" as "Man kann ab" with full agreement; a
+  printed paper logo ("MatheGrafix.de") was confirmed as text; one short formula line. Region VERIFIED is a useful
+  signal, not a guarantee; the development value (1.00) was optimistic.
+* **Defect found by the final run** (fixed afterwards, not reflected in the numbers above): 11-11 Religion p3 failed to
+  compile in V3 and V4 — a drawing caption the vision model wrote as a list, and a heading that wrapped a whole block
+  with a list. Headings now end after their first line, captions never contain lists; the document compiles with both
+  corrections.
+
+## 11. Status of every deliverable
+
+| # | item | status |
+|---|---|---|
+| 1 | V2 / V3 / V4 architecture comparison | documented (sections 1, 2, 10) |
+| 2 | adaptive system (classification, paragraph reading, arbitration, line re-reading) | implemented, tested (23 unit/e2e tests); measured: helps on some dev sets, **no net gain on unseen pages** |
+| 3 | text improvements | dev: holdout 0.178 → 0.133; **final: none vs V3, worse than V2** |
+| 4 | maths | V3 maths path kept (formulas same as V3 on all sets); no improvement; V3's own gain did not hold on unseen pages |
+| 5 | reading order | V4 0.973 = V3, above V2 (0.949) on unseen pages |
+| 6 | verification calibration | measured (dev precision 1.00, final 0.75); thresholds kept; report readable in the app |
+| 7 | segmentation | paragraph groups added; framed boxes and sketched graphs **not handled** — main cause of the V3/V4 loss vs V2 |
+| 8 | TikZ | grid/pencil-axis fixes (synthetic F1 0.943 → 0.982, real crops 0.325 → 0.362); real drawings still need manual work |
+| 9 | personalisation | UNVALIDATED (0 real corrections); status shown in the app |
+| 10 | visual inspection | done on the running app (section 9); correction flow with real clicks not done |
+| 11 | tests | engine 181 passed, Swift 16 passed |
+
+## 12. Recommendation and V5 priorities
+
+The measured default question is open: on unseen pages **V2 reads text and formulas better, V3/V4 lose fewer formulas
+and keep reading order**. V4 stays the default only because the safety properties (formula ledger, verification, review
+items, compile repair) exist only in V3/V4 — this is a judgement, not a measured win. Priorities, in order of measured
+impact:
+
+1. **Segmentation fallback per area**: where the line segmentation finds frames, drawings or regions neither reader
+   reads, read the area as one V2 region (both failure pages above). Measure on new pages.
+2. **Drawings vs text**: keep sketched graphs together; never read axis labels as body text.
+3. **Region verification**: require more than reader agreement for short lines (≤ 3 words) and exclude printed text
+   (paper brands) before VERIFIED.
+4. **More unseen pages**: all conclusions rest on 26 pages from one writer; another set of ~10 transcribed pages is
+   needed before any further tuning — every development set here has been seen many times.
+5. Personalisation can only be measured once real corrections exist (≥ 6 from ≥ 2 documents).
