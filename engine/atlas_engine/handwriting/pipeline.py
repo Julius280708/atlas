@@ -793,7 +793,11 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
         rec_pages.append({"page": pi, "uncovered": [list(b) for b in pg.get("uncovered") or []],
                           "figures": [{"n": f["n"], "box": f["box"], "kind": f["kind"],
                                                    "description": f["description"]} for f in pg["figs"]],
-                          "regions": rregs, "bands": [{k2: v for k2, v in b.items() if k2 != "tex"} for b in bands]})
+                          "regions": rregs, "bands": [{k2: v for k2, v in b.items() if k2 != "tex"} for b in bands],
+                          "paragraphs": [{"id": pid, "members": pu["members"], "box": pu["box"], "status": pu.get("status"),
+                                          "lines": pu.get("lines"), "unassigned": pu.get("unassigned"), "moved": pu.get("moved"),
+                                          "reading": ((pu.get("reading") or {}).get("raw") or "")[:4000]}
+                                         for pid, pu in (pg.get("para") or {}).items()]})
     comp["cache_hits"] = cache.hits
     comp["lines"] = sum(r.get("lines", 1) for pg in rec_pages for r in pg["regions"] if r.get("status") in ("read", "second_only", "unread"))
     return {"pages_out": pages_out, "all_figs": all_figs, "pending": pending, "rec_pages": rec_pages,
