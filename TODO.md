@@ -84,9 +84,18 @@
 
 
 ## Handwriting V3 follow-ups (2026-11-22)
-- [ ] Prose regression of block reading (Religion CER 0.10 → 0.25): measure line + block reading with second-reader choice on dev
-- [ ] Line order in block reading: flagged only; try the second reader's order when they disagree
-- [ ] Verifier thresholds: good pages are never VERIFIED (6 of 6 pass the ground-truth check but are flagged)
+- [x] Prose regression of block reading: V4 paragraph reading (dev gains, no net gain on unseen pages — see V4)
+- [x] Line order in block reading: second reader's order used when both have the same lines (V4)
+- [x] Verifier thresholds: calibrated on regions (V4, docs/handwriting-v4.md §5a, §10)
 - [ ] Personalisation evaluation once real corrections exist (≥ 6 from ≥ 2 documents)
-- [ ] Visual inspection of V3 screens (verification badge/report, line-order reason, profile toggle) with the screen unlocked
+- [x] Visual inspection of V3/V4 screens (done 2026-11-22, background capture); correction flow with real clicks still open
 - [ ] Photographed pencil graphs (axes removed with the grid); table detection
+
+## Handwriting V4 follow-ups / V5 (2026-11-22, measured priorities in docs/handwriting-v4.md §12)
+- [ ] Segmentation fallback per area: frames around theorems and sketched graphs break V3/V4 line segmentation (21-10 VK p2, 02-10 Mathe) — read such areas as one V2 region
+- [ ] Sketched graphs: keep together, never read axis labels as body text
+- [ ] Region VERIFIED: 3 of 12 wrong on unseen pages (shared misreading on a short line, printed paper logo) — stricter rule for short lines, exclude printed text
+- [ ] New unseen transcribed pages (~10) before any further tuning; all 26 current pages have been used
+- [ ] Default choice V2 vs V4 (V2 better text/formulas on unseen pages, V4 safer: ledger, verification) — decide with new pages
+- [ ] Correction flow in the app with real clicks (needs the Mac free)
+- [ ] Word crops in the review list can be narrow strips that do not show the word

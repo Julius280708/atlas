@@ -973,3 +973,20 @@ segmentation, worse text and formulas — changed to blocks of ≤ 3 lines (deci
 runs (nested review notes counted as text/formulas). Hybrid formula pass: no gain, off. Personalisation: not measurable
 (0 real corrections). Verifier: no false VERIFIED on 16 pages, but also never confirms a good page. Visual inspection of
 the running app not done (screen locked during the session). Tests: engine 157, Swift 16.
+
+
+## Handwriting studio V4 (2026-11-22)
+
+Adaptive recognition, verification calibration, final evaluation on 10 unseen pages; report `docs/handwriting-v4.md`,
+branch `v4`, frozen evaluation code tag `v4-eval-frozen`. Phase 1 (16 dev pages): prose needs paragraph context (V2
+regions 0.112 prose-line CER vs V3 blocks 0.190), formulas are read best in small blocks. V4 reads prose paragraph groups
+once more and keeps block readings for formulas; dev holdout CER 0.178 → 0.133 with V3's formulas. Iterations on dev
+found and fixed: duplicates between paragraph and block units, arrows counted as maths, larger blocks (from a corrected
+line count) costing formulas, silently skipped lines (re-read line by line), missing `amssymb` (every `\mathbb` line was
+lost — also in V3), uncertainty placeholders leaking into LaTeX (also V3). Verification: region verdicts, calibrated
+with substring-matched truth (dev precision 1.00, coverage 0.19). **Final, 10 unseen pages: V2 0.195 CER / 37.6 %
+formulas exact, V3 0.239 / 33.3 %, V4 0.241 / 33.3 %; formulas lost 10 / 1 / 1; reading order 0.949 / 0.973 / 0.973;
+region VERIFIED precision 0.75.** The dev gains did not generalise; the remaining gap to V2 is segmentation (frames,
+sketched graphs). Two compile failures found by the final run (list in caption, heading wrapping a block) fixed after the
+measurement. Visual inspection done in the running app (two report defects fixed). Sample folder was briefly emptied
+outside the session during the run; restored by the user, renders verified identical. Tests: engine 181, Swift 16.

@@ -261,6 +261,14 @@ but text on prose pages is worse than before (Religion CER 0.10 → 0.25). `POST
 restores the previous segmentation (`v3-lines` = every line alone); `{"formula_pass": true}` enables the extra formula
 reading (measured: no gain, off by default).
 
+**V4 adaptive recognition** (details: `docs/handwriting-v4.md`). Prose paragraphs (consecutive blocks without formulas) are
+read once more as a whole and supply the words; formulas keep the block reading; blocks read too short or by a looping
+reader are re-read line by line; the second reader's line order corrects reordered lines. Each region gets a verdict in
+the report ("Bereiche: x von y bestätigt"), with the unconfirmed regions listed. `POST /hw/settings {"recognition":
+"blocks"}` restores V3. **Measured on 10 unseen pages: V4 ≈ V3 (text CER 0.241 vs 0.239, formulas 33 % exact both);
+V2 reads text (0.195) and formulas (37.6 %) better there, V3/V4 lose fewer formulas (1 vs 10) and keep reading order.**
+Region "bestätigt" was right in 9 of 12 cases on those pages — a signal, not a guarantee.
+
 **Files.** `~/Library/Application Support/ATLAS/handwritten/<nr>-<name>/<name>.tex` and `<name>.pdf`,
 plus `source/` (copies of the imported files — originals are never modified), `pages/`, `figures/`
 (original crop, scene JSON, every TikZ rendering), `review/` (crops of uncertain passages),
