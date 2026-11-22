@@ -346,3 +346,17 @@ def test_one_symbol_line_does_not_block_a_prose_group():
                                                           "second": "$x$"}]
     d = A.decide_group(us)
     assert d["p0"]["source"] == "paragraph" and d["m"]["source"] == "block"
+
+
+def test_caption_never_contains_a_list():
+    from atlas_engine.handwriting import tikz as T
+    c = T.caption("\\begin{itemize} \\item Handel - Hintergrund \\end{itemize}")
+    assert "itemize" not in c and "\\item" not in c and c.startswith("\\caption[")
+
+
+def test_heading_wrapping_a_block_ends_after_its_first_line():
+    from atlas_engine.handwriting import latexfix as LF
+    out = LF.sanitize("\\section{Geschichtstheologie Israels\n- Krisenoffenbarungen des Volkes\nHintergrund des Gottes}")
+    first = out.strip().split("\n")[0]
+    assert first.startswith("\\nsection{}{Geschichtstheologie Israels}")
+    assert "Krisenoffenbarungen" in out and "Krisenoffenbarungen" not in first

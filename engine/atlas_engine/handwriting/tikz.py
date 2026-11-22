@@ -190,6 +190,10 @@ def caption(cap: str) -> str:
     """\\caption with a short form without maths: the caption's argument is moved (list of figures, PDF bookmarks), where
     maths commands such as \\mathbb break the compilation (found on dev page 30-09 VK: a model caption with
     $\\mathbb{Z}$). With an optional short caption, the long one is only typeset."""
+    # a caption written as a list ("- …") must not become an itemize inside \\caption (LaTeX error "Not allowed in LR
+    # mode"; found in the final V4 evaluation, 11-11 Religion p3, after the measurement — V3 failed the same way)
+    cap = re.sub(r"\\(?:begin|end)\{(?:itemize|enumerate|description)\}|\\item\b\s*", " ", cap)
+    cap = re.sub(r"\s+", " ", cap).strip() or "Skizze"
     short = LF._MATH_SEG.sub(lambda m: re.sub(r"\\[A-Za-z]+|[{}$\\^_]", "", m.group(0)).strip(), cap)
     short = re.sub(r"\\[A-Za-z]+\*?|[{}\[\]]", "", short)
     short = re.sub(r"\s+", " ", short).strip() or "Skizze"

@@ -89,6 +89,13 @@ def _markdown_remnants(s: str) -> str:
 def _headings(s: str) -> str:
     def rep(m):
         level, title = m.group(1), m.group(2).strip()
+        # a heading is one line: when the reader wrapped a whole block in \\section{…}, the heading ends with its first
+        # line and the rest stays body text (found in the final V4 evaluation, 11-11 Religion p3: a list inside the
+        # heading argument broke the compilation — after the measurement; V3 the same)
+        rest = ""
+        if "\n" in title:
+            title, rest = title.split("\n", 1)
+            title, rest = title.strip(), "\n" + rest.strip()
         # headings are bold already: drop emphasis the model copied from underlining/highlighting
         for _ in range(2):
             title = re.sub(r"\\(term|textbf|underline|emph|textit|uline)\{((?:[^{}]|\{[^{}]*\})*)\}", r"\2", title)
@@ -97,7 +104,7 @@ def _headings(s: str) -> str:
         hm = HEADING_NUM.match(title)
         if hm and len(hm.group(2).strip()) > 1:
             num, title = hm.group(1).strip(), hm.group(2).strip()
-        return f"\\n{level}{{{num}}}{{{title}}}"
+        return f"\\n{level}{{{num}}}{{{title}}}" + rest
     return re.sub(r"\\((?:sub){0,2}section)\*?\{((?:[^{}]|\{[^{}]*\})*)\}", rep, s)
 
 
