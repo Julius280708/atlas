@@ -97,3 +97,53 @@ correct regions (a region with line CER 0.01 scored 0.53) and was replaced.
 First measurement (V4 first run, 5 dev pages, 46 regions with ≥ 8 letters): VERIFIED 11, all correct (precision 1.0,
 FAR 0.0), FRR 0.50, coverage 0.24. Agreement is monotone with correctness: < 0.5 → 9 % correct, 0.8–0.9 → 56 %,
 ≥ 0.95 → 81 %. No page was VERIFIED and no page was fully correct.
+
+## 2a. Second round of dev findings (all 16 dev pages; adaptive vs blocks-only on the same cache)
+
+| set | V2 (pre-v3) | V3 final | blocks, new layout | adaptive, first run |
+|---|---|---|---|---|
+| dev CER / formulas exact | 0.172 / 35.5 % | 0.156 / 45.2 % | 0.152 / 32.3 % | 0.198 / 32.3 % |
+| holdout | 0.136 / 35.8 % | 0.178 / 50.9 % | 0.178 / 50.9 % | **0.135 / 50.9 %** |
+| V3 test | 0.140 / 40 % | 0.160 / 54 % | 0.190 / 54 % | 0.168 / 56 % |
+
+* On holdout the first adaptive run already reached the target: V2's prose (0.135 vs 0.136) with V3's formulas (50.9 %)
+  and the best reading order (0.929; V2 0.923, V3 0.867).
+* **Larger blocks were worse**: the corrected line count (c60cf12) made the V3 blocks 3-line units mixing headings and
+  formulas — dev formulas 45 → 32 %, V3-test CER 0.160 → 0.190 (blocks-only, same cache). The blocks are built again
+  with the V3 line estimate; the page line pitch is used only to group paragraphs (d3f9f9b).
+* **Lines silently lost** (11-11 Religion, V3 and V4): a 3-line block read as its first line by both readers. Detected
+  page-relative (letters per line width < half the page median, prose units); the block's lines are then read one by
+  one by the main reader and the result is marked "Zeilen einzeln nachgelesen – prüfen". The same path handles a
+  looping main reader in multi-line blocks (a crossed-out line loops again and stays an original image).
+* **Prose margin**: a prose unit keeps the paragraph reading unless the second reader agrees with the block reading by
+  ≥ 0.15 more. Weak evidence (one unit, 11-11 r09: block 8 vs paragraph 20 errors); no paragraph unit above that margin
+  read better.
+* **Paragraph groups blocked by false "maths"**: the second reader wraps whole prose lines in `$…$`
+  (`$\Rightarrow Gott ist das, was …$`) and reads noise regions as fractions; one such unit made the group "maths" and
+  the paragraph reading was skipped (21-10 Religion: only 1 of 6 groups read). Maths segments with ≥ 2 words of ≥ 4
+  letters count as text; units the main reader found illegible are left out of the classification.
+* **Two defects found on the way (also in V3)**:
+  * the document preamble had no `amssymb`: every `\mathbb` (ℝ, ℕ, ℤ — frequent in maths notes) failed, the line
+    was commented out and replaced by the original image; a drawing caption with `$\mathbb{Z}$` made one dev
+    document fail completely. Preamble fixed; captions get a short form without maths.
+  * uncertainty placeholders (private-use characters) of the main reading reached the LaTeX where a reading is
+    used without its marks — formulas re-inserted by the formula ledger (3 V3 pages lost a line each through the
+    compile repair), and in V4 paragraph texts and joined line readings. Removed on all these paths; the paragraph
+    text now keeps the paragraph reader's own uncertainty marks.
+
+## 9. Visual inspection (running app, debug build, copy of the V4 holdout data)
+
+Done with `scripts/ui_inspect.sh` (background app, captured by window id; navigation by notification, no input
+events). Inspected and seen on screen: document view (PDF, marks, inserted original crop, LaTeX source, header verdict),
+review tab (crops, reading, alternatives, Korrigieren / Stimmt / Markierung entfernen), the verification report with the
+new region rows ("2 von 14 bestätigt (14 %) · 5 mit stark abweichenden Lesungen", rule, unconfirmed regions with class,
+reading source and crop), the profile screen with the new validation badge ("Wirkung messen · nicht belegt", 6 corrections
+from 2 documents needed, 0 present). Light and dark appearance.
+
+Defects found and fixed: in dark mode the report popover was translucent over the white PDF page and its grey text
+unreadable (now opaque); the score formula line was cut off (the header's single-line limit was inherited by the
+popover). A new inspection hook `hwreport` opens the report without a click.
+
+Not inspected in this session: the correction flow with real clicks (it would take the focus of the Mac while it is in
+use); a weak point seen in passing: the crop of a single-word review item can be a narrow strip that does not show the
+word.
