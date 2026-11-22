@@ -109,7 +109,29 @@ struct HWSegmentationCheck: Decodable, Hashable {
     let multiLineRegions: [String]?
     let readingOrderInversions: Int?
 }
+/// V4 region-level verification: which written regions are confirmed (in the PDF, no open item, formulas typeset,
+/// second reading agrees) and why the others are not.
+struct HWRegionCheck: Decodable, Hashable, Identifiable {
+    let rid: String
+    let page: Int?
+    let verified: Bool
+    let agreement: Double?
+    let reasons: [String]?
+    let source: String?
+    let kind: String?
+    var id: String { rid }
+    enum CodingKeys: String, CodingKey { case rid, page, verified, agreement, reasons, source, kind = "class" }
+}
+struct HWRegionChecks: Decodable, Hashable {
+    let total: Int
+    let verified: Int
+    let share: Double?
+    let lowAgreement: Int?
+    let items: [HWRegionCheck]?
+    let rule: String?
+}
 struct HWVerification: Decodable, Hashable {
+    let regions: HWRegionChecks?
     let overall: String
     let reasons: [String]?
     let score: Int?
@@ -854,6 +876,7 @@ struct HWReviewRow: View {
         case "leak_neighbour": return "Hauptleser hat die Nachbarzeile gelesen – zweite Lesung eingesetzt"
         case "leak_suspect": return "Text evtl. nicht aus dieser Zeile – bitte prüfen"
         case "line_order": return "Zeilenreihenfolge prüfen – die Leser geben die Zeilen unterschiedlich wieder"
+        case "line_order_fixed": return "Zeilenreihenfolge nach dem zweiten Leser korrigiert – bitte kurz prüfen"
         case "unconfirmed": return "Nicht unabhängig bestätigt"
         case "reader": return "Lesemodell unsicher"
         default: return why ?? ""
@@ -1033,6 +1056,14 @@ struct HWVerificationReport: View {
     let docId: Int
 
     private func pct(_ x: Double?) -> String { x.map { "\(Int(($0 * 100).rounded())) %" } ?? "–" }
+    static func kindLabel(_ k: String) -> String {
+        switch k {
+        case "prose": return "Text"
+        case "math": return "Formel"
+        case "mixed": return "Text + Formel"
+        default: return k
+        }
+    }
     private func statusLabel(_ s: String) -> String {
         switch s {
         case "uncertain": return "unsicher (markiert)"
@@ -1066,13 +1097,36 @@ struct HWVerificationReport: View {
                         GridRow { Text("Zeichnungen").foregroundStyle(Theme.ink3)
                             Text("\(d.tikz) als TikZ · \(d.originalImage) als Originalbild" + (d.lost > 0 ? " · \(d.lost) fehlen" : "")) }
                     }
-                    if let s = v.segmentation {
-                        GridRow { Text("Zeilentrennung").foregroundStyle(Theme.ink3)
-                            Text(s.status == "OK" ? "unauffällig" : "prüfen (\((s.multiLineRegions ?? []).count) Bereiche mit mehreren Zeilen)") }
+                    if let rg = v.regions, rg.total > 0 {
+                        GridRow { Text("Bereiche").foregroundStyle(Theme.ink3)
+                            Text("\(rg.verified) von \(rg.total) bestätigt (\(pct(rg.share)))"
+                                 + ((rg.lowAgreement ?? 0) > 0 ? " · \(rg.lowAgreement ?? 0) mit stark abweichenden Lesungen" : "")) }
+                    }
+                    if let s = v.segmentation, (s.readingOrderInversions ?? 0) > 0 {
+                        GridRow { Text("Reihenfolge").foregroundStyle(Theme.ink3)
+                            Text("\(s.readingOrderInversions ?? 0) Stelle(n) außer der Reihe – prüfen") }
                     }
                 }
                 .font(Theme.caption)
                 if let note = v.scoreNote { Text("Wert: " + note).font(Theme.caption).foregroundStyle(Theme.ink3) }
+                if let rule = v.regions?.rule { Text(rule).font(Theme.caption).foregroundStyle(Theme.ink3) }
+                let open = (v.regions?.items ?? []).filter { !$0.verified }
+                if !open.isEmpty {
+                    Divider()
+                    Text("Nicht bestätigte Bereiche").font(Theme.eyebrow).foregroundStyle(Theme.caution)
+                    ForEach(open) { r in
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 6) {
+                                Text(r.rid).font(.system(.caption, design: .monospaced)).foregroundStyle(Theme.ink3)
+                                if let k = r.kind { Text(Self.kindLabel(k)).font(Theme.caption).foregroundStyle(Theme.ink3) }
+                                if let src = r.source { Text(src == "paragraph" ? "Absatzlesung" : "Blocklesung").font(Theme.caption).foregroundStyle(Theme.ink3) }
+                            }
+                            Text((r.reasons ?? []).joined(separator: " · ")).font(Theme.caption).foregroundStyle(Theme.ink2)
+                            HWImage(path: "hw/documents/\(docId)/file?rel=review/region-\(r.rid).png", maxHeight: 60)
+                                .padding(4).background(Color.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 5))
+                        }
+                    }
+                }
                 let problems = (v.formulaLedger ?? []).filter { $0.status != "reconstructed" }
                 if !problems.isEmpty {
                     Divider()

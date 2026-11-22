@@ -180,6 +180,17 @@ def text_regions(mask: np.ndarray, scale: float, page: int = 1,
                           kind="sketch", lines=0, meta={"source": "layout", "ink": 0, "density": 0, "edge": False,
                                                         "noise": False}))
     ncol = len(columns(m, hc))
+    # number of written lines per region from the page's typical line height (median height of the found lines). The
+    # run-based estimate used the character-height line model (≈ 2.2 character heights), which for this handwriting is
+    # below the real line pitch: most single lines counted as 2–3 lines, so they were treated as tall units and never
+    # grouped (V4 Phase 1 finding: on the Religion pages the V3 "blocks" were single lines).
+    texts = [r for r in out if r.kind == "text" and not r.meta.get("noise")]
+    if texts:
+        hs = sorted(r.box[3] - r.box[1] for r in texts)
+        mh = max(hs[len(hs) // 2], 2.2 * hc * scale)
+        for r in out:
+            if r.kind == "text":
+                r.lines = max(1, round((r.box[3] - r.box[1]) / mh))
     if group > 1:
         out = reading_blocks(out, hc * scale, group)
     if ncol == 1:

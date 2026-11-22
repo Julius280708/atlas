@@ -18,12 +18,12 @@
  "figures_reconstructed": 1,
  "compile_ok": 1,
  "compile_errors": [],
- "compiled_at": "2026-11-22T01:04:51+00:00",
+ "compiled_at": "2026-11-22T10:20:59+00:00",
  "source_edited_at": null,
  "note_id": 1,
  "meta": {},
- "created_at": "2026-11-22T01:04:34+00:00",
- "updated_at": "2026-11-22T01:04:51+00:00",
+ "created_at": "2026-11-22T10:20:33+00:00",
+ "updated_at": "2026-11-22T10:20:59+00:00",
  "items": [
   {
    "id": 1,
@@ -49,8 +49,8 @@
     "why": null,
     "rid": null
    },
-   "created_at": "2026-11-22T01:04:44+00:00",
-   "updated_at": "2026-11-22T01:04:44+00:00"
+   "created_at": "2026-11-22T10:20:47+00:00",
+   "updated_at": "2026-11-22T10:20:47+00:00"
   },
   {
    "id": 2,
@@ -74,7 +74,7 @@
     "why": null,
     "rid": null
    },
-   "created_at": "2026-11-22T01:04:44+00:00",
+   "created_at": "2026-11-22T10:20:47+00:00",
    "updated_at": null
   },
   {
@@ -94,7 +94,7 @@
     "problems": [],
     "preview": "figures/fig-1-r0.png"
    },
-   "created_at": "2026-11-22T01:04:44+00:00",
+   "created_at": "2026-11-22T10:20:47+00:00",
    "updated_at": null
   }
  ],
@@ -114,7 +114,7 @@
   "pages": [
    {
     "page": 1,
-    "seconds": 0.2,
+    "seconds": 0.4,
     "figures": [
      {
       "n": 1,
@@ -152,7 +152,7 @@
     ]
    }
   ],
-  "started": "2026-11-22T01:04:34+00:00",
+  "started": "2026-11-22T10:20:33+00:00",
   "reading": "strips",
   "figures": [
    {
@@ -170,12 +170,12 @@
     "preview": "fig-1-r0.png"
    }
   ],
-  "finished": "2026-11-22T01:04:44+00:00",
-  "seconds": 9.5,
+  "finished": "2026-11-22T10:20:47+00:00",
+  "seconds": 13.8,
   "compile": {
    "ok": true,
    "errors": [],
-   "seconds": 8.0
+   "seconds": 11.8
   },
   "repaired_bands": 0,
   "failed_bands": 0
@@ -183,11 +183,11 @@
  "pages": [
   "page-001.png"
  ],
- "tex_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmpzoy7z1fk/data/handwritten/0001-Krafte_01-10-2026/Krafte_01-10-2026.tex",
- "pdf_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmpzoy7z1fk/data/handwritten/0001-Krafte_01-10-2026/Krafte_01-10-2026.pdf",
+ "tex_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmp336g93es/data/handwritten/0001-Krafte_01-10-2026/Krafte_01-10-2026.tex",
+ "pdf_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmp336g93es/data/handwritten/0001-Krafte_01-10-2026/Krafte_01-10-2026.pdf",
  "history": [
   {
-   "name": "20261122-020444-035674-review-1.tex",
+   "name": "20261122-112047-379836-review-1.tex",
    "size": 7961
   }
  ],

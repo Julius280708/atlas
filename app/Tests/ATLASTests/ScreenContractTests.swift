@@ -193,5 +193,11 @@ struct ScreenContractTests {
         #expect(v.formulaLedger?.allSatisfy { $0.fid.hasPrefix($0.rid + "-f") } == true)
         #expect(v.text?.coverage == 1.0)
         #expect(HWVerificationBadge.label(v.overall) == "Konvertierung: prüfen")
+        // V4 region level: every written region has a check; unconfirmed ones carry their reasons
+        let rg = try #require(v.regions)
+        #expect(rg.total == (rg.items ?? []).count && rg.verified < rg.total)
+        #expect((rg.items ?? []).filter { !$0.verified }.allSatisfy { !($0.reasons ?? []).isEmpty })
+        #expect((rg.items ?? []).contains { $0.kind == "math" })
+        #expect(HWVerificationReport.kindLabel("mixed") == "Text + Formel")
     }
 }
