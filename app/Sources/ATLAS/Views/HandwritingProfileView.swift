@@ -39,6 +39,15 @@ struct HWProfileStats: Decodable {
     let mode: String?
     let duplicates: Int?
     let contradictions: [HWContradiction]?
+    let validation: HWValidation?
+}
+/// V4: whether the effect of personalisation has been measured on unseen documents (never claimed otherwise).
+struct HWValidation: Decodable, Hashable {
+    let status: String
+    let samples: Int
+    let documents: Int
+    let ready: Bool?
+    let note: String?
 }
 struct HWSample: Decodable, Identifiable, Hashable {
     let id: Int
@@ -242,7 +251,20 @@ struct HWProfileView: View {
 
     private var evaluationSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Wirkung messen").font(Theme.heading)
+            HStack(spacing: 8) {
+                Text("Wirkung messen").font(Theme.heading)
+                if let v = stats?.validation {
+                    Text(v.status == "MEASURED" ? "gemessen" : "nicht belegt")
+                        .font(Theme.caption).padding(.horizontal, 6).padding(.vertical, 2)
+                        .foregroundStyle(v.status == "MEASURED" ? Theme.ink2 : Theme.caution)
+                        .background((v.status == "MEASURED" ? Theme.ink3 : Theme.caution).opacity(0.12), in: Capsule())
+                        .help(v.note ?? "")
+                }
+            }
+            if let v = stats?.validation, v.status != "MEASURED" {
+                Text((v.note ?? "Wirkung nicht gemessen.") + " Bisher: \(v.samples) Korrekturen aus \(v.documents) Dokument(en).")
+                    .font(Theme.caption).foregroundStyle(Theme.caution).fixedSize(horizontal: false, vertical: true)
+            }
             Text("Liest jede bestätigte Stelle dreimal: ohne Personalisierung, mit den Korrekturen aller anderen Dokumente und nur mit passenden Korrekturen (Text bzw. Formeln) anderer Dokumente. Eine Stelle hilft nie beim Lesen ihres eigenen Dokuments. Fehler: Zeichenfehlerrate (Text) bzw. Formelabstand gegenüber deiner Fassung. Braucht Korrekturen aus mindestens zwei Dokumenten.")
                 .font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
             HStack {

@@ -170,3 +170,143 @@ def test_pipeline_reads_prose_paragraphs_and_arbitrates(paths, tmp_path):
     fake2 = FakeAdaptive(db)
     asyncio.run(PL.process(db, fake2, paths, did2, lambda *a, **k: None))
     assert fake2.reads["paragraph"] == 0
+
+
+def test_drawing_needs_written_strokes_and_strong_axes_survive():
+    from atlas_engine.handwriting import layout as LY
+    from atlas_engine.handwriting import pages as P
+    from atlas_engine.handwriting import vectorize as VZ
+    import numpy as np
+    img = Image.new("RGB", (1200, 1200), (245, 243, 236))
+    d = ImageDraw.Draw(img)
+    for k in range(0, 1200, 40):                                    # printed grid
+        d.line((k, 0, k, 1200), fill=(200, 200, 205), width=2)
+        d.line((0, k, 1200, k), fill=(200, 200, 205), width=2)
+    d.line((100, 400, 560, 400), fill=(95, 95, 100), width=3)        # pencil axis on a grid line
+    d.line((120, 160, 120, 560), fill=(95, 95, 100), width=3)
+    d.arc((150, 180, 520, 560), 200, 340, fill=(30, 40, 140), width=4)
+    try:
+        f = ImageFont.truetype("/System/Library/Fonts/Noteworthy.ttc", 40)
+    except OSError:
+        f = ImageFont.load_default()
+    for i in range(4):                                              # some handwriting: the character height
+        d.text((620, 120 + 60 * i), "Parabel mit Scheitel", fill=(25, 30, 110), font=f)
+    mask, sc = P.ink_mask(img)
+    assert LY.drawing_has_content(mask, sc, (90, 150, 580, 580))
+    assert not LY.drawing_has_content(mask, sc, (700, 700, 1150, 1150))   # grid only
+    m = VZ.drawing_mask(img)
+    # the pencil axis is kept (V3 removed it with the grid), the plain grid line beyond it is not
+    assert m[400, 300] or m[401, 300] or m[399, 300]
+    assert not (m[400, 900] or m[401, 900] or m[399, 900])
+
+
+def test_personalisation_is_unvalidated_without_enough_real_corrections(paths):
+    from atlas_engine.db import Database
+    from atlas_engine.handwriting import training as TR
+    db = Database(paths)
+    v = TR.validation_status(db)
+    assert v["status"] == "UNVALIDATED" and v["samples"] == 0 and not v["ready"]
+    db.set_setting("hw.evaluations", [{"summary": {"error_base": 0.2, "error_all": 0.18, "n": 8, "documents": 2}}])
+    assert TR.validation_status(db)["status"] == "MEASURED"
+
+
+def test_arrows_in_prose_do_not_make_a_unit_mixed():
+    assert A.classify("$\\Rightarrow$ Gott ist das, was uns unbedingt angeht") == "prose"
+    assert A.classify("$\\rightarrow \\hat{=}$ Sinn des Lebens und mehr Worte hier") == "prose"
+    assert A.classify("Für alle $x \\in \\mathbb{R}$ gilt die Gleichung hier sicher") == "mixed"
+
+
+def test_decide_group_keeps_blocks_when_the_group_has_formulas():
+    us = [{"rid": "a", "cls": "math", "block": "$f_k(x) = 2x + k$", "para": "$g_k(x)=2x+k$", "second": "$f_k(x)=2x+k$"},
+          {"rid": "b", "cls": "prose", "block": "Parameter Variable Schar aller Geraden",
+           "para": "(Parameter) (Variable)", "second": "Parameter Variable Schar aller Geraden"}]
+    d = A.decide_group(us)
+    assert d["a"]["source"] == d["b"]["source"] == "block"
+
+
+def test_decide_group_drops_a_paragraph_line_the_block_neighbour_already_gives():
+    us = [{"rid": "a", "cls": "prose", "block": "Gott gibt mir Mut, sich der Angst zu stellen",
+           "para": "Gott gibt Mut, sich der Angst zu stellen\nGott ist das, was uns unbedingt angeht",
+           "second": "Gott gibt Mut, sich der Angst zu stellen"},
+          {"rid": "b", "cls": "mixed", "block": "Sinn des Lebens $x_1$\nGott ist das, was uns unbedingt angeht",
+           "para": None, "second": "Sinn des Lebens $x_1$\nGott ist das, was uns unbedingt angeht"}]
+    d = A.decide_group(us)
+    assert d["a"]["source"] == "paragraph" and d["a"]["text"] == "Gott gibt Mut, sich der Angst zu stellen"
+    assert d["a"]["dropped_lines"] == 1 and d["b"]["source"] == "block"
+
+
+def test_prose_keeps_paragraph_unless_second_reader_clearly_prefers_block():
+    block = "Besondere Verantwortung und Stellung des Herzens hier"
+    para = "Gesamte Verantwortung und Stellung des Kindes dort"
+    assert A.decide("prose", block, para, block)["source"] == "block"
+    near = "Besondere Verantwortung und Stellung des Kindes dort"
+    assert A.decide("prose", block, para, near)["source"] == "paragraph"
+
+
+def test_short_readings_are_found_page_relative():
+    lb = [[0, 0, 1000, 50]] * 3                     # 60 width units
+    d = {"a": A.reading_density("x" * 120, lb), "b": A.reading_density("y" * 110, lb),
+         "c": A.reading_density("z" * 130, lb), "d": A.reading_density("Gott = Warum der Welt", lb)}
+    assert A.short_readings(d) == ["d"]
+    assert A.short_readings({"a": 1.0, "d": 0.1}) == []          # too few units for a page median
+    assert A.merge_line_readings("Gott = Warum", ["Gott = Warum der Welt", "", "Mensch ist gewollt von Gott"]) \
+        == "Gott = Warum der Welt\nMensch ist gewollt von Gott"
+    assert A.merge_line_readings("Gott = Warum der Welt steht", ["Gott = Warum der Welt"]) is None
+
+
+LONG = ["Die Schöpfungstexte wollen keine naturwissenschaftliche", "Erklärung geben sondern sie drücken Sinn und",
+        "Wert der Welt religiös aus und zeigen den Glauben"]
+SHORT = ["Gott Warum der Welt", "Mensch ist gewollt", "steht in Beziehung"]
+
+
+class FakeSkips(FakeV2):
+    """Blocks of the long paragraphs are read fully; the block of short lines (narrow crop) is read as its first line
+    only by both readers; single-line crops (low) are read correctly."""
+
+    def __init__(self, db):
+        super().__init__(db)
+        self.line_reads = 0
+
+    async def chat_detailed(self, role, messages, *, options=None, timeout=900, top_logprobs=4, model=None):
+        img = None
+        for m in messages:
+            for b in m.get("images") or []:
+                img = Image.open(io.BytesIO(base64.b64decode(b)))
+        w, h = (img.width, img.height) if img else (0, 0)
+        if h < 160:                                   # one line
+            self.line_reads += 1
+            t = SHORT[(self.line_reads - 1) % 3]
+        elif w < 900:
+            t = SHORT[0]
+        else:
+            t = "\n".join(LONG)
+        return {"text": t, "tokens": [(x, 0.97, []) for x in re.findall(r"\S+\s*", t)] if model == "fake-hw" else [(t, 0.97, [])]}
+
+
+def test_pipeline_rereads_lines_of_a_block_read_too_short(paths, tmp_path):
+    from atlas_engine.db import Database
+    from atlas_engine.handwriting import pipeline as PL
+    from atlas_engine.handwriting import store as S
+    db = Database(paths)
+    db.set_setting("hw.texteller_check", False)
+    img = Image.new("RGB", (1600, 1900), "white")
+    d = ImageDraw.Draw(img)
+    try:
+        f = ImageFont.truetype("/System/Library/Fonts/Noteworthy.ttc", 46)
+    except OSError:
+        f = ImageFont.load_default()
+    y = 150
+    for block in (LONG, LONG, SHORT):
+        for t in block:
+            d.text((160, y), t, fill=(25, 30, 110), font=f)
+            y += 62
+        y += 300
+    p = tmp_path / "Religion 23-10-2026.png"
+    img.save(p)
+    did = S.create(db, paths, [p], title="Skip", subject="Religion")
+    fake = FakeSkips(db)
+    asyncio.run(PL.process(db, fake, paths, did, lambda *a, **k: None))
+    tex = S.read_source(paths, S.get(db, did))
+    assert fake.line_reads == 3
+    assert "Mensch ist gewollt" in tex and "steht in Beziehung" in tex
+    assert "Zeilen einzeln nachgelesen" in tex

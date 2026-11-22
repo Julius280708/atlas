@@ -21,15 +21,26 @@ from .layout import Region
 MATH_SHARE_MATH = 0.6       # > 60 % of the characters inside maths → maths unit
 MATH_SHARE_MIXED = 0.05     # > 5 % → mixed (thresholds of the Phase-1 line analysis)
 MAX_PARA_LINES = 8
+PROSE_MARGIN = 0.15         # prose keeps the paragraph reading unless the second reader agrees clearly better with the
+                            # block (dev evidence weak: 1 unit, 11-11 Religion r09, block 8 vs paragraph 20 errors; no
+                            # paragraph unit with margin ≥ 0.15 had a better paragraph reading)
 
 
 # ---- classification -----------------------------------------------------------------------------------------------------
+
+def _connector(seg: str) -> bool:
+    """A maths segment without letters or digits ($\\Rightarrow$, $\\rightarrow \\hat{=}$, $\\heartsuit$): arrows and
+    symbols that notes use as punctuation in prose — they do not make a unit mixed (measured on the dev pages: Religion
+    lines with arrows were sent to the block path and lost their paragraph context)."""
+    inner = re.sub(r"\\[A-Za-z]+\*?", " ", seg)
+    return not re.search(r"[A-Za-z0-9]", inner)
+
 
 def math_share(tex: str) -> float:
     t = (tex or "").strip()
     if not t:
         return 0.0
-    m = sum(len(x.group(0)) for x in LF._MATH_SEG.finditer(t))
+    m = sum(len(x.group(0)) for x in LF._MATH_SEG.finditer(t) if not _connector(x.group(0)))
     return m / max(1, len(t))
 
 
@@ -61,13 +72,18 @@ def paragraphs(regions: list[Region], hc_px: float, max_lines: int = MAX_PARA_LI
             gap = r.box[1] - p.box[3]
             ov = min(p.box[2], r.box[2]) - max(p.box[0], r.box[0])
             narrow = min(p.box[2] - p.box[0], r.box[2] - r.box[0])
-            if gap > 1.2 * hc_px or ov < 0.3 * narrow or sum(x.lines for x in cur) + r.lines > max_lines:
+            if gap > 1.2 * hc_px or ov < 0.3 * narrow or sum(page_lines(x) for x in cur) + page_lines(r) > max_lines:
                 out.append(cur)
                 cur = []
         cur.append(r)
     if cur:
         out.append(cur)
     return out
+
+
+def page_lines(r: Region) -> int:
+    """Written lines of a unit from the page's line pitch (layout meta), else the region's own estimate."""
+    return int(r.meta.get("page_lines") or r.lines or 1)
 
 
 def union_region(group: list[Region], rid: str) -> Region:
@@ -109,11 +125,34 @@ def _tokens(tex: str) -> list[str]:
 
 
 def similarity(a: str, b: str) -> float:
+    """Agreement of two readings, 0..1: words must match exactly (in order); formulas get partial credit by the
+    character-level similarity of their letter/digit signatures ("F = m a" vs "F = m · b": 0.67, not 0), each formula
+    weighted like (signature length / 4) words."""
     ta, tb = _tokens(a), _tokens(b)
     if not ta or not tb:
         return 0.0
-    sm = difflib.SequenceMatcher(None, ta, tb, autojunk=False)
-    return 2 * sum(x.size for x in sm.get_matching_blocks()) / (len(ta) + len(tb))
+    wa, wb = [t for t in ta if not t.startswith("§")], [t for t in tb if not t.startswith("§")]
+    ma, mb = [t[1:] for t in ta if t.startswith("§")], [t[1:] for t in tb if t.startswith("§")]
+    num = den = 0.0
+    if wa or wb:
+        sm = difflib.SequenceMatcher(None, wa, wb, autojunk=False)
+        num += 2 * sum(x.size for x in sm.get_matching_blocks())
+        den += len(wa) + len(wb)
+    if ma or mb:
+        used: set[int] = set()
+        for x in ma:
+            best, bj = 0.0, None
+            for j, y in enumerate(mb):
+                if j in used:
+                    continue
+                r = difflib.SequenceMatcher(None, x, y, autojunk=False).ratio()
+                if r > best:
+                    best, bj = r, j
+            if bj is not None:
+                used.add(bj)
+            num += 2 * best * max(1.0, len(x) / 4)
+        den += sum(max(1.0, len(x) / 4) for x in ma) + sum(max(1.0, len(y) / 4) for y in mb)
+    return num / den if den else 0.0
 
 
 def _containment(line: str, unit_text: str) -> float:
@@ -191,7 +230,7 @@ def take_formulas(p_text: str, b_text: str) -> tuple[str, int]:
 
 # ---- the decision for one unit -------------------------------------------------------------------------------------------
 
-def decide(cls: str, block_text: str, para_text: str | None, second: str) -> dict:
+def decide(cls: str, block_text: str, para_text: str | None, second: str, margin: bool = True) -> dict:
     """Which reading supplies the unit's text. Returns {"source", "text", "reason", "p_sim", "b_sim"}.
       math  → block reading (V3 strength);
       prose → paragraph reading with the block's formulas, unless it does not fit the unit (similarity to both the
@@ -209,12 +248,86 @@ def decide(cls: str, block_text: str, para_text: str | None, second: str) -> dic
     if fit < 0.3:
         return {"source": "block", "text": block_text, "reason": "paragraph text does not fit this unit",
                 "p_sim": p_sim, "b_sim": b_sim}
+    if margin and cls == "prose" and b_sim is not None and p_sim is not None and b_sim - p_sim >= PROSE_MARGIN:
+        return {"source": "block", "text": block_text, "p_sim": p_sim, "b_sim": b_sim,
+                "reason": "prose unit: the second reader clearly confirms the block reading"}
     if cls == "mixed" and second and b_sim is not None and p_sim is not None and b_sim > p_sim:
         return {"source": "block", "text": block_text, "reason": "mixed unit: block reading agrees better with the second reader",
                 "p_sim": p_sim, "b_sim": b_sim}
     return {"source": "paragraph", "text": merged, "reason": ("prose unit" if cls == "prose" else
                                                              "mixed unit: paragraph reading agrees at least as well"),
             "p_sim": p_sim, "b_sim": b_sim, "formulas_from_block": n}
+
+
+def decide_group(units: list[dict]) -> dict[str, dict]:
+    """Decisions for the units of one paragraph group (units: {"rid", "cls", "block", "para", "second"}, page order).
+      * a group with a maths unit is a formula-annotated layout (labels under formulas, arrows, short lines): there the
+        paragraph reader restructures and drops words (dev page 16-09 Mathe: CER 0.07 → 0.27) — all units keep the
+        block reading;
+      * otherwise each unit is decided by `decide`; then a paragraph line that a unit taking its block reading already
+        contains (containment ≥ 0.7) is removed from the paragraph units — the same line must not appear twice
+        (dev page 21-10 Religion: a line assigned to the neighbour unit was output twice)."""
+    out: dict[str, dict] = {}
+    if any(u["cls"] == "math" for u in units):
+        for u in units:
+            b_sim = similarity(u["block"], u["second"]) if u["second"] else None
+            out[u["rid"]] = {"source": "block", "text": u["block"], "p_sim": None, "b_sim": b_sim,
+                             "reason": ("maths unit" if u["cls"] == "math"
+                                        else "paragraph with formulas: block readings kept")}
+        return out
+    # pass 1 without the prose margin (a paragraph text still holding a neighbour's line agrees less with the second
+    # reading of its own unit); pass 2: duplicates removed, final decision with the margin
+    for u in units:
+        out[u["rid"]] = decide(u["cls"], u["block"], u.get("para"), u["second"], margin=False)
+    blocks = [u["block"] for u in units if out[u["rid"]]["source"] == "block"]
+    for u in units:
+        d = out[u["rid"]]
+        if d["source"] != "paragraph":
+            continue
+        ls = split_lines(u.get("para") or "")
+        keep = [ln for ln in ls if not blocks or max(_containment(ln, b) for b in blocks) < 0.7 or len(_tokens(ln)) < 2]
+        if not keep:
+            out[u["rid"]] = dict(d, source="block", text=u["block"],
+                                 reason="paragraph lines already given by the neighbouring block reading")
+            continue
+        d2 = decide(u["cls"], u["block"], "\n".join(keep), u["second"])
+        if len(keep) < len(ls):
+            d2["dropped_lines"] = len(ls) - len(keep)
+        out[u["rid"]] = d2
+    return out
+
+
+# ---- omissions: a block reading much shorter than the writing ---------------------------------------------------------
+
+SHORT_READING = 0.5     # < half the page's median letters per line width → lines were skipped (dev: 0.29 of median on
+                        # 11-11 Religion, where both readers read 1 of 3 lines; correct prose units ≥ 0.5 of median)
+
+
+def reading_density(text: str, line_boxes: list) -> float:
+    """Letters/digits of a reading per unit of written line length (line width / line height, summed over lines)."""
+    units = sum((b[2] - b[0]) / max(1, b[3] - b[1]) for b in line_boxes)
+    letters = len(re.findall(r"[A-Za-zÄÖÜäöüß0-9]", re.sub(r"\\[A-Za-z]+", " ", LF._MATH_SEG.sub(" ", text or ""))))
+    return letters / max(1e-6, units)
+
+
+def short_readings(dens: dict[str, float]) -> list[str]:
+    """Units whose reading is short for their writing (page-relative; needs ≥ 3 units for a page median)."""
+    if len(dens) < 3:
+        return []
+    vals = sorted(dens.values())
+    med = vals[len(vals) // 2]
+    return [rid for rid, d in dens.items() if med > 0 and d < SHORT_READING * med]
+
+
+def merge_line_readings(orig: str, lines: list[str]) -> str | None:
+    """Text from single-line readings, used when it is clearly longer (≥ 1.5×) than the block reading."""
+    ok = [ln for ln in lines if ln and ln.strip()]
+    if not ok:
+        return None
+    joined = "\n".join(ok)
+    def n(t):
+        return len(re.findall(r"[A-Za-zÄÖÜäöüß0-9]", t or ""))
+    return joined if n(joined) >= 1.5 * max(1, n(orig)) else None
 
 
 # ---- line order inside a unit ------------------------------------------------------------------------------------------

@@ -383,6 +383,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
         for f, fb in zip(figs, DR.figure_boxes(img, [f["box"] for f in figs])):
             if not fb["drawing"]:
                 continue                                  # a row of symbols in the text, not a drawing: read it as text
+            if not LY.drawing_has_content(mask, sc, fb["box"]):
+                continue                                  # empty paper / printed grid only (V4: grid corner was a "lattice")
             f["detected_box"], f["box"] = f["box"], fb["box"]     # extent of the actual strokes (+ their labels)
             checked.append(f)
         figs = [f for i, f in enumerate(checked) if not any(_contains(g["box"], f["box"]) for g in checked[:i])]
@@ -511,20 +513,64 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 cache.put(ck, pg["primary"][r.rid])
             except Exception as e:  # noqa: BLE001
                 pg["primary"][r.rid] = {"empty": True, "error": str(e)}
+        # V4: lines skipped or a looping reader in a multi-line unit — the unit's lines are read one by one (main reader).
+        # Triggers: the reading is much shorter than the writing (prose units, page-relative) or the reader looped
+        # (degenerate). A line that loops again (crossed out) stays unread; the result is marked for review.
+        if adaptive:
+            dens, redo = {}, []
+            for r in pg["regions"]:
+                pr_ = pg["primary"].get(r.rid) or {}
+                lb = r.meta.get("line_boxes") or []
+                if len(lb) < 2:
+                    continue
+                if pr_.get("degenerate"):
+                    redo.append(r.rid)
+                elif not pr_.get("empty") and AR.classify(pr_.get("plain") or "", pg["second"].get(r.rid, "")) == "prose":
+                    dens[r.rid] = AR.reading_density(pr_.get("plain") or "", lb)
+            redo += AR.short_readings(dens)
+            for r in [x for x in pg["regions"] if x.rid in redo]:
+                lb = r.meta["line_boxes"]
+                lregs = [AR.Region(rid=f"{r.rid}-L{i + 1}", page=r.page, box=tuple(b), lines=1, meta={})
+                         for i, b in enumerate(lb)]
+                others = [x for x in pg["regions"] if x is not r]
+                raws, plains, bad = [], [], 0
+                for lr in lregs:
+                    crop_l = LN.crop_for(pg["img"], lr, others + lregs)
+                    ck = cache.key("primary", primary, crop_l)
+                    hit = cache.get(ck)
+                    if hit is None:
+                        try:
+                            hit = await LN.read_primary(llm, primary, crop_l, profile=prof_reader, lang=lang,
+                                                        subject=doc["subject"] or "")
+                            cache.put(ck, hit)
+                        except Exception as e:  # noqa: BLE001 - the block reading stays
+                            hit = {"empty": True, "error": str(e)}
+                    if hit.get("empty"):
+                        bad += 1
+                        continue
+                    raws.append(hit.get("raw") or "")
+                    plains.append(hit.get("plain") or "")
+                old_ = pg["primary"].get(r.rid) or {}
+                merged = AR.merge_line_readings(old_.get("plain") or "", plains)
+                if merged is not None:
+                    pg["primary"][r.rid] = {**{k_: v_ for k_, v_ in old_.items() if k_ not in ("degenerate", "empty")},
+                                            "raw": "\n".join(raws), "plain": merged, "marks": [], "empty": False,
+                                            "figure": False, "reread_lines": len(lb), "reread_failed": bad,
+                                            "reread_reason": "degenerate" if old_.get("degenerate") else "short"}
         # V4 adaptive recognition: paragraphs (consecutive blocks) that contain prose are read once more as a whole —
         # the main reader needs sentence context for words (measured: prose-line CER 0.112 with paragraphs, 0.190 in
         # blocks of three); formulas keep the block reading. Structure stays the blocks.
         pg["para"] = {}
         if adaptive:
-            hs_ = sorted(x.box[3] - x.box[1] for x in pg["regions"] if x.lines == 1) or [60]
+            hs_ = sorted(x.box[3] - x.box[1] for x in pg["regions"] if AR.page_lines(x) == 1 and x.kind == "text") or [60]
             hc_px = hs_[len(hs_) // 2] / 2.2
             for gi, group in enumerate(AR.paragraphs(pg["regions"], hc_px)):
                 if len(group) < 2:
                     continue
                 cls = [AR.classify((pg["primary"].get(x.rid) or {}).get("plain") or "", pg["second"].get(x.rid, ""))
                        for x in group if not (pg["primary"].get(x.rid) or {}).get("empty")]
-                if not any(c in ("prose", "mixed") for c in cls):
-                    continue                              # pure maths: the block readings are used
+                if "math" in cls or not cls:
+                    continue                              # formulas in the group: the block readings are used
                 u = AR.union_region(group, f"p{pg['page']}-P{gi + 1:02d}")
                 others = [x for x in pg["regions"] if x not in group]
                 crop_u = LN.crop_for(pg["img"], u, others + [u])
@@ -584,6 +630,21 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 para_of[m] = pid
                 if lines_:
                     para_text[m] = "\n".join(lines_)
+        decisions: dict[str, dict] = {}
+        if adaptive:
+            groups_: dict[str, list[dict]] = {}
+            for r in pg["regions"]:
+                if r.rid not in para_of:
+                    continue
+                pr_ = pg["primary"].get(r.rid) or {}
+                if pr_.get("empty"):
+                    continue
+                sec_ = pg["second"].get(r.rid, "")
+                groups_.setdefault(para_of[r.rid], []).append(
+                    {"rid": r.rid, "cls": AR.classify(pr_.get("plain") or "", sec_), "block": pr_.get("raw") or "",
+                     "para": para_text.get(r.rid), "second": sec_})
+            for us in groups_.values():
+                decisions.update(AR.decide_group(us))
         for k, r in enumerate(pg["regions"]):
             comp["regions"] += 1
             prim = pg["primary"].get(r.rid) or {"empty": True}
@@ -680,8 +741,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 raw_used, marks_used = prim["raw"], prim["marks"]
                 if adaptive:
                     cls_ = AR.classify(prim.get("plain") or "", sec)
-                    if r.rid in para_of:
-                        d_ = AR.decide(cls_, prim["raw"], para_text.get(r.rid), sec)
+                    if r.rid in decisions:
+                        d_ = decisions[r.rid]
                         if d_["source"] == "paragraph":
                             raw_used = d_["text"]
                             marks_used = []               # token marks belong to the block reading
@@ -701,6 +762,15 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 tex = LF.sanitize(raw_used)
                 tex = _drop_repeats(tex, prev_texts)
                 tex, flagged = LF.apply_marks(tex, marks_used)
+                if prim.get("reread_lines"):
+                    note_ = (f"Zeilen einzeln nachgelesen (Block unvollständig gelesen) – prüfen" if lang == "de"
+                             else "Lines re-read one by one (block reading incomplete) – check")
+                    mk_ = "\\pruefen{" + note_ + "}"
+                    tex = mk_ + tex
+                    items.append({"kind": "region", "reading": tex, "alternatives": [], "marker": mk_,
+                                  "source": "lines_reread"})
+                    if arb_info is not None:
+                        arb_info["reread"] = prim.get("reread_reason")
                 if arb_info and arb_info.get("line_order_note"):
                     mk_ = "\\pruefen{" + arb_info["line_order_note"] + "}"
                     tex = mk_ + tex
@@ -791,7 +861,11 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
         rec_pages.append({"page": pi, "uncovered": [list(b) for b in pg.get("uncovered") or []],
                           "figures": [{"n": f["n"], "box": f["box"], "kind": f["kind"],
                                                    "description": f["description"]} for f in pg["figs"]],
-                          "regions": rregs, "bands": [{k2: v for k2, v in b.items() if k2 != "tex"} for b in bands]})
+                          "regions": rregs, "bands": [{k2: v for k2, v in b.items() if k2 != "tex"} for b in bands],
+                          "paragraphs": [{"id": pid, "members": pu["members"], "box": pu["box"], "status": pu.get("status"),
+                                          "lines": pu.get("lines"), "unassigned": pu.get("unassigned"), "moved": pu.get("moved"),
+                                          "reading": ((pu.get("reading") or {}).get("raw") or "")[:4000]}
+                                         for pid, pu in (pg.get("para") or {}).items()]})
     comp["cache_hits"] = cache.hits
     comp["lines"] = sum(r.get("lines", 1) for pg in rec_pages for r in pg["regions"] if r.get("status") in ("read", "second_only", "unread"))
     return {"pages_out": pages_out, "all_figs": all_figs, "pending": pending, "rec_pages": rec_pages,

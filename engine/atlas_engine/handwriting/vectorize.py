@@ -95,6 +95,42 @@ def _dominant_colour(hsv: np.ndarray, sel: np.ndarray) -> str:
     return _colour_name(float(hh), float(np.median(s[sat])), float(np.median(v[sat])))
 
 
+def strong_grid_lines(diff: np.ndarray, grid: np.ndarray) -> np.ndarray:
+    """Lines found by the grid detector that are not printed grid: clearly darker (≥ 1.35× the median line's darkness) or
+    thicker (≥ 2× its width and ≥ 1.15× as dark) than the typical grid line, at most four per direction — axes drawn with a pencil or pen along the grid. V3 removed
+    them with the grid, so photographed pencil graphs lost their axes."""
+    keep = np.zeros_like(grid)
+    for ax in (0, 1):
+        cnt = grid.sum(axis=1 - ax)                       # ax 0: per row (horizontal lines), ax 1: per column
+        on = cnt > 0.3 * max(1, cnt.max())
+        runs, i = [], 0
+        while i < len(on):
+            if on[i]:
+                j = i
+                while j < len(on) and on[j]:
+                    j += 1
+                runs.append((i, j))
+                i = j
+            else:
+                i += 1
+        if len(runs) < 5:
+            continue
+        stats = []
+        for a, b in runs:
+            sl = (slice(a, b), slice(None)) if ax == 0 else (slice(None), slice(a, b))
+            g = grid[sl]
+            stats.append((a, b, float(diff[sl][g].mean()) if g.any() else 0.0, b - a))
+        md = float(np.median([s_[2] for s_ in stats]))
+        mw = float(np.median([s_[3] for s_ in stats]))
+        sel = [(a, b) for a, b, dk, w in stats if dk >= 1.35 * md or (w >= 2 * mw and w >= 3 and dk >= 1.15 * md)]
+        if len(sel) > 4:
+            continue                                      # many "strong" lines: an irregular grid, not axes
+        for a, b in sel:
+            sl = (slice(a, b), slice(None)) if ax == 0 else (slice(None), slice(a, b))
+            keep[sl] |= grid[sl] & (diff[sl] >= 1.3 * md)   # only the drawn part, not the grid line it lies on
+    return keep
+
+
 def drawing_mask(work: Image.Image) -> np.ndarray:
     """Pen and coloured-pencil strokes of a drawing crop; the printed grid is left out.
 
@@ -114,7 +150,9 @@ def drawing_mask(work: Image.Image) -> np.ndarray:
     # printed grid: rows/columns that run through the whole crop; kept only where clearly darker (a pen stroke
     # crossing the grid) or coloured
     grid = P.grid_lines(diff > 25, strips=4, cover=0.45)
-    dark &= ~grid | (diff > 1.6 * level)
+    strong = strong_grid_lines(diff, grid)
+    dark &= ~grid | (diff > 1.6 * level) | strong
+    dark |= strong & (diff > 25)                  # pencil axes drawn along the grid: lighter than pen, still content
     # coloured pencil: chroma clearly different from the paper's own tint (phone photos give paper a colour cast)
     rgb = np.asarray(work.convert("RGB"), dtype=np.float32)
     paper = np.median(rgb[diff < 8].reshape(-1, 3), axis=0) if (diff < 8).sum() > 100 else np.array([235, 235, 235.0])
