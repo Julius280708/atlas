@@ -1,0 +1,9 @@
+{
+ "confirmed_samples": 10,
+ "excluded_assistant_samples": 10,
+ "real_samples": 0,
+ "real_documents": 0,
+ "by_kind": {},
+ "evaluation": null,
+ "not_possible": "Zu wenige bestätigte Korrekturen für eine Messung auf ungesehenen Dokumenten: 0 Beispiele aus 0 Dokument(en) (mindestens 6 aus 2 Dokumenten)."
+}

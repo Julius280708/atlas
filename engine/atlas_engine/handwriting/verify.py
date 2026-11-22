@@ -280,8 +280,15 @@ def verify(rec: dict, pages_out: list[dict], figures: dict, tex: str, compile_re
     for pg in pages_out:
         ys = [b["y"][0] for b in pg["bands"] if not str(b.get("rid", "")).startswith("fig-")]
         inversions += sum(1 for a, b in zip(ys, ys[1:]) if b < a - 5)
-    rep["segmentation"] = {"status": "WARNING" if (multi or leaks or inversions) else "OK", "multi_line_regions": multi,
-                           "line_mix_signals": leaks, "reading_order_inversions": inversions}
+    uncovered = sum(len(pg.get("uncovered") or []) for pg in rec.get("pages", []))
+    rep["segmentation"] = {"status": "WARNING" if (multi or leaks or inversions or uncovered) else "OK",
+                           "multi_line_regions": multi, "line_mix_signals": leaks, "reading_order_inversions": inversions,
+                           "uncovered_ink": uncovered}
+    roles: dict[str, int] = {}
+    for r in regions:
+        if r.get("role"):
+            roles[r["role"]] = roles.get(r["role"], 0) + 1
+    rep["structure"] = {"roles": roles, "tables": "nicht erkannt (nicht unterstützt)"}
     warns = compile_res.get("warnings") or []
     rep["latex"] = {"errors": len(compile_res.get("errors") or []), "warnings": warns[:20],
                     "repaired_or_preserved_lines": sum(b.get("line_failed", 0) for pg in pages_out for b in pg["bands"]),

@@ -242,37 +242,64 @@ def evaluations(db: Database) -> list[dict]:
     return db.get_setting("hw.evaluations", []) or []
 
 
-async def evaluate_profile(db: Database, llm, paths, progress, folds: int = 2, limit: int = 60) -> dict:
-    """Held-out comparison on confirmed line/word samples: each sample is read without and with a profile built only
-    from the OTHER fold (so a sample never helps to read itself). Character and word error rates against the
-    learner-confirmed text."""
-    rows = db.q("SELECT id, image, text, source FROM hw_samples WHERE status='confirmed' AND kind IN ('line','word') ORDER BY id")
-    rows = rows[:limit]
-    if len(rows) < 6:
-        raise ValueError("Zu wenige bestätigte Zeilen für eine aussagekräftige Messung (mindestens 6).")
+def _doc_key(r: dict) -> str:
+    return f"doc:{r['doc_id']}" if r.get("doc_id") is not None else f"src:{r.get('source') or r['id']}"
+
+
+async def evaluate_profile(db: Database, llm, paths, progress, limit: int = 120, exclude_ids: set[int] | None = None) -> dict:
+    """Does personalisation help on documents it has not seen? Only samples the writer confirmed or corrected count.
+
+    Leave one document out: every confirmed sample of document d is read three times with the product's main reader —
+      base       no personalisation
+      all        profile from the corrections of all OTHER documents (default mode: facts, no image examples)
+      relevant   profile from the other documents' corrections of the same category only (words/lines vs formulas)
+    and compared with the writer's own text (CER for words/lines, normalised edit distance for formulas). A sample
+    never helps to read itself or anything else from its own document. Needs ≥ 2 documents and ≥ 6 samples."""
     from PIL import Image
-    res = {"n": len(rows), "base": {"cer": [], "wer": []}, "profile": {"cer": [], "wer": []}}
+
+    from . import lines as LN
+    from ..notebook.recognize import tex_distance
+    rows = db.q("SELECT id, image, text, kind, source, doc_id, origin FROM hw_samples WHERE status='confirmed' "
+                "AND kind IN ('line','word','equation') ORDER BY id")
+    rows = [r for r in rows if not exclude_ids or r["id"] not in exclude_ids][:limit]
+    docs = sorted({_doc_key(r) for r in rows})
+    if len(rows) < 6 or len(docs) < 2:
+        raise ValueError(f"Zu wenige bestätigte Korrekturen für eine Messung auf ungesehenen Dokumenten: {len(rows)} "
+                         f"Beispiele aus {len(docs)} Dokument(en) (mindestens 6 aus 2 Dokumenten).")
+    model = llm.handwriting_model() if hasattr(llm, "handwriting_model") else None
+    cat = lambda k: "math" if k == "equation" else "text"  # noqa: E731
+    res = {a: [] for a in ("base", "all", "relevant")}
+    per = []
     for i, r in enumerate(rows):
-        progress(i / len(rows), "Vergleich mit und ohne Profil", i + 1, len(rows))
-        fold = i % folds
-        others = {x["id"] for j, x in enumerate(rows) if j % folds != fold}
-        prof = PS.load(db, paths.hw_profile, limit_ids=others)
+        progress(i / len(rows), "Vergleich ohne / mit Korrekturen anderer Dokumente", i + 1, len(rows))
+        d = _doc_key(r)
+        others = {x["id"] for x in rows if _doc_key(x) != d}
+        same = {x["id"] for x in rows if _doc_key(x) != d and cat(x["kind"]) == cat(r["kind"])}
         img = Image.open(paths.hw_profile / r["image"]).convert("RGB")
-        base = await read_line(llm, img)
-        msgs = prof.example_messages(lambda p: P.to_b64(Image.open(p), max_side=900))
-        msgs.append({"role": "user", "content": LINE_PROMPT + ("\n" + prof.prompt_block() if not prof.empty else ""),
-                     "images": [P.to_b64(img, max_side=1400)]})
-        out = await llm.chat_detailed("vision", msgs, options={"temperature": 0.0, "num_ctx": 8192, "num_predict": 300})
-        with_prof = strip_reply(out["text"])
-        for key, pred in (("base", base["text"]), ("profile", with_prof)):
-            res[key]["cer"].append(cer(pred, r["text"]))
-            res[key]["wer"].append(wer(pred, r["text"]))
-    summary = {"at": now_iso(), "n": len(rows), "folds": folds,
-               "cer_without": round(float(np.mean(res["base"]["cer"])), 4), "cer_with": round(float(np.mean(res["profile"]["cer"])), 4),
-               "wer_without": round(float(np.mean(res["base"]["wer"])), 4), "wer_with": round(float(np.mean(res["profile"]["wer"])), 4)}
+        row = {"id": r["id"], "doc": d, "kind": r["kind"]}
+        for arm, ids in (("base", None), ("all", others), ("relevant", same)):
+            prof = None if ids is None else PS.load(db, paths.hw_profile, limit_ids=ids, mode="text_math")
+            out = await LN.read_primary(llm, model, img, profile=prof, lang="de")
+            pred = (out.get("plain") or "").strip()
+            if r["kind"] == "equation":
+                err = tex_distance(LN.formula_only(pred) or pred, r["text"])
+            else:
+                from .pipeline import detex
+                err = cer(detex("\\begin{document}" + pred + "\\end{document}"), r["text"])
+            res[arm].append(err)
+            row[arm] = round(err, 4)
+        per.append(row)
+    summary = {"at": now_iso(), "n": len(rows), "documents": len(docs), "split": "leave-one-document-out",
+               **{f"error_{a}": round(float(np.mean(v)), 4) for a, v in res.items()},
+               "by_kind": {k: {f"error_{a}": round(float(np.mean([p[a] for p in per if p["kind"] == k])), 4)
+                               for a in res} for k in sorted({p["kind"] for p in per})},
+               # kept for the existing screen: CER without / with (all corrections)
+               "cer_without": round(float(np.mean(res["base"])), 4), "cer_with": round(float(np.mean(res["all"])), 4),
+               "wer_without": None, "wer_with": None}
     hist = evaluations(db)
-    hist.insert(0, summary)
+    hist.insert(0, {k: v for k, v in summary.items()})
     db.set_setting("hw.evaluations", hist[:20])
+    summary["samples"] = per
     return summary
 
 

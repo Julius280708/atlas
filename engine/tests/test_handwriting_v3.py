@@ -236,3 +236,61 @@ def test_profile_dedup_contradiction_document_spread_and_off(paths):
     db.set_setting("hw.profile_mode", "off")
     off = PS.load(db, paths.hw_profile)
     assert off.empty and off.mode == "off" and not off.prompt_block() and not off.confusions
+
+
+def test_personalisation_evaluation_is_per_document_and_refuses_too_little(paths):
+    from atlas_engine.db import Database
+    from atlas_engine.handwriting import personal as PS
+    from atlas_engine.handwriting import training as TR
+    db = Database(paths)
+    img = Image.new("RGB", (300, 60), "white")
+    ImageDraw.Draw(img).text((10, 10), "Kraft", fill="black")
+    for i in range(6):
+        PS.add_sample(db, paths.hw_profile, kind="word", image=img, machine="kontroll", text="konkret", status="confirmed",
+                      origin="correction", source="Dokument A")
+    with pytest.raises(ValueError, match="2 Dokumenten"):
+        asyncio.run(TR.evaluate_profile(db, FakeV2(db), paths, lambda *a, **k: None))
+    for i in range(3):
+        PS.add_sample(db, paths.hw_profile, kind="equation", image=img, machine="F = m a", text="F = m \\cdot a",
+                      status="confirmed", origin="correction", source="Dokument B")
+    seen = []
+    real_load = PS.load
+
+    def spy(db_, d, **kw):
+        seen.append(kw.get("limit_ids"))
+        return real_load(db_, d, **kw)
+    PS.load = spy
+    try:
+        out = asyncio.run(TR.evaluate_profile(db, FakeV2(db), paths, lambda *a, **k: None))
+    finally:
+        PS.load = real_load
+    assert out["documents"] == 2 and out["split"] == "leave-one-document-out" and out["n"] == 9
+    assert {"error_base", "error_all", "error_relevant"} <= set(out)
+    by_doc = {}
+    for r in out["samples"]:
+        by_doc.setdefault(r["doc"], set()).add(r["id"])
+    assert len(seen) == 2 * len(out["samples"])                                   # 'all' and 'relevant' per sample
+    for i, r in enumerate(out["samples"]):
+        for ids in seen[2 * i:2 * i + 2]:
+            assert not (ids & by_doc[r["doc"]])                                   # never its own document
+
+
+def test_uncovered_ink_is_found_and_not_dropped():
+    img = _page()
+    mask, sc = P.ink_mask(img)
+    regs = LY.text_regions(mask, sc, 1)
+    assert LY.uncovered_ink(mask, sc, [r.box for r in regs]) == []           # all ink assigned
+    first = regs[0]
+    left = LY.uncovered_ink(mask, sc, [r.box for r in regs[1:]])              # a line the layout lost
+    assert len(left) >= 1 and all(b[1] >= first.box[1] - 40 and b[3] <= first.box[3] + 40 for b in left)
+
+
+def test_region_roles_and_indent():
+    R = LY.region_role
+    assert R("\\section{1.2 Definition}", (200, 0, 900, 40), 1600, 180, 18)[0] == "heading"
+    assert R("- biblischer Gott", (200, 0, 900, 40), 1600, 180, 18)[0] == "bullet"
+    assert R("a) Merkmale von Lebenssinn", (200, 0, 900, 40), 1600, 180, 18)[0] == "numbered"
+    assert R("\\[ F(x) = 3x^3 \\]", (200, 0, 900, 40), 1600, 180, 18)[0] == "formula"
+    assert R("Sinn = etwas, dass wir Dingen zuschreiben", (200, 0, 900, 40), 1600, 180, 18)[0] == "paragraph"
+    assert R("Notiz", (1300, 0, 1500, 40), 1600, 180, 18)[0] == "margin"
+    assert R("- eingerückt", (330, 0, 900, 40), 1600, 180, 18) == ("bullet", 3)   # 150 px / (3 · 18 px)

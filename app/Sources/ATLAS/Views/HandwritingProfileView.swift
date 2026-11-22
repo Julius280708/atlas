@@ -6,9 +6,13 @@ struct HWEvaluation: Decodable, Hashable {
     let n: Int
     let cerWithout: Double
     let cerWith: Double
-    let werWithout: Double
-    let werWith: Double
+    let werWithout: Double?
+    let werWith: Double?
+    let documents: Int?
+    let errorRelevant: Double?
+    let split: String?
 }
+struct HWContradiction: Decodable, Hashable { let kind: String; let machine: String }
 struct HWConfusion: Decodable, Hashable { let machine: String; let confirmed: String }
 struct HWCorrection: Decodable, Hashable, Identifiable {
     let id: Int
@@ -32,6 +36,9 @@ struct HWProfileStats: Decodable {
     let examples: [Int]
     let corrections: [HWCorrection]?
     let evaluations: [HWEvaluation]
+    let mode: String?
+    let duplicates: Int?
+    let contradictions: [HWContradiction]?
 }
 struct HWSample: Decodable, Identifiable, Hashable {
     let id: Int
@@ -89,10 +96,18 @@ struct HWProfileView: View {
             VStack(alignment: .leading, spacing: 22) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Handschrift-Profil").font(Theme.title(20))
-                    Text("ATLAS passt sich an deine Handschrift an, indem es von dir bestätigte Beispiele nutzt: als Vergleichsbeispiele beim Lesen, als persönlicher Wortschatz für unsichere Wörter und als Liste bekannter Verwechslungen. Das ist Personalisierung, kein Training der Modellgewichte – das Bildmodell selbst wird nicht verändert. Unsichere Lesungen der KI werden nie automatisch als richtig übernommen; nur was du bestätigst oder korrigierst, zählt.")
+                    Text("ATLAS passt sich an deine Handschrift an, indem es deine Korrekturen nutzt: als persönlicher Wortschatz für unsichere Wörter, als Liste bekannter Fehllesungen und als bekannte Verwechslungen in Formeln. Bilder deiner Beispiele werden beim normalen Lesen nicht gezeigt (das Lesemodell übernahm sonst Text daraus). Eine Korrektur wird erst automatisch angewandt, wenn sie in mindestens zwei Dokumenten vorkam; widersprüchliche Korrekturen werden nicht verwendet. Das ist Personalisierung, kein Training der Modellgewichte. Unsichere Lesungen der KI werden nie automatisch als richtig übernommen; nur was du bestätigst oder korrigierst, zählt.")
                         .font(Theme.body).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
                 }
                 if let error { ErrorBanner(message: error) }
+                Toggle("Personalisierung beim Lesen verwenden", isOn: Binding(
+                    get: { (stats?.mode ?? "text_math") != "off" },
+                    set: { on in Task { await setMode(on ? "text_math" : "off") } }))
+                    .toggleStyle(.switch).font(Theme.body)
+                if let c = stats?.contradictions, !c.isEmpty {
+                    Text("Nicht verwendet (widersprüchlich korrigiert): " + c.map { $0.machine }.joined(separator: ", "))
+                        .font(Theme.caption).foregroundStyle(Theme.caution)
+                }
                 profileSummary
                 datasetSection
                 pendingSection
@@ -228,7 +243,7 @@ struct HWProfileView: View {
     private var evaluationSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Wirkung messen").font(Theme.heading)
-            Text("Liest bestätigte Zeilen einmal ohne und einmal mit Profil; das Profil wird dabei nur aus den jeweils anderen Zeilen gebildet. Gemessen werden Zeichen- und Wortfehlerrate gegenüber deiner bestätigten Fassung.")
+            Text("Liest jede bestätigte Stelle dreimal: ohne Personalisierung, mit den Korrekturen aller anderen Dokumente und nur mit passenden Korrekturen (Text bzw. Formeln) anderer Dokumente. Eine Stelle hilft nie beim Lesen ihres eigenen Dokuments. Fehler: Zeichenfehlerrate (Text) bzw. Formelabstand gegenüber deiner Fassung. Braucht Korrekturen aus mindestens zwei Dokumenten.")
                 .font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("Messung starten") { Task { await evaluate() } }.disabled(evalJob != nil || (stats?.confirmed ?? 0) < 6)
@@ -238,14 +253,14 @@ struct HWProfileView: View {
             if let ev = stats?.evaluations, !ev.isEmpty {
                 Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 4) {
                     GridRow {
-                        Text("Datum"); Text("Zeilen"); Text("Zeichenfehler ohne → mit"); Text("Wortfehler ohne → mit")
+                        Text("Datum"); Text("Stellen"); Text("Fehler ohne → mit allen"); Text("nur passende")
                     }.font(Theme.caption).foregroundStyle(Theme.ink3)
                     ForEach(ev, id: \.self) { e in
                         GridRow {
                             Text(Fmt.date(e.at).map { $0.formatted(date: .abbreviated, time: .shortened) } ?? e.at)
                             Text("\(e.n)")
                             Text("\(pct(e.cerWithout)) → \(pct(e.cerWith))")
-                            Text("\(pct(e.werWithout)) → \(pct(e.werWith))")
+                            Text(e.errorRelevant.map { pct($0) } ?? (e.werWithout.map { "Wörter \(pct($0)) → \(pct(e.werWith ?? 0))" } ?? "–"))
                         }.font(Theme.caption.monospacedDigit())
                     }
                 }
@@ -287,6 +302,12 @@ struct HWProfileView: View {
             job = nil
             await load()
         } catch { job = nil; self.error = error.localizedDescription }
+    }
+
+    private func setMode(_ m: String) async {
+        guard let api else { return }
+        _ = try? await api.post("hw/settings", ["profile_mode": m], as: OK.self)
+        await load()
     }
 
     private func evaluate() async {

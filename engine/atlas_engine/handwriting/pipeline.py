@@ -437,6 +437,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             regions.sort(key=lambda r: (r.box[1], r.box[0]))
             for k, r in enumerate(regions):
                 r.rid = f"p{pi}-r{k + 1:02d}"
+        uncovered = LY.uncovered_ink(mask, sc, [r.box for r in regions] + [f["box"] for f in figs])
         inks = sorted(r.meta.get("ink", 0) for r in regions)
         med = inks[len(inks) // 2] if inks else 0
         crops = {r.rid: LN.crop_for(img, r, regions) for r in regions}
@@ -461,7 +462,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 except Exception:  # noqa: BLE001 - a missing second reading only weakens the check
                     seconds[r.rid] = ""
         pages.append({"page": pi, "img": img, "regions": regions, "crops": crops, "second": seconds, "figs": figs,
-                      "median_ink": med})
+                      "median_ink": med, "uncovered": uncovered})
     if second and primary and hasattr(llm, "unload"):
         await llm.unload(second)                          # never two 6–7 GB models in memory at once
     # pass B — primary reader (+ formula pass of the hybrid configuration on isolated formula regions)
@@ -689,13 +690,29 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                                                                .get("ids") if a.get("action") == "misreading" else None))
                                               for a in (prim.get("profile_actions") or [])],
                           "formula_pass": finfo})
+        # structure: role and indentation of every region (headings, lists, formulas, margin notes, paragraphs)
+        left = min((r_["box"][0] for r_ in rregs if r_.get("status") == "read"), default=0)
+        cpx = (sorted(r_["box"][3] - r_["box"][1] for r_ in rregs) or [40])[len(rregs) // 2] / 2.2 if rregs else 18
+        tex_by = {b["rid"]: b["tex"] for b in bands}
+        for r_ in rregs:
+            if r_["rid"] in tex_by:
+                r_["role"], r_["indent"] = LY.region_role(tex_by[r_["rid"]], tuple(r_["box"]), img.width, left, cpx)
         # drawings at their place in the reading order
         for f in pg["figs"]:
             pos = next((i for i, b in enumerate(bands) if b["y"][0] >= f["box"][1]), len(bands))
             bands.insert(pos, {"band": 1000 + f["n"], "y": [f["box"][1], f["box"][3]], "tex": f"\\ABBILDUNG{{{f['n']}}}",
                                "mean_p": None, "profile_actions": [], "flagged": 0, "rid": f"fig-{f['n']}"})
+        for j, ub in enumerate(pg.get("uncovered") or []):
+            # ink that no line and no drawing covers: never dropped silently — a review item with its crop
+            name = f"uncovered-p{pi}-{j + 1}.png"
+            P.crop(img, (max(0, ub[0] - 20), max(0, ub[1] - 20), min(img.width, ub[2] + 20), min(img.height, ub[3] + 20)), revdir / name)
+            pending.append({"kind": "region", "reading": "", "alternatives": [], "page": pi, "crop": f"review/{name}",
+                            "bbox": list(ub), "marker": "", "source": "uncovered",
+                            "why": "Tinte ohne Zuordnung zu einer Zeile oder Zeichnung" if lang == "de" else "Ink not assigned to any line"})
+            comp["uncovered_ink"] = comp.get("uncovered_ink", 0) + 1
         pages_out.append({"page": pi, "bands": bands, "figures": pg["figs"]})
-        rec_pages.append({"page": pi, "figures": [{"n": f["n"], "box": f["box"], "kind": f["kind"],
+        rec_pages.append({"page": pi, "uncovered": [list(b) for b in pg.get("uncovered") or []],
+                          "figures": [{"n": f["n"], "box": f["box"], "kind": f["kind"],
                                                    "description": f["description"]} for f in pg["figs"]],
                           "regions": rregs, "bands": [{k2: v for k2, v in b.items() if k2 != "tex"} for b in bands]})
     comp["cache_hits"] = cache.hits
@@ -847,7 +864,7 @@ async def process(db: Database, llm, paths, did: int, progress) -> dict:
     for it in pending_items:
         db.exec("INSERT INTO hw_items(doc_id,page,kind,reading,alternatives,crop,bbox,status,meta,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
                 (did, it["page"], it["kind"], it["reading"], jdumps(it.get("alternatives") or []), it.get("crop"),
-                 jdumps(it.get("bbox")) if it.get("bbox") else None, "open" if it.get("marker", "") in tex else "dismissed",
+                 jdumps(it.get("bbox")) if it.get("bbox") else None, "open" if (it.get("marker", "") in tex or it.get("source") == "uncovered") else "dismissed",
                  jdumps({"marker": it.get("marker"), "source": it.get("source", "reader"), "why": it.get("why"),
                          "rid": it.get("rid")}), ts))
     for nfig, f in figures.items():
@@ -976,6 +993,24 @@ def resolve_item(db: Database, paths, iid: int, action: str, text: str | None = 
         raise ValueError("Unbekannte Aktion")
     if action == "correct" and not (text or "").strip():
         raise ValueError("Bitte die richtige Lesung eingeben")
+    if meta.get("source") == "uncovered":
+        # ink no line covered: "Korrigieren" adds the typed content at the end of that page (marked as added later);
+        # confirm / ignore close the item. No profile sample (there is no machine reading to learn from).
+        changed = False
+        if action == "correct":
+            add = "\\pruefen{Nachgetragen aus nicht zugeordneter Tinte}" + LF.sanitize((text or "").strip())
+            nxt = tex.find(f"% ===== Originalseite {int(it['page'] or 1) + 1} =====")
+            pos = nxt if nxt >= 0 else tex.find("\\listofunsicher")
+            if pos >= 0:
+                S.write_source(paths, doc, tex[:pos] + add + "\n\n" + tex[pos:], reason=f"review-{iid}")
+                changed = True
+        db.exec("UPDATE hw_items SET status=?, corrected=?, updated_at=? WHERE id=?",
+                ("corrected" if action == "correct" else "dismissed", text, now_iso(), iid))
+        S.refresh_counts(db, it["doc_id"])
+        out = {"ok": True, "source_changed": changed, "marker_found": False, "sample_id": None}
+        if recompile and changed:
+            out["compile"] = save_and_compile(db, paths, it["doc_id"], None)
+        return out
     if kind == "figure":
         db.exec("UPDATE hw_items SET status=?, corrected=?, updated_at=? WHERE id=?",
                 ("confirmed" if action == "confirm" else "dismissed", text, now_iso(), iid))

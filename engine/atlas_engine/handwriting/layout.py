@@ -321,6 +321,49 @@ def _regions_from_runs(m: np.ndarray, merged: list[list[int]], med: int, scale: 
     return out
 
 
+def uncovered_ink(mask: np.ndarray, scale: float, boxes: list[tuple[int, int, int, int]]) -> list[tuple[int, int, int, int]]:
+    """Written ink that no region and no drawing covers (page px boxes): content the layout would otherwise lose
+    silently. Thin sparse structures (page edges, long rules; density < 0.03) and specks are ignored. Measured on the
+    ten development pages: 0 findings apart from one page-edge shadow (density 0.01, ignored)."""
+    m = writing_mask(mask)
+    hc = char_height(m)
+    cov = np.zeros_like(m)
+    p = int(0.4 * hc)
+    for x0, y0, x1, y1 in boxes:
+        a, b, c, d = int(x0 / scale), int(y0 / scale), int(x1 / scale), int(y1 / scale)
+        cov[max(0, b - p):d + p, max(0, a - p):c + p] = True
+    comps, _ = components(m & ~cov)
+    out = []
+    for y0, x0, y1, x1, a in comps:
+        h, w = y1 - y0, x1 - x0
+        if a >= max(25, hc * hc // 3) and h >= 0.5 * hc and a / max(1, h * w) >= 0.03:
+            out.append((int(x0 * scale), int(y0 * scale), int(x1 * scale), int(y1 * scale)))
+    return out
+
+
+def region_role(tex: str, box: tuple[int, int, int, int], page_w: int, left: int, char_px: float) -> tuple[str, int]:
+    """Structure of a region from its final LaTeX and its position → (role, indent level). Roles: heading, numbered,
+    bullet, formula, margin, paragraph. Indent = distance from the page's text margin in steps of ~3 characters.
+    Tables are not recognised (not present in the available notes; reported as a limitation)."""
+    import re as _re
+    t = (tex or "").strip()
+    t0 = _re.sub(r"^(\\pruefen\{(?:[^{}]|\{[^{}]*\})*\})+", "", t).strip()
+    x0, _, x1, _ = box
+    indent = max(0, int(round((x0 - left) / max(1.0, 3 * char_px))))
+    if (x1 - x0) < 0.3 * page_w and x0 > 0.7 * page_w:
+        return "margin", indent
+    if _re.match(r"\\(n?(sub)*section)\b", t0):
+        return "heading", indent
+    if _re.match(r"(\\item\b|[-–•]\s|\$\\(bullet|cdot)\$)", t0):
+        return "bullet", indent
+    if _re.match(r"(\d+(\.\d+)*\.?\s|\(?[a-z]\)\s|[IVX]+\.?\s)", t0):
+        return "numbered", indent
+    from .lines import formula_only
+    if formula_only(t0) is not None:
+        return "formula", indent
+    return "paragraph", indent
+
+
 def region_crop(img: Image.Image, box: tuple[int, int, int, int], pad: float = 0.25) -> Image.Image:
     """Crop of a region with a margin (superscripts, descenders and fraction parts reach beyond the run)."""
     x0, y0, x1, y1 = box
