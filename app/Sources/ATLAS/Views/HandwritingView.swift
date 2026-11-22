@@ -1048,6 +1048,8 @@ struct HWVerificationBadge: View {
         .buttonStyle(.plain)
         .help((v.reasons ?? []).joined(separator: " · "))
         .popover(isPresented: $open, arrowEdge: .bottom) { HWVerificationReport(v: v, docId: docId) }
+        // inspection only (ATLAS_INSPECT): open the report without input events
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("atlasHWReport"))) { _ in open = true }
     }
 }
 
@@ -1108,8 +1110,8 @@ struct HWVerificationReport: View {
                     }
                 }
                 .font(Theme.caption)
-                if let note = v.scoreNote { Text("Wert: " + note).font(Theme.caption).foregroundStyle(Theme.ink3) }
-                if let rule = v.regions?.rule { Text(rule).font(Theme.caption).foregroundStyle(Theme.ink3) }
+                if let note = v.scoreNote { Text("Wert: " + note).font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true) }
+                if let rule = v.regions?.rule { Text(rule).font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true) }
                 let open = (v.regions?.items ?? []).filter { !$0.verified }
                 if !open.isEmpty {
                     Divider()
@@ -1145,8 +1147,11 @@ struct HWVerificationReport: View {
                     }
                 }
             }
+            .frame(width: 492, alignment: .leading)
             .padding(14)
         }
         .frame(width: 520, height: 460)
+        .lineLimit(nil)                 // the header row's single-line limit is inherited by the popover
+        .background(Theme.surface)      // opaque: the translucent popover over a white PDF page left grey text unreadable
     }
 }

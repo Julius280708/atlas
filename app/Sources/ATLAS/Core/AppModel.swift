@@ -137,6 +137,10 @@ final class AppModel {
             NotificationCenter.default.post(name: Notification.Name("atlasHWOpen"), object: id)
             return
         }
+        if cmd == "hwreport" {
+            NotificationCenter.default.post(name: Notification.Name("atlasHWReport"), object: nil)
+            return
+        }
         if cmd == "hwprofile" {
             NotificationCenter.default.post(name: Notification.Name("atlasHWOpen"), object: "profile")
             return
