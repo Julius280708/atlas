@@ -251,6 +251,16 @@ background with live progress (page *n* of *m*, line *n* of *m*, figure *n* of *
 
 The V1 strip reading (one reader + TexTeller) is still selectable: `POST /hw/settings {"reading": "strips"}`.
 
+**V3 reliability layer** (details and measurements: `docs/handwriting-v3.md`). Lines are found one by one (character-height
+line model, margin sketches and page-edge shadows kept out, columns) and read in blocks of up to three lines. Every formula
+any reader finds is tracked in a ledger (`<region>-f<k>`: reconstructed / uncertain / unresolved / missing) — a formula
+lost after recognition is restored and marked. Each document gets a verification report (header badge): text per region
+found in the PDF, formula ledger, drawings, segmentation, LaTeX warnings → *VERIFIED*, *NEEDS REVIEW*, *UNRELIABLE* or
+*FAILED*; compiling alone never counts as converted. Measured on 11 held-out pages: formulas exactly right 36–40 % → 51–54 %,
+but text on prose pages is worse than before (Religion CER 0.10 → 0.25). `POST /hw/settings {"segmentation": "v2"}`
+restores the previous segmentation (`v3-lines` = every line alone); `{"formula_pass": true}` enables the extra formula
+reading (measured: no gain, off by default).
+
 **Files.** `~/Library/Application Support/ATLAS/handwritten/<nr>-<name>/<name>.tex` and `<name>.pdf`,
 plus `source/` (copies of the imported files — originals are never modified), `pages/`, `figures/`
 (original crop, scene JSON, every TikZ rendering), `review/` (crops of uncertain passages),

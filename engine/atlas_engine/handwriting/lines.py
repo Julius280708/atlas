@@ -391,6 +391,14 @@ def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de",
                 if j2 < len(sws) and second[b_:sws[j2][0]].strip(" ").startswith((")", ".", ",", ";", ":")):
                     b_ += len(second[b_:sws[j2][0]]) - len(second[b_:sws[j2][0]].lstrip(" ").lstrip(").,;:"))
                 a_ = second.rfind("(", max(0, a_ - 2), a_) if second[max(0, a_ - 2):a_].strip() == "(" else a_
+                chunk = [_norm_word(w) for w in sw[j1:j2]]
+                main_words = [_norm_word(w[2]) for w in pw]
+                found = sum(x.size for x in difflib.SequenceMatcher(None, chunk, main_words, autojunk=False).get_matching_blocks())
+                if found >= 0.7 * len(chunk):
+                    # the main reader has these words at another position (it put a line of the block elsewhere):
+                    # a reordering, not missing text — inserting it again would duplicate the line
+                    stats["text_reordered"] = stats.get("text_reordered", 0) + 1
+                    continue
                 missing_words.append(re.sub(r"\s+", " ", second[a_:b_]).strip())
                 continue
             if op != "replace" or (i2 - i1) > 3 or (j2 - j1) > 3:
@@ -491,6 +499,13 @@ def consensus(tex: str, second: str, profile: Profile | None, lang: str = "de",
     for a, b, marker, item in sorted(inserts, key=lambda x: -x[0]):
         tex = tex[:a] + marker + tex[b:]
         items.insert(0, item)
+    if stats.get("text_reordered"):
+        note = ("Zeilenreihenfolge prüfen – die Leser geben die Zeilen in anderer Reihenfolge wieder" if lang == "de"
+                else "Check the line order – the readers give the lines in a different order")
+        marker = "\\pruefen{" + note + "}"
+        tex = marker + tex
+        items.append({"kind": "region", "reading": "", "alternatives": [second], "marker": marker, "source": "line_order",
+                      "why": note})
     for words in missing_words:
         note = ("Text nur vom zweiten Leser gelesen – Position prüfen" if lang == "de"
                 else "Text read only by the second reader – check position")

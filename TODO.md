@@ -81,3 +81,12 @@
       confirmations
 - [ ] The CLT-only toolchain needs scripts/swift.sh (stale PackageDescription interface, SwiftUI macro plugin missing for
       the macOS 27 SDK, flaky Swift Testing plugin) — reinstalling Xcode removes the need
+
+
+## Handwriting V3 follow-ups (2026-11-22)
+- [ ] Prose regression of block reading (Religion CER 0.10 → 0.25): measure line + block reading with second-reader choice on dev
+- [ ] Line order in block reading: flagged only; try the second reader's order when they disagree
+- [ ] Verifier thresholds: good pages are never VERIFIED (6 of 6 pass the ground-truth check but are flagged)
+- [ ] Personalisation evaluation once real corrections exist (≥ 6 from ≥ 2 documents)
+- [ ] Visual inspection of V3 screens (verification badge/report, line-order reason, profile toggle) with the screen unlocked
+- [ ] Photographed pencil graphs (axes removed with the grid); table detection

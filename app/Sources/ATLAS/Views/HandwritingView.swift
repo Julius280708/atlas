@@ -853,6 +853,7 @@ struct HWReviewRow: View {
         case "leak_example": return "Hauptleser hat Text aus einem Profil-Beispiel übernommen – zweite Lesung eingesetzt"
         case "leak_neighbour": return "Hauptleser hat die Nachbarzeile gelesen – zweite Lesung eingesetzt"
         case "leak_suspect": return "Text evtl. nicht aus dieser Zeile – bitte prüfen"
+        case "line_order": return "Zeilenreihenfolge prüfen – die Leser geben die Zeilen unterschiedlich wieder"
         case "unconfirmed": return "Nicht unabhängig bestätigt"
         case "reader": return "Lesemodell unsicher"
         default: return why ?? ""

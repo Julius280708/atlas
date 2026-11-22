@@ -1,0 +1,1402 @@
+{
+ "model": "qwen3.5:9b",
+ "started": "2026-11-22 06:15",
+ "pages": [
+  {
+   "file": "07-10-2026 VK H.pdf",
+   "page": 2,
+   "doc_id": 1,
+   "seconds": 186.6,
+   "compile_ok": true,
+   "review_open": 10,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v3/v3g_v3/handwritten/0001-07-10-2026_VK_H_S2",
+   "text": {
+    "cer": 0.0464,
+    "wer": 0.1562,
+    "words_ref": 32,
+    "words_wrong": 3,
+    "words_wrong_flagged": 1,
+    "words_flagged_total": 2,
+    "words_flagged_correct": 1,
+    "math": [
+     {
+      "ref": "i > 0",
+      "read": "i>0",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "i < 0",
+      "read": "i<0",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "i > 0",
+      "read": "i > 0",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\Rightarrow i \\cdot i > 0 \\Rightarrow -1 > 0",
+      "read": "\\Rightarrow i \\cdot i > 0 \\Rightarrow -1 > 0",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "i < 0",
+      "read": "i < 0",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\Rightarrow -i > 0",
+      "read": "\\Rightarrow -i > 0",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "(-i)(-i) > 0 \\Rightarrow i \\cdot i > 0 \\Rightarrow -1 > 0",
+      "read": "(-i)(-i) > 0 \\Rightarrow i\\cdot (-i) > 0 \\Rightarrow -1 > 0",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.932,
+      "flagged": true
+     },
+     {
+      "ref": "Im(z) \\neq 0",
+      "read": "\\operatorname{Im}(z) \\neq 0",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     }
+    ],
+    "math_exact": 0.875,
+    "math_equivalent": 0.875,
+    "math_symbol_acc": 0.992,
+    "math_wrong": 1,
+    "math_wrong_flagged": 1,
+    "math_missing": 0,
+    "math_omitted": 0
+   },
+   "figures": {
+    "expected": 1,
+    "detected": 0,
+    "status": [],
+    "scores": [],
+    "similarity": [],
+    "labels": [
+     {
+      "label": "Re",
+      "found": false
+     },
+     {
+      "label": "Im",
+      "found": false
+     },
+     {
+      "label": "2+i",
+      "found": false
+     }
+    ],
+    "labels_found": 0,
+    "labels_expected": 3,
+    "tikz_in_document": 0
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 12,
+    "read": 5,
+    "second_only": 1,
+    "unread": 1,
+    "empty": 0,
+    "figure_like": 1,
+    "formulas": 17,
+    "formulas_second_only": 0,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 0,
+    "leak_replaced": 0,
+    "formulas_restored": 2,
+    "noise": 5,
+    "cache_hits": 4,
+    "lines": 21
+   },
+   "consensus": {
+    "word_disagree": 1,
+    "math_disagree": 3,
+    "math_agree": 5,
+    "math_unchecked": 3,
+    "math_inconsistent": 0,
+    "known_confusion": 0
+   },
+   "review_items": 10,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 15,
+     "reconstructed": 5,
+     "uncertain": 5,
+     "unresolved": 4,
+     "missing": 1,
+     "second_as_text": 0,
+     "coverage": 0.667,
+     "preserved": 0.933,
+     "failures": {
+      "recognition": 7,
+      "reconstruction": 3
+     }
+    },
+    "text": {
+     "regions": 7,
+     "in_pdf": 7,
+     "not_in_pdf": [],
+     "not_in_source": [],
+     "coverage": 1.0
+    },
+    "pdf": {
+     "pages": 2,
+     "images": 2,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 0,
+     "tikz": 0,
+     "original_image": 0,
+     "lost": 0,
+     "items": [],
+     "preservation": null
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r01",
+      "p1-r02",
+      "p1-r03",
+      "p1-r04",
+      "p1-r05"
+     ],
+     "line_mix_signals": 0,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 0
+    },
+    "structure": {
+     "roles": {
+      "heading": 1,
+      "paragraph": 5,
+      "formula": 1
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 2,
+     "failed_regions": 0
+    },
+    "overall": "UNRELIABLE",
+    "reasons": [
+     "1 Formel(n) fehlen",
+     "Formeln erhalten 93%"
+    ],
+    "score": 81,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  },
+  {
+   "file": "30-09-2026 Mathe H.pdf",
+   "page": 2,
+   "doc_id": 2,
+   "seconds": 72.8,
+   "compile_ok": true,
+   "review_open": 7,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v3/v3g_v3/handwritten/0002-30-09-2026_Mathe_H_S2",
+   "text": {
+    "cer": 0.1278,
+    "wer": 0.2941,
+    "words_ref": 17,
+    "words_wrong": 4,
+    "words_wrong_flagged": 1,
+    "words_flagged_total": 1,
+    "words_flagged_correct": 0,
+    "math": [
+     {
+      "ref": "F(x) = 3x(x^2+1)",
+      "read": "F(x) = 3x(x^2 +1)",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "f(x) = 3 \\cdot 2x",
+      "read": "f(x) = 8 \\cdot 2x",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.889,
+      "flagged": true
+     },
+     {
+      "ref": "F(x)",
+      "read": "F(x)",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "F(x) = 3x^3 + 3x",
+      "read": "F(x) = 3x^3 + 3x",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "F'(x) = 9x^2 + 3",
+      "read": "F'(x) = 8x^2 + 3",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.917,
+      "flagged": true
+     }
+    ],
+    "math_exact": 0.6,
+    "math_equivalent": 0.6,
+    "math_symbol_acc": 0.961,
+    "math_wrong": 2,
+    "math_wrong_flagged": 2,
+    "math_missing": 0,
+    "math_omitted": 0
+   },
+   "figures": {
+    "expected": 0,
+    "detected": 0,
+    "status": [],
+    "scores": [],
+    "similarity": [],
+    "labels": [],
+    "labels_found": 0,
+    "labels_expected": 0,
+    "tikz_in_document": 0
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 15,
+    "read": 9,
+    "second_only": 0,
+    "unread": 2,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 9,
+    "formulas_second_only": 1,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 0,
+    "leak_replaced": 0,
+    "formulas_restored": 0,
+    "noise": 4,
+    "cache_hits": 19,
+    "lines": 28
+   },
+   "consensus": {
+    "word_disagree": 0,
+    "math_disagree": 2,
+    "math_agree": 1,
+    "math_unchecked": 3,
+    "math_inconsistent": 0,
+    "known_confusion": 0,
+    "math_second_only": 1
+   },
+   "review_items": 7,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 7,
+     "reconstructed": 3,
+     "uncertain": 4,
+     "unresolved": 0,
+     "missing": 0,
+     "second_as_text": 0,
+     "coverage": 1.0,
+     "preserved": 1.0,
+     "failures": {
+      "recognition": 4,
+      "reconstruction": 0
+     }
+    },
+    "text": {
+     "regions": 11,
+     "in_pdf": 11,
+     "not_in_pdf": [],
+     "not_in_source": [],
+     "coverage": 1.0
+    },
+    "pdf": {
+     "pages": 2,
+     "images": 2,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 0,
+     "tikz": 0,
+     "original_image": 0,
+     "lost": 0,
+     "items": [],
+     "preservation": null
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r01",
+      "p1-r02",
+      "p1-r05",
+      "p1-r06",
+      "p1-r08"
+     ],
+     "line_mix_signals": 0,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 0
+    },
+    "structure": {
+     "roles": {
+      "paragraph": 9,
+      "formula": 2
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 0,
+     "failed_regions": 0
+    },
+    "overall": "NEEDS REVIEW",
+    "reasons": [
+     "7 Stellen zu prüfen",
+     "Segmentierung prüfen"
+    ],
+    "score": 88,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  },
+  {
+   "file": "21-10-2026 VK H.pdf",
+   "page": 1,
+   "doc_id": 3,
+   "seconds": 288.2,
+   "compile_ok": true,
+   "review_open": 22,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v3/v3g_v3/handwritten/0003-21-10-2026_VK_H_S1",
+   "text": {
+    "cer": 0.1682,
+    "wer": 0.2364,
+    "words_ref": 55,
+    "words_wrong": 6,
+    "words_wrong_flagged": 1,
+    "words_flagged_total": 5,
+    "words_flagged_correct": 4,
+    "math": [
+     {
+      "ref": "\\arg(z)",
+      "read": "\\arg(z)",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\arg(z)",
+      "read": "\\arg(z)",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "t\\varphi = \\frac{Im(z)}{Re(z)}",
+      "read": "a_{\\overline{z}}(z) = \\tan^{-1}\\left(\\frac{\\operatorname{Im}(z)}{\\operatorname{Re}(z)}\\right)",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.45,
+      "flagged": true
+     },
+     {
+      "ref": "\\arg(z) = \\tan^{-1}(\\frac{Im(z)}{Re(z)})",
+      "read": "\\arg(2+3i) = \\tan^{-1}\\left(\\frac{3}{2}\\right) = 0,98",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.562,
+      "flagged": true
+     },
+     {
+      "ref": "\\arg(1+i) = \\tan^{-1}(\\frac{1}{1}) = \\frac{\\pi}{4}",
+      "read": "\\arg(1+i) = \\tan^{-1}(\\frac{1}{1}) = \\frac{\\pi}{4}",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\arg(1) = 0",
+      "read": "\\arg(1) = 0",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\arg(i) = \\frac{\\pi}{2}",
+      "read": "\\arg(-4i) = \\frac{3\\pi}{2}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.85,
+      "flagged": true
+     },
+     {
+      "ref": "\\arg(-i) = \\frac{3\\pi}{2}",
+      "read": "\\arg(-1+i) = \\frac{3}{4}\\pi",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.81,
+      "flagged": true
+     },
+     {
+      "ref": "-\\frac{\\pi}{2}",
+      "read": "-\\frac{\\pi}{2}",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "n\\pi + \\frac{3\\pi}{2}",
+      "read": "n\\pi + \\frac{3\\pi}{2}, n \\in N",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.714,
+      "flagged": true
+     },
+     {
+      "ref": "n \\in \\mathbb{N}",
+      "read": "z \\in C",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.6,
+      "flagged": true
+     },
+     {
+      "ref": "\\varphi_0",
+      "read": "\\varphi_0",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\varphi = \\varphi_0 + 2\\pi k",
+      "read": "\\varphi = \\varphi_0 + 2\\pi k",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "k \\in \\mathbb{Z}",
+      "read": "k \\in Z",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\arg(2+3i) = \\tan^{-1}(\\frac{3}{2}) = 0,98",
+      "read": "\\arg(-1+i) = \\tan^{-1}(\\frac{1}{-1}) = -\\frac{1}{4}\\pi",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.575,
+      "flagged": false
+     },
+     {
+      "ref": "\\arg(-1+i) = \\frac{3}{4}\\pi",
+      "read": "\\arg(1-i) = \\tan^{-1}(\\frac{-1}{1}) = -\\frac{1}{4}\\pi",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.436,
+      "flagged": true
+     },
+     {
+      "ref": "\\arg(1-i) = \\tan^{-1}(\\frac{-1}{1}) = -\\frac{1}{4}\\pi",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "\\arg(1+i) = \\tan^{-1}(\\frac{1}{1}) = \\frac{\\pi}{4}"
+     }
+    ],
+    "math_exact": 0.471,
+    "math_equivalent": 0.471,
+    "math_symbol_acc": 0.765,
+    "math_wrong": 9,
+    "math_wrong_flagged": 7,
+    "math_missing": 1,
+    "math_omitted": 0
+   },
+   "figures": {
+    "expected": 2,
+    "detected": 2,
+    "status": [
+     "flagged",
+     "flagged"
+    ],
+    "scores": [
+     null,
+     1.1
+    ],
+    "similarity": [
+     null,
+     0.111
+    ],
+    "labels": [
+     {
+      "label": "a",
+      "found": true
+     },
+     {
+      "label": "b",
+      "found": true
+     },
+     {
+      "label": "Re(z)",
+      "found": false
+     },
+     {
+      "label": "Im(z)",
+      "found": false
+     },
+     {
+      "label": "z",
+      "found": true
+     }
+    ],
+    "labels_found": 3,
+    "labels_expected": 5,
+    "tikz_in_document": 1
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 16,
+    "read": 14,
+    "second_only": 0,
+    "unread": 1,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 32,
+    "formulas_second_only": 0,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 0,
+    "leak_replaced": 0,
+    "formulas_restored": 6,
+    "noise": 1,
+    "cache_hits": 10,
+    "lines": 34
+   },
+   "consensus": {
+    "word_disagree": 6,
+    "math_disagree": 8,
+    "math_agree": 8,
+    "math_unchecked": 4,
+    "math_inconsistent": 0,
+    "known_confusion": 0
+   },
+   "review_items": 22,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 30,
+     "reconstructed": 6,
+     "uncertain": 14,
+     "unresolved": 8,
+     "missing": 2,
+     "second_as_text": 1,
+     "coverage": 0.667,
+     "preserved": 0.933,
+     "failures": {
+      "recognition": 19,
+      "reconstruction": 5
+     }
+    },
+    "text": {
+     "regions": 15,
+     "in_pdf": 15,
+     "not_in_pdf": [],
+     "not_in_source": [],
+     "coverage": 1.0
+    },
+    "pdf": {
+     "pages": 3,
+     "images": 7,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 2,
+     "tikz": 0,
+     "original_image": 2,
+     "lost": 0,
+     "items": [
+      {
+       "n": 1,
+       "status": "flagged",
+       "rendered_as": "original_image",
+       "method": null,
+       "in_source": true
+      },
+      {
+       "n": 2,
+       "status": "flagged",
+       "rendered_as": "original_image",
+       "method": "trace",
+       "in_source": true
+      }
+     ],
+     "preservation": 1.0
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r01",
+      "p1-r04",
+      "p1-r08",
+      "p1-r11",
+      "p1-r12",
+      "p1-r15",
+      "p1-r16"
+     ],
+     "line_mix_signals": 0,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 0
+    },
+    "structure": {
+     "roles": {
+      "paragraph": 14,
+      "formula": 1
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 4,
+     "failed_regions": 0
+    },
+    "overall": "UNRELIABLE",
+    "reasons": [
+     "2 Formel(n) fehlen",
+     "Formeln erhalten 93%"
+    ],
+    "score": 70,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  },
+  {
+   "file": "10-11-2026 VK H.pdf",
+   "page": 1,
+   "doc_id": 4,
+   "seconds": 379.2,
+   "compile_ok": true,
+   "review_open": 17,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v3/v3g_v3/handwritten/0004-10-11-2026_VK_H_S1",
+   "text": {
+    "cer": 0.1523,
+    "wer": 0.2083,
+    "words_ref": 24,
+    "words_wrong": 3,
+    "words_wrong_flagged": 1,
+    "words_flagged_total": 2,
+    "words_flagged_correct": 1,
+    "math": [
+     {
+      "ref": "z = r \\cdot e^{i\\varphi}",
+      "read": "z = c \\cdot e^{i\\varphi}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.929,
+      "flagged": true
+     },
+     {
+      "ref": "\\overline{z} = r \\cdot e^{-i\\varphi}",
+      "read": "\\overline{z} = c \\cdot e^{-i\\varphi}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.958,
+      "flagged": true
+     },
+     {
+      "ref": "e^{i\\pi} = -1",
+      "read": "e^{i\\pi} = -1",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "z_1 = r_1 e^{i\\varphi_1}",
+      "read": "z_1 = r_1 e^{i\\varphi_1}",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "z_2 = r_2 e^{i\\varphi_2}",
+      "read": "z_2 = r_2 e^{i\\varphi_2}",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\Rightarrow z_1 \\cdot z_2 = r_1 \\cdot r_2 \\cdot e^{i(\\varphi_1+\\varphi_2)}",
+      "read": "\\Rightarrow z_1 \\cdot z_2 = r_1 \\cdot r_2 \\cdot e^{i(\\varphi_1 + \\varphi_2)}",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "z_1 = r_1 e^{i\\varphi_1}",
+      "read": "z_1 = r_1 e^{i\\varphi_1}",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "z_2 = r_2 \\cdot e^{i\\varphi_2}",
+      "read": "z_2 = r_2 e^{i\\varphi_2}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.95,
+      "flagged": true
+     },
+     {
+      "ref": "e^{i} \\cdot e^{\\varphi}",
+      "read": "e^{i\\varphi} \\cdot e^{\\varphi}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.65,
+      "flagged": false
+     },
+     {
+      "ref": "\\Rightarrow \\frac{z_1}{z_2} = \\frac{r_1}{r_2} \\cdot e^{i(\\varphi_1-\\varphi_2)}",
+      "read": "\\Rightarrow \\frac{z_1}{z_2} = \\frac{\\overline{z}_1}{\\overline{z}_2} \\cdot e^{i(\\varphi_1 - \\varphi_2)}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.766,
+      "flagged": true
+     },
+     {
+      "ref": "z_1 = 2 \\cdot e^{i\\frac{\\pi}{3}}",
+      "read": "z_1 = 2 \\cdot e^{\\frac{i\\pi}{5}}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.833,
+      "flagged": true
+     },
+     {
+      "ref": "z_2 = 2 \\cdot e^{\\frac{2\\pi i}{3}}",
+      "read": "z_2 = 2 \\cdot e^{\\frac{2\\pi i}{3}}",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "z_1 \\cdot z_2 = r_1 \\cdot r_2 \\cdot e^{i(\\varphi_1+\\varphi_2)} = 2 \\cdot 2 \\cdot e^{i(\\frac{\\pi}{3}+\\frac{2\\pi}{3})}",
+      "read": "\\cdot e^{i(\\frac{\\pi}{3}+\\frac{2\\pi}{3})}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.406,
+      "flagged": false
+     },
+     {
+      "ref": "= 4e^{i\\pi}",
+      "read": "= 4 e^{i\\pi}",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "= -4",
+      "read": "= -4",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "\\frac{z_2}{z_1} = \\frac{2e^{i\\frac{2\\pi}{3}}}{2e^{i\\frac{\\pi}{3}}} = e^{i(\\frac{2\\pi}{3}-\\frac{\\pi}{3})} = e^{i\\frac{\\pi}{3}}",
+      "read": "\\frac{12}{24} = \\frac{2e^{i \\cdot \\frac{2\\pi}{8}}}{e^{i \\cdot \\frac{\\pi}{3}}} = e^{i \\left( \\frac{2\\pi}{8} - \\frac{\\pi}{3} \\right)} \\cdot e^{-i \\cdot \\frac{\\pi}{3}}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.81,
+      "flagged": true
+     },
+     {
+      "ref": "\\overline{z_1} = 2e^{-i\\frac{\\pi}{3}}",
+      "read": "\\overline{z_1} = 2e^{-i\\frac{\\pi}{3}}   \\overline{z_2} = 2e^{i\\frac{\\pi}{3}}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.509,
+      "flagged": false
+     },
+     {
+      "ref": "\\overline{z_2} = 2e^{-i\\frac{2\\pi}{3}}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "\\overline{z_1} = 2e^{-i\\frac{\\pi}{3}}   \\overline{z_2} = 2e^{i\\frac{\\pi}{3}}"
+     },
+     {
+      "ref": "z_1 \\cdot \\overline{z_1} = 2e^{i\\frac{\\pi}{3}} \\cdot 2e^{-i\\frac{\\pi}{3}} = 4e^{i(\\frac{\\pi}{3}-\\frac{\\pi}{3})} = 4",
+      "read": "z_1 \\cdot \\overline{z_2} = 2e^{i\\frac{\\pi}{3}} \\cdot 2e^{-i\\frac{\\pi}{3}} = 4 e^{i(\\frac{\\pi}{3}-\\frac{\\pi}{3})} = 4",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.986,
+      "flagged": true
+     },
+     {
+      "ref": "z_1 \\cdot \\overline{z_1} = |z_1|^2",
+      "read": "z_1\\cdot\\overline{z_1} = |z_1|^2",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     }
+    ],
+    "math_exact": 0.45,
+    "math_equivalent": 0.45,
+    "math_symbol_acc": 0.84,
+    "math_wrong": 11,
+    "math_wrong_flagged": 7,
+    "math_missing": 1,
+    "math_omitted": 0
+   },
+   "figures": {
+    "expected": 1,
+    "detected": 1,
+    "status": [
+     "flagged"
+    ],
+    "scores": [
+     null
+    ],
+    "similarity": [
+     null
+    ],
+    "labels": [
+     {
+      "label": "Re",
+      "found": false
+     },
+     {
+      "label": "Im",
+      "found": false
+     },
+     {
+      "label": "z_1",
+      "found": false
+     },
+     {
+      "label": "z_2",
+      "found": false
+     },
+     {
+      "label": "1",
+      "found": false
+     },
+     {
+      "label": "2",
+      "found": false
+     }
+    ],
+    "labels_found": 0,
+    "labels_expected": 6,
+    "tikz_in_document": 0
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 18,
+    "read": 16,
+    "second_only": 0,
+    "unread": 0,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 28,
+    "formulas_second_only": 2,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 0,
+    "leak_replaced": 0,
+    "formulas_restored": 2,
+    "noise": 2,
+    "cache_hits": 11,
+    "lines": 38
+   },
+   "consensus": {
+    "word_disagree": 0,
+    "math_disagree": 6,
+    "math_agree": 8,
+    "math_unchecked": 5,
+    "math_inconsistent": 0,
+    "known_confusion": 0,
+    "math_second_only": 2,
+    "text_second_only": 1
+   },
+   "review_items": 17,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 27,
+     "reconstructed": 13,
+     "uncertain": 11,
+     "unresolved": 3,
+     "missing": 0,
+     "second_as_text": 0,
+     "coverage": 0.889,
+     "preserved": 1.0,
+     "failures": {
+      "recognition": 13,
+      "reconstruction": 1
+     }
+    },
+    "text": {
+     "regions": 16,
+     "in_pdf": 14,
+     "not_in_pdf": [
+      "p1-r06",
+      "p1-r08"
+     ],
+     "not_in_source": [],
+     "coverage": 0.875
+    },
+    "pdf": {
+     "pages": 2,
+     "images": 0,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 1,
+     "tikz": 0,
+     "original_image": 1,
+     "lost": 0,
+     "items": [
+      {
+       "n": 1,
+       "status": "flagged",
+       "rendered_as": "original_image",
+       "method": null,
+       "in_source": true
+      }
+     ],
+     "preservation": 1.0
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r03",
+      "p1-r04",
+      "p1-r05",
+      "p1-r06",
+      "p1-r13",
+      "p1-r14",
+      "p1-r15",
+      "p1-r18"
+     ],
+     "line_mix_signals": 0,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 0
+    },
+    "structure": {
+     "roles": {
+      "paragraph": 11,
+      "heading": 1,
+      "margin": 1,
+      "formula": 3
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 1,
+     "failed_regions": 0
+    },
+    "overall": "UNRELIABLE",
+    "reasons": [
+     "Textabdeckung 88%"
+    ],
+    "score": 72,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  },
+  {
+   "file": "11-11-2026 Religion H.pdf",
+   "page": 1,
+   "doc_id": 5,
+   "seconds": 283.4,
+   "compile_ok": true,
+   "review_open": 35,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v3/v3g_v3/handwritten/0005-11-11-2026_Religion_H_S1",
+   "text": {
+    "cer": 0.3731,
+    "wer": 0.5167,
+    "words_ref": 180,
+    "words_wrong": 44,
+    "words_wrong_flagged": 23,
+    "words_flagged_total": 30,
+    "words_flagged_correct": 3,
+    "math": []
+   },
+   "figures": {
+    "expected": 1,
+    "detected": 1,
+    "status": [
+     "flagged"
+    ],
+    "scores": [
+     6.7
+    ],
+    "similarity": [
+     0.668
+    ],
+    "labels": [],
+    "labels_found": 0,
+    "labels_expected": 0,
+    "tikz_in_document": 1
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 11,
+    "read": 8,
+    "second_only": 0,
+    "unread": 2,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 2,
+    "formulas_second_only": 0,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 0,
+    "leak_replaced": 0,
+    "noise": 1,
+    "cache_hits": 5,
+    "lines": 28
+   },
+   "consensus": {
+    "word_disagree": 22,
+    "math_disagree": 1,
+    "math_agree": 0,
+    "math_unchecked": 0,
+    "math_inconsistent": 0,
+    "known_confusion": 0,
+    "text_second_only": 1
+   },
+   "review_items": 35,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 0,
+     "reconstructed": 0,
+     "uncertain": 0,
+     "unresolved": 0,
+     "missing": 0,
+     "second_as_text": 0,
+     "coverage": null,
+     "preserved": null,
+     "failures": {
+      "recognition": 0,
+      "reconstruction": 0
+     }
+    },
+    "text": {
+     "regions": 10,
+     "in_pdf": 10,
+     "not_in_pdf": [],
+     "not_in_source": [],
+     "coverage": 1.0
+    },
+    "pdf": {
+     "pages": 3,
+     "images": 3,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 1,
+     "tikz": 0,
+     "original_image": 1,
+     "lost": 0,
+     "items": [
+      {
+       "n": 1,
+       "status": "flagged",
+       "rendered_as": "original_image",
+       "method": "trace",
+       "in_source": true
+      }
+     ],
+     "preservation": 1.0
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r01",
+      "p1-r02",
+      "p1-r03",
+      "p1-r04",
+      "p1-r05",
+      "p1-r07",
+      "p1-r09",
+      "p1-r10"
+     ],
+     "line_mix_signals": 0,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 0
+    },
+    "structure": {
+     "roles": {
+      "heading": 5,
+      "paragraph": 4,
+      "margin": 1
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 0,
+     "failed_regions": 0
+    },
+    "overall": "NEEDS REVIEW",
+    "reasons": [
+     "35 Stellen zu prüfen",
+     "Segmentierung prüfen",
+     "1 Zeichnung(en) nur als Original"
+    ],
+    "score": 82,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  },
+  {
+   "file": "29-09-26 Religion H.pdf",
+   "page": 1,
+   "doc_id": 6,
+   "seconds": 94.2,
+   "compile_ok": true,
+   "review_open": 15,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v3/v3g_v3/handwritten/0006-29-09-26_Religion_H_S1",
+   "text": {
+    "cer": 0.0949,
+    "wer": 0.1828,
+    "words_ref": 93,
+    "words_wrong": 17,
+    "words_wrong_flagged": 5,
+    "words_flagged_total": 10,
+    "words_flagged_correct": 0,
+    "math": []
+   },
+   "figures": {
+    "expected": 0,
+    "detected": 0,
+    "status": [],
+    "scores": [],
+    "similarity": [],
+    "labels": [],
+    "labels_found": 0,
+    "labels_expected": 0,
+    "tikz_in_document": 0
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 18,
+    "read": 8,
+    "second_only": 2,
+    "unread": 3,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 0,
+    "formulas_second_only": 0,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 0,
+    "leak_replaced": 0,
+    "noise": 5,
+    "cache_hits": 23,
+    "lines": 38
+   },
+   "consensus": {
+    "word_disagree": 5,
+    "math_disagree": 0,
+    "math_agree": 0,
+    "math_unchecked": 0,
+    "math_inconsistent": 0,
+    "known_confusion": 0
+   },
+   "review_items": 15,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 0,
+     "reconstructed": 0,
+     "uncertain": 0,
+     "unresolved": 0,
+     "missing": 0,
+     "second_as_text": 0,
+     "coverage": null,
+     "preserved": null,
+     "failures": {
+      "recognition": 0,
+      "reconstruction": 0
+     }
+    },
+    "text": {
+     "regions": 13,
+     "in_pdf": 13,
+     "not_in_pdf": [],
+     "not_in_source": [],
+     "coverage": 1.0
+    },
+    "pdf": {
+     "pages": 2,
+     "images": 2,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 0,
+     "tikz": 0,
+     "original_image": 0,
+     "lost": 0,
+     "items": [],
+     "preservation": null
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r04",
+      "p1-r06",
+      "p1-r09"
+     ],
+     "line_mix_signals": 0,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 0
+    },
+    "structure": {
+     "roles": {
+      "paragraph": 9,
+      "numbered": 3,
+      "heading": 1
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 0,
+     "failed_regions": 0
+    },
+    "overall": "NEEDS REVIEW",
+    "reasons": [
+     "15 Stellen zu prüfen",
+     "Segmentierung prüfen"
+    ],
+    "score": 100,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  }
+ ],
+ "summary": {
+  "pages": 6,
+  "cer_mean": 0.1605,
+  "wer_weighted": 0.3442,
+  "words_wrong": 77,
+  "words_wrong_flagged": 32,
+  "math_n": 50,
+  "math_exact": 0.54,
+  "math_equivalent": 0.54,
+  "math_symbol_acc": 0.851,
+  "math_wrong": 23,
+  "math_wrong_flagged": 17,
+  "math_silent_errors": 6,
+  "math_correct_flagged": 8,
+  "math_not_own_segment": 2,
+  "math_omitted": 0,
+  "figures_expected": 5,
+  "figures_detected": 4,
+  "figure_status": [
+   "flagged",
+   "flagged",
+   "flagged",
+   "flagged"
+  ],
+  "labels_found": 3,
+  "labels_expected": 14,
+  "compile_ok": 6,
+  "seconds_total": 1304.4,
+  "words_flagged_correct": 9,
+  "review_items": 106,
+  "regions_unread": 9,
+  "regions_second_only": 3
+ }
+}

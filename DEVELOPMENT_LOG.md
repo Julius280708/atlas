@@ -961,3 +961,15 @@ kept selectable. **Acceptance criteria:** no image contamination in text recogni
 occurrence in the final arms; no missing formulas — **not met** (1 omitted, 6–10 merged into neighbouring formulas, in
 every arm); uncertain results reviewable — yes (all detector actions are review items with the alternative reading).
 Still simulated confirmations only.
+
+
+## Handwriting studio V3 (2026-11-22)
+
+Reliability, formula preservation and verification; full report with all numbers in `docs/handwriting-v3.md`.
+Baseline = tag `pre-v3`. Final V3 vs baseline on held-out pages (holdout / test): formulas exact 35.8 → 50.9 % and
+40.0 → 54.0 %, symbol accuracy 0.70 → 0.77 / 0.69 → 0.85, formulas lost after recognition 7 → 2 / 4 → 0; text CER
+0.136 → 0.178 / 0.140 → 0.160 (worse; Religion prose pages 0.10 → 0.25). First V3 run read every line alone: best
+segmentation, worse text and formulas — changed to blocks of ≤ 3 lines (decided on dev). Two scoring defects fixed for all
+runs (nested review notes counted as text/formulas). Hybrid formula pass: no gain, off. Personalisation: not measurable
+(0 real corrections). Verifier: no false VERIFIED on 16 pages, but also never confirms a good page. Visual inspection of
+the running app not done (screen locked during the session). Tests: engine 157, Swift 16.

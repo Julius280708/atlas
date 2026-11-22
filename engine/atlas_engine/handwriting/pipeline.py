@@ -1126,6 +1126,8 @@ def detex(tex: str) -> str:
     m = re.search(r"\\begin\{document\}(.*)\\end\{document\}", tex, re.S)
     body = m.group(1) if m else tex
     body = re.sub(r"(?m)^%.*$", "", body)
+    from .latexfix import text_umlauts
+    body = text_umlauts(body)
     body = re.sub(r"\\begin\{(tikzpicture|figure|originalskizze)\}.*?\\end\{\1\}", " ", body, flags=re.S)
     body = re.sub(r"\\(maketitle|listofunsicher|tableofcontents|originalseite\{\d+\}|thispagestyle\{[^}]*\})", " ", body)
     body = re.sub(r"\\n(?:sub){0,2}section\{([^{}]*)\}\{([^{}]*)\}", r"\n\1 \2\n", body)

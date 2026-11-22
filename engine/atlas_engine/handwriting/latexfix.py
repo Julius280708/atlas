@@ -101,6 +101,16 @@ def _headings(s: str) -> str:
     return re.sub(r"\\((?:sub){0,2}section)\*?\{((?:[^{}]|\{[^{}]*\})*)\}", rep, s)
 
 
+_UML = {"a": "ä", "o": "ö", "u": "ü", "A": "Ä", "O": "Ö", "U": "Ü"}
+
+
+def text_umlauts(s: str) -> str:
+    """TeX umlaut escapes written by the reader (`Gef\\"uhl`, `\\"{a}`, `\\ss{}`) → the UTF-8 letters, so the source,
+    the search text and the review match what is typeset (seen in block reading, 8 times in 16 pages)."""
+    s = re.sub(r'\\"\{?([aouAOU])\}?', lambda m: _UML[m.group(1)], s)
+    return re.sub(r"\\ss(?:\{\}|\b ?)", "ß", s)
+
+
 def sanitize(src: str) -> str:
     s = src.replace("\r\n", "\n")
     s = re.sub(r"<think>.*?</think>", "", s, flags=re.S)
@@ -108,6 +118,7 @@ def sanitize(src: str) -> str:
     s = re.sub(r"\\begin\{document\}|\\end\{document\}", "", s)
     s = FORBIDDEN.sub("", s)
     s = _markdown_remnants(s)
+    s = text_umlauts(s)
     s = s.replace("$$", "\x01")                        # display-math dollars, resolved by the scanner
     out: list[str] = []
     env: list[str] = []

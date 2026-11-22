@@ -331,3 +331,27 @@ def test_region_roles_and_indent():
     assert R("Sinn = etwas, dass wir Dingen zuschreiben", (200, 0, 900, 40), 1600, 180, 18)[0] == "paragraph"
     assert R("Notiz", (1300, 0, 1500, 40), 1600, 180, 18)[0] == "margin"
     assert R("- eingerückt", (330, 0, 900, 40), 1600, 180, 18) == ("bullet", 3)   # 150 px / (3 · 18 px)
+
+
+def test_reordered_line_is_not_inserted_twice():
+    """Block reading: the main reader put the block's last line first; the second reader kept the order. The line is
+    not missing — it must not be appended again as 'second reader only' (seen on a held-out page)."""
+    from atlas_engine.handwriting import lines as LN
+    from atlas_engine.handwriting import latexfix as LF
+    main = LF.sanitize("Gott = Woher des Gefühls vollkommener Abhängigkeit $\\rightarrow$ Bindung zu Gott in Beziehung "
+                       "stehen mit Gott $\\rightarrow$ sich nicht selbst gesetzt haben")
+    second = ("$\\rightarrow$ Bindung zu Gott in Beziehung stehen mit Gott\n$\\rightarrow$ sich nicht selbst gesetzt "
+              "haben\n\nGott = Woher des Gefühls vollkommener Abhängigkeit")
+    tex, items, stats = LN.consensus(main, second, None)
+    assert tex.count("vollkommener") == 1
+    assert stats.get("text_second_only", 0) == 0 and stats.get("text_reordered") == 1
+    assert tex.startswith("\\pruefen{Zeilenreihenfolge prüfen") and any(i["source"] == "line_order" for i in items)
+    # a line the main reader really skipped is still kept
+    tex2, _, st2 = LN.consensus(LF.sanitize("Bindung zu Gott"), "Bindung zu Gott\nganz neue Zeile mit Worten", None)
+    assert st2.get("text_second_only") == 1 and "ganz neue Zeile" in tex2
+
+
+def test_tex_umlaut_escapes_become_letters():
+    from atlas_engine.handwriting import latexfix as LF
+    assert LF.sanitize('Gef\\"uhl der Abh\\"{a}ngigkeit, Gru\\ss{}') == "Gefühl der Abhängigkeit, Gruß"
+    assert PL.detex('\\begin{document}Fr\\"ommigkeit\\end{document}') == "Frömmigkeit"
