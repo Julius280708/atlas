@@ -13,6 +13,11 @@
    "cer": 0.0858,
    "wer": 0.3077,
    "formulas": 6,
+   "reading_order": {
+    "pairs": 4,
+    "in_order": 4,
+    "accuracy": 1.0
+   },
    "formula_exact": 1,
    "formula_symbol_acc": 0.512,
    "formula_omitted": 0,
@@ -64,6 +69,11 @@
    "cer": 0.0672,
    "wer": 0.2338,
    "formulas": 10,
+   "reading_order": {
+    "pairs": 8,
+    "in_order": 8,
+    "accuracy": 1.0
+   },
    "formula_exact": 8,
    "formula_symbol_acc": 0.875,
    "formula_omitted": 0,
@@ -115,6 +125,11 @@
    "cer": 0.1668,
    "wer": 0.3039,
    "formulas": 0,
+   "reading_order": {
+    "pairs": 6,
+    "in_order": 6,
+    "accuracy": 1.0
+   },
    "formula_exact": 0,
    "formula_symbol_acc": null,
    "formula_omitted": 0,
@@ -166,6 +181,11 @@
    "cer": 0.1997,
    "wer": 0.3299,
    "formulas": 1,
+   "reading_order": {
+    "pairs": 7,
+    "in_order": 7,
+    "accuracy": 1.0
+   },
    "formula_exact": 0,
    "formula_symbol_acc": 0.0,
    "formula_omitted": 1,
@@ -217,6 +237,11 @@
    "cer": 0.3222,
    "wer": 0.55,
    "formulas": 14,
+   "reading_order": {
+    "pairs": 0,
+    "in_order": 0,
+    "accuracy": null
+   },
    "formula_exact": 3,
    "formula_symbol_acc": 0.713,
    "formula_omitted": 1,
@@ -261,6 +286,7 @@
  "summary": {
   "pages": 5,
   "cer_mean": 0.1683,
+  "reading_order_accuracy": 1.0,
   "wer_mean": 0.3451,
   "formulas": 31,
   "formula_exact": 0.387,
@@ -287,6 +313,7 @@
   "Chemie": {
    "pages": 1,
    "cer_mean": 0.1997,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.3299,
    "formulas": 1,
    "formula_exact": 0.0,
@@ -312,6 +339,7 @@
   "Mathematik": {
    "pages": 3,
    "cer_mean": 0.1584,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.3638,
    "formulas": 30,
    "formula_exact": 0.4,
@@ -337,6 +365,7 @@
   "Religion": {
    "pages": 1,
    "cer_mean": 0.1668,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.3039,
    "formulas": 0,
    "formula_exact": null,

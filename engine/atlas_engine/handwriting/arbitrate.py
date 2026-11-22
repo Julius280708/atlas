@@ -1,0 +1,239 @@
+"""V4 adaptive recognition: paragraph units, unit classification and arbitration between two readings of the same lines.
+
+Measured on the 16 development pages (docs/handwriting-v4.md, Phase 1):
+  * the main reader reads prose better with paragraph context (V2 regions: prose-line CER 0.112) than in blocks of ≤ 3
+    lines (V3: 0.190) or single lines (0.168) — the language context of whole sentences matters;
+  * formulas are read best in small blocks (V3 blocks: 51 % exact vs 36 % for V2 regions on the same pages);
+  * on lines that mix words and maths, choosing the reading that agrees better with the independent second reader is
+    close to the oracle (0.071 vs 0.069); on pure prose the same rule is harmful (0.144 vs 0.112), because the second
+    reader reads the same small blocks and shares their errors — so prose keeps the paragraph reading.
+
+Structure (line boxes, roles, ledger ids) never depends on which reading is chosen: the blocks stay the units of the
+document; a paragraph reading only supplies text for the blocks it covers."""
+from __future__ import annotations
+
+import difflib
+import re
+
+from . import latexfix as LF
+from .layout import Region
+
+MATH_SHARE_MATH = 0.6       # > 60 % of the characters inside maths → maths unit
+MATH_SHARE_MIXED = 0.05     # > 5 % → mixed (thresholds of the Phase-1 line analysis)
+MAX_PARA_LINES = 8
+
+
+# ---- classification -----------------------------------------------------------------------------------------------------
+
+def math_share(tex: str) -> float:
+    t = (tex or "").strip()
+    if not t:
+        return 0.0
+    m = sum(len(x.group(0)) for x in LF._MATH_SEG.finditer(t))
+    return m / max(1, len(t))
+
+
+def classify(primary: str, second: str = "") -> str:
+    """prose / mixed / math from the readings of one unit (both readers: the larger maths share counts — a formula one
+    reader wrote as text must not send the unit to the prose path)."""
+    s = max(math_share(primary), math_share(LF.sanitize(second)) if second else 0.0)
+    return "math" if s > MATH_SHARE_MATH else "mixed" if s > MATH_SHARE_MIXED else "prose"
+
+
+# ---- paragraph units ----------------------------------------------------------------------------------------------------
+
+def paragraphs(regions: list[Region], hc_px: float, max_lines: int = MAX_PARA_LINES) -> list[list[Region]]:
+    """Consecutive text units of one column joined into paragraphs (vertical gap ≤ 1.2 character heights, horizontal
+    overlap ≥ 30 % of the narrower unit, ≤ max_lines written lines). Noise bands, sketches and lines inside drawings stay
+    alone. Returns groups in reading order; a group of one unit needs no paragraph reading."""
+    out: list[list[Region]] = []
+    cur: list[Region] = []
+    for r in regions:
+        alone = r.kind != "text" or r.meta.get("noise") or r.meta.get("in_figure") or r.meta.get("from_sketch")
+        if alone:
+            if cur:
+                out.append(cur)
+            out.append([r])
+            cur = []
+            continue
+        if cur:
+            p = cur[-1]
+            gap = r.box[1] - p.box[3]
+            ov = min(p.box[2], r.box[2]) - max(p.box[0], r.box[0])
+            narrow = min(p.box[2] - p.box[0], r.box[2] - r.box[0])
+            if gap > 1.2 * hc_px or ov < 0.3 * narrow or sum(x.lines for x in cur) + r.lines > max_lines:
+                out.append(cur)
+                cur = []
+        cur.append(r)
+    if cur:
+        out.append(cur)
+    return out
+
+
+def union_region(group: list[Region], rid: str) -> Region:
+    x0 = min(r.box[0] for r in group); y0 = min(r.box[1] for r in group)
+    x1 = max(r.box[2] for r in group); y1 = max(r.box[3] for r in group)
+    return Region(rid=rid, page=group[0].page, box=(x0, y0, x1, y1), kind="text", lines=sum(r.lines for r in group),
+                  meta={"members": [r.rid for r in group]})
+
+
+# ---- splitting and assigning a paragraph reading ------------------------------------------------------------------------
+
+def split_lines(tex: str) -> list[str]:
+    """Lines of a reading: newlines and LaTeX line breaks outside maths; display maths stays one line."""
+    t = LF.sanitize(tex or "")
+    protected, out = [], []
+
+    def keep(m):
+        protected.append(m.group(0))
+        return f"\x00{len(protected) - 1}\x00"
+    t = LF._MATH_SEG.sub(keep, t)
+    for piece in re.split(r"\n+|\\\\(?:\[[^\]]*\])?", t):
+        piece = re.sub(r"\x00(\d+)\x00", lambda m: protected[int(m.group(1))], piece).strip()
+        if piece:
+            out.append(piece)
+    return out
+
+
+def _tokens(tex: str) -> list[str]:
+    """Comparable tokens: words (lower case) and the letter/digit signature of each formula."""
+    t = tex or ""
+    toks = []
+    for m in LF._MATH_SEG.finditer(t):
+        sig = "".join(re.findall(r"[A-Za-z0-9]", re.sub(r"\\[A-Za-z]+", " ", m.group(0))))
+        if sig:
+            toks.append("§" + sig)
+    words = re.sub(r"\\[A-Za-z]+\*?", " ", LF._MATH_SEG.sub(" ", t))
+    toks += [w.lower() for w in re.findall(r"[A-Za-zÄÖÜäöüß0-9]{2,}", words)]
+    return toks
+
+
+def similarity(a: str, b: str) -> float:
+    ta, tb = _tokens(a), _tokens(b)
+    if not ta or not tb:
+        return 0.0
+    sm = difflib.SequenceMatcher(None, ta, tb, autojunk=False)
+    return 2 * sum(x.size for x in sm.get_matching_blocks()) / (len(ta) + len(tb))
+
+
+def _containment(line: str, unit_text: str) -> float:
+    """Share of the line's tokens found (in order) in the unit's text."""
+    tl, tu = _tokens(line), _tokens(unit_text)
+    if not tl or not tu:
+        return 0.0
+    sm = difflib.SequenceMatcher(None, tl, tu, autojunk=False)
+    return sum(x.size for x in sm.get_matching_blocks()) / len(tl)
+
+
+def assign(para_lines: list[str], unit_texts: list[str]) -> tuple[list[list[str]], list[int | None]]:
+    """Each line of the paragraph reading → the unit whose readings contain it best (unit_texts: main + second reading
+    of each unit). Lines that fit no unit (containment < 0.34) are returned as None in the index list and not used.
+    The assignment may be non-monotone: that is how a line the reader moved is put back at its place on the page."""
+    out: list[list[str]] = [[] for _ in unit_texts]
+    idx: list[int | None] = []
+    for ln in para_lines:
+        scores = [_containment(ln, u) for u in unit_texts]
+        best = max(range(len(scores)), key=lambda i: scores[i]) if scores else None
+        if best is None or scores[best] < 0.34:
+            idx.append(None)
+            continue
+        out[best].append(ln)
+        idx.append(best)
+    return out, idx
+
+
+def moved_lines(idx: list[int | None]) -> int:
+    """Lines of the paragraph reading that came out of geometric order (number of descents in the unit sequence)."""
+    seq = [i for i in idx if i is not None]
+    return sum(1 for a, b in zip(seq, seq[1:]) if b < a)
+
+
+# ---- formulas from the block reading into the paragraph text ------------------------------------------------------------
+
+def take_formulas(p_text: str, b_text: str) -> tuple[str, int]:
+    """The paragraph reading supplies the words, the block reading the formulas (measured: blocks read maths better).
+    Each formula of the paragraph text is replaced by the most similar formula of the block reading (normalised edit
+    distance ≤ 0.6, each used once, in order). Formulas of the block reading that found no partner are not added here —
+    the formula ledger restores them (marked) if they are missing from the result."""
+    from ..notebook.recognize import tex_distance
+    b_math = [m.group(0) for m in LF._MATH_SEG.finditer(b_text or "")]
+    if not b_math:
+        return p_text, 0
+    used: set[int] = set()
+    n = 0
+
+    def inner(seg: str) -> str:
+        return re.sub(r"^\$|\$$|^\\\[|\\\]$", "", seg.strip()).strip()
+
+    def rep(m):
+        nonlocal n
+        best, bd = None, 9.0
+        for j, s in enumerate(b_math):
+            if j in used:
+                continue
+            d = tex_distance(inner(m.group(0)), inner(s))
+            if d < bd:
+                best, bd = j, d
+        if best is None or bd > 0.6:
+            return m.group(0)
+        used.add(best)
+        if bd > 0:
+            n += 1
+        seg = b_math[best]
+        # keep the paragraph reading's display/inline form
+        if m.group(0).startswith("$") and not seg.startswith("$"):
+            seg = "$" + inner(seg) + "$"
+        elif m.group(0).startswith("\\[") and not seg.startswith("\\["):
+            seg = "\\[ " + inner(seg) + " \\]"
+        return seg
+    return LF._MATH_SEG.sub(rep, p_text), n
+
+
+# ---- the decision for one unit -------------------------------------------------------------------------------------------
+
+def decide(cls: str, block_text: str, para_text: str | None, second: str) -> dict:
+    """Which reading supplies the unit's text. Returns {"source", "text", "reason", "p_sim", "b_sim"}.
+      math  → block reading (V3 strength);
+      prose → paragraph reading with the block's formulas, unless it does not fit the unit (similarity to both the
+              block and the second reading < 0.3: misassigned or hallucinated) or is empty;
+      mixed → the reading that agrees better with the second reader (tie → paragraph)."""
+    b_sim = similarity(block_text, second) if second else None
+    if not para_text or not para_text.strip():
+        return {"source": "block", "text": block_text, "reason": "no paragraph text for this unit", "p_sim": None,
+                "b_sim": b_sim}
+    merged, n = take_formulas(para_text, block_text)
+    p_sim = similarity(merged, second) if second else None
+    fit = max(similarity(merged, block_text), p_sim or 0.0)
+    if cls == "math":
+        return {"source": "block", "text": block_text, "reason": "maths unit", "p_sim": p_sim, "b_sim": b_sim}
+    if fit < 0.3:
+        return {"source": "block", "text": block_text, "reason": "paragraph text does not fit this unit",
+                "p_sim": p_sim, "b_sim": b_sim}
+    if cls == "mixed" and second and b_sim is not None and p_sim is not None and b_sim > p_sim:
+        return {"source": "block", "text": block_text, "reason": "mixed unit: block reading agrees better with the second reader",
+                "p_sim": p_sim, "b_sim": b_sim}
+    return {"source": "paragraph", "text": merged, "reason": ("prose unit" if cls == "prose" else
+                                                             "mixed unit: paragraph reading agrees at least as well"),
+            "p_sim": p_sim, "b_sim": b_sim, "formulas_from_block": n}
+
+
+# ---- line order inside a unit ------------------------------------------------------------------------------------------
+
+def order_by_second(main_text: str, second: str) -> tuple[str, bool]:
+    """Reorder the lines of a reading to the order in which the second reader gives them, when both readers have the same
+    lines but in a different order (each main line matched to its most similar second line, similarity ≥ 0.5, all
+    lines matched, matches distinct). Returns (text, changed). Otherwise the text is returned unchanged."""
+    ml, sl = split_lines(main_text), split_lines(second)
+    if len(ml) < 2 or len(sl) < 2:
+        return main_text, False
+    pos = []
+    for m in ml:
+        sc = [similarity(m, s) for s in sl]
+        j = max(range(len(sc)), key=lambda i: sc[i])
+        if sc[j] < 0.5:
+            return main_text, False
+        pos.append(j)
+    if len(set(pos)) != len(pos) or pos == sorted(pos):
+        return main_text, False
+    ordered = [m for _, m in sorted(zip(pos, ml))]
+    return "\n".join(ordered), True

@@ -15,6 +15,11 @@
    "cer": 0.1804,
    "wer": 0.25,
    "formulas": 8,
+   "reading_order": {
+    "pairs": 1,
+    "in_order": 1,
+    "accuracy": 1.0
+   },
    "formula_exact": 5,
    "formula_symbol_acc": 0.81,
    "formula_omitted": 0,
@@ -68,6 +73,11 @@
    "cer": 0.1278,
    "wer": 0.2941,
    "formulas": 5,
+   "reading_order": {
+    "pairs": 0,
+    "in_order": 0,
+    "accuracy": null
+   },
    "formula_exact": 3,
    "formula_symbol_acc": 0.961,
    "formula_omitted": 0,
@@ -122,6 +132,11 @@
    "cer": 0.1371,
    "wer": 0.2545,
    "formulas": 17,
+   "reading_order": {
+    "pairs": 3,
+    "in_order": 3,
+    "accuracy": 1.0
+   },
    "formula_exact": 6,
    "formula_symbol_acc": 0.726,
    "formula_omitted": 0,
@@ -178,6 +193,11 @@
    "cer": 0.0596,
    "wer": 0.2083,
    "formulas": 20,
+   "reading_order": {
+    "pairs": 2,
+    "in_order": 2,
+    "accuracy": 1.0
+   },
    "formula_exact": 3,
    "formula_symbol_acc": 0.603,
    "formula_omitted": 1,
@@ -233,6 +253,11 @@
    "cer": 0.2956,
    "wer": 0.5056,
    "formulas": 0,
+   "reading_order": {
+    "pairs": 4,
+    "in_order": 4,
+    "accuracy": 1.0
+   },
    "formula_exact": 0,
    "formula_symbol_acc": null,
    "formula_omitted": 0,
@@ -287,6 +312,11 @@
    "cer": 0.0663,
    "wer": 0.1613,
    "formulas": 0,
+   "reading_order": {
+    "pairs": 6,
+    "in_order": 6,
+    "accuracy": 1.0
+   },
    "formula_exact": 0,
    "formula_symbol_acc": null,
    "formula_omitted": 0,
@@ -331,6 +361,7 @@
  "summary": {
   "pages": 6,
   "cer_mean": 0.1445,
+  "reading_order_accuracy": 1.0,
   "wer_mean": 0.279,
   "formulas": 50,
   "formula_exact": 0.34,
@@ -357,6 +388,7 @@
   "bullets": {
    "pages": 2,
    "cer_mean": 0.1809,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.3335,
    "formulas": 0,
    "formula_exact": null,
@@ -382,6 +414,7 @@
   "calculus": {
    "pages": 1,
    "cer_mean": 0.1278,
+   "reading_order_accuracy": null,
    "wer_mean": 0.2941,
    "formulas": 5,
    "formula_exact": 0.6,
@@ -407,6 +440,7 @@
   "diagram": {
    "pages": 3,
    "cer_mean": 0.1257,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.2376,
    "formulas": 45,
    "formula_exact": 0.311,
@@ -432,6 +466,7 @@
   "exponents": {
    "pages": 1,
    "cer_mean": 0.0596,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.2083,
    "formulas": 20,
    "formula_exact": 0.15,
@@ -457,6 +492,7 @@
   "fractions": {
    "pages": 2,
    "cer_mean": 0.0983,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.2314,
    "formulas": 37,
    "formula_exact": 0.243,
@@ -482,6 +518,7 @@
   "greek": {
    "pages": 2,
    "cer_mean": 0.0983,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.2314,
    "formulas": 37,
    "formula_exact": 0.243,
@@ -507,6 +544,7 @@
   "headings": {
    "pages": 1,
    "cer_mean": 0.0663,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.1613,
    "formulas": 0,
    "formula_exact": null,
@@ -532,6 +570,7 @@
   "highlighter": {
    "pages": 1,
    "cer_mean": 0.2956,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.5056,
    "formulas": 0,
    "formula_exact": null,
@@ -557,6 +596,7 @@
   "margin_sketch": {
    "pages": 1,
    "cer_mean": 0.2956,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.5056,
    "formulas": 0,
    "formula_exact": null,
@@ -582,6 +622,7 @@
   "mathematics": {
    "pages": 4,
    "cer_mean": 0.1262,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.2517,
    "formulas": 50,
    "formula_exact": 0.34,
@@ -607,6 +648,7 @@
   "mixed": {
    "pages": 2,
    "cer_mean": 0.1541,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.2721,
    "formulas": 13,
    "formula_exact": 0.615,
@@ -632,6 +674,7 @@
   "multi-line": {
    "pages": 1,
    "cer_mean": 0.0596,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.2083,
    "formulas": 20,
    "formula_exact": 0.15,
@@ -657,6 +700,7 @@
   "religion": {
    "pages": 2,
    "cer_mean": 0.1809,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.3335,
    "formulas": 0,
    "formula_exact": null,
@@ -682,6 +726,7 @@
   "text": {
    "pages": 2,
    "cer_mean": 0.1809,
+   "reading_order_accuracy": 1.0,
    "wer_mean": 0.3335,
    "formulas": 0,
    "formula_exact": null,

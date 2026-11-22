@@ -261,7 +261,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
             db.set_setting("hw.reader_model", str(body["reader_model"] or ""))
         if "formula_pass" in body:
             db.set_setting("hw.formula_pass", bool(body["formula_pass"]))   # hybrid: extra formula reading (default off)
-        if body.get("segmentation") in ("v3", "v3-lines", "v2"):
+        if body.get("segmentation") in ("v3", "v3-lines", "v3-para", "v2"):
             db.set_setting("hw.segmentation", body["segmentation"])
         if body.get("profile_mode") in PS.PROFILE_MODES:
             db.set_setting("hw.profile_mode", body["profile_mode"])  # legacy = image examples on every line (old)

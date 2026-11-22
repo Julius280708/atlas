@@ -396,7 +396,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
         legacy_seg = seg_mode == "v2"
         # v3: lines grouped into reading blocks of ≤ 3 lines; v3-lines: every line read alone (first V3 measurement)
         regions = LY.text_regions(mask, sc, pi, [f["box"] for f in figs], legacy=legacy_seg,
-                                  group=1 if seg_mode == "v3-lines" else 3)
+                                  group={"v3-lines": 1, "v3-para": 8}.get(seg_mode or "", 3))
         # V3 layout: components that are not characters (sketches, doodles in the margin) are kept out of the line
         # profile. Each one becomes a drawing (confirmed by the stroke analysis, highlighter excluded) or — if it is not
         # a drawing (e.g. a highlighted word block) — a text region that is read like any other line. Never dropped.

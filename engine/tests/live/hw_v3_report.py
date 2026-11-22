@@ -173,10 +173,13 @@ def main(res_path: str, ref_name: str, out_json: str | None) -> None:
         recf = d / "recognition.json"
         rec = json.loads(recf.read_text()) if recf.exists() else {}
         t = hw_eval.score_page(rp, tex)
+        from atlas_engine.handwriting.pipeline import detex as _detex
+        from hw_line_analysis import reading_order as _ro
+        order = _ro(rp["text"], _detex("\\begin{document}" + hw_eval.page_body(tex, pg["page"]) + "\\end{document}"))
         m = t.get("math") or []
         row = {"file": pg["file"], "page": pg["page"], "category": rp.get("category") or [rp.get("subject", "")],
                "seconds": pg.get("seconds"), "compile_ok": bool(pg.get("compile_ok")),
-               "cer": t["cer"], "wer": t["wer"], "formulas": len(m),
+               "cer": t["cer"], "wer": t["wer"], "formulas": len(m), "reading_order": order,
                "formula_exact": sum(1 for x in m if x["exact"]), "formula_symbol_acc": t.get("math_symbol_acc"),
                "formula_omitted": t.get("math_omitted", 0) or 0,
                "formula_merged": sum(1 for x in m if x["read"] is None and x.get("inside_other")),
@@ -190,7 +193,9 @@ def main(res_path: str, ref_name: str, out_json: str | None) -> None:
         cov = [r["coverage"] for r in rs]
         det = sum(c["detected"] for c in cov)
         seg_m = sum(r["segmentation"]["matched"] for r in rs)
+        op = sum(r["reading_order"]["pairs"] for r in rs)
         return {"pages": len(rs), "cer_mean": round(sum(r["cer"] for r in rs) / len(rs), 4) if rs else None,
+                "reading_order_accuracy": round(sum(r["reading_order"]["in_order"] for r in rs) / op, 3) if op else None,
                 "wer_mean": round(sum(r["wer"] for r in rs) / len(rs), 4) if rs else None,
                 "formulas": nf, "formula_exact": round(sum(r["formula_exact"] for r in rs) / nf, 3) if nf else None,
                 "formula_symbol_acc": round(sum((r["formula_symbol_acc"] or 0) * r["formulas"] for r in rs) / nf, 3) if nf else None,
