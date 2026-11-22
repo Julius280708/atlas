@@ -176,6 +176,17 @@ async def run(suffix: str = "") -> None:
             img = imgs[pg["page"] - 1]
             title = f"{Path(pg['file']).stem} S{pg['page']}"
             did = S.create(eng.db, eng.paths, [img], title=title, subject=pg["subject"])
+        reuse = os.environ.get("HW_REUSE_CACHE_FROM")
+        if reuse:
+            # same pages, same segmentation and prompts → the readings of an earlier run are identical (temperature 0);
+            # its reading cache is copied so that only what differs (e.g. the formula pass) costs model time
+            prev = next((p for p in json.loads(Path(reuse).read_text())["pages"]
+                         if p["file"] == pg["file"] and p["page"] == pg["page"]), None)
+            if prev and (Path(prev["dir"]) / "cache" / "regions.json").exists():
+                import shutil
+                dst = S.doc_dir(eng.paths, S.get(eng.db, did)) / "cache"
+                dst.mkdir(parents=True, exist_ok=True)
+                shutil.copy(Path(prev["dir"]) / "cache" / "regions.json", dst / "regions.json")
         t0 = time.time()
         log = []
 
