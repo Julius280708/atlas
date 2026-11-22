@@ -233,3 +233,80 @@ def test_decide_group_drops_a_paragraph_line_the_block_neighbour_already_gives()
     d = A.decide_group(us)
     assert d["a"]["source"] == "paragraph" and d["a"]["text"] == "Gott gibt Mut, sich der Angst zu stellen"
     assert d["a"]["dropped_lines"] == 1 and d["b"]["source"] == "block"
+
+
+def test_prose_keeps_paragraph_unless_second_reader_clearly_prefers_block():
+    block = "Besondere Verantwortung und Stellung des Herzens hier"
+    para = "Gesamte Verantwortung und Stellung des Kindes dort"
+    assert A.decide("prose", block, para, block)["source"] == "block"
+    near = "Besondere Verantwortung und Stellung des Kindes dort"
+    assert A.decide("prose", block, para, near)["source"] == "paragraph"
+
+
+def test_short_readings_are_found_page_relative():
+    lb = [[0, 0, 1000, 50]] * 3                     # 60 width units
+    d = {"a": A.reading_density("x" * 120, lb), "b": A.reading_density("y" * 110, lb),
+         "c": A.reading_density("z" * 130, lb), "d": A.reading_density("Gott = Warum der Welt", lb)}
+    assert A.short_readings(d) == ["d"]
+    assert A.short_readings({"a": 1.0, "d": 0.1}) == []          # too few units for a page median
+    assert A.merge_line_readings("Gott = Warum", ["Gott = Warum der Welt", "", "Mensch ist gewollt von Gott"]) \
+        == "Gott = Warum der Welt\nMensch ist gewollt von Gott"
+    assert A.merge_line_readings("Gott = Warum der Welt steht", ["Gott = Warum der Welt"]) is None
+
+
+LONG = ["Die Schöpfungstexte wollen keine naturwissenschaftliche", "Erklärung geben sondern sie drücken Sinn und",
+        "Wert der Welt religiös aus und zeigen den Glauben"]
+SHORT = ["Gott Warum der Welt", "Mensch ist gewollt", "steht in Beziehung"]
+
+
+class FakeSkips(FakeV2):
+    """Blocks of the long paragraphs are read fully; the block of short lines (narrow crop) is read as its first line
+    only by both readers; single-line crops (low) are read correctly."""
+
+    def __init__(self, db):
+        super().__init__(db)
+        self.line_reads = 0
+
+    async def chat_detailed(self, role, messages, *, options=None, timeout=900, top_logprobs=4, model=None):
+        img = None
+        for m in messages:
+            for b in m.get("images") or []:
+                img = Image.open(io.BytesIO(base64.b64decode(b)))
+        w, h = (img.width, img.height) if img else (0, 0)
+        if h < 160:                                   # one line
+            self.line_reads += 1
+            t = SHORT[(self.line_reads - 1) % 3]
+        elif w < 900:
+            t = SHORT[0]
+        else:
+            t = "\n".join(LONG)
+        return {"text": t, "tokens": [(x, 0.97, []) for x in re.findall(r"\S+\s*", t)] if model == "fake-hw" else [(t, 0.97, [])]}
+
+
+def test_pipeline_rereads_lines_of_a_block_read_too_short(paths, tmp_path):
+    from atlas_engine.db import Database
+    from atlas_engine.handwriting import pipeline as PL
+    from atlas_engine.handwriting import store as S
+    db = Database(paths)
+    db.set_setting("hw.texteller_check", False)
+    img = Image.new("RGB", (1600, 1900), "white")
+    d = ImageDraw.Draw(img)
+    try:
+        f = ImageFont.truetype("/System/Library/Fonts/Noteworthy.ttc", 46)
+    except OSError:
+        f = ImageFont.load_default()
+    y = 150
+    for block in (LONG, LONG, SHORT):
+        for t in block:
+            d.text((160, y), t, fill=(25, 30, 110), font=f)
+            y += 62
+        y += 300
+    p = tmp_path / "Religion 23-10-2026.png"
+    img.save(p)
+    did = S.create(db, paths, [p], title="Skip", subject="Religion")
+    fake = FakeSkips(db)
+    asyncio.run(PL.process(db, fake, paths, did, lambda *a, **k: None))
+    tex = S.read_source(paths, S.get(db, did))
+    assert fake.line_reads == 3
+    assert "Mensch ist gewollt" in tex and "steht in Beziehung" in tex
+    assert "Zeilen einzeln nachgelesen" in tex

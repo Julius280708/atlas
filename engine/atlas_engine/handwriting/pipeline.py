@@ -513,6 +513,50 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 cache.put(ck, pg["primary"][r.rid])
             except Exception as e:  # noqa: BLE001
                 pg["primary"][r.rid] = {"empty": True, "error": str(e)}
+        # V4: lines skipped or a looping reader in a multi-line unit — the unit's lines are read one by one (main reader).
+        # Triggers: the reading is much shorter than the writing (prose units, page-relative) or the reader looped
+        # (degenerate). A line that loops again (crossed out) stays unread; the result is marked for review.
+        if adaptive:
+            dens, redo = {}, []
+            for r in pg["regions"]:
+                pr_ = pg["primary"].get(r.rid) or {}
+                lb = r.meta.get("line_boxes") or []
+                if len(lb) < 2:
+                    continue
+                if pr_.get("degenerate"):
+                    redo.append(r.rid)
+                elif not pr_.get("empty") and AR.classify(pr_.get("plain") or "", pg["second"].get(r.rid, "")) == "prose":
+                    dens[r.rid] = AR.reading_density(pr_.get("plain") or "", lb)
+            redo += AR.short_readings(dens)
+            for r in [x for x in pg["regions"] if x.rid in redo]:
+                lb = r.meta["line_boxes"]
+                lregs = [AR.Region(rid=f"{r.rid}-L{i + 1}", page=r.page, box=tuple(b), lines=1, meta={})
+                         for i, b in enumerate(lb)]
+                others = [x for x in pg["regions"] if x is not r]
+                raws, plains, bad = [], [], 0
+                for lr in lregs:
+                    crop_l = LN.crop_for(pg["img"], lr, others + lregs)
+                    ck = cache.key("primary", primary, crop_l)
+                    hit = cache.get(ck)
+                    if hit is None:
+                        try:
+                            hit = await LN.read_primary(llm, primary, crop_l, profile=prof_reader, lang=lang,
+                                                        subject=doc["subject"] or "")
+                            cache.put(ck, hit)
+                        except Exception as e:  # noqa: BLE001 - the block reading stays
+                            hit = {"empty": True, "error": str(e)}
+                    if hit.get("empty"):
+                        bad += 1
+                        continue
+                    raws.append(hit.get("raw") or "")
+                    plains.append(hit.get("plain") or "")
+                old_ = pg["primary"].get(r.rid) or {}
+                merged = AR.merge_line_readings(old_.get("plain") or "", plains)
+                if merged is not None:
+                    pg["primary"][r.rid] = {**{k_: v_ for k_, v_ in old_.items() if k_ not in ("degenerate", "empty")},
+                                            "raw": "\n".join(raws), "plain": merged, "marks": [], "empty": False,
+                                            "figure": False, "reread_lines": len(lb), "reread_failed": bad,
+                                            "reread_reason": "degenerate" if old_.get("degenerate") else "short"}
         # V4 adaptive recognition: paragraphs (consecutive blocks) that contain prose are read once more as a whole —
         # the main reader needs sentence context for words (measured: prose-line CER 0.112 with paragraphs, 0.190 in
         # blocks of three); formulas keep the block reading. Structure stays the blocks.
@@ -718,6 +762,15 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 tex = LF.sanitize(raw_used)
                 tex = _drop_repeats(tex, prev_texts)
                 tex, flagged = LF.apply_marks(tex, marks_used)
+                if prim.get("reread_lines"):
+                    note_ = (f"Zeilen einzeln nachgelesen (Block unvollständig gelesen) – prüfen" if lang == "de"
+                             else "Lines re-read one by one (block reading incomplete) – check")
+                    mk_ = "\\pruefen{" + note_ + "}"
+                    tex = mk_ + tex
+                    items.append({"kind": "region", "reading": tex, "alternatives": [], "marker": mk_,
+                                  "source": "lines_reread"})
+                    if arb_info is not None:
+                        arb_info["reread"] = prim.get("reread_reason")
                 if arb_info and arb_info.get("line_order_note"):
                     mk_ = "\\pruefen{" + arb_info["line_order_note"] + "}"
                     tex = mk_ + tex
