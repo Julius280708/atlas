@@ -525,8 +525,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                     continue
                 cls = [AR.classify((pg["primary"].get(x.rid) or {}).get("plain") or "", pg["second"].get(x.rid, ""))
                        for x in group if not (pg["primary"].get(x.rid) or {}).get("empty")]
-                if not any(c in ("prose", "mixed") for c in cls):
-                    continue                              # pure maths: the block readings are used
+                if "math" in cls or not cls:
+                    continue                              # formulas in the group: the block readings are used
                 u = AR.union_region(group, f"p{pg['page']}-P{gi + 1:02d}")
                 others = [x for x in pg["regions"] if x not in group]
                 crop_u = LN.crop_for(pg["img"], u, others + [u])
@@ -586,6 +586,21 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 para_of[m] = pid
                 if lines_:
                     para_text[m] = "\n".join(lines_)
+        decisions: dict[str, dict] = {}
+        if adaptive:
+            groups_: dict[str, list[dict]] = {}
+            for r in pg["regions"]:
+                if r.rid not in para_of:
+                    continue
+                pr_ = pg["primary"].get(r.rid) or {}
+                if pr_.get("empty"):
+                    continue
+                sec_ = pg["second"].get(r.rid, "")
+                groups_.setdefault(para_of[r.rid], []).append(
+                    {"rid": r.rid, "cls": AR.classify(pr_.get("plain") or "", sec_), "block": pr_.get("raw") or "",
+                     "para": para_text.get(r.rid), "second": sec_})
+            for us in groups_.values():
+                decisions.update(AR.decide_group(us))
         for k, r in enumerate(pg["regions"]):
             comp["regions"] += 1
             prim = pg["primary"].get(r.rid) or {"empty": True}
@@ -682,8 +697,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 raw_used, marks_used = prim["raw"], prim["marks"]
                 if adaptive:
                     cls_ = AR.classify(prim.get("plain") or "", sec)
-                    if r.rid in para_of:
-                        d_ = AR.decide(cls_, prim["raw"], para_text.get(r.rid), sec)
+                    if r.rid in decisions:
+                        d_ = decisions[r.rid]
                         if d_["source"] == "paragraph":
                             raw_used = d_["text"]
                             marks_used = []               # token marks belong to the block reading

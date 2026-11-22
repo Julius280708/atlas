@@ -208,3 +208,28 @@ def test_personalisation_is_unvalidated_without_enough_real_corrections(paths):
     assert v["status"] == "UNVALIDATED" and v["samples"] == 0 and not v["ready"]
     db.set_setting("hw.evaluations", [{"summary": {"error_base": 0.2, "error_all": 0.18, "n": 8, "documents": 2}}])
     assert TR.validation_status(db)["status"] == "MEASURED"
+
+
+def test_arrows_in_prose_do_not_make_a_unit_mixed():
+    assert A.classify("$\\Rightarrow$ Gott ist das, was uns unbedingt angeht") == "prose"
+    assert A.classify("$\\rightarrow \\hat{=}$ Sinn des Lebens und mehr Worte hier") == "prose"
+    assert A.classify("Für alle $x \\in \\mathbb{R}$ gilt die Gleichung hier sicher") == "mixed"
+
+
+def test_decide_group_keeps_blocks_when_the_group_has_formulas():
+    us = [{"rid": "a", "cls": "math", "block": "$f_k(x) = 2x + k$", "para": "$g_k(x)=2x+k$", "second": "$f_k(x)=2x+k$"},
+          {"rid": "b", "cls": "prose", "block": "Parameter Variable Schar aller Geraden",
+           "para": "(Parameter) (Variable)", "second": "Parameter Variable Schar aller Geraden"}]
+    d = A.decide_group(us)
+    assert d["a"]["source"] == d["b"]["source"] == "block"
+
+
+def test_decide_group_drops_a_paragraph_line_the_block_neighbour_already_gives():
+    us = [{"rid": "a", "cls": "prose", "block": "Gott gibt mir Mut, sich der Angst zu stellen",
+           "para": "Gott gibt Mut, sich der Angst zu stellen\nGott ist das, was uns unbedingt angeht",
+           "second": "Gott gibt Mut, sich der Angst zu stellen"},
+          {"rid": "b", "cls": "mixed", "block": "Sinn des Lebens $x_1$\nGott ist das, was uns unbedingt angeht",
+           "para": None, "second": "Sinn des Lebens $x_1$\nGott ist das, was uns unbedingt angeht"}]
+    d = A.decide_group(us)
+    assert d["a"]["source"] == "paragraph" and d["a"]["text"] == "Gott gibt Mut, sich der Angst zu stellen"
+    assert d["a"]["dropped_lines"] == 1 and d["b"]["source"] == "block"

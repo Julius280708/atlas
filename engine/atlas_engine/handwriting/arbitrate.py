@@ -25,11 +25,19 @@ MAX_PARA_LINES = 8
 
 # ---- classification -----------------------------------------------------------------------------------------------------
 
+def _connector(seg: str) -> bool:
+    """A maths segment without letters or digits ($\\Rightarrow$, $\\rightarrow \\hat{=}$, $\\heartsuit$): arrows and
+    symbols that notes use as punctuation in prose — they do not make a unit mixed (measured on the dev pages: Religion
+    lines with arrows were sent to the block path and lost their paragraph context)."""
+    inner = re.sub(r"\\[A-Za-z]+\*?", " ", seg)
+    return not re.search(r"[A-Za-z0-9]", inner)
+
+
 def math_share(tex: str) -> float:
     t = (tex or "").strip()
     if not t:
         return 0.0
-    m = sum(len(x.group(0)) for x in LF._MATH_SEG.finditer(t))
+    m = sum(len(x.group(0)) for x in LF._MATH_SEG.finditer(t) if not _connector(x.group(0)))
     return m / max(1, len(t))
 
 
@@ -238,6 +246,42 @@ def decide(cls: str, block_text: str, para_text: str | None, second: str) -> dic
     return {"source": "paragraph", "text": merged, "reason": ("prose unit" if cls == "prose" else
                                                              "mixed unit: paragraph reading agrees at least as well"),
             "p_sim": p_sim, "b_sim": b_sim, "formulas_from_block": n}
+
+
+def decide_group(units: list[dict]) -> dict[str, dict]:
+    """Decisions for the units of one paragraph group (units: {"rid", "cls", "block", "para", "second"}, page order).
+      * a group with a maths unit is a formula-annotated layout (labels under formulas, arrows, short lines): there the
+        paragraph reader restructures and drops words (dev page 16-09 Mathe: CER 0.07 → 0.27) — all units keep the
+        block reading;
+      * otherwise each unit is decided by `decide`; then a paragraph line that a unit taking its block reading already
+        contains (containment ≥ 0.7) is removed from the paragraph units — the same line must not appear twice
+        (dev page 21-10 Religion: a line assigned to the neighbour unit was output twice)."""
+    out: dict[str, dict] = {}
+    if any(u["cls"] == "math" for u in units):
+        for u in units:
+            b_sim = similarity(u["block"], u["second"]) if u["second"] else None
+            out[u["rid"]] = {"source": "block", "text": u["block"], "p_sim": None, "b_sim": b_sim,
+                             "reason": ("maths unit" if u["cls"] == "math"
+                                        else "paragraph with formulas: block readings kept")}
+        return out
+    for u in units:
+        out[u["rid"]] = decide(u["cls"], u["block"], u.get("para"), u["second"])
+    blocks = [u["block"] for u in units if out[u["rid"]]["source"] == "block"]
+    if blocks:
+        for u in units:
+            d = out[u["rid"]]
+            if d["source"] != "paragraph":
+                continue
+            ls = split_lines(d["text"])
+            keep = [ln for ln in ls if max(_containment(ln, b) for b in blocks) < 0.7 or len(_tokens(ln)) < 2]
+            if len(keep) < len(ls):
+                d["dropped_lines"] = len(ls) - len(keep)
+                if keep:
+                    d["text"] = "\n".join(keep)
+                else:
+                    out[u["rid"]] = dict(d, source="block", text=u["block"],
+                                         reason="paragraph lines already given by the neighbouring block reading")
+    return out
 
 
 # ---- line order inside a unit ------------------------------------------------------------------------------------------
