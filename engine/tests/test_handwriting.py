@@ -637,9 +637,9 @@ def test_profile_modes_keep_images_away_from_text(paths):
     img = Image.new("RGB", (60, 20), "white")
     PS.add_sample(db, paths.hw_profile, kind="line", image=img, machine="Gott geht uns unbedingt an", text="Gott geht uns unbedingt an",
                   status="confirmed", origin="training_review")
-    for _ in range(2):
+    for d in (1, 2):                                    # corrected in two documents
         PS.add_sample(db, paths.hw_profile, kind="equation", image=img, machine="a + b = c", text="a - b = c", status="confirmed",
-                      origin="correction")
+                      origin="correction", source=f"Dokument {d}")
     b64 = lambda p: "b64"  # noqa: E731
     d = PS.load(db, paths.hw_profile)
     assert d.mode == PS.DEFAULT_MODE == "text_math"

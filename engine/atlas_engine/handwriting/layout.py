@@ -86,12 +86,113 @@ def writing_mask(mask: np.ndarray, exclude_small: list[tuple[int, int, int, int]
     return keep[lab]
 
 
+def char_height(m: np.ndarray, comps: list | None = None) -> int:
+    """Typical height of written characters / word pieces (75th percentile of component heights, mask px). Independent
+    of whether lines are already separated — the run-based estimate is not (a page that forms one run has a 'line
+    height' of the whole page: measured on a Religion page, 294 px instead of ~30)."""
+    if comps is None:
+        comps, _ = components(m)
+    hs = sorted(c[2] - c[0] for c in comps if c[4] >= 12 and c[2] - c[0] >= 4)
+    return max(6, hs[int(0.75 * len(hs))]) if hs else 12
+
+
+def split_large(m: np.ndarray) -> tuple[np.ndarray, list[tuple[int, int, int, int]], list[tuple[int, int, int, int]]]:
+    """Separates components that are not characters from the text mask:
+      * sketches / doodles: taller than 4 character heights, wider than 2, not sparse → returned as sketch boxes (they are
+        content: the pipeline keeps them as drawings, never drops them);
+      * long thin or sparse structures (page-edge shadows, fold lines, margin rules, long brackets and arrows spanning
+        several lines) → removed from the line profile only (returned as 'structure' boxes for the record).
+    Without this, a single tall component joins every line it spans into one region."""
+    comps, lab = components(m)
+    hc = char_height(m, comps)
+    keep = np.ones(len(comps) + 1, dtype=bool)
+    keep[0] = False
+    sketches, structures = [], []
+    for i, (y0, x0, y1, x1, a) in enumerate(comps, 1):
+        h, w = y1 - y0, x1 - x0
+        if h <= 4 * hc:
+            continue
+        keep[i] = False
+        if w > 2 * hc and a / max(1, h * w) >= 0.04:
+            sketches.append((x0, y0, x1, y1))
+        else:
+            structures.append((x0, y0, x1, y1))
+    return keep[lab], sketches, structures
+
+
+def columns(m: np.ndarray, hc: int) -> list[tuple[int, int]]:
+    """Text columns of a page: x ranges separated by a vertical gutter (≥ 3 character heights wide, no ink) that runs
+    through most of the written height, with substantial writing on both sides. One column → [(0, W)]."""
+    H, W = m.shape
+    rows = np.where(m.sum(axis=1) > 0)[0]
+    if len(rows) < 10:
+        return [(0, W)]
+    occ = m.sum(axis=0)
+    total = occ.sum()
+    xs = np.where(occ > 0)[0]
+    x_lo, x_hi = int(xs[0]), int(xs[-1]) + 1
+    empty = occ == 0
+    best = None
+    x = x_lo
+    while x < x_hi:
+        if empty[x]:
+            s = x
+            while x < x_hi and empty[x]:
+                x += 1
+            left, right = occ[:s].sum(), occ[x:].sum()
+            if x - s >= 3 * hc and min(left, right) >= 0.2 * total:
+                lr = np.where(m[:, :s].sum(axis=1) > 0)[0]
+                rr = np.where(m[:, x:].sum(axis=1) > 0)[0]
+                span = rows[-1] - rows[0] + 1
+                if len(lr) and len(rr) and (lr[-1] - lr[0]) >= 0.5 * span and (rr[-1] - rr[0]) >= 0.5 * span:
+                    if best is None or x - s > best[1] - best[0]:
+                        best = (s, x)
+        else:
+            x += 1
+    if best is None:
+        return [(0, W)]
+    mid = (best[0] + best[1]) // 2
+    return [(0, mid), (mid, W)]
+
+
 def text_regions(mask: np.ndarray, scale: float, page: int = 1,
-                 figures: list[tuple[int, int, int, int]] | None = None) -> list[Region]:
-    """Written lines/blocks of a page, top to bottom (figures = drawing boxes in image px, excluded)."""
+                 figures: list[tuple[int, int, int, int]] | None = None, legacy: bool = False) -> list[Region]:
+    """Written lines/blocks of a page in reading order (figures = drawing boxes in image px, excluded).
+
+    V3 (default): line height from character components, tall non-character components kept out of the line profile
+    (dense ones returned as kind='sketch' regions so they are preserved), a page-wide column gutter splits the page into
+    columns read one after the other. legacy=True: the V2 segmentation (hw.segmentation = v2)."""
     H, W = mask.shape
     ex = [(int(x0 / scale), int(y0 / scale), int(x1 / scale) + 1, int(y1 / scale) + 1) for x0, y0, x1, y1 in figures or []]
     m = writing_mask(mask, ex)
+    if legacy:
+        return _line_regions(m, None, scale, page, H, W)
+    m, sketches, structures = split_large(m)
+    hc = char_height(m)
+    out: list[Region] = []
+    for c0, c1 in columns(m, hc):
+        cm = np.zeros_like(m)
+        cm[:, c0:c1] = m[:, c0:c1]
+        out += _line_regions(cm, hc, scale, page, H, W)
+    for x0, y0, x1, y1 in sketches:
+        out.append(Region(rid="", page=page, box=(int(x0 * scale), int(y0 * scale), int(x1 * scale), int(y1 * scale)),
+                          kind="sketch", lines=0, meta={"source": "layout", "ink": 0, "density": 0, "edge": False,
+                                                        "noise": False}))
+    ncol = len(columns(m, hc))
+    if ncol == 1:
+        out.sort(key=lambda r: (r.box[1], r.box[0]))
+    for k, r in enumerate(out):
+        r.rid = f"p{page}-r{k + 1:02d}"
+        r.meta["columns"] = ncol
+    if structures:
+        for r in out:
+            r.meta.setdefault("structures_removed", len(structures))
+    return out
+
+
+def _line_regions(m: np.ndarray, hc: int | None, scale: float, page: int, H: int, W: int) -> list[Region]:
+    """Row profile → runs → split at deep valleys → merge small fragments (V2 algorithm; hc: character height from
+    components, None = V2 estimate from the runs themselves)."""
     prof = m.sum(axis=1).astype(float)
     sm = np.convolve(prof, np.ones(3) / 3, mode="same")
     on = sm > max(1.0, 0.002 * W)
@@ -109,6 +210,51 @@ def text_regions(mask: np.ndarray, scale: float, page: int = 1,
         return []
     hs = sorted(b - a for a, b in runs if b - a > 6)
     med = hs[len(hs) // 2] if hs else 12
+    if hc is not None:
+        # a written line is ~2 character heights (ascenders/descenders); runs that are much taller are merged lines,
+        # so they must not define the line height (measured run/char ratio on well separated pages: 1.6–2.0)
+        med = min(med, int(round(2.2 * hc))) if len(hs) >= 4 else int(round(2.2 * hc))
+    if hc is not None:
+        merged = _split_v3(runs, sm, med)
+    else:
+        merged = _split_v2(runs, sm, med)
+    return _regions_from_runs(m, merged, med, scale, page, H, trim=hc is not None)
+
+
+def _split_v3(runs: list[list[int]], sm: np.ndarray, med: int) -> list[list[int]]:
+    """Each run taller than a line is cut recursively at its deepest valley (≤ 30 % of the lower neighbouring peak, at
+    least 0.5 line from either end). Cuts are kept; only fragments smaller than half a line (dots, accents, an exponent
+    above the line) are joined to the nearer neighbour. Fixes two V2 defects: the cut pieces touched and were merged
+    back (gap ≤ 1), and only the last piece of a run was ever cut again."""
+    def cut(a: int, b: int) -> list[list[int]]:
+        if b - a < 1.55 * med:
+            return [[a, b]]
+        lo, hi = a + int(0.5 * med), b - int(0.5 * med)
+        if hi <= lo:
+            return [[a, b]]
+        yv = lo + int(np.argmin(sm[lo:hi]))
+        peak = min(sm[a:yv].max(), sm[yv:b].max())
+        if sm[yv] > 0.30 * peak:
+            return [[a, b]]
+        return cut(a, yv) + cut(yv, b)
+
+    pieces: list[list[int]] = []
+    for a, b in runs:
+        pieces += cut(a, b)
+    out: list[list[int]] = []
+    for r in pieces:
+        if out and (r[1] - r[0] < 0.45 * med) and r[0] - out[-1][1] <= 0.3 * med:
+            out[-1][1] = r[1]                           # small fragment below a line → that line
+            continue
+        if out and (out[-1][1] - out[-1][0] < 0.45 * med) and r[0] - out[-1][1] <= 0.3 * med:
+            out[-1][1] = r[1]                           # small fragment above a line (exponent, accent) → that line
+            continue
+        out.append(list(r))
+    return out
+
+
+def _split_v2(runs: list[list[int]], sm: np.ndarray, med: int) -> list[list[int]]:
+    """V2 behaviour, kept unchanged for hw.segmentation = v2 (comparisons)."""
     split: list[list[int]] = []
     for a, b in runs:                                   # split runs much taller than a line at deep valleys
         segs = [[a, b]]
@@ -135,12 +281,33 @@ def text_regions(mask: np.ndarray, scale: float, page: int = 1,
                 merged[-1][1] = r[1]
                 continue
         merged.append(r)
+    return merged
+
+
+def _trim_cols(colsum: np.ndarray, med: int) -> np.ndarray:
+    """Columns with ink of a band without small outlying clusters (specks at the binding or page edge 3+ lines away from
+    the writing, < 3 % of the band's ink) — they stretched the region box and the review crop over the whole page."""
+    cols = np.where(colsum > 0)[0]
+    if len(cols) == 0:
+        return cols
+    groups, start = [], 0
+    for i in range(1, len(cols) + 1):
+        if i == len(cols) or cols[i] - cols[i - 1] > 3 * med:
+            groups.append(cols[start:i])
+            start = i
+    total = colsum.sum()
+    keep = [g for g in groups if colsum[g].sum() >= 0.03 * total]
+    return np.concatenate(keep) if keep else cols
+
+
+def _regions_from_runs(m: np.ndarray, merged: list[list[int]], med: int, scale: float, page: int, H: int,
+                       trim: bool = False) -> list[Region]:
     out: list[Region] = []
     for a, b in merged:
         ink = int(m[a:b].sum())
         if b - a < 0.3 * med or ink < 30:
             continue
-        cols = np.where(m[a:b].sum(axis=0) > 0)[0]
+        cols = _trim_cols(m[a:b].sum(axis=0), med) if trim else np.where(m[a:b].sum(axis=0) > 0)[0]
         box = (int(cols[0] * scale), int(a * scale), int((cols[-1] + 1) * scale), int(b * scale))
         lines = max(1, round((b - a) / max(1, med)))
         area = max(1, (b - a) * (int(cols[-1]) + 1 - int(cols[0])))

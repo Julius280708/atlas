@@ -7,6 +7,18 @@
    "n": 2
   }
  ],
+ "mode": "text_math",
+ "duplicates": 0,
+ "contradictions": [],
+ "provenance": {
+  "misreading:kontroll": {
+   "ids": [
+    2,
+    1
+   ],
+   "docs": 2
+  }
+ },
  "confirmed": 2,
  "pending": 0,
  "rejected": 0,
@@ -21,8 +33,7 @@
  "symbol_notes": [],
  "confusions": [],
  "examples": [
-  2,
-  1
+  2
  ],
  "corrections": [
   {
@@ -36,7 +47,7 @@
    "context": "Die Kraft ist kontroll gerichtet.",
    "why": null,
    "flag_source": "disagreement",
-   "at": "2026-11-20T13:50:58+00:00"
+   "at": "2026-11-22T01:05:16+00:00"
   },
   {
    "id": 1,
@@ -49,7 +60,7 @@
    "context": "1.1 Kräfte Die Kraft ist kontroll gerichtet. \\[ F = ma \\] [htbp] \\centering \\begin{tikzpi",
    "why": null,
    "flag_source": "reader",
-   "at": "2026-11-20T13:50:27+00:00"
+   "at": "2026-11-22T01:04:44+00:00"
   }
  ],
  "evaluations": []

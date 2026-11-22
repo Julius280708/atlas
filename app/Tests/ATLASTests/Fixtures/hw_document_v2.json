@@ -18,12 +18,12 @@
  "figures_reconstructed": 1,
  "compile_ok": 1,
  "compile_errors": [],
- "compiled_at": "2026-11-20T13:51:03+00:00",
+ "compiled_at": "2026-11-22T01:05:21+00:00",
  "source_edited_at": null,
  "note_id": 2,
  "meta": {},
- "created_at": "2026-11-20T13:50:43+00:00",
- "updated_at": "2026-11-20T13:51:03+00:00",
+ "created_at": "2026-11-22T01:04:59+00:00",
+ "updated_at": "2026-11-22T01:05:21+00:00",
  "items": [
   {
    "id": 4,
@@ -49,8 +49,8 @@
     "why": null,
     "rid": "p1-r02"
    },
-   "created_at": "2026-11-20T13:50:58+00:00",
-   "updated_at": "2026-11-20T13:50:58+00:00"
+   "created_at": "2026-11-22T01:05:15+00:00",
+   "updated_at": "2026-11-22T01:05:16+00:00"
   },
   {
    "id": 5,
@@ -76,7 +76,7 @@
     "why": "Leser uneinig: „a“ oder „·b“?",
     "rid": "p1-r03"
    },
-   "created_at": "2026-11-20T13:50:58+00:00",
+   "created_at": "2026-11-22T01:05:15+00:00",
    "updated_at": null
   },
   {
@@ -101,16 +101,34 @@
     "why": null,
     "rid": "p1-r04"
    },
-   "created_at": "2026-11-20T13:50:58+00:00",
+   "created_at": "2026-11-22T01:05:15+00:00",
    "updated_at": null
   }
  ],
  "recognition": {
+  "profile_used": {
+   "mode": "text_math",
+   "confirmed": 1,
+   "misreadings": {
+    "kontroll": "konkret"
+   },
+   "confusions": {},
+   "provenance": {
+    "misreading:kontroll": {
+     "ids": [
+      1
+     ],
+     "docs": 1
+    }
+   },
+   "contradictions_excluded": 0
+  },
   "model": "fake-model",
   "profile_confirmed_samples": 1,
   "profile_examples": [
    1
   ],
+  "profile_mode": "text_math",
   "pages": [
    {
     "page": 1,
@@ -143,6 +161,7 @@
       "density": 0.282,
       "edge": false,
       "noise": false,
+      "columns": 1,
       "status": "read",
       "primary": "\\section{1.1 Kräfte}",
       "second": "1.1 Kräfte",
@@ -155,7 +174,10 @@
        "math_inconsistent": 0,
        "known_confusion": 0,
        "texteller": null
-      }
+      },
+      "formulas": [],
+      "profile_actions": [],
+      "formula_pass": null
      },
      {
       "rid": "p1-r02",
@@ -172,6 +194,7 @@
       "density": 0.203,
       "edge": false,
       "noise": false,
+      "columns": 1,
       "status": "read",
       "primary": "Die Kraft ist kontroll gerichtet.",
       "second": "Die Kraft ist konkret gerichtet.",
@@ -184,7 +207,10 @@
        "math_inconsistent": 0,
        "known_confusion": 0,
        "texteller": null
-      }
+      },
+      "formulas": [],
+      "profile_actions": [],
+      "formula_pass": null
      },
      {
       "rid": "p1-r03",
@@ -201,6 +227,7 @@
       "density": 0.1871,
       "edge": false,
       "noise": false,
+      "columns": 1,
       "status": "read",
       "primary": "\\[ F = m a \\]",
       "second": "\\[ F = m \\cdot b \\]",
@@ -216,7 +243,20 @@
         "reading": "F=ma",
         "distance": 0.0
        }
-      }
+      },
+      "formulas": [
+       {
+        "tex": "F = m a",
+        "display": true,
+        "sources": [
+         "primary",
+         "second"
+        ],
+        "second": "F = m \\cdot b"
+       }
+      ],
+      "profile_actions": [],
+      "formula_pass": null
      },
      {
       "rid": "p1-r04",
@@ -233,11 +273,15 @@
       "density": 0.2538,
       "edge": false,
       "noise": false,
+      "columns": 1,
       "status": "second_only",
       "primary": "",
       "second": "Zusatz am Rand",
       "items": 1,
-      "consensus": {}
+      "consensus": {},
+      "formulas": [],
+      "profile_actions": [],
+      "formula_pass": null
      }
     ],
     "bands": [
@@ -299,7 +343,7 @@
     ]
    }
   ],
-  "started": "2026-11-20T13:50:43+00:00",
+  "started": "2026-11-22T01:04:59+00:00",
   "reading": "regions",
   "completeness": {
    "regions": 4,
@@ -310,6 +354,11 @@
    "figure_like": 0,
    "formulas": 2,
    "formulas_second_only": 0,
+   "leak_example": 0,
+   "leak_neighbour": 0,
+   "unlocated": 0,
+   "leak_replaced": 0,
+   "formulas_restored": 0,
    "cache_hits": 0,
    "lines": 4
   },
@@ -345,12 +394,97 @@
     "preview": "fig-1-trace.png"
    }
   ],
-  "finished": "2026-11-20T13:50:58+00:00",
-  "seconds": 15.3,
+  "verification": {
+   "compilation": "PASS",
+   "formulas": {
+    "detected": 1,
+    "reconstructed": 0,
+    "uncertain": 1,
+    "unresolved": 0,
+    "missing": 0,
+    "coverage": 1.0,
+    "preserved": 1.0,
+    "failures": {
+     "recognition": 1,
+     "reconstruction": 0
+    }
+   },
+   "formula_ledger": [
+    {
+     "fid": "p1-r03-f1",
+     "rid": "p1-r03",
+     "page": 1,
+     "box": [
+      141,
+      459,
+      279,
+      504
+     ],
+     "tex": "F = m a",
+     "sources": [
+      "primary",
+      "second"
+     ],
+     "status": "uncertain",
+     "how": "math",
+     "stage": "recognition",
+     "restored": false,
+     "noted": false
+    }
+   ],
+   "text": {
+    "regions": 4,
+    "in_pdf": 4,
+    "not_in_pdf": [],
+    "not_in_source": [],
+    "coverage": 1.0
+   },
+   "pdf": {
+    "pages": 1,
+    "images": 0,
+    "empty_pages": []
+   },
+   "diagrams": {
+    "total": 1,
+    "tikz": 1,
+    "original_image": 0,
+    "lost": 0,
+    "items": [
+     {
+      "n": 1,
+      "status": "ok",
+      "rendered_as": "tikz",
+      "method": "trace",
+      "in_source": true
+     }
+    ],
+    "preservation": 1.0
+   },
+   "segmentation": {
+    "status": "OK",
+    "multi_line_regions": [],
+    "line_mix_signals": 0,
+    "reading_order_inversions": 0
+   },
+   "latex": {
+    "errors": 0,
+    "warnings": [],
+    "repaired_or_preserved_lines": 0,
+    "failed_regions": 0
+   },
+   "overall": "NEEDS REVIEW",
+   "reasons": [
+    "3 Stellen zu prüfen"
+   ],
+   "score": 82,
+   "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+  },
+  "finished": "2026-11-22T01:05:16+00:00",
+  "seconds": 16.5,
   "compile": {
    "ok": true,
    "errors": [],
-   "seconds": 7.7
+   "seconds": 8.0
   },
   "repaired_bands": 0,
   "failed_bands": 0
@@ -358,11 +492,11 @@
  "pages": [
   "page-001.png"
  ],
- "tex_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmpt_wf97eo/data/handwritten/0002-Krafte_V2/Krafte_V2.tex",
- "pdf_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmpt_wf97eo/data/handwritten/0002-Krafte_V2/Krafte_V2.pdf",
+ "tex_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmpzoy7z1fk/data/handwritten/0002-Krafte_V2/Krafte_V2.tex",
+ "pdf_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmpzoy7z1fk/data/handwritten/0002-Krafte_V2/Krafte_V2.pdf",
  "history": [
   {
-   "name": "20261120-145058-577072-review-4.tex",
+   "name": "20261122-020516-026301-review-4.tex",
    "size": 7380
   }
  ],

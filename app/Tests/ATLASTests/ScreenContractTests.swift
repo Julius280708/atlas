@@ -181,4 +181,17 @@ struct ScreenContractTests {
         #expect(h.contains { $0.origin == "correction" && $0.text == "konkret" && $0.machine == "kontroll" })
         #expect(h.first { $0.text == "konkret" }?.context?.contains("gerichtet") == true)
     }
+
+    @Test func testHandwritingV3Verification() throws {
+        let d = try decode(HWDocDetail.self, "hw_document_v2")
+        let v = try #require(d.recognition?.verification)
+        #expect(v.compilation == "PASS")
+        #expect(v.overall == "NEEDS REVIEW")               // open review items: never "verified"
+        #expect((v.score ?? 0) > 0 && (v.score ?? 0) <= 100)
+        let f = try #require(v.formulas)
+        #expect(f.detected >= 1 && f.missing == 0)
+        #expect(v.formulaLedger?.allSatisfy { $0.fid.hasPrefix($0.rid + "-f") } == true)
+        #expect(v.text?.coverage == 1.0)
+        #expect(HWVerificationBadge.label(v.overall) == "Konvertierung: prüfen")
+    }
 }

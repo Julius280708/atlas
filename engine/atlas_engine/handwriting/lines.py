@@ -194,6 +194,77 @@ async def read_second(llm, model: str | None, crop: Image.Image) -> str:
     return t
 
 
+# ---- formula pass (hybrid configuration, hw.formula_pass) --------------------------------------------------------------
+
+FORMULA_PROMPT = ("This cut-out shows one handwritten mathematical expression (school / university mathematics, German "
+                  "notes). Transcribe it into LaTeX exactly as written, symbol by symbol: every sign, exponent, index, "
+                  "fraction, root, bracket and decimal comma. Never simplify, solve, correct or complete it. Output only "
+                  "the LaTeX of the expression without $ or \\[ \\] delimiters. If the cut-out contains no mathematics, "
+                  "output %LEER.")
+FORMULA_AGREE = 0.05
+
+
+def formula_only(text: str) -> str | None:
+    """The expression of a reading that consists of one formula and nothing else (no words outside maths), else None."""
+    t = (text or "").strip()
+    if not t:
+        return None
+    segs = math_list(t)
+    if segs:
+        rest = t
+        for a, b, _, _ in reversed(segs):
+            rest = rest[:a] + " " + rest[b:]
+        if re.search(r"[A-Za-zÄÖÜäöüß]{2,}", re.sub(r"\\[A-Za-z]+", " ", rest)) or len(segs) != 1:
+            return None
+        return segs[0][2].strip() or None
+    if _mathy(t) and not re.search(r"[A-Za-zÄÖÜäöüß]{4,}", re.sub(r"\\[A-Za-z]+", " ", t)):
+        return t
+    return None
+
+
+def formula_crop(crop: Image.Image, min_h: int = 220) -> Image.Image:
+    """Small formulas are enlarged (thin strokes of exponents and indices become several pixels wide)."""
+    if crop.height >= min_h:
+        return crop
+    f = min_h / max(1, crop.height)
+    return crop.resize((round(crop.width * f), round(crop.height * f)), Image.LANCZOS)
+
+
+async def read_formula(llm, model: str | None, crop: Image.Image, examples: list[dict] | None = None) -> str:
+    """Formula-only reading of an isolated formula region. examples: confirmed formula corrections of the writer (image
+    + LaTeX) — only real confirmations, shown only for this formula pass, never for text lines."""
+    msgs: list[dict] = []
+    for ex in examples or []:
+        try:
+            msgs.append({"role": "user", "content": FORMULA_PROMPT, "images": [P.to_b64(Image.open(ex["image"]), max_side=900)]})
+            msgs.append({"role": "assistant", "content": ex["text"].strip().strip("$")})
+        except OSError:
+            continue
+    msgs.append({"role": "user", "content": FORMULA_PROMPT, "images": [P.to_b64(formula_crop(crop), max_side=1400)]})
+    r = await llm.chat_detailed("vision", msgs, model=model, options={"temperature": 0.0, "num_ctx": 8192, "num_predict": 400})
+    t = R.strip_reply(r["text"]).strip()
+    if not t or t.startswith("%LEER") or R.is_meta_reply(t):
+        return ""
+    t = re.sub(r"^\$+|\$+$", "", t).strip()
+    t = re.sub(r"^\\\[|\\\]$", "", t).strip()
+    return t
+
+
+def formula_vote(main: str | None, second: str | None, third: str | None) -> tuple[str, str]:
+    """2-of-3 decision for an isolated formula → (chosen expression, decision):
+      agree     the formula reading matches the main reading (kept)
+      majority  the formula reading matches the second reading and the main reading does not → majority reading
+      main      no majority against the main reading (kept; consensus/review decide as before)"""
+    from ..notebook.recognize import tex_distance
+    if not main or not third:
+        return main or "", "main"
+    if tex_distance(main, third) <= FORMULA_AGREE:
+        return main, "agree"
+    if second and tex_distance(second, third) <= FORMULA_AGREE and tex_distance(main, second) > FORMULA_AGREE:
+        return third, "majority"
+    return main, "main"
+
+
 # ---- comparison helpers ------------------------------------------------------------------------------------------------
 
 NON_TEXT_ARG = re.compile(r"\\(begin|end|label|ref|eqref|cite|includegraphics|originalzeile|pruefen|tag|ABBILDUNG|hspace|vspace|"

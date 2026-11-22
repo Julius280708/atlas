@@ -14,6 +14,7 @@ from . import layout as LY
 from . import lines as LN
 from . import pages as P
 from . import personal as PS
+from . import verify as V
 from . import reader as R
 from . import store as S
 from . import template as T
@@ -158,7 +159,14 @@ def _close_envs(lines: list[str]) -> list[str]:
     return (text + "".join(f"\n\\end{{{e}}}" for e in reversed(stack))).split("\n")
 
 
-def _comment_out(fragment: str, lang: str) -> str:
+def _comment_out(fragment: str, lang: str, crop_rel: str | None = None) -> str:
+    """A line whose LaTeX does not compile. With the region's original crop (V3) the handwriting itself stays in the
+    PDF — the content is preserved, only not converted; the recognised source stays below as a comment."""
+    if crop_rel:
+        note = ("LaTeX dieser Zeile ließ sich nicht übersetzen – Original eingefügt, erkannter Quelltext auskommentiert"
+                if lang == "de" else "This line did not compile – original inserted, recognised source commented out")
+        return (f"\\pruefen{{{note}}}\\originalzeile{{{crop_rel}}}\n"
+                + "\n".join("% " + ln for ln in fragment.split("\n")))
     note = ("Dieser Abschnitt ließ sich nicht übersetzen; der erkannte Quelltext steht auskommentiert darunter."
             if lang == "de" else "This passage did not compile; the recognised source is commented out below.")
     return f"\\pruefen{{{note}}}\\textit{{[{note}]}}\n" + "\n".join("% " + ln for ln in fragment.split("\n"))
@@ -228,8 +236,11 @@ async def compile_with_repair(llm, paths, doc: dict, header: dict, pages_out: li
             lines[rel] = "$" + lines[rel].strip() + "$"
             band["tex"] = "\n".join(lines)
             continue
+        crop_rel = None
+        if band.get("rid") and (S.doc_dir(paths, doc) / "review" / f"region-{band['rid']}.png").exists():
+            crop_rel = f"review/region-{band['rid']}.png"
         if n <= 3 and rel is not None and 0 <= rel < len(lines) and not lines[rel].lstrip().startswith("%"):
-            lines[rel] = _comment_out(lines[rel], lang)
+            lines[rel] = _comment_out(lines[rel], lang, crop_rel)
             band["tex"] = "\n".join(_close_envs(lines))
             band["line_failed"] = band.get("line_failed", 0) + 1
             continue
@@ -244,8 +255,16 @@ async def compile_with_repair(llm, paths, doc: dict, header: dict, pages_out: li
                     continue
             except Exception:  # noqa: BLE001
                 pass
-        band["tex"] = _comment_out(band["tex"], lang)
+        band["tex"] = _comment_out(band["tex"], lang, crop_rel)
         band["failed"] = True
+
+
+def _overlap(a, b) -> float:
+    """Share of box a covered by box b."""
+    x0, y0 = max(a[0], b[0]), max(a[1], b[1])
+    x1, y1 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0, x1 - x0) * max(0, y1 - y0)
+    return inter / max(1, (a[2] - a[0]) * (a[3] - a[1]))
 
 
 def _contains(a, b) -> bool:
@@ -373,13 +392,41 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             P.crop(img, f["box"], ddir / rel)
             f["original_rel"] = rel
             all_figs.append(f)
-        regions = LY.text_regions(mask, sc, pi, [f["box"] for f in figs])
+        legacy_seg = (db.get_setting("hw.segmentation") if hasattr(db, "get_setting") else None) == "v2"
+        regions = LY.text_regions(mask, sc, pi, [f["box"] for f in figs], legacy=legacy_seg)
+        # V3 layout: components that are not characters (sketches, doodles in the margin) are kept out of the line
+        # profile. Each one becomes a drawing (confirmed by the stroke analysis, highlighter excluded) or — if it is not
+        # a drawing (e.g. a highlighted word block) — a text region that is read like any other line. Never dropped.
+        sketches = [r for r in regions if r.kind == "sketch"]
+        regions = [r for r in regions if r.kind != "sketch"]
+        for r, fb in zip(sketches, DR.figure_boxes(img, [r.box for r in sketches]) if sketches else []):
+            if any(_overlap(r.box, f["box"]) >= 0.5 for f in figs):
+                continue                                  # part of a drawing the vision model already found
+            if fb["drawing"]:
+                fig_no += 1
+                f = {"box": fb["box"], "detected_box": r.box, "kind": "sketch", "description": "Skizze (Layout)",
+                     "n": fig_no, "page": pi, "source": "layout"}
+                rel = f"figures/fig-{fig_no}-original.jpg"
+                P.crop(img, f["box"], ddir / rel)
+                f["original_rel"] = rel
+                figs.append(f)
+                all_figs.append(f)
+            else:
+                r.kind = "text"
+                r.lines = max(1, r.lines)
+                r.meta.update({"ink": 10 ** 6, "density": 1.0, "from_sketch": True})
+                regions.append(r)
+        regions.sort(key=lambda r: (r.box[1], r.box[0]))
+        for k, r in enumerate(regions):
+            r.rid = f"p{pi}-r{k + 1:02d}"
         if figs:
             # written lines inside a drawing area (a sentence or formula written across a sketch) are read as text too;
             # after reading, only those with real words or an equation are kept (tick-label rows are dropped)
             hs = sorted(r.box[3] - r.box[1] for r in regions) or [60]
             lh = hs[len(hs) // 2]
-            for r in LY.text_regions(mask, sc, pi, []):
+            for r in LY.text_regions(mask, sc, pi, [], legacy=legacy_seg):
+                if r.kind != "text":
+                    continue
                 for f in figs:
                     fx0, fy0, fx1, fy1 = f["box"]
                     if (r.box[1] >= fy0 and r.box[3] <= fy1 and r.box[0] >= fx0 - 20 and r.box[2] <= fx1 + 20
@@ -393,6 +440,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
         inks = sorted(r.meta.get("ink", 0) for r in regions)
         med = inks[len(inks) // 2] if inks else 0
         crops = {r.rid: LN.crop_for(img, r, regions) for r in regions}
+        for rid_, c_ in crops.items():                    # original of every line: the fallback if its LaTeX fails
+            c_.save(revdir / f"region-{rid_}.png")
         seconds: dict[str, str] = {}
         if second:
             for k, r in enumerate(regions):
@@ -415,11 +464,21 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                       "median_ink": med})
     if second and primary and hasattr(llm, "unload"):
         await llm.unload(second)                          # never two 6–7 GB models in memory at once
-    # pass B — primary reader
+    # pass B — primary reader (+ formula pass of the hybrid configuration on isolated formula regions)
     total = sum(len(pg["regions"]) for pg in pages) or 1
     done = 0
+    formula_pass = bool(db.get_setting("hw.formula_pass", False)) if hasattr(db, "get_setting") else False
+    f_examples = ([e for e in prof.examples if e.get("cls") == "math"][:3]
+                  if (formula_pass and prof.mode == "text_math_img" and not prof.empty) else [])
+    prof_reader = prof
+    if formula_pass and prof.mode == "text_math_img":
+        # hybrid: ordinary recognition stays configuration C (no image examples); formula examples only in the formula pass
+        import copy
+        prof_reader = copy.copy(prof)
+        prof_reader.mode = "text_math"
     for pg in pages:
         pg["primary"] = {}
+        pg["formula"] = {}
         for r in pg["regions"]:
             done += 1
             progress(0.28 + 0.42 * done / total, f"Handschrift lesen · Seite {pg['page']}/{n} · Zeile "
@@ -439,12 +498,29 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 pg["primary"][r.rid] = hit
                 continue
             try:
-                pg["primary"][r.rid] = await LN.read_primary(llm, primary, pg["crops"][r.rid], profile=prof, lang=lang,
+                pg["primary"][r.rid] = await LN.read_primary(llm, primary, pg["crops"][r.rid], profile=prof_reader, lang=lang,
                                                              subject=doc["subject"] or "",
                                                              second=pg["second"].get(r.rid))
                 cache.put(ck, pg["primary"][r.rid])
             except Exception as e:  # noqa: BLE001
                 pg["primary"][r.rid] = {"empty": True, "error": str(e)}
+        for r in pg["regions"]:
+            pr_ = pg["primary"].get(r.rid) or {}
+            if not formula_pass or pr_.get("empty"):
+                continue
+            sec_ = pg["second"].get(r.rid, "")
+            if LN.formula_only(pr_.get("plain") or "") is None or (sec_ and LN.formula_only(sec_) is None):
+                continue                                  # only isolated formulas (both readers: no words)
+            fk = cache.key("formula", (primary or "") + str([e["id"] for e in f_examples]), pg["crops"][r.rid])
+            hit = cache.get(fk)
+            if hit is not None:
+                pg["formula"][r.rid] = hit
+                continue
+            try:
+                pg["formula"][r.rid] = await LN.read_formula(llm, primary, pg["crops"][r.rid], f_examples)
+                cache.put(fk, pg["formula"][r.rid])
+            except Exception:  # noqa: BLE001 - the formula pass only adds a vote
+                pass
     if primary and primary != vision and hasattr(llm, "unload"):
         await llm.unload(primary)
     # combine
@@ -527,6 +603,17 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 if leak["unlocated"]:
                     comp["unlocated"] += 1
                 replace = bool(sec.strip()) and (bool(leak["example"]) or (bool(leak["neighbour"]) and leak["unlocated"]))
+            finfo = None
+            fr = pg.get("formula", {}).get(r.rid)
+            if fr and not prim.get("empty") and not replace:
+                mi = LN.formula_only(prim.get("plain") or "")
+                si = LN.formula_only(sec) if sec else None
+                choice, decision = LN.formula_vote(mi, si, fr)
+                comp["formula_pass_" + decision] = comp.get("formula_pass_" + decision, 0) + 1
+                finfo = {"reading": fr, "main": mi, "second": si, "decision": decision}
+                if decision == "majority":
+                    # two independent readings (second reader + formula pass) against the main reading
+                    prim = dict(prim, raw="\\[ " + choice + " \\]", plain="\\[ " + choice + " \\]", marks=[])
             if not prim.get("empty") and replace:
                 # the main reading contains text that is not in this crop (copied from a personal example or read from a
                 # neighbouring line): the independent second reading is used, marked, the main reading kept as alternative
@@ -550,6 +637,12 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 items += titems
                 cst.update(tst)
                 tex = _runin_labels(_dash_items(tex))
+                if finfo and finfo["decision"] == "main" and fr:
+                    # all three readings differ: the formula reading becomes one more alternative of the review item
+                    for it in items:
+                        if it.get("kind") in ("math", "formula") or "\\[" in (it.get("reading") or "") or "$" in (it.get("reading") or ""):
+                            if fr not in it.setdefault("alternatives", []):
+                                it["alternatives"].append(fr)
                 if leak["example"] or leak["neighbour"] or leak["unlocated"]:
                     # suspicious but not clear enough to replace: never accepted silently
                     why = ("Text evtl. aus einem Beispiel übernommen" if leak["example"] else
@@ -565,6 +658,12 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                     if isinstance(v, int):
                         cstats_all[kk] = cstats_all.get(kk, 0) + v
             comp[status] += 1
+            # formula ledger: every formula a reader found here; one lost on the way is put back (marked) or named
+            cands = V.formula_candidates(prim.get("raw") or "" if not prim.get("empty") else "", sec)
+            if tex.strip() and cands and status not in ("unread",):
+                tmp = {"tex": tex}
+                comp["formulas_restored"] = comp.get("formulas_restored", 0) + V.ensure_formulas(tmp, cands, lang)
+                tex = tmp["tex"]
             # review crops: the region itself (words: the approximate word position)
             for j, it in enumerate(items):
                 if it.get("crop"):
@@ -584,8 +683,12 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 prev_texts.append(tex)
                 bands.append({"band": k, "y": [r.box[1], r.box[3]], "tex": tex, "mean_p": prim.get("mean_p"),
                               "profile_actions": prim.get("profile_actions", []), "flagged": len(items), "rid": r.rid})
-            rregs.append({**r.as_dict(), "status": status, "primary": (prim.get("plain") or "")[:400],
-                          "second": sec[:400], "items": len(items), "consensus": cst})
+            rregs.append({**r.as_dict(), "status": status, "primary": (prim.get("plain") or "")[:2000],
+                          "second": sec[:2000], "items": len(items), "consensus": cst, "formulas": cands,
+                          "profile_actions": [dict(a, samples=(prof.provenance.get("misreading:" + str(a.get("reading", "")).strip(), {})
+                                                               .get("ids") if a.get("action") == "misreading" else None))
+                                              for a in (prim.get("profile_actions") or [])],
+                          "formula_pass": finfo})
         # drawings at their place in the reading order
         for f in pg["figs"]:
             pos = next((i for i, b in enumerate(bands) if b["y"][0] >= f["box"][1]), len(bands))
@@ -687,7 +790,10 @@ async def process(db: Database, llm, paths, did: int, progress) -> dict:
         d.mkdir(exist_ok=True)
     use_tt = (db.get_setting("hw.texteller_check") if hasattr(db, "get_setting") else None)
     use_tt = True if use_tt is None else bool(use_tt)
-    rec = {"model": llm.role_config("vision").model, "profile_confirmed_samples": prof.confirmed,
+    rec = {"profile_used": {"mode": prof.mode, "confirmed": prof.confirmed, "misreadings": {w: r for w, (r, _) in prof.misreadings.items()},
+                            "confusions": prof.confusions, "provenance": prof.provenance,
+                            "contradictions_excluded": len(prof.contradictions)},
+           "model": llm.role_config("vision").model, "profile_confirmed_samples": prof.confirmed,
            "profile_examples": [e["id"] for e in prof.examples], "profile_mode": prof.mode, "pages": [], "started": now_iso()}
     n = len(imgs)
     mode = (db.get_setting("hw.reading") if hasattr(db, "get_setting") else None) or "regions"
@@ -752,6 +858,14 @@ async def process(db: Database, llm, paths, did: int, progress) -> dict:
                      "open", jdumps({"figure": nfig, "status": r_["status"], "problems": r_.get("problems"),
                                      "preview": ("figures/" + Path(r_["preview"]).name) if r_.get("preview") else None}), ts))
     S.refresh_counts(db, did)
+    if mode == "regions":
+        open_items = db.scalar("SELECT COUNT(*) FROM hw_items WHERE doc_id=? AND status='open'", (did,)) or 0
+        try:
+            rec["verification"] = V.verify(rec, pages_out, figures, tex, res, Path(res["pdf"]) if res.get("pdf") else None,
+                                           T.LABELS.get(doc["lang"], T.LABELS["de"])["review"], open_items)
+        except Exception as e:  # noqa: BLE001 - a failing check must be visible, never hide the document
+            rec["verification"] = {"overall": "UNVERIFIED", "reasons": [f"Prüfung fehlgeschlagen: {type(e).__name__}: {e}"],
+                                   "score": None}
     ps = [b["mean_p"] for pg in pages_out for b in pg["bands"] if b["mean_p"] is not None]
     conf = round(sum(ps) / len(ps), 3) if ps else None
     rec.update({"finished": now_iso(), "seconds": round(time.time() - t_start, 1), "compile": {k: res[k] for k in ("ok", "errors", "seconds")},
@@ -899,13 +1013,31 @@ def resolve_item(db: Database, paths, iid: int, action: str, text: str | None = 
                 final = final.strip("$")
             if kind == "display_math":
                 final = re.sub(r"^\\\[|\\\]$", "", final.strip()).strip()
-            sample = PS.add_sample(db, paths.hw_profile, kind="word" if kind == "word" else "equation", image=crop,
+            # category of the sample: words, formulas and whole lines are learned separately (a corrected text line
+            # used to be stored as an "equation")
+            if kind == "word":
+                skind = "word"
+            elif kind in ("inline_math", "display_math"):
+                skind = "equation"
+            else:
+                skind = "equation" if LN.formula_only(final) is not None else "line"
+            rec_ = S.load_recognition(paths, doc) or {}
+            rid = meta.get("rid")
+            band = next((b for pg in rec_.get("pages", []) for b in pg.get("bands", []) if rid and b.get("rid") == rid), {})
+            region = next((r for pg in rec_.get("pages", []) for r in pg.get("regions", []) if rid and r.get("rid") == rid), {})
+            config = {"profile_mode": rec_.get("profile_mode"), "readers": rec_.get("readers"), "reading": rec_.get("reading"),
+                      "segmentation": db.get_setting("hw.segmentation") or "v3", "formula_pass": bool(db.get_setting("hw.formula_pass", False))}
+            sample = PS.add_sample(db, paths.hw_profile, kind=skind, image=crop,
                                    machine=_plain(reading).strip("$") if kind != "display_math" else
                                    re.sub(r"^\\\[|\\\]$", "", reading.strip()).strip(),
                                    text=final, status="confirmed",
                                    origin="confirmation" if action == "confirm" else "correction",
                                    source=f"{doc['title']}, S. {it['page']}", doc_id=doc["id"],
-                                   meta={"item": iid, "alternatives": jloads(it["alternatives"], []),
+                                   confidence=band.get("mean_p"),
+                                   meta={"item": iid, "alternatives": jloads(it["alternatives"], []), "rid": rid,
+                                         "item_kind": kind, "region_status": region.get("status"),
+                                         "region_box": region.get("box"), "recognition_config": config,
+                                         "corrected_at": now_iso(),
                                          "context": _context(tex, marker), "why": meta.get("why"),
                                          "flag_source": meta.get("source"), "action": action})
     S.refresh_counts(db, it["doc_id"])

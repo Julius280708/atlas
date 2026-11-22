@@ -159,6 +159,10 @@ async def run(suffix: str = "") -> None:
     from atlas_engine.handwriting import store as S
     ref = json.loads(REF.read_text())
     eng = Engine()
+    if os.environ.get("HW_FORMULA_PASS"):              # hybrid arm: formula pass on isolated formula regions
+        eng.db.set_setting("hw.formula_pass", os.environ["HW_FORMULA_PASS"] == "1")
+    if os.environ.get("HW_SEGMENTATION"):              # v2 = previous segmentation
+        eng.db.set_setting("hw.segmentation", os.environ["HW_SEGMENTATION"])
     if os.environ.get("HW_PROFILE_MODE"):              # benchmark arm: text / text_math / text_math_img / legacy
         eng.db.set_setting("hw.profile_mode", os.environ["HW_PROFILE_MODE"])
     out_path = ROOT / "tests" / "live" / f"hw_eval_results{suffix}.json"
@@ -186,7 +190,8 @@ async def run(suffix: str = "") -> None:
                  "text": score_page(pg, tex), "figures": score_figures(pg, rec, tex),
                  "repaired_bands": rec.get("repaired_bands"), "failed_bands": rec.get("failed_bands"),
                  "reading": rec.get("reading"), "readers": rec.get("readers"), "completeness": rec.get("completeness"),
-                 "consensus": rec.get("consensus"), "review_items": r["review_open"]}
+                 "consensus": rec.get("consensus"), "review_items": r["review_open"],
+                 "verification": {k: v for k, v in (rec.get("verification") or {}).items() if k != "formula_ledger"}}
         results["pages"].append(entry)
         out_path.write_text(json.dumps(results, ensure_ascii=False, indent=1))
         t = entry["text"]

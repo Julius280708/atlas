@@ -33,7 +33,8 @@ MAX_EXAMPLES = 3                 # few-shot examples per reading
 #   text_math_img  + confirmed formula crops as image examples, ONLY for isolated formula lines
 #   legacy         every line gets image examples (behaviour up to tag pre-profile-noimg; measured: copies text from
 #                  the examples into unrelated pages)
-PROFILE_MODES = ("text", "text_math", "text_math_img", "legacy")
+#   off            personalisation disabled (the profile is kept, nothing of it reaches recognition)
+PROFILE_MODES = ("off", "text", "text_math", "text_math_img", "legacy")
 DEFAULT_MODE = "text_math"
 POOL_PER_CLASS = 3               # examples kept per class (maths / text) so each line gets examples of its own kind
 MATH_SEG = re.compile(r"\$[^$]*\$|\\\[.*?\\\]|\\\(.*?\\\)", re.S)
@@ -63,6 +64,10 @@ class Profile:
     examples: list[dict] = field(default_factory=list)                       # {"image": Path, "text", "kind"}
     confirmed: int = 0
     mode: str = DEFAULT_MODE
+    # provenance: rule → {"ids": sample ids, "docs": number of documents} (which corrections influence recognition)
+    provenance: dict[str, dict] = field(default_factory=dict)
+    contradictions: list[dict] = field(default_factory=list)                 # excluded: corrected differently
+    duplicates: int = 0                                                       # identical samples counted once
 
     @property
     def empty(self) -> bool:
@@ -78,7 +83,8 @@ class Profile:
             return out
         for m, c, n in self.symbol_notes:
             m1, c1 = m.strip(), c.strip()
-            if n >= 2 and m1 and c1 and m1 != c1 and len(m1) <= 8:
+            docs = self.provenance.get(f"symbol:{m}→{c}", {}).get("docs", 2)
+            if n >= 2 and docs >= 2 and m1 and c1 and m1 != c1 and len(m1) <= 8:
                 out.setdefault(m1, c1)
         return out
 
@@ -132,7 +138,10 @@ class Profile:
         key = word.strip()
         if key in self.misreadings:
             right, n = self.misreadings[key]
-            if n >= 1 and (right in alternatives or n >= 2 or right.lower().startswith(key[:1].lower())):
+            docs = self.provenance.get(f"misreading:{key}", {}).get("docs", n)
+            # applied without the reader offering it only when corrected in at least two documents (no overfitting
+            # to the vocabulary of one page)
+            if right in alternatives or (docs >= 2 and (n >= 2 or right.lower().startswith(key[:1].lower()))):
                 return right, "misreading"
         if self.vocabulary.get(key, 0) >= 1 and p >= 0.15:
             return key, "vocabulary"
@@ -178,20 +187,65 @@ def load(db: Database, profile_dir: Path, *, exclude_docs: set[int] | None = Non
         rows = [r for r in rows if r["doc_id"] not in exclude_docs]
     if limit_ids is not None:
         rows = [r for r in rows if r["id"] in limit_ids]
-    prof = Profile(confirmed=len(rows), mode=mode if mode in PROFILE_MODES else profile_mode(db))
-    sym = Counter()
+    mode = mode if mode in PROFILE_MODES else profile_mode(db)
+    if mode == "off":
+        return Profile(confirmed=0, mode="off")
+    prof = Profile(confirmed=len(rows), mode=mode)
+    mis: dict[str, Counter] = {}
+    sym_by: dict[str, Counter] = {}
+    prov: dict[tuple, dict] = {}
+    seen: set = set()
+    kept = []
     for r in rows:
+        key = (r["kind"], (r["machine"] or "").strip(), (r["text"] or "").strip(), r["doc_id"] if r["doc_id"] is not None else r["source"])
+        if key in seen:
+            prof.duplicates += 1                         # the same correction twice counts once
+            continue
+        seen.add(key)
+        kept.append(r)
+        doc = r["doc_id"] if r["doc_id"] is not None else f"src:{r['source']}"
         text = r["text"] or ""
         if r["kind"] in ("line", "word"):
             prof.vocabulary.update(WORD.findall(text))
             for w, right in _word_pairs(r["machine"] or "", text):
-                old = prof.misreadings.get(w)
-                prof.misreadings[w] = (right, (old[1] + 1) if old and old[0] == right else 1)
+                mis.setdefault(w, Counter())[right] += 1
+                e = prov.setdefault(("misreading", w, right), {"ids": [], "docs": set()})
+                e["ids"].append(r["id"])
+                e["docs"].add(doc)
         elif r["kind"] in ("equation", "symbol"):
             for m, c in _symbol_pairs(r["machine"] or "", text):
-                sym[(m, c)] += 1
+                sym_by.setdefault(m, Counter())[c] += 1
+                e = prov.setdefault(("symbol", m, c), {"ids": [], "docs": set()})
+                e["ids"].append(r["id"])
+                e["docs"].add(doc)
             prof.vocabulary.update(w for w in WORD.findall(re.sub(r"\\[A-Za-z]+", " ", text)) if len(w) > 3)
-    prof.symbol_notes = [(m, c, n) for (m, c), n in sym.most_common(12)]
+    rows = kept
+    prof.confirmed = len(rows)
+
+    def decided(counter: Counter) -> tuple[str, int] | None:
+        """The correction of a reading, unless the writer corrected it to different things comparably often."""
+        (best, n), *rest = counter.most_common()
+        n2 = rest[0][1] if rest else 0
+        return None if (n2 and n < 2 * n2) else (best, n)
+
+    for w, cnt in mis.items():
+        d = decided(cnt)
+        if d is None:
+            prof.contradictions.append({"kind": "word", "machine": w, "readings": dict(cnt)})
+            continue
+        prof.misreadings[w] = d
+        e = prov[("misreading", w, d[0])]
+        prof.provenance[f"misreading:{w}"] = {"ids": e["ids"], "docs": len(e["docs"])}
+    notes = []
+    for m, cnt in sym_by.items():
+        d = decided(cnt)
+        if d is None:
+            prof.contradictions.append({"kind": "symbol", "machine": m, "readings": dict(cnt)})
+            continue
+        notes.append((m, d[0], d[1]))
+        e = prov[("symbol", m, d[0])]
+        prof.provenance[f"symbol:{m}→{d[0]}"] = {"ids": e["ids"], "docs": len(e["docs"])}
+    prof.symbol_notes = sorted(notes, key=lambda x: -x[2])[:12]
     # examples: corrections first (the model got those wrong), then confirmations; prefer short crops
     ranked = sorted(rows, key=lambda r: (r["origin"] != "correction", len(r["text"] or "") > 120, -(r["id"])))
     seen_cls = Counter()
@@ -243,8 +297,10 @@ def confirm_sample(db: Database, sid: int, text: str) -> None:
 
 def stats(db: Database, profile_dir: Path) -> dict:
     by = db.q("SELECT status, kind, origin, COUNT(*) n FROM hw_samples GROUP BY status, kind, origin")
-    prof = load(db, profile_dir)
-    return {"by": by,
+    mode = profile_mode(db)
+    prof = load(db, profile_dir, mode=DEFAULT_MODE if mode == "off" else mode)   # show the content even when off
+    return {"by": by, "mode": mode, "duplicates": prof.duplicates, "contradictions": prof.contradictions,
+            "provenance": prof.provenance,
             "confirmed": sum(r["n"] for r in by if r["status"] == "confirmed"),
             "pending": sum(r["n"] for r in by if r["status"] == "pending"),
             "rejected": sum(r["n"] for r in by if r["status"] == "rejected"),

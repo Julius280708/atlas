@@ -81,6 +81,47 @@ struct HWCompleteness: Decodable, Hashable {
 
 struct HWReaders: Decodable, Hashable { let primary: String?; let second: String? }
 
+/// V3 conversion verification (verify.py): compilation is one input, not the verdict.
+struct HWLedgerEntry: Decodable, Hashable, Identifiable {
+    let fid: String
+    let rid: String
+    let page: Int?
+    let tex: String
+    let sources: [String]
+    let status: String
+    let how: String?
+    let stage: String?
+    var id: String { fid }
+}
+struct HWFormulaCoverage: Decodable, Hashable {
+    let detected: Int
+    let reconstructed: Int
+    let uncertain: Int
+    let unresolved: Int
+    let missing: Int
+    let coverage: Double?
+    let preserved: Double?
+}
+struct HWTextCoverage: Decodable, Hashable { let regions: Int?; let inPdf: Int?; let notInPdf: [String]?; let coverage: Double? }
+struct HWDiagramCheck: Decodable, Hashable { let total: Int; let tikz: Int; let originalImage: Int; let lost: Int }
+struct HWSegmentationCheck: Decodable, Hashable {
+    let status: String
+    let multiLineRegions: [String]?
+    let readingOrderInversions: Int?
+}
+struct HWVerification: Decodable, Hashable {
+    let overall: String
+    let reasons: [String]?
+    let score: Int?
+    let compilation: String?
+    let formulas: HWFormulaCoverage?
+    let formulaLedger: [HWLedgerEntry]?
+    let text: HWTextCoverage?
+    let diagrams: HWDiagramCheck?
+    let segmentation: HWSegmentationCheck?
+    let scoreNote: String?
+}
+
 struct HWRecognition: Decodable, Hashable {
     let model: String?
     let profileConfirmedSamples: Int?
@@ -91,6 +132,7 @@ struct HWRecognition: Decodable, Hashable {
     let reading: String?
     let completeness: HWCompleteness?
     let readers: HWReaders?
+    let verification: HWVerification?
 }
 
 struct HWVersion: Decodable, Hashable { let name: String; let size: Int }
@@ -455,6 +497,9 @@ struct HWWorkspace: View {
                         Text((l == 1 ? "1 Zeile" : "\(l) Zeilen") + (missing == 0 ? " gelesen" : " · \(missing) " + (missing == 1 ? "Abschnitt" : "Abschnitte") + " nur teilweise gelesen"))
                             .foregroundStyle(missing == 0 ? Theme.ink3 : Theme.caution)
                             .help(completenessHelp(c))
+                    }
+                    if let v = doc?.recognition?.verification, let d = doc {
+                        HWVerificationBadge(v: v, docId: d.id)
                     }
             }
             .font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1).fixedSize(horizontal: false, vertical: true)
@@ -940,5 +985,113 @@ struct HWPages: View {
             }
             .padding(20).frame(maxWidth: 900)
         }
+    }
+}
+
+
+/// "Is this PDF trustworthy?" — the verdict of the conversion check, with its parts and the formulas that are not
+/// typeset as reliable LaTeX (each with the original crop of its line).
+struct HWVerificationBadge: View {
+    let v: HWVerification
+    let docId: Int
+    @State private var open = false
+
+    static func label(_ o: String) -> String {
+        switch o {
+        case "VERIFIED": return "Konvertierung geprüft"
+        case "NEEDS REVIEW": return "Konvertierung: prüfen"
+        case "UNRELIABLE": return "Konvertierung unzuverlässig"
+        case "FAILED": return "Konvertierung fehlgeschlagen"
+        default: return "Konvertierung nicht geprüft"
+        }
+    }
+    static func color(_ o: String) -> Color {
+        switch o {
+        case "VERIFIED": return Theme.ink3
+        case "NEEDS REVIEW": return Theme.caution
+        default: return Color.red
+        }
+    }
+
+    var body: some View {
+        Button { open.toggle() } label: {
+            HStack(spacing: 4) {
+                Image(systemName: v.overall == "VERIFIED" ? "checkmark.seal" : "exclamationmark.triangle")
+                Text(Self.label(v.overall) + (v.score.map { " · \($0)/100" } ?? ""))
+            }
+            .foregroundStyle(Self.color(v.overall))
+        }
+        .buttonStyle(.plain)
+        .help((v.reasons ?? []).joined(separator: " · "))
+        .popover(isPresented: $open, arrowEdge: .bottom) { HWVerificationReport(v: v, docId: docId) }
+    }
+}
+
+struct HWVerificationReport: View {
+    let v: HWVerification
+    let docId: Int
+
+    private func pct(_ x: Double?) -> String { x.map { "\(Int(($0 * 100).rounded())) %" } ?? "–" }
+    private func statusLabel(_ s: String) -> String {
+        switch s {
+        case "uncertain": return "unsicher (markiert)"
+        case "unresolved": return "nur als Original erhalten"
+        case "missing": return "fehlt"
+        default: return "gesetzt"
+        }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(HWVerificationBadge.label(v.overall) + (v.score.map { " · \($0)/100" } ?? ""))
+                    .font(Theme.heading).foregroundStyle(HWVerificationBadge.color(v.overall))
+                if let r = v.reasons, !r.isEmpty {
+                    Text(r.joined(separator: " · ")).font(Theme.caption).foregroundStyle(Theme.ink2)
+                }
+                Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 4) {
+                    GridRow { Text("Übersetzung").foregroundStyle(Theme.ink3); Text(v.compilation == "PASS" ? "PDF erzeugt" : "fehlgeschlagen") }
+                    if let t = v.text {
+                        GridRow { Text("Text im PDF").foregroundStyle(Theme.ink3)
+                            Text("\(pct(t.coverage)) der Zeilen (\(t.inPdf ?? 0)/\(t.regions ?? 0))") }
+                    }
+                    if let f = v.formulas, f.detected > 0 {
+                        GridRow { Text("Formeln").foregroundStyle(Theme.ink3)
+                            Text("\(f.detected) erkannt · \(f.reconstructed) gesetzt · \(f.uncertain) unsicher · \(f.unresolved) nur Original · \(f.missing) fehlen") }
+                        GridRow { Text("Formelabdeckung").foregroundStyle(Theme.ink3)
+                            Text("\(pct(f.coverage)) als LaTeX · \(pct(f.preserved)) erhalten") }
+                    }
+                    if let d = v.diagrams, d.total > 0 {
+                        GridRow { Text("Zeichnungen").foregroundStyle(Theme.ink3)
+                            Text("\(d.tikz) als TikZ · \(d.originalImage) als Originalbild" + (d.lost > 0 ? " · \(d.lost) fehlen" : "")) }
+                    }
+                    if let s = v.segmentation {
+                        GridRow { Text("Zeilentrennung").foregroundStyle(Theme.ink3)
+                            Text(s.status == "OK" ? "unauffällig" : "prüfen (\((s.multiLineRegions ?? []).count) Bereiche mit mehreren Zeilen)") }
+                    }
+                }
+                .font(Theme.caption)
+                if let note = v.scoreNote { Text("Wert: " + note).font(Theme.caption).foregroundStyle(Theme.ink3) }
+                let problems = (v.formulaLedger ?? []).filter { $0.status != "reconstructed" }
+                if !problems.isEmpty {
+                    Divider()
+                    Text("Formeln, die nicht sicher gesetzt sind").font(Theme.eyebrow).foregroundStyle(Theme.caution)
+                    ForEach(problems) { e in
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 6) {
+                                Text(e.fid).font(.system(.caption, design: .monospaced)).foregroundStyle(Theme.ink3)
+                                Text(statusLabel(e.status)).font(Theme.caption).foregroundStyle(e.status == "missing" ? Color.red : Theme.caution)
+                                if let st = e.stage { Text(st == "recognition" ? "Erkennung" : "Übertragung").font(Theme.caption).foregroundStyle(Theme.ink3) }
+                            }
+                            Text(e.tex).font(.system(.caption, design: .monospaced)).foregroundStyle(Theme.ink2).lineLimit(2)
+                            HWImage(path: "hw/documents/\(docId)/file?rel=review/region-\(e.rid).png", maxHeight: 70)
+                                .padding(4).background(Color.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 5))
+                        }
+                    }
+                }
+            }
+            .padding(14)
+        }
+        .frame(width: 520, height: 460)
     }
 }
