@@ -46,7 +46,23 @@ def contained(ref_line: str, region_text: str) -> float:
     return sum(x.size for x in sm.get_matching_blocks()) / len(rw)
 
 
+def segmentation_assign(ref: dict, rec: dict) -> list:
+    """Region index (in reading order) assigned to each reference line, or None."""
+    return _assign(ref, rec)[0]
+
+
 def segmentation(ref: dict, rec: dict) -> dict:
+    assign, regs = _assign(ref, rec)
+    matched = [a for a in assign if a is not None]
+    n = len(ref["text"])
+    shared = {a for a in matched if matched.count(a) > 1}
+    alone = sum(1 for a in matched if a not in shared)
+    return {"ref_lines": n, "matched": len(matched), "alone": alone, "merged_lines": len(matched) - alone,
+            "unmatched": n - len(matched), "accuracy": round(alone / len(matched), 3) if matched else None,
+            "regions": len(regs), "multi_line_regions": sum(1 for r in regs if (r.get("lines") or 1) >= 3)}
+
+
+def _assign(ref: dict, rec: dict):
     """Reference lines aligned to regions in reading order (monotone alignment maximising containment; a line is
     assigned only with containment ≥ 0.5). A reference line is correctly segmented when no other reference line is
     assigned to its region. Region text = main reading (second reading when the main one is empty), ≤ 400 chars."""
@@ -79,12 +95,7 @@ def segmentation(ref: dict, rec: dict) -> dict:
         assign[i - 1] = a
         if a is not None:
             j = a + 1
-    matched = [a for a in assign if a is not None]
-    shared = {a for a in matched if matched.count(a) > 1}
-    alone = sum(1 for a in matched if a not in shared)
-    return {"ref_lines": n, "matched": len(matched), "alone": alone, "merged_lines": len(matched) - alone,
-            "unmatched": n - len(matched), "accuracy": round(alone / len(matched), 3) if matched else None,
-            "regions": len(regs), "multi_line_regions": sum(1 for r in regs if (r.get("lines") or 1) >= 3)}
+    return assign, regs
 
 
 def offline_ledger(rec: dict, tex: str) -> dict:
