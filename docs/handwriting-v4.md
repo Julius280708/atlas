@@ -203,3 +203,21 @@ drawing's ink):
   reordered and marked (`order_by_second`); lines a paragraph reading moved are put back to their unit (`assign`).
 * The "segmentation accuracy" of the report (share of reference lines alone in their region) measures granularity, not
   correctness — blocks lower it by design; it is reported but not used to choose.
+
+## 5a. Verification calibration on all 16 development pages (V4, run ada3)
+
+151 regions with ≥ 8 letters/digits; 73 correct (≤ 5 % edits against the reference).
+
+| rule | VERIFIED | precision | false acceptance | false rejection | coverage |
+|---|---|---|---|---|---|
+| stored (in PDF, no open item, formulas set, agreement ≥ 0.8) | 29 | **1.00** | **0.00** | 0.60 | 0.19 |
+| same with agreement ≥ 0.7 | 30 | 1.00 | 0.00 | 0.59 | 0.20 |
+| same with agreement ≥ 0.9 / 0.95 | 27 | 1.00 | 0.00 | 0.63 | 0.18 |
+
+Calibration of reader agreement (share of correct regions): < 0.5: 17 % (n 29) · 0.5–0.7: 32 % (22) · 0.7–0.8: 33 % (21) ·
+0.8–0.9: 47 % (17) · 0.9–0.95: 54 % (13) · ≥ 0.95: 80 % (49). Agreement alone is not enough for VERIFIED (≥ 0.95 is still
+wrong in 1 of 5 regions); the other conditions (no open uncertainty, formulas set, text in the PDF) remove those.
+Thresholds left as they were (0.8): lowering it gains one region. Page level: 0 of 16 pages VERIFIED; exactly 1 page is
+fully correct and it was not verified (open review marks) — no false acceptance, at the price of a high false
+rejection. The region verdicts are what makes partial trust possible: about one region in five is marked confirmed and,
+on these pages, every one of them was right.
