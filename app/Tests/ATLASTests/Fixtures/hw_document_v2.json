@@ -18,12 +18,12 @@
  "figures_reconstructed": 1,
  "compile_ok": 1,
  "compile_errors": [],
- "compiled_at": "2026-11-22T10:21:45+00:00",
+ "compiled_at": "2026-11-22T13:52:44+00:00",
  "source_edited_at": null,
  "note_id": 2,
  "meta": {},
- "created_at": "2026-11-22T10:21:11+00:00",
- "updated_at": "2026-11-22T10:21:45+00:00",
+ "created_at": "2026-11-22T13:52:21+00:00",
+ "updated_at": "2026-11-22T13:52:44+00:00",
  "items": [
   {
    "id": 4,
@@ -49,8 +49,8 @@
     "why": null,
     "rid": "p1-r02"
    },
-   "created_at": "2026-11-22T10:21:37+00:00",
-   "updated_at": "2026-11-22T10:21:38+00:00"
+   "created_at": "2026-11-22T13:52:38+00:00",
+   "updated_at": "2026-11-22T13:52:38+00:00"
   },
   {
    "id": 5,
@@ -76,7 +76,7 @@
     "why": "Leser uneinig: „a“ oder „·b“?",
     "rid": "p1-r03"
    },
-   "created_at": "2026-11-22T10:21:37+00:00",
+   "created_at": "2026-11-22T13:52:38+00:00",
    "updated_at": null
   },
   {
@@ -101,7 +101,7 @@
     "why": null,
     "rid": "p1-r04"
    },
-   "created_at": "2026-11-22T10:21:37+00:00",
+   "created_at": "2026-11-22T13:52:38+00:00",
    "updated_at": null
   }
  ],
@@ -162,6 +162,7 @@
       "density": 0.282,
       "edge": false,
       "noise": false,
+      "page_lines": 1,
       "columns": 1,
       "status": "read",
       "primary": "\\section{1.1 Kräfte}",
@@ -203,6 +204,7 @@
       "density": 0.203,
       "edge": false,
       "noise": false,
+      "page_lines": 1,
       "columns": 1,
       "status": "read",
       "primary": "Die Kraft ist kontroll gerichtet.",
@@ -244,6 +246,7 @@
       "density": 0.1871,
       "edge": false,
       "noise": false,
+      "page_lines": 1,
       "columns": 1,
       "status": "read",
       "primary": "\\[ F = m a \\]",
@@ -298,6 +301,7 @@
       "density": 0.2538,
       "edge": false,
       "noise": false,
+      "page_lines": 1,
       "columns": 1,
       "status": "second_only",
       "primary": "",
@@ -369,10 +373,11 @@
       "flagged": 0,
       "rid": "fig-1"
      }
-    ]
+    ],
+    "paragraphs": []
    }
   ],
-  "started": "2026-11-22T10:21:11+00:00",
+  "started": "2026-11-22T13:52:21+00:00",
   "reading": "regions",
   "completeness": {
    "regions": 4,
@@ -515,7 +520,7 @@
     "total": 4,
     "verified": 1,
     "share": 0.25,
-    "low_agreement": 1,
+    "low_agreement": 0,
     "items": [
      {
       "rid": "p1-r01",
@@ -541,11 +546,11 @@
       "rid": "p1-r03",
       "page": 1,
       "verified": false,
-      "agreement": 0.0,
+      "agreement": 0.667,
       "reasons": [
        "1 offene Stelle(n)",
        "1 Formel(n) unsicher/fehlend",
-       "Leser stimmen zu 0% überein"
+       "Leser stimmen zu 67% überein"
       ],
       "source": "block",
       "class": "math"
@@ -573,12 +578,12 @@
    "score": 82,
    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
   },
-  "finished": "2026-11-22T10:21:38+00:00",
-  "seconds": 26.3,
+  "finished": "2026-11-22T13:52:38+00:00",
+  "seconds": 17.6,
   "compile": {
    "ok": true,
    "errors": [],
-   "seconds": 11.6
+   "seconds": 9.7
   },
   "repaired_bands": 0,
   "failed_bands": 0
@@ -586,11 +591,11 @@
  "pages": [
   "page-001.png"
  ],
- "tex_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmp336g93es/data/handwritten/0002-Krafte_V2/Krafte_V2.tex",
- "pdf_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmp336g93es/data/handwritten/0002-Krafte_V2/Krafte_V2.pdf",
+ "tex_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmp_8iaxsm8/data/handwritten/0002-Krafte_V2/Krafte_V2.tex",
+ "pdf_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmp_8iaxsm8/data/handwritten/0002-Krafte_V2/Krafte_V2.pdf",
  "history": [
   {
-   "name": "20261122-112138-024532-review-4.tex",
+   "name": "20261122-145238-810636-review-4.tex",
    "size": 7380
   }
  ],

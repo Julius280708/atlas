@@ -55,3 +55,45 @@ exactly right; none was free of errors, so accepting any of them as VERIFIED (= 
 a false acceptance. Two V3 signals were nevertheless wrong: the per-region PDF check failed on maths-heavy regions
 (overlines, exponents: the PDF text order differs from the source) — 07-10 VK p1 "text coverage 75 %" while 97.7 % of
 the reference words are in the PDF — and a lone `\mathbb{R}` of the second reader counted as a missing formula.
+
+## 2. Adaptive recognition — first run and the corrections it led to (development pages only)
+
+First adaptive run (`hw.recognition=adaptive`, commit 2a62c3c + c60cf12) on the 5 `reference.json` pages, compared per
+reference line with V2 and V3 (`hw_line_analysis.py`; weighted CER, maths excluded):
+
+| | V2 | V3 final | V4 first run |
+|---|---|---|---|
+| prose lines | 0.104 | 0.135 | 0.131 |
+| mixed lines | 0.220 | 0.117 | 0.236 |
+| Religion page | 0.051 | 0.160 | 0.135 |
+| page CER (report) | – | 0.156 | 0.198 |
+| formulas exact | – | 45.2 % | 32.3 % |
+
+The run was worse overall. What the per-line comparison showed:
+
+* Where the paragraph reading was used on prose it worked as intended (Religion line "1. Gebot: …" 0.34 → 0.02,
+  "Gott geht uns unbedingt an …" 0.51 → 0.01).
+* **Duplicates**: a paragraph line was assigned to one unit while the neighbour unit kept its block reading containing
+  the same line (Religion: one line output twice, line CER 1.32).
+* **Arrows made prose "mixed"**: `$\Rightarrow$`, `$\rightarrow \hat{=}$` counted as maths, the units went to the
+  block path and lost the paragraph's complete version of a line cut at a block border.
+* **Formula-annotated layouts**: on 16-09 Mathe (labels "Parameter / Variable" under formulas, short lines between
+  formulas) the paragraph reader restructured the labels and dropped words; page CER 0.07 → 0.27.
+
+Corrections (commit 7140df4, branch v4-draw): maths segments without letters or digits are punctuation for the
+classification; a paragraph group that contains a maths unit keeps all block readings (and is not read as a paragraph);
+within a group a paragraph line already contained (≥ 70 %) in a unit that keeps its block reading is dropped.
+These are derived from dev pages only; their effect is measured below on all 16 dev pages before the final evaluation.
+
+## 5. Verification calibration — method
+
+`engine/tests/live/hw_verify_calibration.py`: a region is *correct* when the letters/digits of its final text (review
+notes removed) match the best-fitting substring of the page reference with ≤ 5 % edits (approximate substring
+matching; TeX commands removed on both sides). Reported: precision of VERIFIED regions, coverage, false acceptance
+(incorrect regions VERIFIED / incorrect regions), false rejection, agreement-bin calibration, and page verdicts against
+pages whose regions are all correct. A first version aligned reference lines monotonically to regions; it mislabelled
+correct regions (a region with line CER 0.01 scored 0.53) and was replaced.
+
+First measurement (V4 first run, 5 dev pages, 46 regions with ≥ 8 letters): VERIFIED 11, all correct (precision 1.0,
+FAR 0.0), FRR 0.50, coverage 0.24. Agreement is monotone with correctness: < 0.5 → 9 % correct, 0.8–0.9 → 56 %,
+≥ 0.95 → 81 %. No page was VERIFIED and no page was fully correct.

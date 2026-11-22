@@ -46,8 +46,19 @@
    "context": "1.1 Kräfte Die Kraft ist kontroll gerichtet. \\[ F = ma \\] [htbp] \\centering \\begin{tikzpi",
    "why": null,
    "flag_source": "reader",
-   "at": "2026-11-22T10:20:47+00:00"
+   "at": "2026-11-22T13:52:06+00:00"
   }
  ],
- "evaluations": []
+ "evaluations": [],
+ "validation": {
+  "status": "UNVALIDATED",
+  "samples": 1,
+  "documents": 1,
+  "ready": false,
+  "needed": {
+   "samples": 6,
+   "documents": 2
+  },
+  "note": "Wirkung nicht gemessen: Messung auf ungesehenen Dokumenten braucht mindestens 6 bestätigte Korrekturen aus 2 Dokumenten."
+ }
 }
