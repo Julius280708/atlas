@@ -72,13 +72,18 @@ def paragraphs(regions: list[Region], hc_px: float, max_lines: int = MAX_PARA_LI
             gap = r.box[1] - p.box[3]
             ov = min(p.box[2], r.box[2]) - max(p.box[0], r.box[0])
             narrow = min(p.box[2] - p.box[0], r.box[2] - r.box[0])
-            if gap > 1.2 * hc_px or ov < 0.3 * narrow or sum(x.lines for x in cur) + r.lines > max_lines:
+            if gap > 1.2 * hc_px or ov < 0.3 * narrow or sum(page_lines(x) for x in cur) + page_lines(r) > max_lines:
                 out.append(cur)
                 cur = []
         cur.append(r)
     if cur:
         out.append(cur)
     return out
+
+
+def page_lines(r: Region) -> int:
+    """Written lines of a unit from the page's line pitch (layout meta), else the region's own estimate."""
+    return int(r.meta.get("page_lines") or r.lines or 1)
 
 
 def union_region(group: list[Region], rid: str) -> Region:

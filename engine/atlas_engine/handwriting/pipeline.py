@@ -562,7 +562,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
         # blocks of three); formulas keep the block reading. Structure stays the blocks.
         pg["para"] = {}
         if adaptive:
-            hs_ = sorted(x.box[3] - x.box[1] for x in pg["regions"] if x.lines == 1) or [60]
+            hs_ = sorted(x.box[3] - x.box[1] for x in pg["regions"] if AR.page_lines(x) == 1 and x.kind == "text") or [60]
             hc_px = hs_[len(hs_) // 2] / 2.2
             for gi, group in enumerate(AR.paragraphs(pg["regions"], hc_px)):
                 if len(group) < 2:

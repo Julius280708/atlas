@@ -180,17 +180,18 @@ def text_regions(mask: np.ndarray, scale: float, page: int = 1,
                           kind="sketch", lines=0, meta={"source": "layout", "ink": 0, "density": 0, "edge": False,
                                                         "noise": False}))
     ncol = len(columns(m, hc))
-    # number of written lines per region from the page's typical line height (median height of the found lines). The
-    # run-based estimate used the character-height line model (≈ 2.2 character heights), which for this handwriting is
-    # below the real line pitch: most single lines counted as 2–3 lines, so they were treated as tall units and never
-    # grouped (V4 Phase 1 finding: on the Religion pages the V3 "blocks" were single lines).
+    # number of written lines per region from the page's typical line height (median height of the found lines),
+    # meta['page_lines']. The run-based estimate (r.lines) uses the character-height line model (≈ 2.2 character
+    # heights), which for this handwriting is below the real line pitch: most single lines count as 2–3 lines. r.lines
+    # stays what the V3 blocks were built (and measured) with — building the blocks from page_lines made them larger and
+    # was worse (dev formulas exact 45 % → 32 %, V3-test CER 0.160 → 0.190); the V4 paragraph grouping uses page_lines.
     texts = [r for r in out if r.kind == "text" and not r.meta.get("noise")]
     if texts:
         hs = sorted(r.box[3] - r.box[1] for r in texts)
         mh = max(hs[len(hs) // 2], 2.2 * hc * scale)
         for r in out:
             if r.kind == "text":
-                r.lines = max(1, round((r.box[3] - r.box[1]) / mh))
+                r.meta["page_lines"] = max(1, round((r.box[3] - r.box[1]) / mh))
     if group > 1:
         out = reading_blocks(out, hc * scale, group)
     if ncol == 1:
@@ -259,7 +260,8 @@ def reading_blocks(lines: list[Region], hc_px: float, max_lines: int = 3) -> lis
             dens = sum(float(r.meta.get("density", 0)) * (r.box[2] - r.box[0]) * (r.box[3] - r.box[1]) for r in cur)
             meta = dict(cur[0].meta)
             meta.update({"ink": ink, "density": round(dens / area, 4), "edge": any(r.meta.get("edge") for r in cur),
-                         "noise": False, "line_boxes": [list(r.box) for r in cur]})
+                         "noise": False, "line_boxes": [list(r.box) for r in cur],
+                         "page_lines": sum(int(r.meta.get("page_lines", r.lines)) for r in cur)})
             out.append(Region(rid="", page=cur[0].page, box=(x0, y0, x1, y1), kind="text",
                               lines=sum(r.lines for r in cur), meta=meta))
         cur.clear()
