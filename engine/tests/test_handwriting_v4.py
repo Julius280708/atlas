@@ -235,12 +235,12 @@ def test_decide_group_drops_a_paragraph_line_the_block_neighbour_already_gives()
     assert d["a"]["dropped_lines"] == 1 and d["b"]["source"] == "block"
 
 
-def test_prose_keeps_paragraph_unless_second_reader_clearly_prefers_block():
+def test_prose_keeps_paragraph_even_when_second_reader_prefers_block():
+    # the margin rule was measured without benefit on the dev pages (one gain, one loss) and is off
     block = "Besondere Verantwortung und Stellung des Herzens hier"
     para = "Gesamte Verantwortung und Stellung des Kindes dort"
-    assert A.decide("prose", block, para, block)["source"] == "block"
-    near = "Besondere Verantwortung und Stellung des Kindes dort"
-    assert A.decide("prose", block, para, near)["source"] == "paragraph"
+    assert A.PROSE_MARGIN is None
+    assert A.decide("prose", block, para, block)["source"] == "paragraph"
 
 
 def test_short_readings_are_found_page_relative():
@@ -327,3 +327,22 @@ def test_prose_in_maths_delimiters_and_illegible_units_do_not_make_maths():
                       "$\\Rightarrow Gott ist das, was uns unbedingt angeht$") == "prose"
     assert A.classify("f strich von x gleich drei", "$f'(x) = 3$") == "math"      # a real formula still counts
     assert A.illegible("\\unleserlich \\unleserlich{}") and not A.illegible("Gott \\unleserlich")
+
+
+def test_unit_contained_in_neighbours_paragraph_is_not_output_twice():
+    us = [{"rid": "a", "cls": "prose", "block": "Im Gegenzug verspricht Gott: Ich will dir genug geben und",
+           "para": "Im Gegenzug verspricht Gott: Ich will dir genug geben und dir aus aller Not helfen",
+           "second": "Im Gegenzug verspricht Gott: Ich will dir genug geben und"},
+          {"rid": "b", "cls": "prose", "block": "dir aus alter Not helfen", "para": None,
+           "second": "dir aus aller Not helfen"}]
+    d = A.decide_group(us)
+    assert d["a"]["source"] == "paragraph" and d["b"]["source"] == "contained" and d["b"]["text"] == ""
+
+
+def test_one_symbol_line_does_not_block_a_prose_group():
+    prose = {"cls": "prose", "block": "Luther fordert Vertrauen auf Gott", "para": "Luther fordert Vertrauen auf Gott",
+             "second": "Luther fordert Vertrauen auf Gott"}
+    us = [dict(prose, rid=f"p{i}") for i in range(4)] + [{"rid": "m", "cls": "math", "block": "$x$", "para": None,
+                                                          "second": "$x$"}]
+    d = A.decide_group(us)
+    assert d["p0"]["source"] == "paragraph" and d["m"]["source"] == "block"

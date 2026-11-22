@@ -676,6 +676,13 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                     rregs.append({**r.as_dict(), "status": "in_figure_dropped", "primary": (prim.get("plain") or "")[:200],
                                   "second": sec[:200], "items": 0, "consensus": {}})
                     continue
+            if adaptive and (decisions.get(r.rid) or {}).get("source") == "contained":
+                # its lines are in the neighbouring unit's paragraph reading — nothing of its own to output
+                d_ = decisions[r.rid]
+                rregs.append({**r.as_dict(), "status": "contained", "primary": (prim.get("plain") or "")[:200],
+                              "second": sec[:200], "items": 0, "consensus": {},
+                              "arbitration": {k_: v_ for k_, v_ in d_.items() if k_ != "text"} | {"paragraph": para_of.get(r.rid)}})
+                continue
             if re.fullmatch(r"\s*(BRUNNEN|OXFORD|LEITZ|HERLITZ|STAEDTLER|LANDRÉ|LANDRE)\W*\s*", sec, re.I):
                 sec = ""                                  # printed brand logo of the paper, not handwriting
             if prim.get("echo") and not substantial:

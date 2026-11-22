@@ -21,9 +21,11 @@ from .layout import Region
 MATH_SHARE_MATH = 0.6       # > 60 % of the characters inside maths → maths unit
 MATH_SHARE_MIXED = 0.05     # > 5 % → mixed (thresholds of the Phase-1 line analysis)
 MAX_PARA_LINES = 8
-PROSE_MARGIN = 0.15         # prose keeps the paragraph reading unless the second reader agrees clearly better with the
-                            # block (dev evidence weak: 1 unit, 11-11 Religion r09, block 8 vs paragraph 20 errors; no
-                            # paragraph unit with margin ≥ 0.15 had a better paragraph reading)
+PROSE_MARGIN = None         # off. Tried 0.15 (prose keeps the block reading when the second reader agrees with it by
+                            # ≥ 0.15 more): on the dev pages it helped once (11-11 r09) and hurt once (21-10 r17, "acht"
+                            # kept where the paragraph read "geht") — no evidence for it, the simpler rule stays
+MATH_GROUP_SHARE = 1 / 3    # a paragraph group is a formula-annotated layout when ≥ 1/3 of its units are maths units
+                            # (16-09 Mathe: 1 of 3 and 1 of 2; 21-10 Religion: one symbol line among 5 prose units)
 
 
 # ---- classification -----------------------------------------------------------------------------------------------------
@@ -258,7 +260,8 @@ def decide(cls: str, block_text: str, para_text: str | None, second: str, margin
     if fit < 0.3:
         return {"source": "block", "text": block_text, "reason": "paragraph text does not fit this unit",
                 "p_sim": p_sim, "b_sim": b_sim}
-    if margin and cls == "prose" and b_sim is not None and p_sim is not None and b_sim - p_sim >= PROSE_MARGIN:
+    if margin and PROSE_MARGIN is not None and cls == "prose" and b_sim is not None and p_sim is not None \
+            and b_sim - p_sim >= PROSE_MARGIN:
         return {"source": "block", "text": block_text, "p_sim": p_sim, "b_sim": b_sim,
                 "reason": "prose unit: the second reader clearly confirms the block reading"}
     if cls == "mixed" and second and b_sim is not None and p_sim is not None and b_sim > p_sim:
@@ -278,7 +281,7 @@ def decide_group(units: list[dict]) -> dict[str, dict]:
         contains (containment ≥ 0.7) is removed from the paragraph units — the same line must not appear twice
         (dev page 21-10 Religion: a line assigned to the neighbour unit was output twice)."""
     out: dict[str, dict] = {}
-    if any(u["cls"] == "math" for u in units):
+    if units and sum(u["cls"] == "math" for u in units) >= MATH_GROUP_SHARE * len(units):
         for u in units:
             b_sim = similarity(u["block"], u["second"]) if u["second"] else None
             out[u["rid"]] = {"source": "block", "text": u["block"], "p_sim": None, "b_sim": b_sim,
@@ -304,6 +307,16 @@ def decide_group(units: list[dict]) -> dict[str, dict]:
         if len(keep) < len(ls):
             d2["dropped_lines"] = len(ls) - len(keep)
         out[u["rid"]] = d2
+    # a unit without paragraph lines of its own whose block reading a neighbour's paragraph text already contains (the
+    # paragraph reader gave the line to the neighbour — typically a line cut at a block border): not output twice
+    # (dev page 21-10 Religion: "dir aus aller Not helfen" from the paragraph, then "dir aus alter Not helfer" again)
+    paras = [out[u["rid"]]["text"] for u in units if out[u["rid"]]["source"] == "paragraph"]
+    for u in units:
+        d = out[u["rid"]]
+        if d["source"] == "block" and not (u.get("para") or "").strip() and u["cls"] != "math" and paras \
+                and len(_tokens(u["block"])) >= 2 and max(_containment(u["block"], t) for t in paras) >= 0.7:
+            out[u["rid"]] = dict(d, source="contained", text="",
+                                 reason="contained in the neighbouring unit's paragraph reading")
     return out
 
 
