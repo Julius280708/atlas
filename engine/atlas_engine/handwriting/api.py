@@ -48,7 +48,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         return {"latex": C.tex_available(), "vision_model": llm.role_config("vision").model,
                 "reader_model": llm.handwriting_model(), "reading": db.get_setting("hw.reading") or "regions",
                 "profile_mode": PS.profile_mode(db), "formula_pass": bool(db.get_setting("hw.formula_pass", False)),
-                "segmentation": db.get_setting("hw.segmentation") or "v3", "texteller": tt_available(), "texteller_check": db.get_setting("hw.texteller_check", True)}
+                "segmentation": db.get_setting("hw.segmentation") or "v3", "recognition": db.get_setting("hw.recognition") or "adaptive", "texteller": tt_available(), "texteller_check": db.get_setting("hw.texteller_check", True)}
 
     @app.get("/hw/documents")
     async def hw_list():
@@ -263,9 +263,11 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
             db.set_setting("hw.formula_pass", bool(body["formula_pass"]))   # hybrid: extra formula reading (default off)
         if body.get("segmentation") in ("v3", "v3-lines", "v3-para", "v2"):
             db.set_setting("hw.segmentation", body["segmentation"])
+        if body.get("recognition") in ("adaptive", "blocks"):
+            db.set_setting("hw.recognition", body["recognition"])   # V4 adaptive (default) or V3 blocks
         if body.get("profile_mode") in PS.PROFILE_MODES:
             db.set_setting("hw.profile_mode", body["profile_mode"])  # legacy = image examples on every line (old)
         return {"texteller_check": db.get_setting("hw.texteller_check", True),
                 "reading": db.get_setting("hw.reading") or "regions", "profile_mode": PS.profile_mode(db),
-                "formula_pass": bool(db.get_setting("hw.formula_pass", False)), "segmentation": db.get_setting("hw.segmentation") or "v3",
+                "formula_pass": bool(db.get_setting("hw.formula_pass", False)), "segmentation": db.get_setting("hw.segmentation") or "v3", "recognition": db.get_setting("hw.recognition") or "adaptive",
                 "reader_model": llm.handwriting_model(), "second_reader": llm.role_config("vision").model}

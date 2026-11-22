@@ -28,7 +28,10 @@ from pathlib import Path
 from . import latexfix as LF
 from . import lines as LN
 
-TRIVIAL = re.compile(r"^[A-Za-z]$|^\\[A-Za-z]+$|^\d$")
+AGREE_OK = 0.8      # region confirmed when the second reading agrees at least this much (calibrated on dev, §5)
+AGREE_LOW = 0.5     # below: the readers read different things
+LOW_SHARE = 0.3     # more than this share of regions with low agreement → page UNRELIABLE
+TRIVIAL = re.compile(r"^[A-Za-z]$|^\\[A-Za-z]+$|^\d$|^\\(?:mathbb|mathcal|mathrm|bar|vec|overline)\{[A-Za-z0-9]\}$")
 
 
 def spelled_text(inner: str) -> bool:
@@ -252,7 +255,30 @@ def region_in_pdf(band_tex: str, pdf_text: str, pdf_sig: str) -> tuple[bool, flo
         return True, 1.0
     sm = difflib.SequenceMatcher(None, sig, pdf_sig, autojunk=False)
     r = sum(b.size for b in sm.get_matching_blocks()) / len(sig)
-    return r >= 0.75, round(r, 3)
+    if r >= 0.75:
+        return True, round(r, 3)
+    # typeset maths is extracted from the PDF in another order (exponents, fractions, overlines): V3 counted such
+    # regions as missing (07-10 VK p1: "75 % text coverage" while 97.7 % of the reference words were in the PDF).
+    # Second test without order: the region's letters/digits as a multiset within the text extracted from the PDF.
+    if len(sig) >= 4:
+        pool: dict[str, int] = {}
+        for ch in pdf_sig:
+            pool[ch] = pool.get(ch, 0) + 1
+        hit = 0
+        for ch in sig:
+            if pool.get(ch, 0) > 0:
+                pool[ch] -= 1
+                hit += 1
+        r2 = hit / len(sig)
+        return r2 >= 0.95 and r >= 0.5, round(max(r, r2 * 0.75), 3)
+    return False, round(r, 3)
+
+
+def _clean_marks(tex: str) -> str:
+    """Final region text without review notes; uncertain passages keep the main reading."""
+    from .pipeline import strip_command
+    t = strip_command(tex or "", "pruefen")
+    return re.sub(r"\\unsicher(?:\[(?:[^\[\]]|\[[^\]]*\])*\])?\{((?:[^{}]|\{[^{}]*\})*)\}", r"\1", t)
 
 
 def verify(rec: dict, pages_out: list[dict], figures: dict, tex: str, compile_res: dict, pdf: Path | None,
@@ -318,6 +344,42 @@ def verify(rec: dict, pages_out: list[dict], figures: dict, tex: str, compile_re
     rep["latex"] = {"errors": len(compile_res.get("errors") or []), "warnings": warns[:20],
                     "repaired_or_preserved_lines": sum(b.get("line_failed", 0) for pg in pages_out for b in pg["bands"]),
                     "failed_regions": sum(1 for pg in pages_out for b in pg["bands"] if b.get("failed"))}
+    # region level (V4): a region is confirmed when it is in the PDF, has no open review item, all its formulas are typeset
+    # without a mark and the independent second reading agrees with the final text (agreement ≥ AGREE_OK; calibrated
+    # on the development pages, docs/handwriting-v4.md §5)
+    from .arbitrate import similarity as _sim
+    led_by: dict[str, list] = {}
+    for e in ledg:
+        led_by.setdefault(e["rid"], []).append(e)
+    not_pdf = set(rep["text"]["not_in_pdf"]) | set(missing_regions)
+    rchecks = []
+    for r in content_regions:
+        rid = r["rid"]
+        final = bands_by_rid.get(rid, "")
+        sec = r.get("second") or ""
+        why = []
+        if r.get("status") != "read":
+            why.append({"second_only": "nur zweiter Leser", "unread": "nicht gelesen"}.get(r.get("status"), r.get("status")))
+        if rid in not_pdf:
+            why.append("nicht im PDF")
+        if r.get("items"):
+            why.append(f"{r['items']} offene Stelle(n)")
+        bad_f = [e for e in led_by.get(rid, []) if e["status"] not in ("reconstructed", "text")]
+        if bad_f:
+            why.append(f"{len(bad_f)} Formel(n) unsicher/fehlend")
+        agr = round(_sim(_clean_marks(final), LF.sanitize(sec)), 3) if sec.strip() else None
+        if agr is None:
+            why.append("keine unabhängige Lesung")
+        elif agr < AGREE_OK:
+            why.append(f"Leser stimmen zu {agr:.0%} überein")
+        rchecks.append({"rid": rid, "page": r.get("page"), "verified": not why, "agreement": agr, "reasons": why,
+                        "source": (r.get("arbitration") or {}).get("source"), "class": (r.get("arbitration") or {}).get("class")})
+    n_r = len(rchecks)
+    n_ok = sum(1 for c in rchecks if c["verified"])
+    low = sum(1 for c in rchecks if c["agreement"] is not None and c["agreement"] < AGREE_LOW)
+    rep["regions"] = {"total": n_r, "verified": n_ok, "share": round(n_ok / n_r, 3) if n_r else None,
+                      "low_agreement": low, "items": rchecks,
+                      "rule": f"bestätigt = im PDF, keine offene Stelle, Formeln gesetzt, Übereinstimmung ≥ {AGREE_OK:.0%}"}
     # verdict
     tc = rep["text"]["coverage"]
     fpres = fcov["preserved"] if fcov["preserved"] is not None else 1.0
@@ -336,6 +398,8 @@ def verify(rec: dict, pages_out: list[dict], figures: dict, tex: str, compile_re
             reasons.append("Zeichnung fehlt")
         if pdf_info["empty_pages"]:
             reasons.append("leere Seite im PDF")
+        if n_r and low > LOW_SHARE * n_r:
+            reasons.append(f"Leser uneinig in {low} von {n_r} Bereichen")
         overall = "UNRELIABLE" if reasons else "VERIFIED"
         if overall == "VERIFIED":
             soft = []
@@ -347,6 +411,8 @@ def verify(rec: dict, pages_out: list[dict], figures: dict, tex: str, compile_re
                 soft.append("Segmentierung prüfen")
             if rep["diagrams"]["original_image"]:
                 soft.append(f"{rep['diagrams']['original_image']} Zeichnung(en) nur als Original")
+            if n_r and n_ok < n_r:
+                soft.append(f"{n_r - n_ok} von {n_r} Bereichen nicht bestätigt")
             if soft:
                 overall, reasons = "NEEDS REVIEW", soft
     # score: what share of the written content is in the PDF as converted, trustworthy LaTeX

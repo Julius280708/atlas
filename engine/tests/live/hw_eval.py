@@ -165,6 +165,8 @@ async def run(suffix: str = "") -> None:
     eng = Engine()
     if os.environ.get("HW_FORMULA_PASS"):              # hybrid arm: formula pass on isolated formula regions
         eng.db.set_setting("hw.formula_pass", os.environ["HW_FORMULA_PASS"] == "1")
+    if os.environ.get("HW_RECOGNITION"):               # adaptive (V4) | blocks (V3)
+        eng.db.set_setting("hw.recognition", os.environ["HW_RECOGNITION"])
     if os.environ.get("HW_SEGMENTATION"):              # v2 = previous segmentation
         eng.db.set_setting("hw.segmentation", os.environ["HW_SEGMENTATION"])
     if os.environ.get("HW_PROFILE_MODE"):              # benchmark arm: text / text_math / text_math_img / legacy

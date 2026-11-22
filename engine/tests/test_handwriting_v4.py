@@ -84,3 +84,89 @@ def test_order_by_second_reorders_only_clear_cases():
     # a second reading with other content: nothing is reordered
     _, ch3 = A.order_by_second(main, "Etwas völlig anderes\nNoch etwas")
     assert not ch3
+
+
+# ---- pipeline: paragraph reading and arbitration end to end ------------------------------------------------------------
+
+import asyncio  # noqa: E402
+import base64  # noqa: E402
+import io  # noqa: E402
+import re  # noqa: E402
+
+from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+
+from test_handwriting import FakeV2  # noqa: E402
+
+PROSE = ["Gott geht uns unbedingt an trotzdem", "können wir uns ihm nicht konkret", "annähern und ihn nicht erfassen",
+         "aber Gott kann uns begegnen und", "transzendiert unsere Wirklichkeit"]
+
+
+class FakeAdaptive(FakeV2):
+    """Answers by crop height: the paragraph crop (5 lines) gets the right text; the blocks get misread words; the second
+    reader reads the blocks like the main reader but with the moved line in place."""
+
+    def __init__(self, db):
+        super().__init__(db)
+        self.reads = {"paragraph": 0, "block": 0}
+
+    async def chat_detailed(self, role, messages, *, options=None, timeout=900, top_logprobs=4, model=None):
+        img = None
+        for m in messages:
+            for b in m.get("images") or []:
+                img = Image.open(io.BytesIO(base64.b64decode(b)))
+        h = img.height if img else 0          # crop heights here: paragraph ~450, blocks ~265 / ~175
+        if model == "fake-hw":
+            if h > 380:
+                self.reads["paragraph"] += 1
+                t = "\n".join(PROSE)
+            elif h > 220:
+                self.reads["block"] += 1
+                t = "Gott acht uns unbedingt an trotzdem\nkönnen wir uns ihm nicht konkret\nannähern und ihn nicht erfassen"
+            else:
+                self.reads["block"] += 1
+                t = "aber Gott kann uns begegnen und\ntranszendiert unsere Wirklichkeit"
+            toks = [(w, 0.97, []) for w in re.findall(r"\S+\s*", t)]
+        else:
+            t = ("Gott acht uns unbedingt an trotzdem\nkönnen wir uns ihm nicht konkret\nannähern und ihn nicht erfassen"
+                 if h > 220 else "aber Gott kann uns begegnen und\ntranszendiert unsere Wirklichkeit")
+            toks = [(t, 0.97, [])]
+        return {"text": t, "tokens": toks}
+
+
+def _prose_page(path):
+    img = Image.new("RGB", (1600, 1400), "white")
+    d = ImageDraw.Draw(img)
+    try:
+        f = ImageFont.truetype("/System/Library/Fonts/Noteworthy.ttc", 46)
+    except OSError:
+        f = ImageFont.load_default()
+    for i, t in enumerate(PROSE):
+        d.text((160, 200 + i * 62), t, fill=(25, 30, 110), font=f)
+    img.save(path)
+    return path
+
+
+def test_pipeline_reads_prose_paragraphs_and_arbitrates(paths, tmp_path):
+    from atlas_engine.db import Database
+    from atlas_engine.handwriting import pipeline as PL
+    from atlas_engine.handwriting import store as S
+    db = Database(paths)
+    db.set_setting("hw.texteller_check", False)
+    did = S.create(db, paths, [_prose_page(tmp_path / "Religion 21-10-2026.png")], title="V4", subject="Religion")
+    fake = FakeAdaptive(db)
+    asyncio.run(PL.process(db, fake, paths, did, lambda *a, **k: None))
+    rec = S.load_recognition(paths, S.get(db, did))
+    regs = [r for r in rec["pages"][0]["regions"] if r.get("status") == "read"]
+    assert fake.reads["paragraph"] == 1                         # one paragraph reading for the two blocks
+    arb = [r["arbitration"] for r in regs]
+    assert all(a and a["class"] == "prose" and a["source"] == "paragraph" for a in arb)
+    tex = S.read_source(paths, S.get(db, did))
+    # the paragraph reading supplies the words; where the second reader disagrees the word stays marked (uncertainty kept)
+    assert "Gott \\unsicher[acht]{geht} uns unbedingt an" in tex
+    assert "Gott acht uns" not in tex
+    # V3 behaviour stays selectable
+    db.set_setting("hw.recognition", "blocks")
+    did2 = S.create(db, paths, [_prose_page(tmp_path / "Religion 22-10-2026.png")], title="V3", subject="Religion")
+    fake2 = FakeAdaptive(db)
+    asyncio.run(PL.process(db, fake2, paths, did2, lambda *a, **k: None))
+    assert fake2.reads["paragraph"] == 0
