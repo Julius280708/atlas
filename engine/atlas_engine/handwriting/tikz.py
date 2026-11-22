@@ -186,6 +186,16 @@ def _text(s: str) -> str:
     return LF.sanitize(s).replace("\n", " ")
 
 
+def caption(cap: str) -> str:
+    """\\caption with a short form without maths: the caption's argument is moved (list of figures, PDF bookmarks), where
+    maths commands such as \\mathbb break the compilation (found on dev page 30-09 VK: a model caption with
+    $\\mathbb{Z}$). With an optional short caption, the long one is only typeset."""
+    short = LF._MATH_SEG.sub(lambda m: re.sub(r"\\[A-Za-z]+|[{}$\\^_]", "", m.group(0)).strip(), cap)
+    short = re.sub(r"\\[A-Za-z]+\*?|[{}\[\]]", "", short)
+    short = re.sub(r"\s+", " ", short).strip() or "Skizze"
+    return f"\\caption[{short}]{{{cap}}}"
+
+
 def _color(c: str | None) -> str:
     return COLORS.get((c or "ink").lower().replace(" ", ""), "black")
 
@@ -562,7 +572,7 @@ def figure_latex(fig: dict, label: str, original_rel: str | None, lang: str = "d
         if fig["status"] == "doubtful":
             probs = "; ".join(p.get("description", "") for p in fig.get("problems") or [])[:120]
             check = "\\pruefen{" + _text("Zeichnung prüfen" + (": " + probs if probs else "")) + "}\n"
-        return (f"\\begin{{figure}}[htbp]\n\\centering\n{check}{fig['tikz']}\n\\caption{{{cap}}}\\label{{{label}}}\n\\end{{figure}}")
+        return (f"\\begin{{figure}}[htbp]\n\\centering\n{check}{fig['tikz']}\n{caption(cap)}\\label{{{label}}}\n\\end{{figure}}")
     img = f"\\includegraphics[width={_num(min(width_cm, 12))}cm,height=8cm,keepaspectratio]{{{original_rel}}}" if original_rel else ""
     return (f"\\begin{{figure}}[htbp]\n\\centering\n\\pruefen{{Skizze nicht rekonstruiert}}\n\\begin{{originalskizze}}\n{img}\n"
-            f"\\end{{originalskizze}}\n\\caption{{{cap}}}\\label{{{label}}}\n\\end{{figure}}")
+            f"\\end{{originalskizze}}\n{caption(cap)}\\label{{{label}}}\n\\end{{figure}}")

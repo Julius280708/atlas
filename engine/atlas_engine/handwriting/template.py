@@ -53,7 +53,7 @@ PREAMBLE = r"""%% --------------------------------------------------------------
 \usepackage{microtype}
 \usepackage{marginnote}
 \usepackage{csquotes}
-\usepackage{amsmath,amsthm,mathtools}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{stmaryrd}
 \usepackage{cancel}
 \usepackage{siunitx}

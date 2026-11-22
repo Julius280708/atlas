@@ -29,11 +29,16 @@ PROSE_MARGIN = 0.15         # prose keeps the paragraph reading unless the secon
 # ---- classification -----------------------------------------------------------------------------------------------------
 
 def _connector(seg: str) -> bool:
-    """A maths segment without letters or digits ($\\Rightarrow$, $\\rightarrow \\hat{=}$, $\\heartsuit$): arrows and
+    """Not a formula for the classification: a maths segment without letters or digits ($\\Rightarrow$, $\\rightarrow \\hat{=}$, $\\heartsuit$): arrows and
     symbols that notes use as punctuation in prose — they do not make a unit mixed (measured on the dev pages: Religion
     lines with arrows were sent to the block path and lost their paragraph context)."""
     inner = re.sub(r"\\[A-Za-z]+\*?", " ", seg)
-    return not re.search(r"[A-Za-z0-9]", inner)
+    if not re.search(r"[A-Za-z0-9]", inner):
+        return True
+    # prose wrapped in maths delimiters (second reader: "$\\Rightarrow Gott ist das, was uns …$", "$$\\text{mit} …$$"):
+    # two or more words of ≥ 4 letters are text, not a formula (dev page 21-10 Religion: such units made whole
+    # paragraph groups "maths", so the paragraph reading was never used)
+    return len(re.findall(r"[A-Za-zÄÖÜäöüß]{4,}", inner)) >= 2
 
 
 def math_share(tex: str) -> float:
@@ -42,6 +47,11 @@ def math_share(tex: str) -> float:
         return 0.0
     m = sum(len(x.group(0)) for x in LF._MATH_SEG.finditer(t) if not _connector(x.group(0)))
     return m / max(1, len(t))
+
+
+def illegible(primary: str) -> bool:
+    """The main reader saw nothing legible (empty or only \\unleserlich): such a unit is noise for classification."""
+    return not re.sub(r"\\unleserlich(\{\})?|\s", "", primary or "")
 
 
 def classify(primary: str, second: str = "") -> str:
@@ -195,7 +205,7 @@ def take_formulas(p_text: str, b_text: str) -> tuple[str, int]:
     distance ≤ 0.6, each used once, in order). Formulas of the block reading that found no partner are not added here —
     the formula ledger restores them (marked) if they are missing from the result."""
     from ..notebook.recognize import tex_distance
-    b_math = [m.group(0) for m in LF._MATH_SEG.finditer(b_text or "")]
+    b_math = [m.group(0) for m in LF._MATH_SEG.finditer(LF.strip_sentinels(b_text or ""))]
     if not b_math:
         return p_text, 0
     used: set[int] = set()

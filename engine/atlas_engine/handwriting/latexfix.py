@@ -437,6 +437,16 @@ _MATH_SEG = re.compile(r"((?<!\\)\$(?:[^$\\]|\\.)+?(?<!\\)\$|(?<!\\)\\\[.*?(?<!\
 _SENT = re.compile(S_OPEN + r"(\d+)" + S_SEP + r"(.*?)" + S_CLOSE, re.S)
 
 
+def strip_sentinels(t: str) -> str:
+    """Remove uncertainty placeholders of the main reader's raw text (used where a reading is taken without its marks:
+    formula candidates, paragraph texts, joined line readings). Left in, pdflatex fails on the private-use characters
+    and the whole line is commented out (measured: the formula ledger re-inserted such formulas on 3 V3 pages)."""
+    if not t or not any(ch in t for ch in SENTINELS):
+        return t
+    t = re.sub(S_OPEN + r"\d+" + S_SEP, "", t)
+    return t.replace(S_CLOSE, "").replace(S_OPEN, "").replace(S_SEP, "")
+
+
 def apply_marks(t: str, marks: list[dict]) -> tuple[str, list[dict]]:
     """Replace sentinels with \\unsicher / \\pruefen. marks[i] = {"alts": [...], ...}. Returns text and a list of
     flagged items (kind word|inline_math|display_math, reading, alternatives)."""

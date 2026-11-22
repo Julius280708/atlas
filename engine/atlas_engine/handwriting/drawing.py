@@ -257,7 +257,7 @@ def figure_latex(fig: dict, label: str, original_rel: str | None, lang: str = "d
         draft = ("\n% --- TikZ-Entwurf (nicht verlässlich; als Ausgangspunkt zum manuellen Rekonstruieren) ---\n"
                  + "\n".join("% " + ln for ln in fig["tikz"].split("\n")))
     return (f"\\begin{{figure}}[htbp]\n\\centering\n\\pruefen{{{note}}}\n\\begin{{originalskizze}}\n{img}\n"
-            f"\\end{{originalskizze}}{draft}\n\\caption{{{cap}}}\\label{{{label}}}\n\\end{{figure}}")
+            f"\\end{{originalskizze}}{draft}\n{TZ.caption(cap)}\\label{{{label}}}\n\\end{{figure}}")
 
 
 def check_figure(img: Image.Image, box: tuple[int, int, int, int]) -> dict:  # noqa: C901

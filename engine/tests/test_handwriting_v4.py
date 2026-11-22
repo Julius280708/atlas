@@ -310,3 +310,20 @@ def test_pipeline_rereads_lines_of_a_block_read_too_short(paths, tmp_path):
     assert fake.line_reads == 3
     assert "Mensch ist gewollt" in tex and "steht in Beziehung" in tex
     assert "Zeilen einzeln nachgelesen" in tex
+
+
+def test_placeholders_never_reach_the_latex():
+    from atlas_engine.handwriting import latexfix as LF
+    from atlas_engine.handwriting import verify as V
+    raw = "NS bei $" + LF.S_OPEN + "0" + LF.S_SEP + LF.S_CLOSE + "x=0$"
+    assert LF.strip_sentinels(raw) == "NS bei $x=0$"
+    assert all(ch not in c["tex"] for c in V.formula_candidates(raw, "") for ch in LF.SENTINELS)
+    out, _ = A.take_formulas("bei $x = 0$", raw)
+    assert not any(ch in out for ch in LF.SENTINELS)
+
+
+def test_prose_in_maths_delimiters_and_illegible_units_do_not_make_maths():
+    assert A.classify("$\\Rightarrow$ Gott ist das, was uns angeht",
+                      "$\\Rightarrow Gott ist das, was uns unbedingt angeht$") == "prose"
+    assert A.classify("f strich von x gleich drei", "$f'(x) = 3$") == "math"      # a real formula still counts
+    assert A.illegible("\\unleserlich \\unleserlich{}") and not A.illegible("Gott \\unleserlich")

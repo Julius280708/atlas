@@ -554,7 +554,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 merged = AR.merge_line_readings(old_.get("plain") or "", plains)
                 if merged is not None:
                     pg["primary"][r.rid] = {**{k_: v_ for k_, v_ in old_.items() if k_ not in ("degenerate", "empty")},
-                                            "raw": "\n".join(raws), "plain": merged, "marks": [], "empty": False,
+                                            "raw": LF.strip_sentinels("\n".join(raws)), "plain": merged, "marks": [], "empty": False,
                                             "figure": False, "reread_lines": len(lb), "reread_failed": bad,
                                             "reread_reason": "degenerate" if old_.get("degenerate") else "short"}
         # V4 adaptive recognition: paragraphs (consecutive blocks) that contain prose are read once more as a whole —
@@ -568,7 +568,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 if len(group) < 2:
                     continue
                 cls = [AR.classify((pg["primary"].get(x.rid) or {}).get("plain") or "", pg["second"].get(x.rid, ""))
-                       for x in group if not (pg["primary"].get(x.rid) or {}).get("empty")]
+                       for x in group if not (pg["primary"].get(x.rid) or {}).get("empty")
+                       and not AR.illegible((pg["primary"].get(x.rid) or {}).get("plain") or "")]
                 if "math" in cls or not cls:
                     continue                              # formulas in the group: the block readings are used
                 u = AR.union_region(group, f"p{pg['page']}-P{gi + 1:02d}")
@@ -637,7 +638,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 if r.rid not in para_of:
                     continue
                 pr_ = pg["primary"].get(r.rid) or {}
-                if pr_.get("empty"):
+                if pr_.get("empty") or AR.illegible(pr_.get("plain") or ""):
                     continue
                 sec_ = pg["second"].get(r.rid, "")
                 groups_.setdefault(para_of[r.rid], []).append(
@@ -745,7 +746,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                         d_ = decisions[r.rid]
                         if d_["source"] == "paragraph":
                             raw_used = d_["text"]
-                            marks_used = []               # token marks belong to the block reading
+                            # the placeholders in the paragraph text index the paragraph reading's marks
+                            marks_used = (((pg.get("para") or {}).get(para_of[r.rid]) or {}).get("reading") or {}).get("marks") or []
                         arb = {k_: v_ for k_, v_ in d_.items() if k_ != "text"}
                         arb.update({"class": cls_, "paragraph": para_of[r.rid]})
                     else:
@@ -762,6 +764,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 tex = LF.sanitize(raw_used)
                 tex = _drop_repeats(tex, prev_texts)
                 tex, flagged = LF.apply_marks(tex, marks_used)
+                tex = LF.strip_sentinels(tex)        # placeholders without a mark (paragraph / re-read text)
                 if prim.get("reread_lines"):
                     note_ = (f"Zeilen einzeln nachgelesen (Block unvollständig gelesen) – prüfen" if lang == "de"
                              else "Lines re-read one by one (block reading incomplete) – check")

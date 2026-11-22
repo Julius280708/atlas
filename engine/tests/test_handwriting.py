@@ -309,7 +309,7 @@ def test_pipeline_end_to_end_with_fake_model(paths, tmp_path, monkeypatch):
     assert out["compile_ok"] and doc["status"] == "ready" and S.pdf_path(paths, doc).exists()
     assert doc["doc_date"] == "01.10.2026"
     assert "\\nsection{1.1}{Kräfte}" in tex and "\\unsicher[konkret]{kontroll}" in tex
-    assert "\\begin{tikzpicture}" in tex and "$F_G$" in tex and "\\caption{" in tex
+    assert "\\begin{tikzpicture}" in tex and "$F_G$" in tex and "\\caption[Kräfte am Block]{Kräfte am Block}" in tex
     assert "\\ABBILDUNG" not in tex and "\\originalseite{1}" in tex
     items = S.items(db, did, "open")
     word = next(i for i in items if i["kind"] == "word")

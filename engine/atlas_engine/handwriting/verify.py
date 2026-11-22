@@ -70,7 +70,7 @@ def formula_candidates(primary_tex: str, second_tex: str) -> list[dict]:
     """Formulas found in one region by the main reader and by the second reader, paired: a second-reader formula that
     matches a main-reader formula (normalised edit distance ≤ 0.5, or contained in it) is the same formula."""
     out: list[dict] = []
-    for _, _, inner, display in LN.math_list(primary_tex or ""):
+    for _, _, inner, display in LN.math_list(LF.strip_sentinels(primary_tex or "")):
         if inner and not TRIVIAL.match(inner.strip()):
             out.append({"tex": inner, "display": display, "sources": ["primary"], "second": None})
     for _, _, inner, display in LN.math_list(second_tex or ""):
@@ -159,7 +159,7 @@ def ensure_formulas(band: dict, cands: list[dict], lang: str = "de") -> int:
         if "primary" in c["sources"]:
             note = ("Formel erkannt, fehlte in der Ausgabe – wieder eingesetzt" if lang == "de"
                     else "Formula recognised but missing from the output – restored")
-            body = LF.sanitize("\\[ " + c["tex"] + " \\]")
+            body = LF.sanitize("\\[ " + LF.strip_sentinels(c["tex"]) + " \\]")
             band["tex"] = band["tex"].rstrip() + "\n\\pruefen{" + note + "}" + body
             c["restored"] = True
         else:
