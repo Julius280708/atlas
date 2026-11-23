@@ -228,6 +228,38 @@ def _words(t: str) -> list[str]:
     return [w.lower() for w in re.findall(r"[A-Za-zÄÖÜäöüß]{3,}", t)]
 
 
+PRINTED = re.compile(r"\b[\w-]+\.(?:de|com|org|net|eu)\b|\b(?:BRUNNEN|OXFORD|LEITZ|HERLITZ|STAEDTLER|LANDR[ÉE]|"
+                     r"MatheGrafix)\b", re.I)
+MIN_WORDS = 4          # V5: fewer words than this are never confirmed (two readers agreeing on "Man kann ab" were wrong,
+MIN_LETTERS = 20       # V4 final evaluation); formulas are judged by the ledger, not here
+
+
+def letters_per_width(text: str, box) -> float:
+    """Letters/digits of a reading per unit of written width (box width / box height × lines is not known for V2
+    regions, so width / height of the box: a region of k lines has k-times the height, so this is per line-height²)."""
+    w, h = max(1, box[2] - box[0]), max(1, box[3] - box[1])
+    n = len(re.findall(r"[A-Za-zÄÖÜäöüß0-9]", re.sub(r"\\[A-Za-z]+", " ", LF._MATH_SEG.sub(" ", text or ""))))
+    return n / (w * h) * 1e4
+
+
+def strict_reasons(final: str, box, page_density: float | None) -> list[str]:
+    """V5 conditions on top of the V4 region rule (Phase 6). Returned as reasons; empty = no objection.
+      * short text: < 4 words or < 20 letters outside maths — two readers often share a misreading of a short line;
+      * printed text (paper brand, web address): not handwriting, never confirmed."""
+    plain = re.sub(r"\\[A-Za-z]+\*?", " ", LF._MATH_SEG.sub(" ", _clean_marks(final or "")))
+    words = re.findall(r"[A-Za-zÄÖÜäöüß]{2,}", plain)
+    letters = len(re.findall(r"[A-Za-zÄÖÜäöüß0-9]", plain))
+    out = []
+    has_math = bool(LF._MATH_SEG.search(final or ""))
+    if PRINTED.search(plain):
+        out.append("gedruckter Text")
+    if not has_math and (len(words) < MIN_WORDS or letters < MIN_LETTERS):
+        out.append("zu kurz für eine Bestätigung")
+    # measured and not used: "amount of text does not fit the image" (letters per written area outside 0.5–2× the page
+    # median) rejected 5 correct and 1 wrong confirmation on 26 pages — no benefit (docs/handwriting-v5.md §6)
+    return out
+
+
 def region_in_pdf(band_tex: str, pdf_text: str, pdf_sig: str) -> tuple[bool, float]:
     """Is the content of one region in the PDF? Words (≥ 3 letters) of its text part must be found (≥ 70 %); a region of
     pure maths is compared by its letter/digit sequence (≥ 75 % in order)."""
@@ -352,6 +384,12 @@ def verify(rec: dict, pages_out: list[dict], figures: dict, tex: str, compile_re
     for e in ledg:
         led_by.setdefault(e["rid"], []).append(e)
     not_pdf = set(rep["text"]["not_in_pdf"]) | set(missing_regions)
+    dens_by_page: dict = {}
+    for r in content_regions:
+        f_ = bands_by_rid.get(r["rid"], "")
+        if r.get("status") == "read" and f_ and r.get("box") and not LF._MATH_SEG.search(f_):
+            dens_by_page.setdefault(r.get("page"), []).append(letters_per_width(f_, r["box"]))
+    page_density = {p: sorted(v)[len(v) // 2] for p, v in dens_by_page.items() if len(v) >= 3}
     rchecks = []
     for r in content_regions:
         rid = r["rid"]
@@ -372,6 +410,7 @@ def verify(rec: dict, pages_out: list[dict], figures: dict, tex: str, compile_re
             why.append("keine unabhängige Lesung")
         elif agr < AGREE_OK:
             why.append(f"Leser stimmen zu {agr:.0%} überein")
+        why += strict_reasons(final, r.get("box"), page_density.get(r.get("page")))
         rchecks.append({"rid": rid, "page": r.get("page"), "verified": not why, "agreement": agr, "reasons": why,
                         "source": (r.get("arbitration") or {}).get("source"), "class": (r.get("arbitration") or {}).get("class")})
     n_r = len(rchecks)
@@ -379,7 +418,8 @@ def verify(rec: dict, pages_out: list[dict], figures: dict, tex: str, compile_re
     low = sum(1 for c in rchecks if c["agreement"] is not None and c["agreement"] < AGREE_LOW)
     rep["regions"] = {"total": n_r, "verified": n_ok, "share": round(n_ok / n_r, 3) if n_r else None,
                       "low_agreement": low, "items": rchecks,
-                      "rule": f"bestätigt = im PDF, keine offene Stelle, Formeln gesetzt, Übereinstimmung ≥ {AGREE_OK:.0%}"}
+                      "rule": f"bestätigt = im PDF, keine offene Stelle, Formeln gesetzt, Übereinstimmung ≥ {AGREE_OK:.0%}, "
+                              f"≥ {MIN_WORDS} Wörter, handschriftlich"}
     # verdict
     tc = rep["text"]["coverage"]
     fpres = fcov["preserved"] if fcov["preserved"] is not None else 1.0

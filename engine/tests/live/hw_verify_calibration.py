@@ -60,6 +60,13 @@ def main(specs: list[str], agree: float | None) -> None:
             regs = [r for p in rec.get("pages", []) for r in p.get("regions", [])
                     if r.get("status") in ("read", "second_only", "unread")]
             texts = [detex("\\begin{document}" + _clean_marks(r.get("final") or "") + "\\end{document}") for r in regs]
+            from atlas_engine.handwriting import verify as VV
+            dens = {}
+            for r_ in regs:
+                f_ = r_.get("final") or ""
+                if r_.get("status") == "read" and f_ and not VV.LF._MATH_SEG.search(f_):
+                    dens.setdefault(r_.get("page"), []).append(VV.letters_per_width(f_, r_["box"]))
+            pdens = {p_: sorted(v)[len(v) // 2] for p_, v in dens.items() if len(v) >= 3}
             ref_sig = sig(detex("\\begin{document}" + "\n".join(rp["text"]) + "\\end{document}"))
             all_ok = True
             for r, t in zip(regs, texts):
@@ -74,7 +81,8 @@ def main(specs: list[str], agree: float | None) -> None:
                              "verified": bool(c.get("verified")), "agreement": c.get("agreement"),
                              "reasons": c.get("reasons"), "cls": c.get("class"), "source": c.get("source"),
                              "marks": (r.get("final") or "").count("\\unsicher") + (r.get("final") or "").count("\\pruefen"),
-                             "chars": len(a_)})
+                             "chars": len(a_),
+                             "strict": VV.strict_reasons(r.get("final") or "", r.get("box"), pdens.get(r.get("page")))})
             pages.append({"file": pg["file"], "page": pg["page"], "verdict": v.get("overall"), "all_regions_ok": all_ok})
 
     def report(name, verified_of):
@@ -89,6 +97,8 @@ def main(specs: list[str], agree: float | None) -> None:
     if os.environ.get("CAL_DUMP"):
         Path(os.environ["CAL_DUMP"]).write_text(json.dumps(rows, ensure_ascii=False))
     report("stored verdicts", lambda r: r["verified"])
+    if os.environ.get("CAL_STRICT"):
+        report("V5 strict rules", lambda r: r["verified"] and not r["strict"])
     if agree is not None:
         def alt(r):
             rs = [x for x in (r["reasons"] or []) if not x.startswith("Leser stimmen")]

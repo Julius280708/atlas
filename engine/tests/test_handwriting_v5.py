@@ -215,3 +215,15 @@ def test_reference_kit_refuses_dev_pages_and_unverified_transcriptions(tmp_path)
     K.build(str(work), str(out))
     p = json.loads(out.read_text())["pages"][0]
     assert p["verified_by_user"] and p["math"][0]["tex"] == "x = 1" and p["text"] == ["Eine neue Seite $x = 1$"]
+
+
+# ---- verification: stricter region confirmation ------------------------------------------------------------------------
+
+def test_short_lines_and_printed_text_are_never_confirmed():
+    from atlas_engine.handwriting import verify as V
+    assert "zu kurz für eine Bestätigung" in V.strict_reasons("Man kann ab:", (0, 0, 500, 60), None)
+    assert "gedruckter Text" in V.strict_reasons("MatheGrafix.de Koordinatensystem mit Gitter und Achsen",
+                                                 (0, 0, 900, 60), None)
+    assert V.strict_reasons("Die Kraft ist gerichtet und wirkt auf den Körper", (0, 0, 1500, 60), None) == []
+    # a short line with a formula is judged by the formula ledger, not by the word count
+    assert V.strict_reasons("Es gilt $f'(x) = 2x$", (0, 0, 900, 60), None) == []
