@@ -186,3 +186,32 @@ def test_pipeline_v5_keeps_frame_contents_and_the_graph(paths, tmp_path):
     tex = S.read_source(paths, S.get(db, did))
     assert tex.count("\\begin{atlasrahmen}") == 1 and tex.count("\\end{atlasrahmen}") == 1
     assert rec["verification"]["compilation"] == "PASS"          # the frame box compiles with real pdflatex
+
+
+# ---- independent evaluation kit --------------------------------------------------------------------------------------
+
+def test_reference_kit_refuses_dev_pages_and_unverified_transcriptions(tmp_path):
+    import json
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parent / "live"))
+    import hw_reference_kit as K
+    src = tmp_path / "neu"
+    src.mkdir()
+    img, d = _page()
+    _write(d, 300, "Eine neue Seite")
+    img.save(src / "Neue Mitschrift.png")
+    img.save(src / "16-09-2026 Mathe H.pdf.png")       # not a dev file name (different name): accepted
+    work = tmp_path / "work"
+    K.prepare(str(src), str(work))
+    txts = sorted(work.glob("*.txt"))
+    assert len(txts) == 1                                 # the second file is the same image → refused
+    t = txts[0].read_text().replace("# subject:", "# subject: Mathematik") + "Eine neue Seite $x = 1$\n"
+    txts[0].write_text(t)
+    out = tmp_path / "ref.json"
+    K.build(str(work), str(out))
+    assert json.loads(out.read_text())["pages"] == []    # not verified by the writer → left out
+    txts[0].write_text(t.replace("verified_by_user: no", "verified_by_user: yes"))
+    K.build(str(work), str(out))
+    p = json.loads(out.read_text())["pages"][0]
+    assert p["verified_by_user"] and p["math"][0]["tex"] == "x = 1" and p["text"] == ["Eine neue Seite $x = 1$"]
