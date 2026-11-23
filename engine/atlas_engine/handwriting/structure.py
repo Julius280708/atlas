@@ -267,6 +267,25 @@ def _inside(inner, outer) -> bool:
 
 # ---- graphs -------------------------------------------------------------------------------------------------------------
 
+def _whole_words(box: tuple, wm_comps: list, hc: int) -> tuple:
+    """Extend a drawing box so that it never cuts through writing: text-mask components the border crosses are taken in,
+    then their neighbours within half a character height on the same row (the other letters of the word), twice at
+    most. Otherwise the cut-off part of a label ("Ableitung" beside a plot) became a text region of its own."""
+    for _ in range(3):
+        grown = box
+        for (y0, x0, y1, x1, a) in wm_comps:
+            cb = (x0, y0, x1, y1)
+            if (x1 - x0) > 12 * hc or (y1 - y0) > 3 * hc or _inside(cb, box):
+                continue
+            touches = _near(cb, box, 0) if _ == 0 else _near(cb, box, 0.5 * hc) and cb[1] < box[3] and cb[3] > box[1]
+            if touches:
+                grown = _union(grown, cb)
+        if grown == box:
+            break
+        box = grown
+    return box
+
+
 def find_graphs(dm: np.ndarray, hc: int, hs, vs) -> list[tuple[tuple[int, int, int, int], list[str]]]:
     """Seeds (curves, axis crosses) grouped when within 2 character heights; each group grows over the drawing strokes
     that touch it (curve parts, ticks, arrows; components no larger than the group) and gets a margin of one character
@@ -312,6 +331,8 @@ def analyse(img: Image.Image, mask: np.ndarray, scale: float, page: int = 1) -> 
     dm2 = _without_sides(dm, frames, hc)
     hs2, vs2 = segments(dm2, hc)
     graphs = find_graphs(dm2, hc, hs2, vs2)
+    wm_comps, _ = L.components(wm)
+    graphs = [(_whole_words(b, wm_comps, hc), e) for b, e in graphs]
     def ov(a, b) -> float:                                # share of a's area inside b
         ix = max(0, min(a[2], b[2]) - max(a[0], b[0]))
         iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))
