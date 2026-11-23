@@ -267,6 +267,44 @@ def _inside(inner, outer) -> bool:
 
 # ---- graphs -------------------------------------------------------------------------------------------------------------
 
+def _trim_text_rows(box: tuple, wm: np.ndarray, strokes: list, hc: int) -> tuple:
+    """Text lines at the top or bottom edge of a drawing box that no drawing stroke passes through are cut off — a
+    heading above a plot or a sentence below it stays text (V5 dev finding, 14-10 VK p1: "Addition und Subtraktion in
+    der Gauß'schen Zahlenebene" and the annotation below the vectors were swallowed by the drawing)."""
+    x0, y0, x1, y1 = box
+    rows = wm[y0:y1, x0:x1].any(axis=1)
+    covered = np.zeros(y1 - y0, dtype=bool)
+    for s in strokes:
+        if s[2] > x0 and s[0] < x1 and s[3] > y0 and s[1] < y1:
+            covered[max(0, s[1] - y0):max(0, min(y1, s[3]) - y0)] = True
+    # bands of text rows separated by ≥ 0.3 character heights of empty rows
+    bands, start, gap = [], None, 0
+    for i, r in enumerate(rows):
+        if r:
+            if start is None:
+                start = i
+            gap = 0
+        elif start is not None:
+            gap += 1
+            if gap >= max(2, int(0.3 * hc)):
+                bands.append((start, i - gap + 1))
+                start, gap = None, 0
+    if start is not None:
+        bands.append((start, len(rows)))
+    top, bot = 0, len(rows)
+    for a, b in bands:                                        # from the top
+        if covered[a:b].any():
+            break
+        top = b
+    for a, b in reversed(bands):                              # from the bottom
+        if covered[a:b].any() or b <= top:
+            break
+        bot = a
+    if bot - top < 4 * hc:
+        return box                                            # nothing sensible left: keep the box as it was
+    return (x0, y0 + top, x1, y0 + bot)
+
+
 def _whole_words(box: tuple, wm_comps: list, hc: int) -> tuple:
     """Extend a drawing box so that it never cuts through writing: text-mask components the border crosses are taken in,
     then their neighbours within half a character height on the same row (the other letters of the word), twice at
@@ -332,7 +370,10 @@ def analyse(img: Image.Image, mask: np.ndarray, scale: float, page: int = 1) -> 
     hs2, vs2 = segments(dm2, hc)
     graphs = find_graphs(dm2, hc, hs2, vs2)
     wm_comps, _ = L.components(wm)
-    graphs = [(_whole_words(b, wm_comps, hc), e) for b, e in graphs]
+    # strokes with height (vectors, curves, axes, figures) — flat ones are underlines and strike-throughs of text
+    strokes = [b for b in long_strokes(dm2, hc) + curves(dm2, hc) + large_figures(dm2, hc) + [tuple(x) for x in vs2]
+               if b[3] - b[1] >= 2 * hc]
+    graphs = [(_whole_words(_trim_text_rows(b, wm, strokes, hc), wm_comps, hc), e) for b, e in graphs]
     def ov(a, b) -> float:                                # share of a's area inside b
         ix = max(0, min(a[2], b[2]) - max(a[0], b[0]))
         iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))

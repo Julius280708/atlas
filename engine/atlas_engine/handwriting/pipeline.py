@@ -463,7 +463,9 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             # after reading, only those with real words or an equation are kept (tick-label rows are dropped)
             hs = sorted(r.box[3] - r.box[1] for r in regions) or [60]
             lh = hs[len(hs) // 2]
-            for r in LY.text_regions(text_mask, sc, pi, [], legacy=legacy_seg, group=1):
+            # inside a drawing: single lines (V3 line split) — V2 runs join the drawing's strokes with the writing
+            # across it into one tall band (V5 dev finding, 14-10 VK p1: annotations under the vectors were lost)
+            for r in LY.text_regions(text_mask, sc, pi, [], legacy=legacy_seg and not v5_seg, group=1):
                 if r.kind != "text":
                     continue
                 for f in figs:
@@ -723,7 +725,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                               "second": sec[:200], "items": 0, "consensus": {},
                               "arbitration": {k_: v_ for k_, v_ in d_.items() if k_ != "text"} | {"paragraph": para_of.get(r.rid)}})
                 continue
-            if re.fullmatch(r"\s*(BRUNNEN|OXFORD|LEITZ|HERLITZ|STAEDTLER|LANDRÉ|LANDRE)\W*\s*", sec, re.I):
+            if re.fullmatch(r"\s*(BRUNNEN|OXFORD|LEITZ|HERLITZ|STAEDTLER|LANDRÉ|LANDRE)[\W\d_]*", sec, re.I):
                 sec = ""                                  # printed brand logo of the paper, not handwriting
             if prim.get("echo") and not substantial:
                 sec = ""                                  # nearly empty crop: the second reading is as unreliable
