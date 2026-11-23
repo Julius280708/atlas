@@ -112,6 +112,13 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         d["job"] = {"id": j["id"], "message": j["message"], "step": j["step"], "steps": j["steps"]} if j else None
         return d
 
+    @app.get("/hw/documents/{did}/layout")
+    async def hw_layout(did: int):
+        """V5: what ATLAS found on each original page — regions (text / formula / mixed / unread, frame, confirmed),
+        drawings (graph, sketch), frames — in page pixels, for the overlay on the original pages."""
+        d = _doc(did)
+        return layout_view(S.load_recognition(paths, d) or {}, S.page_images(paths, d))
+
     @app.patch("/hw/documents/{did}")
     async def hw_patch(did: int, body: dict[str, Any]):
         _doc(did)
@@ -271,3 +278,44 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
                 "reading": db.get_setting("hw.reading") or "regions", "profile_mode": PS.profile_mode(db),
                 "formula_pass": bool(db.get_setting("hw.formula_pass", False)), "segmentation": db.get_setting("hw.segmentation") or "v5", "recognition": db.get_setting("hw.recognition") or "adaptive",
                 "reader_model": llm.handwriting_model(), "second_reader": llm.role_config("vision").model}
+
+
+def layout_view(rec: dict, page_images: list) -> dict:
+    """Overlay data per page (pure function, tested). Region kinds from the final text: formula (only maths), mixed
+    (words and maths), text; unread = no reading in the document (original crop only)."""
+    import re as _re
+
+    from PIL import Image as _Image
+
+    from . import latexfix as _LF
+    checks = {c["rid"]: c for c in ((rec.get("verification") or {}).get("regions") or {}).get("items") or []}
+    out = []
+    for k, pg in enumerate(rec.get("pages") or []):
+        w = h = None
+        if k < len(page_images):
+            try:
+                with _Image.open(page_images[k]) as im:
+                    w, h = im.size
+            except OSError:
+                pass
+        regs = []
+        for r in pg.get("regions") or []:
+            st = r.get("status")
+            if st in ("noise", "empty", "in_figure_dropped", "contained"):
+                continue
+            final = r.get("final") or ""
+            words = _re.findall(r"[A-Za-zÄÖÜäöüß]{3,}", _re.sub(r"\\[A-Za-z]+", " ", _LF._MATH_SEG.sub(" ", final)))
+            has_math = bool(_LF._MATH_SEG.search(final))
+            kind = ("unread" if st in ("unread",) or not final.strip() else
+                    "formula" if has_math and len(words) < 2 else "mixed" if has_math else "text")
+            c = checks.get(r["rid"]) or {}
+            regs.append({"rid": r["rid"], "box": r.get("box"), "kind": kind, "status": st, "frame": r.get("frame"),
+                         "verified": bool(c.get("verified")), "reasons": c.get("reasons") or []})
+        st_ = pg.get("structure") or {}
+        out.append({"page": pg.get("page", k + 1), "width": w, "height": h, "regions": regs,
+                    "figures": [{"n": f.get("n"), "box": f.get("box"), "kind": f.get("kind")} for f in pg.get("figures") or []],
+                    "frames": st_.get("frames") or [], "graphs": st_.get("graphs") or [],
+                    "segmentation": st_.get("segmentation"),
+                    "uncovered": pg.get("uncovered") or []})
+    return {"pages": out}
+

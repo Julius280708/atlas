@@ -227,3 +227,24 @@ def test_short_lines_and_printed_text_are_never_confirmed():
     assert V.strict_reasons("Die Kraft ist gerichtet und wirkt auf den Körper", (0, 0, 1500, 60), None) == []
     # a short line with a formula is judged by the formula ledger, not by the word count
     assert V.strict_reasons("Es gilt $f'(x) = 2x$", (0, 0, 900, 60), None) == []
+
+
+def test_layout_view_kinds_frames_and_verdicts(tmp_path):
+    from atlas_engine.handwriting.api import layout_view
+    img = tmp_path / "page-001.png"
+    Image.new("RGB", (1000, 1400), "white").save(img)
+    rec = {"pages": [{"page": 1, "structure": {"segmentation": "v5", "frames": [{"fid": "p1-F1", "box": [10, 10, 900, 300]}],
+                                                "graphs": [{"gid": "p1-G1", "box": [10, 400, 900, 800]}]},
+                      "figures": [{"n": 1, "box": [10, 400, 900, 800], "kind": "graph"}],
+                      "regions": [
+                          {"rid": "p1-r01", "box": [20, 20, 800, 80], "status": "read", "frame": "p1-F1",
+                           "final": "Jede komplexe Zahl hat eine Darstellung"},
+                          {"rid": "p1-r02", "box": [20, 100, 800, 160], "status": "read", "final": "\\[ z = r e^{i\\varphi} \\]"},
+                          {"rid": "p1-r03", "box": [20, 900, 800, 960], "status": "unread", "final": ""},
+                          {"rid": "p1-r04", "box": [0, 0, 5, 5], "status": "noise"}]}],
+           "verification": {"regions": {"items": [{"rid": "p1-r01", "verified": True, "reasons": []}]}}}
+    v = layout_view(rec, [img])["pages"][0]
+    assert (v["width"], v["height"]) == (1000, 1400) and v["segmentation"] == "v5"
+    kinds = {r["rid"]: (r["kind"], r["frame"], r["verified"]) for r in v["regions"]}
+    assert kinds == {"p1-r01": ("text", "p1-F1", True), "p1-r02": ("formula", None, False), "p1-r03": ("unread", None, False)}
+    assert v["graphs"][0]["gid"] == "p1-G1" and v["figures"][0]["kind"] == "graph"
