@@ -990,3 +990,19 @@ region VERIFIED precision 0.75.** The dev gains did not generalise; the remainin
 sketched graphs). Two compile failures found by the final run (list in caption, heading wrapping a block) fixed after the
 measurement. Visual inspection done in the running app (two report defects fixed). Sample folder was briefly emptied
 outside the session during the run; restored by the user, renders verified identical. Tests: engine 181, Swift 16.
+
+
+## Handwriting studio V5 (2026-11-23)
+
+Segmentation first; report `docs/handwriting-v5.md`, branch `v5`, tag `v5-dev-frozen`. Root causes of the V3/V4
+failures: (A) the reader crop painted whole rows of neighbouring regions white — a narrow frame-side region erased the
+framed lines from their own crops (9 regions on 4 of 26 pages); (B) graphs were found only by the vision model, and
+the text mask loses coloured curves and grid-aligned axes, so plots were cut into text lines. V5: crops never erase
+their own region; page analysis (`structure.py`) finds frames (6/6 on dev labels) and graphs (≈ 0.5 recall by count,
+precision 0.9) on the colour-preserving drawing mask; V2-style regions on the rest; frames set as boxes; stricter
+region confirmation (no short lines, no printed text); page overlay in the app; reference kit for independent pages.
+On 26 development pages (four dev runs, not independent): CER V2 0.166 / V3 0.193 / V4 0.188 / V5 0.167; formulas
+exact 37 / 44 / 43 / 35 %; lost formulas 28 / 3 / 4 / 6; compiled 25 / 25 / 25 / 26; region confirmations 94 % correct.
+Frame failure fixed (21-10 VK p2 0.377 → 0.067); sketched-graph pages worse than V2. Visual inspection with a real-click
+correction done; import/processing not inspected. Sample PDFs vanished twice during runs (restored by the user;
+evaluations now read through a verified mirror folder). Tests: engine 191, Swift 17.

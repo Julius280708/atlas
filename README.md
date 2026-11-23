@@ -269,6 +269,15 @@ the report ("Bereiche: x von y bestätigt"), with the unconfirmed regions listed
 V2 reads text (0.195) and formulas (37.6 %) better there, V3/V4 lose fewer formulas (1 vs 10) and keep reading order.**
 Region "bestätigt" was right in 9 of 12 cases on those pages — a signal, not a guarantee.
 
+**V5 segmentation first** (default `hw.segmentation = v5`; details: `docs/handwriting-v5.md`). Each page is analysed
+before any text is read: hand-drawn frames (containers — their content stays text and is set in a box) and sketched
+graphs (kept together as one drawing) are found from the ink; the remaining writing is cut into V2-style regions; the
+V3/V4 formula ledger, review items and verification stay. "Originalseiten" shows what was found (regions by kind and
+verdict, frames, drawings). Measured on the 26 development pages (not independent): text CER 0.167 (V2 0.166, V3 0.193),
+formulas exactly right 35 % (V3 44 %), 26/26 compiled; the framed-theorem failure is fixed, pages with sketched graphs are
+still weak. New pages with transcriptions checked by the writer are needed for an independent comparison
+(`engine/tests/live/hw_reference_kit.py`).
+
 **Files.** `~/Library/Application Support/ATLAS/handwritten/<nr>-<name>/<name>.tex` and `<name>.pdf`,
 plus `source/` (copies of the imported files — originals are never modified), `pages/`, `figures/`
 (original crop, scene JSON, every TikZ rendering), `review/` (crops of uncertain passages),

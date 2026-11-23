@@ -92,10 +92,18 @@
 - [ ] Photographed pencil graphs (axes removed with the grid); table detection
 
 ## Handwriting V4 follow-ups / V5 (2026-11-22, measured priorities in docs/handwriting-v4.md §12)
-- [ ] Segmentation fallback per area: frames around theorems and sketched graphs break V3/V4 line segmentation (21-10 VK p2, 02-10 Mathe) — read such areas as one V2 region
+- [x] Segmentation fallback per area: V5 page analysis (frames, graphs) + V2-style regions (frame failure fixed; graph pages still weak)
 - [ ] Sketched graphs: keep together, never read axis labels as body text
-- [ ] Region VERIFIED: 3 of 12 wrong on unseen pages (shared misreading on a short line, printed paper logo) — stricter rule for short lines, exclude printed text
+- [x] Region VERIFIED: short lines and printed text never confirmed (V5); formula lines still confirmable on agreement
 - [ ] New unseen transcribed pages (~10) before any further tuning; all 26 current pages have been used
 - [ ] Default choice V2 vs V4 (V2 better text/formulas on unseen pages, V4 safer: ledger, verification) — decide with new pages
 - [ ] Correction flow in the app with real clicks (needs the Mac free)
 - [ ] Word crops in the review list can be narrow strips that do not show the word
+
+## Handwriting V5 follow-ups / V6 (2026-11-23, docs/handwriting-v5.md §13)
+- [ ] ~10 new handwritten pages with writer-verified transcriptions (hw_reference_kit.py) — independent V2–V5 comparison
+- [ ] Graph pages: labels and writing inside drawings as text lines; faint pencil graphs
+- [ ] Formulas in V5 regions: small-block re-reading of formula lines (V3 had 44 % exact, V5 35 %)
+- [ ] Formula confirmation only with an image check (TexTeller), not reader agreement alone
+- [ ] Review UX: change an item's kind (formula ↔ text)
+- [ ] Inspect import and processing in the V5 app (not done: models were busy with the benchmark)
