@@ -1,0 +1,198 @@
+{
+ "pages": [
+  {
+   "page": 1,
+   "width": 1700,
+   "height": 2300,
+   "regions": [
+    {
+     "rid": "p1-r01",
+     "box": [
+      200,
+      167,
+      740,
+      221
+     ],
+     "kind": "text",
+     "status": "read",
+     "frame": null,
+     "verified": true,
+     "reasons": []
+    },
+    {
+     "rid": "p1-r02",
+     "box": [
+      181,
+      1064,
+      792,
+      1120
+     ],
+     "kind": "text",
+     "status": "read",
+     "frame": "p1-F1",
+     "verified": false,
+     "reasons": [
+      "1 offene Stelle(n)"
+     ]
+    },
+    {
+     "rid": "p1-r03",
+     "box": [
+      181,
+      1156,
+      646,
+      1212
+     ],
+     "kind": "text",
+     "status": "read",
+     "frame": "p1-F1",
+     "verified": false,
+     "reasons": [
+      "1 offene Stelle(n)"
+     ]
+    },
+    {
+     "rid": "p1-r04",
+     "box": [
+      181,
+      1246,
+      761,
+      1302
+     ],
+     "kind": "text",
+     "status": "read",
+     "frame": "p1-F1",
+     "verified": false,
+     "reasons": [
+      "1 offene Stelle(n)"
+     ]
+    },
+    {
+     "rid": "p1-r05",
+     "box": [
+      200,
+      1515,
+      936,
+      1572
+     ],
+     "kind": "text",
+     "status": "read",
+     "frame": null,
+     "verified": false,
+     "reasons": [
+      "1 offene Stelle(n)"
+     ]
+    },
+    {
+     "rid": "p1-r06",
+     "box": [
+      200,
+      1605,
+      936,
+      1662
+     ],
+     "kind": "text",
+     "status": "read",
+     "frame": null,
+     "verified": false,
+     "reasons": [
+      "1 offene Stelle(n)"
+     ]
+    },
+    {
+     "rid": "p1-r07",
+     "box": [
+      200,
+      1695,
+      936,
+      1752
+     ],
+     "kind": "text",
+     "status": "read",
+     "frame": null,
+     "verified": false,
+     "reasons": [
+      "1 offene Stelle(n)"
+     ]
+    },
+    {
+     "rid": "p1-r08",
+     "box": [
+      200,
+      1785,
+      936,
+      1842
+     ],
+     "kind": "text",
+     "status": "read",
+     "frame": null,
+     "verified": false,
+     "reasons": [
+      "1 offene Stelle(n)"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "n": 1,
+     "box": [
+      202,
+      303,
+      1438,
+      897
+     ],
+     "kind": "graph"
+    }
+   ],
+   "frames": [
+    {
+     "fid": "p1-F1",
+     "box": [
+      156,
+      1018,
+      1442,
+      1344
+     ],
+     "sides": [
+      "top",
+      "bottom",
+      "left",
+      "right"
+     ],
+     "closed": true,
+     "content": 0.0537
+    }
+   ],
+   "graphs": [
+    {
+     "gid": "p1-G1",
+     "box": [
+      202,
+      303,
+      1438,
+      897
+     ],
+     "evidence": [
+      "axes",
+      "figure"
+     ]
+    }
+   ],
+   "segmentation": "v5",
+   "uncovered": [
+    [
+     148,
+     1020,
+     282,
+     1150
+    ],
+    [
+     1415,
+     1020,
+     1451,
+     1150
+    ]
+   ]
+  }
+ ]
+}

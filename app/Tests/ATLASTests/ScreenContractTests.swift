@@ -152,6 +152,17 @@ struct ScreenContractTests {
         #expect(d.pages == ["page-001.png"])
     }
 
+    @Test func testHandwritingV5LayoutOverlay() throws {
+        let l = try decode(HWLayout.self, "hw_layout_v5")
+        let p = try #require(l.pages.first)
+        #expect(p.segmentation == "v5")
+        #expect(p.width != nil && p.height != nil)
+        #expect(p.frames.count == 1 && p.graphs.count == 1)
+        #expect(p.figures.contains { $0.kind == "graph" })
+        #expect(p.regions.contains { $0.frame != nil }, Comment(rawValue: "framed regions must carry their frame"))
+        #expect(p.regions.allSatisfy { ["text", "formula", "mixed", "unread"].contains($0.kind) })
+    }
+
     @Test func testHandwrittenCompileErrorAndProfile() throws {
         let r = try decode(HWCompileResult.self, "hw_compile_failed")
         #expect(!(r.ok))
@@ -197,7 +208,8 @@ struct ScreenContractTests {
         let rg = try #require(v.regions)
         #expect(rg.total == (rg.items ?? []).count && rg.verified < rg.total)
         #expect((rg.items ?? []).filter { !$0.verified }.allSatisfy { !($0.reasons ?? []).isEmpty })
-        #expect((rg.items ?? []).contains { $0.kind == "math" })
+        // the reading class comes from the V4 arbitration, which only runs with V3 blocks; V5 regions carry none
+        #expect((rg.items ?? []).allSatisfy { $0.kind == nil || ["prose", "mixed", "math"].contains($0.kind!) })
         #expect(HWVerificationReport.kindLabel("mixed") == "Text + Formel")
     }
 }

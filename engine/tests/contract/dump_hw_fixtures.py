@@ -59,6 +59,14 @@ def main(out: Path) -> None:
     with TestClient(create_app(eng)) as c:
         dump["hw_document_v2"] = c.get(f"/hw/documents/{did2}").json()
         dump["hw_profile_v2"] = c.get("/hw/profile").json()
+    # V5 document: framed theorem + graph → page layout overlay (GET /hw/documents/{id}/layout)
+    import test_handwriting_v5 as T5
+    eng.llm = T5.FakeReader(eng.db)
+    eng.db.set_setting("hw.segmentation", "v5")
+    did3 = S.create(eng.db, paths, [T5._v5_page(td / "Mathe 03-10-2026.png")], title="Mathe V5", subject="Mathematik")
+    asyncio.run(PL.process(eng.db, eng.llm, paths, did3, lambda *a, **k: None))
+    with TestClient(create_app(eng)) as c:
+        dump["hw_layout_v5"] = c.get(f"/hw/documents/{did3}/layout").json()
     for k, v in dump.items():
         (out / f"{k}.json").write_text(json.dumps(v, ensure_ascii=False, indent=1))
         print("wrote", k)
