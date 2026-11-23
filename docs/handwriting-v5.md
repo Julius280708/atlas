@@ -170,3 +170,80 @@ Inspected on a copy of V5 output (debug build, background capture; real clicks o
 | import, processing | **not inspected** in V5 (would have run the reading models during the benchmark) |
 
 One capture attempt failed while the screen was locked; it was not retried until the user confirmed the Mac was free.
+
+## 5. V2-style vs adaptive vs V5 segmentation — measured on all 26 pages (DEVELOPMENT data)
+
+Same images, same references, same scorer. V2 = `pre-v3`, V3 = `v3-final`, V4 = `v4-eval-frozen` (V4-final set: the frozen
+final runs; other sets: the last V4 dev runs), V5 = tag `v5-dev-frozen` (run `v5d`). **All 26 pages informed V5
+decisions (four V5 dev runs; fixes for 25-09, 21-10 VK p2, 14-10 VK p1, 01-10 were derived from them) — this is not an
+independent evaluation.** Results: `engine/tests/live/rescored/v5_comparison.json`.
+
+| all 26 pages | V2 | V3 | V4 | V5 |
+|---|---|---|---|---|
+| text CER (page mean) | **0.166** | 0.193 | 0.188 | 0.167 |
+| formulas exactly right (217) | 37.4 % | **43.6 %** | 42.7 % | 35.2 % |
+| formula symbol accuracy | 0.713 | **0.743** | 0.734 | 0.701 |
+| formula omission (reader) | **1.8 %** | 4.0 % | 4.8 % | 3.1 % |
+| formulas lost after recognition | 28 | **3** | 4 | 6 ¹ |
+| documents compiled | 25 | 25 | 25 | **26** |
+| reading order | 0.966 | 0.946 | 0.971 | **0.975** |
+| words of the reference in the PDF | 0.818 | 0.826 | 0.830 | **0.858** |
+| CER Mathe (8) / Vorkurs (9) / Religion (6) / Chemie (2) | **0.276** / 0.099 / 0.141 / 0.139 | 0.245 / 0.147 / 0.223 / **0.129** | 0.251 / 0.149 / 0.178 / 0.160 | 0.293 / **0.088** / 0.141 / 0.139 |
+
+¹ all six are second-reader-only guesses on tiny margin regions (punch holes, `\textcircled{1}`); each is named in a
+review note.
+
+By set (CER; formulas exact): dev V2 0.172 / V3 0.156 / V4 0.161 / V5 0.172 · holdout 0.136 / 0.178 / 0.133 / **0.110**
+· V3-test 0.140 / 0.160 / 0.169 / **0.112** · V4-final 0.195 / 0.239 / 0.241 / 0.227.
+
+The two documented failures: **21-10 VK p2 (frame) 0.377 → 0.067** (V2 0.071) — fixed; **02-10 Mathe (graphs) 0.472
+→ 0.405** (V2 0.185) — the graphs are now one preserved drawing, but their labels ("Sinuskurve", "≙ Kosinuskurve",
+"Ableitung") are inside the drawing and not transcribed as text. Clear regressions of V5 against V2, all graph pages:
+**25-09 Mathe 0.532 → 0.694, 30-09 Mathe 0.215 → 0.283, 02-10 Mathe 0.185 → 0.405** — writing around and inside plots
+ends up in the drawing area. On the pages without graphs and frames V5 reproduces V2 (identical CER) with the formula
+ledger.
+
+Reading: V5 = V2 text quality + V3/V4 formula preservation + layout structure; it does **not** keep V3's exact-formula
+gain (35 % vs 44 %; V3 read formulas in small blocks) and it is weakest on pages with sketched graphs.
+
+## 6a. Verification of V5 (final run, 26 pages)
+
+221 regions, 111 correct. Confirmed: 33, of them 31 correct (precision 0.94, false acceptance 1.8 %, false rejection
+0.72, coverage 0.15). The two wrong confirmations are lines with formulas (`arg(-1-i) = 5/4 π …`, a chemistry line),
+which the short-line rule deliberately leaves to the formula ledger — reader agreement on a formula is not enough.
+Pages: none VERIFIED; 2 pages are fully correct and were not verified (open review marks) — conservative as intended.
+Calibration: agreement ≥ 0.95 → 79 % correct, < 0.9 → 25–35 %.
+
+## 7. LaTeX reliability
+
+All V4 fixes are in V5 (amssymb, placeholders, captions, headings — tests in `test_handwriting_v4.py`). New: frames
+set in a box environment; brand + number lines ("BRUNNEN 10") filtered. 26 of 26 documents compiled (V2–V4: 25).
+Compilation is not counted as conversion: no page is VERIFIED.
+
+## 10. Tests
+
+Engine: 191 passed (new `test_handwriting_v5.py`: crop masking, framed theorem, graph detection, grid and underlines
+not structures, frame strokes vs writing, V5 pipeline end to end with real pdflatex, reference kit, stricter
+confirmation, layout view, word crops). Swift: 17 passed (new contract test for the page overlay). Real-page checks for
+the two documented failures are part of the benchmark (not unit tests: they need the user's files).
+
+## 12. Limitations
+
+* No independent evaluation (§8); every V5 number is development evidence from 26 pages of one writer.
+* Graph pages: labels and nearby writing end up inside drawings (V5 worse than V2 on 3 of 8 maths pages); faint pencil
+  graphs and small sketches are still found only by the vision model, if at all (graph recall ≈ 0.5 by count).
+* Exact formulas below V3 (35 % vs 44 %): V2-sized regions read formulas worse than small blocks.
+* Formula regions can be confirmed on reader agreement alone (2 wrong confirmations).
+* Tables: not detected (would be found as frames). Rounded frame sides are not removed (harmless so far).
+* A misread heading can only be corrected as a formula when it was flagged as one.
+* Personalisation: still UNVALIDATED (0 real corrections).
+
+## 13. V6 priorities (measured order)
+
+1. **Independent pages** (§8): ~10 new pages with writer-verified transcriptions — before any further tuning.
+2. **Graph pages**: read labels and writing inside a drawing area as text lines (in-figure reading for single label
+   words), keep only strokes in the drawing; detect faint pencil graphs.
+3. **Formulas in V5 regions**: re-read the formula lines of a large region as small blocks (V3's strength) and let the
+   ledger arbitrate — recover V3's 44 % without V3's text losses.
+4. **Formula confirmation**: compare formula readings with TexTeller on the crop before confirming.
+5. Review UX: allow changing an item's kind (formula ↔ text).
