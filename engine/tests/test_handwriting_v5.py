@@ -119,3 +119,70 @@ def test_frame_strokes_leave_the_text_mask_but_the_writing_stays():
     # the framed line is a region of its own, not the whole frame (V2 made the frame and its contents one region)
     assert any(r.box[1] >= 300 and r.box[3] <= 420 and r.box[0] >= 160 for r in regions)
     assert not any(r.box[1] <= 285 and r.box[3] >= 425 for r in regions)
+
+
+# ---- pipeline end to end: frame container, graph preserved, V2-style regions ------------------------------------------
+
+import asyncio  # noqa: E402
+import base64  # noqa: E402
+import io  # noqa: E402
+import re  # noqa: E402
+
+from test_handwriting import FakeV2  # noqa: E402
+
+
+class FakeReader(FakeV2):
+    """Every crop is read as one generic line; records crop sizes (the graph must never be read as text)."""
+
+    def __init__(self, db):
+        super().__init__(db)
+        self.crops = []
+
+    async def chat_detailed(self, role, messages, *, options=None, timeout=900, top_logprobs=4, model=None):
+        for m in messages:
+            for b in m.get("images") or []:
+                self.crops.append(Image.open(io.BytesIO(base64.b64decode(b))).size)
+        t = "Eine gelesene Zeile mit Text"
+        return {"text": t, "tokens": [(w, 0.97, []) for w in re.findall(r"\S+\s*", t)]}
+
+
+def _v5_page(path):
+    img, d = _page()
+    _write(d, 150, "Ableitung von Sinus und Kosinus")
+    ox, oy = 300, 600
+    d.line((ox - 60, oy, ox + 1100, oy), fill=(40, 40, 40), width=4)
+    d.line((ox + 300, oy - 260, ox + 300, oy + 260), fill=(40, 40, 40), width=4)
+    d.line([(ox + x, oy - 180 * math.sin(x / 1000 * 4 * math.pi)) for x in range(0, 1000, 4)], fill=(90, 180, 60), width=5)
+    for i, t in enumerate(["Satz 8: Jede komplexe Zahl hat eine", "Dabei ist r der Betrag von z",
+                           "Diese Darstellung heisst Polarform"]):
+        _write(d, 1050 + i * 90, t, x=175)
+    d.rounded_rectangle((150, 1020, 1450, 1340), radius=30, outline=(150, 60, 40), width=6)
+    for i in range(4):
+        _write(d, 1500 + i * 90, "Ein gewoehnlicher Absatz ohne Rahmen hier")
+    img.save(path)
+    return path
+
+
+def test_pipeline_v5_keeps_frame_contents_and_the_graph(paths, tmp_path):
+    from atlas_engine.db import Database
+    from atlas_engine.handwriting import pipeline as PL
+    from atlas_engine.handwriting import store as S
+    db = Database(paths)
+    db.set_setting("hw.texteller_check", False)
+    did = S.create(db, paths, [_v5_page(tmp_path / "Mathe 02-10-2026.png")], title="V5", subject="Mathematik")
+    fake = FakeReader(db)
+    asyncio.run(PL.process(db, fake, paths, did, lambda *a, **k: None))
+    rec = S.load_recognition(paths, S.get(db, did))
+    pg = rec["pages"][0]
+    assert pg["structure"]["segmentation"] == "v5"
+    assert len(pg["structure"]["frames"]) == 1 and len(pg["structure"]["graphs"]) == 1
+    gbox = pg["structure"]["graphs"][0]["box"]
+    assert any(f["kind"] == "graph" for f in pg["figures"])
+    read = [r for r in pg["regions"] if r.get("status") == "read"]
+    # no text region inside the graph
+    assert not any(r["box"][1] >= gbox[1] and r["box"][3] <= gbox[3] and not r.get("in_figure") for r in read)
+    framed = [r for r in read if r.get("frame")]
+    assert len(framed) >= 1 and all(1000 <= r["box"][1] and r["box"][3] <= 1360 for r in framed)
+    tex = S.read_source(paths, S.get(db, did))
+    assert tex.count("\\begin{atlasrahmen}") == 1 and tex.count("\\end{atlasrahmen}") == 1
+    assert rec["verification"]["compilation"] == "PASS"          # the frame box compiles with real pdflatex

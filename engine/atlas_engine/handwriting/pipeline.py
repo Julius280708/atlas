@@ -16,6 +16,7 @@ from . import pages as P
 from . import personal as PS
 from . import verify as V
 from . import arbitrate as AR
+from . import structure as ST
 from . import reader as R
 from . import store as S
 from . import template as T
@@ -79,8 +80,17 @@ def assemble(pages_out: list[dict], figures: dict[int, dict], lang: str) -> tupl
         lines.append(f"% ===== Originalseite {pg['page']} =====")
         lines.append(f"\\originalseite{{{pg['page']}}}")
         used = set()
+        open_frame = None
         for b in pg["bands"]:
             text = b["tex"]
+            # V5: consecutive regions inside one hand-drawn frame are set in a box (the frame is structure, kept)
+            fr = b.get("frame") if "\\ABBILDUNG" not in text else None
+            if open_frame and fr != open_frame:
+                lines.append("\\end{atlasrahmen}")
+                open_frame = None
+            if fr and fr != open_frame:
+                lines.append("\\begin{atlasrahmen}")
+                open_frame = fr
             parts = re.split(r"\\ABBILDUNG\{(\d+)\}", text)
             for k, part in enumerate(parts):
                 if k % 2 == 0:
@@ -93,6 +103,8 @@ def assemble(pages_out: list[dict], figures: dict[int, dict], lang: str) -> tupl
                         used.add(n)
                         add(f["latex"], ("figure", n))
             lines.append("")
+        if open_frame:
+            lines.append("\\end{atlasrahmen}")
         for f in pg["figures"]:
             if f["n"] not in used and f["n"] in figures:
                 add(figures[f["n"]]["latex"], ("figure", f["n"]))
@@ -388,6 +400,21 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             f["detected_box"], f["box"] = f["box"], fb["box"]     # extent of the actual strokes (+ their labels)
             checked.append(f)
         figs = [f for i, f in enumerate(checked) if not any(_contains(g["box"], f["box"]) for g in checked[:i])]
+        seg_mode = db.get_setting("hw.segmentation") if hasattr(db, "get_setting") else None
+        # V5 (default): page analysis first — frames are containers, graphs are drawings — then V2-style regions on the
+        # text that remains (docs/handwriting-v5.md). v2 / v3 / v3-lines / v3-para stay selectable for comparison.
+        v5_seg = (seg_mode or "v5") == "v5"
+        structure = ST.analyse(img, mask, sc, pi) if v5_seg else None
+        if structure:
+            for g in structure["graphs"]:
+                host = next((f for f in figs if _overlap(g.box, f["box"]) >= 0.3 or _overlap(f["box"], g.box) >= 0.5), None)
+                if host is not None:
+                    host["box"] = [min(host["box"][0], g.box[0]), min(host["box"][1], g.box[1]),
+                                   max(host["box"][2], g.box[2]), max(host["box"][3], g.box[3])]
+                    host["graph"] = g.gid
+                    continue
+                figs.append({"box": list(g.box), "kind": "graph", "source": "structure", "graph": g.gid,
+                             "description": ("Graph / Skizze (aus der Seitenanalyse)" if lang == "de" else "Graph (page analysis)")})
         for f in figs:
             fig_no += 1
             f["n"], f["page"] = fig_no, pi
@@ -395,11 +422,17 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             P.crop(img, f["box"], ddir / rel)
             f["original_rel"] = rel
             all_figs.append(f)
-        seg_mode = db.get_setting("hw.segmentation") if hasattr(db, "get_setting") else None
-        legacy_seg = seg_mode == "v2"
+        legacy_seg = seg_mode == "v2" or v5_seg
+        text_mask = ST.remove_frame_strokes(mask, structure["frames"], structure["hc"]) if structure else mask
         # v3: lines grouped into reading blocks of ≤ 3 lines; v3-lines: every line read alone (first V3 measurement)
-        regions = LY.text_regions(mask, sc, pi, [f["box"] for f in figs], legacy=legacy_seg,
+        regions = LY.text_regions(text_mask, sc, pi, [f["box"] for f in figs], legacy=legacy_seg,
                                   group={"v3-lines": 1, "v3-para": 8}.get(seg_mode or "", 3))
+        if structure:
+            for r in regions:
+                cx, cy = (r.box[0] + r.box[2]) / 2, (r.box[1] + r.box[3]) / 2
+                fr = next((f for f in structure["frames"] if f.box[0] <= cx <= f.box[2] and f.box[1] <= cy <= f.box[3]), None)
+                if fr is not None:
+                    r.meta["frame"] = fr.fid
         # V3 layout: components that are not characters (sketches, doodles in the margin) are kept out of the line
         # profile. Each one becomes a drawing (confirmed by the stroke analysis, highlighter excluded) or — if it is not
         # a drawing (e.g. a highlighted word block) — a text region that is read like any other line. Never dropped.
@@ -430,7 +463,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             # after reading, only those with real words or an equation are kept (tick-label rows are dropped)
             hs = sorted(r.box[3] - r.box[1] for r in regions) or [60]
             lh = hs[len(hs) // 2]
-            for r in LY.text_regions(mask, sc, pi, [], legacy=legacy_seg, group=1):
+            for r in LY.text_regions(text_mask, sc, pi, [], legacy=legacy_seg, group=1):
                 if r.kind != "text":
                     continue
                 for f in figs:
@@ -468,7 +501,10 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 except Exception:  # noqa: BLE001 - a missing second reading only weakens the check
                     seconds[r.rid] = ""
         pages.append({"page": pi, "img": img, "regions": regions, "crops": crops, "second": seconds, "figs": figs,
-                      "median_ink": med, "uncovered": uncovered})
+                      "median_ink": med, "uncovered": uncovered,
+                      "structure": {"frames": [f.as_dict() for f in structure["frames"]],
+                                    "graphs": [g.as_dict() for g in structure["graphs"]],
+                                    "segmentation": "v5"} if structure else {"segmentation": seg_mode or "v3"}})
     if second and primary and hasattr(llm, "unload"):
         await llm.unload(second)                          # never two 6–7 GB models in memory at once
     # pass B — primary reader (+ formula pass of the hybrid configuration on isolated formula regions)
@@ -477,6 +513,10 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
     formula_pass = bool(db.get_setting("hw.formula_pass", False)) if hasattr(db, "get_setting") else False
     # V4: adaptive recognition (paragraph reading for prose + arbitration); "blocks" = V3 behaviour
     adaptive = ((db.get_setting("hw.recognition") if hasattr(db, "get_setting") else None) or "adaptive") == "adaptive"
+    # the V4 adaptive layer (paragraph re-reading of V3 blocks, line re-reading) belongs to the V3 block segmentation;
+    # V5 / V2 regions are already paragraph-sized
+    seg_now = (db.get_setting("hw.segmentation") if hasattr(db, "get_setting") else None) or "v5"
+    adaptive = adaptive and seg_now.startswith("v3")
     f_examples = ([e for e in prof.examples if e.get("cls") == "math"][:3]
                   if (formula_pass and prof.mode == "text_math_img" and not prof.empty) else [])
     prof_reader = prof
@@ -840,7 +880,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             if tex.strip():
                 prev_texts.append(tex)
                 bands.append({"band": k, "y": [r.box[1], r.box[3]], "tex": tex, "mean_p": prim.get("mean_p"),
-                              "profile_actions": prim.get("profile_actions", []), "flagged": len(items), "rid": r.rid})
+                              "profile_actions": prim.get("profile_actions", []), "flagged": len(items), "rid": r.rid,
+                              **({"frame": r.meta["frame"]} if r.meta.get("frame") else {})})
             rregs.append({**r.as_dict(), "status": status, "primary": (prim.get("plain") or "")[:2000],
                           "second": sec[:2000], "items": len(items), "consensus": cst, "formulas": cands,
                           "profile_actions": [dict(a, samples=(prof.provenance.get("misreading:" + str(a.get("reading", "")).strip(), {})
@@ -869,6 +910,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
             comp["uncovered_ink"] = comp.get("uncovered_ink", 0) + 1
         pages_out.append({"page": pi, "bands": bands, "figures": pg["figs"]})
         rec_pages.append({"page": pi, "uncovered": [list(b) for b in pg.get("uncovered") or []],
+                          "structure": pg.get("structure"),
                           "figures": [{"n": f["n"], "box": f["box"], "kind": f["kind"],
                                                    "description": f["description"]} for f in pg["figs"]],
                           "regions": rregs, "bands": [{k2: v for k2, v in b.items() if k2 != "tex"} for b in bands],

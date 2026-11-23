@@ -152,6 +152,7 @@ def test_pipeline_reads_prose_paragraphs_and_arbitrates(paths, tmp_path):
     from atlas_engine.handwriting import store as S
     db = Database(paths)
     db.set_setting("hw.texteller_check", False)
+    db.set_setting("hw.segmentation", "v3")               # V4 adaptive recognition works on the V3 blocks
     did = S.create(db, paths, [_prose_page(tmp_path / "Religion 21-10-2026.png")], title="V4", subject="Religion")
     fake = FakeAdaptive(db)
     asyncio.run(PL.process(db, fake, paths, did, lambda *a, **k: None))
@@ -289,6 +290,7 @@ def test_pipeline_rereads_lines_of_a_block_read_too_short(paths, tmp_path):
     from atlas_engine.handwriting import store as S
     db = Database(paths)
     db.set_setting("hw.texteller_check", False)
+    db.set_setting("hw.segmentation", "v3")
     img = Image.new("RGB", (1600, 1900), "white")
     d = ImageDraw.Draw(img)
     try:

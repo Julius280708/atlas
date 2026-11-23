@@ -103,6 +103,9 @@ PREAMBLE = r"""%% --------------------------------------------------------------
 \tcbset{atlasbox/.style={enhanced,breakable,boxrule=0pt,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt,
   before skip=8pt,after skip=8pt,parbox=false}}
 \newcommand{\atlas@envhead}[2]{\textbf{#1\if\relax\detokenize{#2}\relax\else\ #2\fi.}\ \ignorespaces}
+%% Rahmen aus der Mitschrift (V5: ein von Hand gezeichneter Kasten um Satz oder Formel; der Inhalt ist normaler Text)
+\newenvironment{atlasrahmen}{\begin{tcolorbox}[enhanced,breakable,colback=white,colframe=black!55,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt,parbox=false]}{\end{tcolorbox}}
 \newenvironment{definition}[1][]{\begin{tcolorbox}[atlasbox,colback=atlasblue!4,colframe=atlasblue!65,leftrule=2.2pt]\atlas@envhead{%(definition)s}{#1}}{\end{tcolorbox}}
 \newenvironment{theorem}[1][]{\begin{tcolorbox}[atlasbox,colback=black!3,colframe=black!60,leftrule=2.2pt]\atlas@envhead{%(theorem)s}{#1}\itshape}{\end{tcolorbox}}
 \newenvironment{lemma}[1][]{\begin{tcolorbox}[atlasbox,colback=black!3,colframe=black!45,leftrule=1.6pt]\atlas@envhead{%(lemma)s}{#1}\itshape}{\end{tcolorbox}}
