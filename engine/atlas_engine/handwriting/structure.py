@@ -383,7 +383,6 @@ def analyse(img: Image.Image, mask: np.ndarray, scale: float, page: int = 1) -> 
         iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))
         return ix * iy / max(1, (a[2] - a[0]) * (a[3] - a[1]))
     graphs = [g for g in graphs if float(dm2[g[0][1]:g[0][3], g[0][0]:g[0][2]].mean()) >= 0.01]   # real strokes inside
-    frames = [f for f in frames if not any(ov(f[0], g[0]) > 0.3 for g in graphs)]  # a box in a graph: part of the drawing
 
     def plausible(b) -> bool:
         w, h = b[2] - b[0], b[3] - b[1]
@@ -392,6 +391,9 @@ def analyse(img: Image.Image, mask: np.ndarray, scale: float, page: int = 1) -> 
         cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
         return not any(f[0][0] <= cx <= f[0][2] and f[0][1] <= cy <= f[0][3] for f in frames)
     graphs = [g for g in graphs if plausible(g[0])]
+    # only now: a frame that a remaining graph covers is part of that drawing (doing this before the plausibility filter
+    # let a frame-side fragment, widened by the label rule, remove the real frame — 21-10 VK p2, V5 dev run)
+    frames = [f for f in frames if not any(ov(f[0], g[0]) > 0.3 for g in graphs)]
     to_page = lambda b: (int(b[0] * scale), int(b[1] * scale), int(b[2] * scale), int(b[3] * scale))  # noqa: E731
     fr = [Frame(fid=f"p{page}-F{k + 1}", box=to_page(b), sides=s, closed=len(s) == 4, content=c, mask_box=b)
           for k, (b, s, c) in enumerate(sorted(frames, key=lambda f: (f[0][1], f[0][0])))]
