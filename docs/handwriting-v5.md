@@ -148,3 +148,25 @@ pages exist; none were generated. The infrastructure is ready:
 Operational note: during the V4 final run and again during the V5 run, files disappeared from the sample folder (removed
 outside the session, restored by the user). Evaluations now read through a mirror folder (`ATLAS_HW_SOURCE`) and every
 restored file was checked byte-identical / render-identical before use.
+
+## 9. Application — integration and visual inspection (inspected in the running app, 2026-11-23)
+
+New: **page overlay** in "Originalseiten" (`GET /hw/documents/{id}/layout`): every region with its kind (text
+confirmed / text / formula / text + formula / not read), hand-drawn frames, drawings and graphs (dashed), ink without
+a region; legend, switch, per-page summary ("16 Bereiche, 5 bestätigt, 1 Zeichnung"), tooltip per box with id, kind and
+the reasons it is not confirmed. Word crops in the review list now take the right line of a multi-line region.
+
+Inspected on a copy of V5 output (debug build, background capture; real clicks only for the correction):
+
+| screen | result |
+|---|---|
+| page overlay, light and dark | works; drawings first shown in pink — too close to "not read" (red) → changed to magenta |
+| overlay on 16-09 Mathe | shows a real weakness: the drawing box covers only the right half of a coordinate system; a large V2 region spans formula and axes |
+| overlay on 30-09 VK | Venn diagram as drawing, formulas purple, crossed-out heading red (not read) |
+| drawings tab | original beside the TikZ draft, honest status ("nicht rekonstruiert", 81 % stroke match, 2 of 15 labels) |
+| review tab + correction with real clicks | "Mathe" typed into the item, "Korrigieren" clicked: item corrected, count 26 → 25, source changed, earlier version kept in the history, recompiled. **Limitation found:** a heading misread as a formula can only be corrected as a formula (`\[ Mathe \]`) — the item kind cannot be changed |
+| document menu (export) | reprocess, restore earlier version, open PDF in Preview, show LaTeX in Finder (Preview not opened) |
+| verification report | (V4 inspection) — region rows and rule text now include the V5 conditions |
+| import, processing | **not inspected** in V5 (would have run the reading models during the benchmark) |
+
+One capture attempt failed while the screen was locked; it was not retried until the user confirmed the Mac was free.
