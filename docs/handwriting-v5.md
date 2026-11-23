@@ -126,3 +126,25 @@ deliberately (reliability over the number of confirmations). Tried and **not** u
 image" (letters per written area outside 0.5–2× the page median): it rejected 5 correct and 1 wrong confirmation.
 The remaining wrong confirmation is a short line with a formula (ledger territory). Caveat: the 10 V4-final pages
 informed these rules (they showed the failure) — this is development evidence.
+
+## 8. Independent evaluation — status: **not available yet**
+
+All 26 transcribed pages have influenced decisions, and all references were transcribed by the assistant, not checked
+by the writer. An independent evaluation needs ~10 new pages (mathematics, Vorkurs, chemistry, religion, prose,
+diagrams, graphs, framed theorems, mixed text and formulas) with transcriptions **verified by the writer**. No such
+pages exist; none were generated. The infrastructure is ready:
+
+* `engine/tests/live/hw_reference_kit.py prepare <folder> <work_dir>` — renders the new pages, refuses development
+  pages (same file and page) and duplicates (same rendered image), writes one empty template per page (no automatic
+  draft: a draft from ATLAS would bias the reference towards ATLAS);
+* the writer fills each template (one handwritten line per line, formulas as `$…$`, counts of frames / graphs /
+  diagrams, `verified_by_user: yes`);
+* `hw_reference_kit.py build <work_dir> tests/data/handwriting/reference_v5.json` — only verified pages (unless
+  `--allow-unverified`, then marked);
+* evaluation (once, after freezing a version): `hw_eval.py` with `HW_REF=reference_v5.json` for V2 / V3 / V4 / V5
+  (worktrees `atlas-baseline-v2`, `atlas-v3final`, tag `v4-eval-frozen`, the frozen V5 tag), scored with
+  `hw_v3_report.py`, `hw_line_analysis.py`, `hw_verify_calibration.py`, `hw_structure_eval.py`.
+
+Operational note: during the V4 final run and again during the V5 run, files disappeared from the sample folder (removed
+outside the session, restored by the user). Evaluations now read through a mirror folder (`ATLAS_HW_SOURCE`) and every
+restored file was checked byte-identical / render-identical before use.
