@@ -1054,7 +1054,7 @@ struct HWPages: View {
     private var legend: some View {
         HStack(spacing: 10) {
             ForEach([("Text bestätigt", Color.green), ("Text", Color.blue), ("Formel", Color.purple), ("Text + Formel", Color.teal),
-                     ("nicht gelesen", Color.red), ("Rahmen", Color.brown), ("Zeichnung / Graph", Color.pink)], id: \.0) { name, c in
+                     ("nicht gelesen", Color.red), ("Rahmen", Color.brown), ("Zeichnung / Graph", Color(red: 0.75, green: 0.1, blue: 0.85))], id: \.0) { name, c in
                 HStack(spacing: 4) {
                     RoundedRectangle(cornerRadius: 2).stroke(c, lineWidth: 2).frame(width: 12, height: 9)
                     Text(name).font(Theme.caption).foregroundStyle(Theme.ink2)
@@ -1088,7 +1088,7 @@ struct HWPages: View {
                 }
                 ForEach(lp.figures, id: \.self) { f in
                     if let b = f.box, b.count == 4 {
-                        Rectangle().stroke(Color.pink, style: StrokeStyle(lineWidth: 2.5, dash: [7, 4]))
+                        Rectangle().stroke(Color(red: 0.75, green: 0.1, blue: 0.85), style: StrokeStyle(lineWidth: 2.5, dash: [7, 4]))
                             .frame(width: Self.rect(b, sx, sy).width, height: Self.rect(b, sx, sy).height).offset(x: Self.rect(b, sx, sy).minX, y: Self.rect(b, sx, sy).minY)
                             .help("Zeichnung \(f.n.map(String.init) ?? "") (\(f.kind ?? ""))")
                     }
