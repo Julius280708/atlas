@@ -306,22 +306,26 @@ def _trim_text_rows(box: tuple, wm: np.ndarray, strokes: list, hc: int) -> tuple
 
 
 def _whole_words(box: tuple, wm_comps: list, hc: int) -> tuple:
-    """Extend a drawing box so that it never cuts through writing: text-mask components the border crosses are taken in,
-    then their neighbours within half a character height on the same row (the other letters of the word), twice at
-    most. Otherwise the cut-off part of a label ("Ableitung" beside a plot) became a text region of its own."""
+    """Extend a drawing box sideways so that it never cuts through a label written beside the plot ("Ableitung" left
+    of a graph, V5 dev): text-mask components that cross the left or right border within the box's rows are taken in,
+    then the letters next to them on the same row (half a character height apart), at most 8 character heights per
+    side. Only sideways: growing at the top or bottom border pulled whole text lines into the drawing (25-09 Mathe,
+    V5 dev run) — lines above and below are handled by _trim_text_rows."""
+    x0, y0, x1, y1 = box
+    lim0, lim1 = x0 - 8 * hc, x1 + 8 * hc
+    nx0, nx1 = x0, x1
     for _ in range(3):
-        grown = box
-        for (y0, x0, y1, x1, a) in wm_comps:
-            cb = (x0, y0, x1, y1)
-            if (x1 - x0) > 12 * hc or (y1 - y0) > 3 * hc or _inside(cb, box):
-                continue
-            touches = _near(cb, box, 0) if _ == 0 else _near(cb, box, 0.5 * hc) and cb[1] < box[3] and cb[3] > box[1]
-            if touches:
-                grown = _union(grown, cb)
-        if grown == box:
+        changed = False
+        for (cy0, cx0, cy1, cx1, a) in wm_comps:
+            if (cx1 - cx0) > 12 * hc or (cy1 - cy0) > 3 * hc or cy0 < y0 or cy1 > y1:
+                continue                                      # only writing inside the box's rows
+            if cx0 < nx0 <= cx1 + 0.5 * hc and cx0 >= lim0:
+                nx0, changed = cx0, True
+            if cx0 - 0.5 * hc <= nx1 < cx1 and cx1 <= lim1:
+                nx1, changed = cx1, True
+        if not changed:
             break
-        box = grown
-    return box
+    return (nx0, y0, nx1, y1)
 
 
 def find_graphs(dm: np.ndarray, hc: int, hs, vs) -> list[tuple[tuple[int, int, int, int], list[str]]]:
