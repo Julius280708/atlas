@@ -49,3 +49,80 @@ independent evidence. Independent validation needs new pages (section 8).
 
 Consequences for V5: (1) a crop must never erase its own region's ink; (2) frames are containers, never regions;
 (3) graphs must be found from the ink itself, not only from the vision model; (4) larger regions are the safer default.
+
+## 2. V5 architecture (implemented)
+
+Separate stages; the recognition strategy no longer decides the segmentation:
+
+1. **Page analysis** (`structure.analyse`, new): frames and graphs found from the ink, on the colour-preserving drawing
+   mask at the text mask's scale (§3, §4).
+2. **Region segmentation**: V2-style regions (row profile runs, `layout.text_regions(legacy=True)`) on the text mask
+   *without* frame strokes and without drawing areas. Setting `hw.segmentation`: `v5` (default) · `v2` · `v3` ·
+   `v3-lines` · `v3-para`.
+3. **Content classification**: drawings (vision model boxes ∪ page-analysis graphs), framed regions (`meta.frame`),
+   text / formula / mixed per region (layout view, ledger).
+4. **Recognition**: unchanged readers (main + second reader, consensus, TexTeller check). The V4 adaptive layer
+   (paragraph re-reading, line re-reading) only runs with V3 blocks — V5 regions are already paragraph-sized.
+5. **Formula preservation**: V3/V4 formula ledger, unchanged.
+6. **Reconstruction**: regions of one frame are set in a box (`atlasrahmen`); drawings keep the original image (TikZ
+   only where the drawing check accepts it); unreadable regions keep their original crop.
+7. **Verification**: V4 report and region verdicts with the stricter V5 rules (§6).
+
+Persistent region ids (`p<page>-r<k>`), page coordinates, uncovered-ink review items and the review crops are kept.
+Every page record now has `structure: {segmentation, frames, graphs}`.
+
+Also fixed in V5 (all segmentation modes): **a crop never erases its own region** (§1 failure A).
+
+## 3. Frame detection (implemented, tested, measured on development pages)
+
+A frame = a top and a bottom straight stroke (≥ 6 character heights, overlapping ≥ 70 %) plus ≥ 1 side stroke near
+their ends, 1.5 character heights to 45 % of the page tall, with handwriting inside (≥ 0.5 % ink). Page edges (strokes
+along the border spanning half the page) are excluded; the tightest rectangle wins among overlapping candidates; a
+frame inside a graph is part of the drawing. Its straight sides are removed from the text mask (a band of 0.7
+character heights) — the writing inside, including letters touching the frame, stays. Rounded or missing sides are
+simply not removed.
+
+What it distinguishes: frame around text or formula (container) · empty rectangle (no content → not a frame) ·
+underline (no second horizontal, no sides) · axis cross (crossing strokes → graph) · table cell: **not distinguished**
+(no table in the notes; a ruled table would be found as frames). Measured on the 26 development pages (my labels from
+thumbnails, `structure_labels_dev.json`, count-based): 6 detected / 6 labelled; one of the six is wrong in place
+(30-09 Mathe: a panel of a glued printed sheet instead of the small box around "F"). Before V5 a frame was a tall
+component removed from the profile (V3/V4) or joined with its content into one region (V2).
+
+## 4. Graph and diagram detection (implemented, tested, measured on development pages)
+
+Seeds, on the drawing mask: (a) long smooth single strokes — ≥ 10 × 2.5 character heights, one stroke in ≥ 80 % of the
+columns, thin (function curves); (b) a horizontal and a vertical straight stroke crossing away from their ends (axes);
+(c) ≥ 2 long strokes of any direction close together, at least one not flat (vectors, function lines; skeleton ≤ 1.8×
+the extent — handwriting zig-zags several times its width); (d) one thin component ≥ 8 character heights in both
+directions (circle with spokes, coordinate cross with graph). Seeds within 2 character heights form one graph; it grows
+by small components (labels, ticks) and further long strokes touching it, plus one character height of margin. Removed:
+boxes thinner than 4 character heights or longer than 6:1 (page-edge strips, frame sides), boxes centred in a frame,
+boxes with < 1 % ink, seeds touching the page border.
+
+Printed grid: removed by the drawing mask (V4 rules kept: pencil axes along grid lines survive); empty grid → no seed
+(test). Printed graph paper glued in (30-09 Mathe): found as one graph area. Measured (26 dev pages, count-based):
+graphs 10 detected, 9 on labelled graphs (the tenth is the Venn diagram — a real drawing, preserved), 19 labelled →
+recall ≈ 0.47 by count; 02-10 Mathe's three graphs come out as one region (counted as 1). Missed: faint pencil graphs
+(16-09 Mathe, 24-09 Mathe), small sketches (07-10 VK p2, the top graphs of 21-10 VK p1/p2 and 14-10 VK p2) — for these
+the vision model's drawing boxes remain the only detector. Graph boxes are added to the drawings; an overlapping vision
+model drawing is enlarged instead of duplicated.
+
+## 6. Verification (implemented, tested, measured on stored runs)
+
+V4 region rule + V5: **no confirmation for short lines** (< 4 words or < 20 letters outside maths; formulas are judged
+by the ledger) and **none for printed text** (web addresses, paper brands). Simulated on the stored V4 runs
+(`hw_verify_calibration.py`, `CAL_STRICT=1`):
+
+| pages | rule | confirmed | precision | false acceptance | coverage |
+|---|---|---|---|---|---|
+| 16 dev (V4 run) | V4 | 26 | 1.00 | 0.00 | 0.17 |
+| 16 dev | V5 | 17 | 1.00 | 0.00 | 0.11 |
+| 10 V4-final (V4 run) | V4 | 12 | 0.75 | 0.06 | 0.15 |
+| 10 V4-final | V5 | 6 | 0.83 | 0.02 | 0.08 |
+
+The two rules removed 3 of the 4 wrong confirmations on these pages at the price of half the coverage — chosen
+deliberately (reliability over the number of confirmations). Tried and **not** used: "amount of text does not fit the
+image" (letters per written area outside 0.5–2× the page median): it rejected 5 correct and 1 wrong confirmation.
+The remaining wrong confirmation is a short line with a formula (ledger territory). Caveat: the 10 V4-final pages
+informed these rules (they showed the failure) — this is development evidence.
