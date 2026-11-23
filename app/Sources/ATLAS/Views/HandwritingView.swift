@@ -994,21 +994,124 @@ struct HWFigures: View {
 
 // MARK: - Original pages
 
+// V5: what ATLAS found on each original page (GET hw/documents/{id}/layout)
+struct HWLayoutRegion: Decodable, Hashable {
+    let rid: String; let box: [Int]?; let kind: String; let status: String?; let frame: String?
+    let verified: Bool; let reasons: [String]?
+}
+struct HWLayoutFigure: Decodable, Hashable { let n: Int?; let box: [Int]?; let kind: String? }
+struct HWLayoutShape: Decodable, Hashable { let fid: String?; let gid: String?; let box: [Int]? }
+struct HWLayoutPage: Decodable, Hashable {
+    let page: Int; let width: Int?; let height: Int?
+    let regions: [HWLayoutRegion]; let figures: [HWLayoutFigure]; let frames: [HWLayoutShape]; let graphs: [HWLayoutShape]
+    let segmentation: String?; let uncovered: [[Int]]?
+}
+struct HWLayout: Decodable { let pages: [HWLayoutPage] }
+
+/// Original pages with the regions ATLAS detected: text (confirmed / not confirmed), formulas, mixed lines, unread
+/// regions (kept as original image), hand-drawn frames, drawings and graphs, ink without a region.
 struct HWPages: View {
     let docId: Int
     let pages: [String]
+    @Environment(\.api) private var api
+    @State private var layout: HWLayout?
+    @AppStorage("hw.showLayout") private var showLayout = true
+
+    static func colour(_ kind: String, verified: Bool) -> Color {
+        switch kind {
+        case "formula": return .purple
+        case "mixed": return .teal
+        case "unread": return .red
+        default: return verified ? .green : .blue
+        }
+    }
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 18) {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 14) {
+                    Toggle("Erkannte Bereiche zeigen", isOn: $showLayout).toggleStyle(.switch).controlSize(.small)
+                    if showLayout { legend }
+                }
                 ForEach(Array(pages.enumerated()), id: \.offset) { i, p in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Originalseite \(i + 1)").font(Theme.caption).foregroundStyle(Theme.ink3)
+                        HStack {
+                            Text("Originalseite \(i + 1)").font(Theme.caption).foregroundStyle(Theme.ink3)
+                            if let lp = layout?.pages.first(where: { $0.page == i + 1 }) { summary(lp) }
+                        }
                         HWImage(path: "hw/documents/\(docId)/file?rel=pages/\(p)", maxHeight: 1100)
+                            .overlay {
+                                if showLayout, let lp = layout?.pages.first(where: { $0.page == i + 1 }) { overlay(lp) }
+                            }
                     }
                 }
             }
             .padding(20).frame(maxWidth: 900)
         }
+        .task(id: docId) { layout = try? await api?.get("hw/documents/\(docId)/layout") }
+    }
+
+    private var legend: some View {
+        HStack(spacing: 10) {
+            ForEach([("Text bestätigt", Color.green), ("Text", Color.blue), ("Formel", Color.purple), ("Text + Formel", Color.teal),
+                     ("nicht gelesen", Color.red), ("Rahmen", Color.brown), ("Zeichnung / Graph", Color.pink)], id: \.0) { name, c in
+                HStack(spacing: 4) {
+                    RoundedRectangle(cornerRadius: 2).stroke(c, lineWidth: 2).frame(width: 12, height: 9)
+                    Text(name).font(Theme.caption).foregroundStyle(Theme.ink2)
+                }
+            }
+        }
+    }
+
+    private func summary(_ lp: HWLayoutPage) -> some View {
+        let ok = lp.regions.filter(\.verified).count
+        let un = lp.regions.filter { $0.kind == "unread" }.count
+        return Text("· \(lp.regions.count) Bereiche, \(ok) bestätigt" + (un > 0 ? ", \(un) nicht gelesen" : "")
+                    + (lp.frames.isEmpty ? "" : ", \(lp.frames.count) Rahmen") + (lp.figures.isEmpty ? "" : ", \(lp.figures.count) Zeichnung(en)"))
+            .font(Theme.caption).foregroundStyle(Theme.ink3)
+    }
+
+    static func rect(_ b: [Int], _ sx: CGFloat, _ sy: CGFloat) -> CGRect {
+        CGRect(x: CGFloat(b[0]) * sx, y: CGFloat(b[1]) * sy, width: CGFloat(b[2] - b[0]) * sx, height: CGFloat(b[3] - b[1]) * sy)
+    }
+
+    private func overlay(_ lp: HWLayoutPage) -> some View {
+        GeometryReader { geo in
+            let sx = geo.size.width / CGFloat(max(1, lp.width ?? 1)), sy = geo.size.height / CGFloat(max(1, lp.height ?? 1))
+            ZStack(alignment: .topLeading) {
+                ForEach(lp.frames, id: \.self) { f in
+                    if let b = f.box, b.count == 4 {
+                        RoundedRectangle(cornerRadius: 4).stroke(Color.brown, lineWidth: 3)
+                            .frame(width: Self.rect(b, sx, sy).width + 8, height: Self.rect(b, sx, sy).height + 8).offset(x: Self.rect(b, sx, sy).minX - 4, y: Self.rect(b, sx, sy).minY - 4)
+                            .help("Rahmen \(f.fid ?? "") – Inhalt wird als Kasten gesetzt")
+                    }
+                }
+                ForEach(lp.figures, id: \.self) { f in
+                    if let b = f.box, b.count == 4 {
+                        Rectangle().stroke(Color.pink, style: StrokeStyle(lineWidth: 2.5, dash: [7, 4]))
+                            .frame(width: Self.rect(b, sx, sy).width, height: Self.rect(b, sx, sy).height).offset(x: Self.rect(b, sx, sy).minX, y: Self.rect(b, sx, sy).minY)
+                            .help("Zeichnung \(f.n.map(String.init) ?? "") (\(f.kind ?? ""))")
+                    }
+                }
+                ForEach(lp.regions, id: \.self) { r in
+                    if let b = r.box, b.count == 4 {
+                        Rectangle().fill(Self.colour(r.kind, verified: r.verified).opacity(0.07))
+                            .overlay(Rectangle().stroke(Self.colour(r.kind, verified: r.verified), lineWidth: 1.5))
+                            .frame(width: Self.rect(b, sx, sy).width, height: Self.rect(b, sx, sy).height).offset(x: Self.rect(b, sx, sy).minX, y: Self.rect(b, sx, sy).minY)
+                            .help("\(r.rid) · \(r.kind)" + (r.verified ? " · bestätigt" : "")
+                                  + ((r.reasons ?? []).isEmpty ? "" : " · " + (r.reasons ?? []).joined(separator: ", ")))
+                    }
+                }
+                ForEach(Array((lp.uncovered ?? []).enumerated()), id: \.offset) { _, b in
+                    if b.count == 4 {
+                        Rectangle().stroke(Color.orange, style: StrokeStyle(lineWidth: 2, dash: [3, 3]))
+                            .frame(width: Self.rect(b, sx, sy).width, height: Self.rect(b, sx, sy).height).offset(x: Self.rect(b, sx, sy).minX, y: Self.rect(b, sx, sy).minY)
+                            .help("Tinte ohne Bereich – im Reiter Prüfen")
+                    }
+                }
+            }
+        }
+        .allowsHitTesting(true)
     }
 }
 

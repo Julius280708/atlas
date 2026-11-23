@@ -248,3 +248,11 @@ def test_layout_view_kinds_frames_and_verdicts(tmp_path):
     kinds = {r["rid"]: (r["kind"], r["frame"], r["verified"]) for r in v["regions"]}
     assert kinds == {"p1-r01": ("text", "p1-F1", True), "p1-r02": ("formula", None, False), "p1-r03": ("unread", None, False)}
     assert v["graphs"][0]["gid"] == "p1-G1" and v["figures"][0]["kind"] == "graph"
+
+
+def test_word_crop_finds_the_line_of_a_multi_line_region():
+    box = LN.word_box((100, 1000, 1700, 1300), "Die Zahlen z und z quer\nheißen zueinander komplex konjugiert\nBeispiele:",
+                      "zueinander")
+    assert 1100 <= box[1] < box[3] <= 1200                 # second of three lines
+    assert box[2] - box[0] >= 0.15 * 1600                  # wide enough to show the word
+    assert LN.word_box((0, 0, 1000, 60), "eine Zeile", "fehlt") == (0, 0, 1000, 60)

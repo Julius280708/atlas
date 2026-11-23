@@ -576,12 +576,24 @@ def _words_present(s: str, plain_primary: str) -> bool:
 
 
 def word_box(region_box: tuple[int, int, int, int], plain: str, word: str) -> tuple[int, int, int, int]:
-    """Approximate position of a word inside a one-line region: proportional to its character offset (review crop)."""
+    """Approximate position of a word inside a region (review crop): the text line that contains it gets its share of
+    the region's height, the word its share of that line's width (character offset), widened to at least 3 line heights
+    and 15 % of the region. V5: the old one-line rule gave a narrow strip across all lines of a multi-line region (seen
+    in the V4 visual inspection: a word crop that did not show the word)."""
     x0, y0, x1, y1 = region_box
-    i = plain.find(word)
-    if i < 0 or not plain:
+    lines_ = [ln for ln in (plain or "").split("\n") if ln.strip()] or [plain or ""]
+    li = next((k for k, ln in enumerate(lines_) if word in ln), None)
+    if li is None or not word:
         return region_box
+    ln = lines_[li]
+    lh = (y1 - y0) / len(lines_)
+    ya, yb = y0 + li * lh, y0 + (li + 1) * lh
     w = x1 - x0
-    a = x0 + w * max(0.0, i / len(plain) - 0.08)
-    b = x0 + w * min(1.0, (i + len(word)) / len(plain) + 0.08)
-    return int(a), y0, int(b), y1
+    i = ln.find(word)
+    a = x0 + w * max(0.0, i / max(1, len(ln)) - 0.05)
+    b = x0 + w * min(1.0, (i + len(word)) / max(1, len(ln)) + 0.05)
+    need = max(3 * lh, 0.15 * w)
+    if b - a < need:
+        c = (a + b) / 2
+        a, b = max(x0, c - need / 2), min(x1, c + need / 2)
+    return int(a), int(ya), int(b), int(yb)
