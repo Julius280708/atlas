@@ -60,7 +60,12 @@ WORD_RE = re.compile(r"[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\-]*")
 # ---- reading --------------------------------------------------------------------------------------------------------------
 
 def crop_for(img: Image.Image, region: L.Region, regions: list[L.Region]) -> Image.Image:
-    """Region crop with margin; rows of neighbouring regions are painted white (no half-visible lines)."""
+    """Region crop with margin; rows of neighbouring regions are painted white (no half-visible lines).
+
+    The region's own box is never painted: inside its own rows only the part of a neighbour's box that lies outside
+    the region's x-range is painted. Painting whole rows erased the region itself whenever a narrow neighbour (a frame
+    side kept as a sketch) spanned its rows — V5 Phase 1: 9 regions on 4 of 26 pages had ≥ 50 % of their rows painted,
+    their readings were empty ("Diese Darstellung heißt Polarform …" on 21-10 VK p2)."""
     from PIL import ImageDraw
     x0, y0, x1, y1 = region.box
     h = y1 - y0
@@ -79,8 +84,19 @@ def crop_for(img: Image.Image, region: L.Region, regions: list[L.Region]) -> Ima
             a = max(a, y1)
         if oy1 <= y0:
             b = min(b, y0)
-        if b > a:
-            d.rectangle((0, a - cy0, c.width, b - cy0), fill="white")
+        if b <= a:
+            continue
+        # rows above / below the region: whole width (as before)
+        for ra, rb in ((a, min(b, y0)), (max(a, y1), b)):
+            if rb > ra:
+                d.rectangle((0, ra - cy0, c.width, rb - cy0), fill="white")
+        # rows the region itself occupies: only the neighbour's box outside the region's x-range
+        ra, rb = max(a, y0), min(b, y1)
+        if rb > ra:
+            ox0, ox1 = max(o.box[0], cx0), min(o.box[2], cx1)
+            for xa, xb in ((ox0, min(ox1, x0)), (max(ox0, x1), ox1)):
+                if xb > xa:
+                    d.rectangle((xa - cx0, ra - cy0, xb - cx0, rb - cy0), fill="white")
     return c
 
 

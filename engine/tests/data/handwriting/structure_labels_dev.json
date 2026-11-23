@@ -1,0 +1,31 @@
+{
+  "note": "Development labels by the assistant from page thumbnails (not user-verified). Pages = the 26 transcribed pages, all development data. graphs = coordinate systems / function plots; diagrams = drawings without axes; frames = hand-drawn boxes around text or formulas.",
+  "pages": [
+    {"file": "16-09-2026 Mathe H.pdf", "page": 1, "graphs": 3, "diagrams": 0, "frames": 0},
+    {"file": "30-09-2026 VK H.pdf", "page": 1, "graphs": 0, "diagrams": 1, "frames": 0},
+    {"file": "21-10-2026 Religion H.pdf", "page": 1, "graphs": 0, "diagrams": 0, "frames": 0},
+    {"file": "Test.pdf", "page": 1, "graphs": 0, "diagrams": 1, "frames": 0},
+    {"file": "24-09-2026 Mathe H.pdf", "page": 1, "graphs": 1, "diagrams": 0, "frames": 0},
+    {"file": "01-10-2026 Mathe H.pdf", "page": 1, "graphs": 0, "diagrams": 0, "frames": 1},
+    {"file": "14-10-2026 VK H.pdf", "page": 1, "graphs": 2, "diagrams": 0, "frames": 0},
+    {"file": "13-10-2026 Religion H.pdf", "page": 1, "graphs": 0, "diagrams": 0, "frames": 0},
+    {"file": "22-09-2026 Mathe H.pdf", "page": 1, "graphs": 0, "diagrams": 0, "frames": 0},
+    {"file": "07-10-2026 VK H.pdf", "page": 1, "graphs": 0, "diagrams": 0, "frames": 0},
+    {"file": "07-10-2026 VK H.pdf", "page": 2, "graphs": 1, "diagrams": 0, "frames": 0},
+    {"file": "30-09-2026 Mathe H.pdf", "page": 2, "graphs": 0, "diagrams": 0, "frames": 0},
+    {"file": "21-10-2026 VK H.pdf", "page": 1, "graphs": 2, "diagrams": 0, "frames": 0},
+    {"file": "10-11-2026 VK H.pdf", "page": 1, "graphs": 1, "diagrams": 0, "frames": 1},
+    {"file": "11-11-2026 Religion H.pdf", "page": 1, "graphs": 0, "diagrams": 1, "frames": 0},
+    {"file": "29-09-26 Religion H.pdf", "page": 1, "graphs": 0, "diagrams": 0, "frames": 0},
+    {"file": "02-10-2026 Mathe H.pdf", "page": 1, "graphs": 3, "diagrams": 0, "frames": 2},
+    {"file": "11-11-2026 Religion H.pdf", "page": 2, "graphs": 0, "diagrams": 1, "frames": 0},
+    {"file": "11-11-2026 Religion H.pdf", "page": 3, "graphs": 0, "diagrams": 0, "frames": 0},
+    {"file": "14-10-2026 VK H.pdf", "page": 2, "graphs": 2, "diagrams": 0, "frames": 0},
+    {"file": "21-10-2026 VK H.pdf", "page": 2, "graphs": 2, "diagrams": 0, "frames": 1},
+    {"file": "25-09-2026 Mathe H.pdf", "page": 1, "graphs": 1, "diagrams": 0, "frames": 0},
+    {"file": "30-09-2026 Mathe H.pdf", "page": 1, "graphs": 1, "diagrams": 0, "frames": 1, "remark": "glued printed sheet with three printed coordinate grids and pencil curves = one graph area; small box around 'F'"},
+    {"file": "30-09-2026 VK H.pdf", "page": 2, "graphs": 0, "diagrams": 0, "frames": 0},
+    {"file": "30-09-2026 VK H.pdf", "page": 3, "graphs": 0, "diagrams": 0, "frames": 0},
+    {"file": "Test.pdf", "page": 2, "graphs": 0, "diagrams": 0, "frames": 0}
+  ]
+}
