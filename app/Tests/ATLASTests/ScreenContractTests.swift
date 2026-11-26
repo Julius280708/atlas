@@ -220,4 +220,35 @@ struct ScreenContractTests {
         #expect((rg.items ?? []).allSatisfy { $0.kind == nil || ["prose", "mixed", "math"].contains($0.kind!) })
         #expect(HWVerificationReport.kindLabel("mixed") == "Text + Formel")
     }
+
+    // MARK: V8 unified Notizbuch
+
+    @Test func testUnifiedNotebookOverviewAndList() throws {
+        let o = try decode(NotebookOverview.self, "notebook_overview")
+        #expect(o.all == 2 && o.favorites == 1)
+        let physik = try #require(o.tree.first { $0.name == "Physik" })
+        let qm = try #require(physik.children.first { $0.name == "Quantenmechanik" })
+        #expect(qm.children.first?.name == "Hilbertraum")                 // any depth
+        let fav = try decode([NoteSummary].self, "notes_favorites")
+        #expect(fav.count == 1 && fav[0].favorite == 1 && fav[0].genre == "theory")
+        #expect(fav[0].subjectPathFull == ["Physik", "Quantenmechanik"] && fav[0].topicCount == 1)
+        #expect(DocKind.genre(fav[0].genre) == "Theorie")
+    }
+
+    @Test func testNotebookSearchCategoriesAndOrganiser() throws {
+        let s = try decode(SearchResponse.self, "notebook_search")
+        #expect(s.understood.core == "Hilbertraum")
+        #expect(s.results.first?.subject == "Physik › Quantenmechanik" && (s.results.first?.matched.isEmpty == false))
+        let c = try decode(CategoryList.self, "notebook_categories")
+        #expect(c.all.contains { $0.label == "Physik › Quantenmechanik › Hilbertraum" && $0.depth == 3 })
+        let p = try decode(JSONValue.self, "notebook_preview")
+        #expect(p["stats"]?["analysed"] != nil && p["newCategories"] != nil && p["mergeCandidates"] != nil)
+        let inv = try decode(JSONValue.self, "notebook_inventory")
+        #expect(inv["byType"] != nil && inv["hwWithoutNote"]?.array.isEmpty == true)
+        let l = try decode(JSONValue.self, "notebook_learning")
+        #expect(l["verifiedDocuments"]?.int == 0)
+        let o = try decode(JSONValue.self, "note_organisation")
+        #expect(o["subjects"]?.array.contains { $0["role"]?.string == "topic" && $0["pages"]?.array.first?.int == 1 } == true)
+        #expect(o["genreLabel"]?.string == "Theorie")
+    }
 }

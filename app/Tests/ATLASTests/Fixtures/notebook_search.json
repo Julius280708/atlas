@@ -1,0 +1,27 @@
+{
+ "understood": {
+  "query": "Wo steht etwas über den Hilbertraum",
+  "core": "Hilbertraum",
+  "genres": []
+ },
+ "results": [
+  {
+   "note_id": 1,
+   "title": "Hilbertraum",
+   "doc_type": null,
+   "genre": "theory",
+   "subject": "Physik › Quantenmechanik",
+   "topic": null,
+   "excerpt": "Definition (Hilbertraum): vollständiger Raum $\\langle x,y\\rangle$.",
+   "page": null,
+   "section": "Hilbertraum",
+   "matched": [
+    "Konzept: Hilbertraum",
+    "Text",
+    "Thema: Hilbertraum",
+    "Titel"
+   ],
+   "score": 0.3076
+  }
+ ]
+}

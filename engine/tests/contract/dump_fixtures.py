@@ -126,8 +126,12 @@ async def build(eng):
                           "url": "https://learn.mit.edu/x", "detail": "MITx Online", "access": "free_online", "source": "mit_learn"}])))
     # automatic organisation of the typed note
     from atlas_engine.notebook import organize as ORG
-    ORG.apply(db, nid, {"status": "ok", "fach": "Physik", "teilgebiet": "Quantenmechanik", "confidence": "hoch",
-                        "reason": "Hilbertraum", "secondary": ["Mathematik › Funktionalanalysis"], "tags": ["Hilbertraum"]})
+    await ORG.apply_result(db, None, nid, {"status": "ok", "fach": "Physik", "teilgebiet": "Quantenmechanik", "confidence": "hoch",
+                                           "reason": "Hilbertraum", "secondary": ["Mathematik › Funktionalanalysis"], "tags": ["Hilbertraum"],
+                                           "genre": "theory", "topics": [{"path": ["Physik", "Quantenmechanik", "Hilbertraum"], "pages": [1]}]})
+    db.exec("UPDATE notes SET favorite=1 WHERE id=?", (nid,))
+    from atlas_engine.notebook import links as LK
+    LK.compute(db, nid)
     db.exec("UPDATE notes SET classification=? WHERE id=?", (json.dumps({"status": "ok", "fach": "Physik", "teilgebiet": "Quantenmechanik",
             "confidence": "hoch", "reason": "Hilbertraum"}), nid))
     return {"pid": pid, "nid": nid, "imp": imp, "open_exam": open_exam, "graded": graded, "rid": rid,
@@ -155,6 +159,10 @@ def main():
         "research_report_v2": f"/research/{ids['rid_v2']}", "discover_history": "/discover/history",
         "subjects": "/subjects", "note_organisation": f"/notes/{ids['nid']}/organisation", "notes_by_subject": "/notes?unassigned=false",
         "programme": f"/programmes/{ids['pid']}", "programmes": "/programmes", "home": "/home",
+        "notebook_overview": "/notebook/overview", "notebook_search": "/notebook/search?q=Wo%20steht%20etwas%20%C3%BCber%20den%20Hilbertraum%3F",
+        "notebook_categories": "/notebook/categories", "notebook_inventory": "/notebook/inventory",
+        "notebook_preview": "/notebook/reorganise/preview", "notebook_learning": "/notebook/learning",
+        "notebook_snapshots": "/notebook/snapshots", "notes_favorites": "/notes?favorites=true",
     }
     OUT.mkdir(parents=True, exist_ok=True)
     with TestClient(create_app(eng)) as c:

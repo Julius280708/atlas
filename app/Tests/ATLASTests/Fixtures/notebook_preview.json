@@ -1,0 +1,35 @@
+{
+ "stats": {
+  "analysed": 1,
+  "confident": 1,
+  "suggested": 0,
+  "review": 0,
+  "multi_topic": 0,
+  "user_kept": 0,
+  "recognition_incomplete": 0,
+  "pending": 0
+ },
+ "new_categories": [],
+ "merge_candidates": [],
+ "review": [],
+ "documents": [
+  {
+   "note_id": 1,
+   "title": "Hilbertraum",
+   "doc_type": null,
+   "status": "ok",
+   "path": null,
+   "confidence": "hoch",
+   "genre": null,
+   "topics": [],
+   "secondary": [],
+   "reason": "Hilbertraum",
+   "notes": [],
+   "recognition": "none",
+   "user_assigned": false,
+   "pending": false,
+   "new_categories": []
+  }
+ ],
+ "existing_categories": 5
+}

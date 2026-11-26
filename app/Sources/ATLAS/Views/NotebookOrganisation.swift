@@ -1,0 +1,527 @@
+import SwiftUI
+
+// MARK: - Organisation of one document: subject path, topics, genre, confidence, relationships, details
+
+struct OrganisationBar: View {
+    let noteId: Int
+    @Environment(\.api) private var api
+    @Environment(AppModel.self) private var model
+    @State private var info: JSONValue?
+    @State private var editing = false
+    @State private var showRelated = false
+    @State private var showTopics = false
+    @State private var showDetails = false
+
+    var body: some View {
+        let subs = info?["subjects"]?.array ?? []
+        let primary = subs.first { $0["role"]?.string == "primary" }
+        let topics = subs.filter { $0["role"]?.string != "primary" }
+        let c = info?["classification"]
+        HStack(spacing: 8) {
+            Image(systemName: "folder").font(.system(size: 11)).foregroundStyle(Theme.ink3)
+            if let p = primary, p["state"]?.string != "suggested" {
+                Text(p["label"]?.string ?? "").font(Theme.caption.weight(.medium)).lineLimit(1)
+                Text(p["state"]?.string == "user" ? "von dir zugeordnet" : "automatisch · \(conf(c))")
+                    .font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1)
+                    .help(c?["reason"]?.string ?? "")
+            } else if let p = primary {
+                Text("Vorschlag: \(p["label"]?.string ?? "")").font(Theme.caption.weight(.medium)).foregroundStyle(Theme.caution).lineLimit(1)
+                    .help((c?["reason"]?.string ?? "") + ((c?["notes"]?.strings ?? []).isEmpty ? "" : "\n" + (c?["notes"]?.strings ?? []).joined(separator: "; ")))
+                Button("Übernehmen") { Task { info = try? await api?.post("notes/\(noteId)/subjects/accept"); model.flash("Zuordnung übernommen") } }
+                    .controlSize(.small)
+                Button("Ablehnen") { Task { info = try? await api?.post("notes/\(noteId)/subjects/reject") } }
+                    .controlSize(.small)
+            } else if c?["status"] != nil {
+                Text(c?["status"]?.string == "ok" ? "Zu überprüfen – Zuordnung unsicher" : "Zu überprüfen")
+                    .font(Theme.caption).foregroundStyle(Theme.caution).help(c?["reason"]?.string ?? "")
+            } else {
+                Text(info?["recognitionStatus"]?.string == "processing" ? "Wird nach der Erkennung automatisch eingeordnet"
+                                                                         : "Wird automatisch eingeordnet")
+                    .font(Theme.caption).foregroundStyle(Theme.ink3)
+            }
+            if let g = info?["genreLabel"]?.string { Tag(text: g) }
+            if !topics.isEmpty {
+                Button("+\(topics.count) \(topics.count == 1 ? "Thema" : "Themen")") { showTopics.toggle() }
+                    .buttonStyle(.atlasLink).font(Theme.caption)
+                    .popover(isPresented: $showTopics, arrowEdge: .bottom) { topicsPopover(topics) }
+            }
+            Button(primary == nil ? "Zuordnen…" : "Ändern…") { editing = true }.buttonStyle(.atlasLink).font(Theme.caption)
+            if let d = info?["duplicateTitle"]?.string {
+                Label("Mögliche Dublette von „\(d)“", systemImage: "doc.on.doc").font(Theme.caption).foregroundStyle(Theme.caution).lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            let rel = info?["related"]?.array ?? []
+            if !rel.isEmpty {
+                Button("Zusammenhänge (\(rel.count))") { showRelated.toggle() }.buttonStyle(.atlasLink).font(Theme.caption)
+                    .popover(isPresented: $showRelated, arrowEdge: .bottom) { relatedPopover(rel) }
+            }
+            Button { showDetails.toggle() } label: { Image(systemName: "info.circle") }
+                .buttonStyle(.plain).foregroundStyle(Theme.ink3).help("Details zur Einordnung")
+                .popover(isPresented: $showDetails, arrowEdge: .bottom) { detailsPopover }
+        }
+        .task(id: noteId) { await load() }
+        .onReceive(NotificationCenter.default.publisher(for: .atlasNoteChanged)) { obj in
+            if (obj.object as? Int) == noteId { Task { try? await Task.sleep(for: .seconds(1)); await load() } }
+        }
+        .task(id: noteId) {
+            // follow a running analysis (after import, recognition or an edit)
+            for _ in 0..<60 {
+                try? await Task.sleep(for: .seconds(5))
+                if info?["classification"]?["status"] != nil, info?["recognitionStatus"]?.string != "processing" { break }
+                await load()
+            }
+        }
+        .sheet(isPresented: $editing) {
+            SubjectEditor(noteId: noteId, info: info) { v in
+                if let v { info = v }
+                editing = false
+            }
+        }
+    }
+
+    private func topicsPopover(_ topics: [JSONValue]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Weitere Themen in diesem Dokument").font(Theme.heading)
+            ForEach(Array(topics.enumerated()), id: \.offset) { _, t in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(t["label"]?.string ?? "").font(Theme.body)
+                    let pages = (t["pages"]?.array ?? []).compactMap { $0.int }
+                    Text((t["role"]?.string == "secondary" ? "Nebenfach" : "Thema") + (pages.isEmpty ? "" : " · " + (pages.count == 1 ? "Seite " : "Seiten ") + pages.map(String.init).joined(separator: ", ")))
+                        .font(Theme.caption).foregroundStyle(Theme.ink3)
+                }
+            }
+            Text("Das Dokument erscheint auch unter diesen Themen – ohne Kopie.").font(Theme.caption).foregroundStyle(Theme.ink3)
+        }
+        .padding(14).frame(width: 340)
+    }
+
+    private func relatedPopover(_ rel: [JSONValue]) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Zusammenhänge").font(Theme.heading)
+                Text("Nur mit Beleg: gemeinsames Konzept mit Textstelle, gleiches Thema mit Theorie/Übungen, gleiche Formel, Fortsetzung.")
+                    .font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+                ForEach(Array(rel.enumerated()), id: \.offset) { _, r in
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            ForEach(Array((r["links"]?.array ?? []).enumerated()), id: \.offset) { _, l in Tag(text: l["label"]?.string ?? "", color: Theme.info) }
+                        }
+                        Button(r["title"]?.string ?? "") { showRelated = false; model.open(.notebook, .note(r["noteId"]?.int ?? 0)) }
+                            .buttonStyle(.atlasLink).font(Theme.body)
+                        Text(r["reasons"]?.strings.joined(separator: " · ") ?? "").font(Theme.caption).foregroundStyle(Theme.ink3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .padding(14)
+        }
+        .frame(width: 400).frame(maxHeight: 460)
+    }
+
+    private var detailsPopover: some View {
+        let c = info?["classification"]
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("Einordnung").font(Theme.heading)
+            detail("Typ", DocKind.label(info?["docType"]?.string))
+            detail("Quellformat", info?["sourceFormat"]?.string.map { ["pdf": "PDF", "image": "Bild/Scan", "markdown": "Markdown", "text": "Text", "typed": "in ATLAS geschrieben"][$0] ?? $0 })
+            if let files = info?["sourcePath"]?.strings, !files.isEmpty { detail("Original", files.joined(separator: ", ")) }
+            detail("Erkennung", info?["recognitionStatus"]?.string.map { ["none": "nicht nötig", "processing": "läuft", "partial": "unvollständig – offene Stellen",
+                                                                            "complete": "vollständig", "failed": "fehlgeschlagen"][$0] ?? $0 })
+            if let v = info?["confidence"]?.double { detail("Sicherheit", "\(Int((v * 100).rounded())) %") }
+            if let r = c?["reason"]?.string, !r.isEmpty { detail("Begründung", r) }
+            if let n = c?["notes"]?.strings, !n.isEmpty { detail("Prüfung", n.joined(separator: "; ")) }
+            if let p = c?["pages"]?.int, p > 0 { detail("Analysiert", "alle \(p) Seiten (\(c?["segments"]?.int ?? 0) Abschnitte)") }
+            if let a = info?["analysedAt"]?.string { detail("Zuletzt", Fmt.relative(a)) }
+            let concepts = info?["concepts"]?.array ?? []
+            if !concepts.isEmpty { detail("Konzepte", concepts.prefix(8).compactMap { $0["name"]?.string }.joined(separator: ", ")) }
+        }
+        .padding(14).frame(width: 380, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func detail(_ k: String, _ v: String?) -> some View {
+        if let v, !v.isEmpty {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(k).font(Theme.caption).foregroundStyle(Theme.ink3).frame(width: 82, alignment: .leading)
+                Text(v).font(Theme.caption).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func conf(_ c: JSONValue?) -> String {
+        switch c?["confidence"]?.string { case "hoch": return "hohe Sicherheit"; case "mittel": return "mittlere Sicherheit"; default: return "geringe Sicherheit" }
+    }
+
+    private func load() async { info = try? await api?.get("notes/\(noteId)/organisation") }
+}
+
+// MARK: - Manual assignment (verified feedback for future classification)
+
+struct SubjectEditor: View {
+    let noteId: Int
+    let info: JSONValue?
+    var done: (JSONValue?) -> Void
+    @Environment(\.api) private var api
+    @State private var all: [CategoryRef] = []
+    @State private var primary: Int?
+    @State private var newPath = ""
+    @State private var topics: [Int] = []
+    @State private var addTopic: Int?
+    @State private var genre = ""
+    @State private var error: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Einordnen").font(Theme.title(18))
+            Text("Deine Einordnung hat Vorrang und wird nicht mehr automatisch geändert. ATLAS lernt daraus für ähnliche Dokumente. Die Datei selbst bleibt unverändert.")
+                .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+            Text("Hauptthema").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
+            Picker("", selection: $primary) {
+                Text("Neue Kategorie…").tag(Int?.none)
+                ForEach(all) { c in Text(c.label).tag(Int?.some(c.id)) }
+            }
+            .labelsHidden()
+            if primary == nil {
+                TextField("Fach › Gebiet › Thema, z. B. Mathematik › Analysis › Ableitungen", text: $newPath).textFieldStyle(.roundedBorder)
+            }
+            Text("Weitere Themen").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
+            FlowLayout(spacing: 6) {
+                ForEach(topics, id: \.self) { t in
+                    HStack(spacing: 3) {
+                        Text(all.first { $0.id == t }?.label ?? "…").font(Theme.caption)
+                        Button { topics.removeAll { $0 == t } } label: { Image(systemName: "xmark").font(.system(size: 8, weight: .bold)) }
+                            .buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 6).padding(.vertical, 3)
+                    .background(Theme.surfaceSunken, in: RoundedRectangle(cornerRadius: 5))
+                }
+                Picker("", selection: $addTopic) {
+                    Text("Thema hinzufügen…").tag(Int?.none)
+                    ForEach(all.filter { $0.id != primary && !topics.contains($0.id) }) { c in Text(c.label).tag(Int?.some(c.id)) }
+                }
+                .labelsHidden().fixedSize()
+                .onChange(of: addTopic) { if let t = addTopic { topics.append(t); addTopic = nil } }
+            }
+            Text("Art des Dokuments").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
+            Picker("", selection: $genre) {
+                Text("Automatisch").tag("")
+                ForEach(DocKind.genres, id: \.self) { Text(DocKind.genre($0) ?? $0).tag($0) }
+            }
+            .labelsHidden().fixedSize()
+            if let error { ErrorBanner(message: error) }
+            HStack {
+                Button("Abbrechen") { done(nil) }.keyboardShortcut(.cancelAction)
+                Spacer()
+                Button("Einordnen") { save() }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+                    .disabled(primary == nil && newPath.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        .padding(20).frame(width: 520)
+        .task {
+            all = ((try? await api?.get("notebook/categories", as: CategoryList.self))?.all ?? [])
+                .sorted { $0.label.localizedStandardCompare($1.label) == .orderedAscending }
+            let subs = info?["subjects"]?.array ?? []
+            primary = subs.first { $0["role"]?.string == "primary" }?["subjectId"]?.int
+            topics = subs.filter { $0["role"]?.string != "primary" }.compactMap { $0["subjectId"]?.int }
+            genre = info?["genre"]?.string ?? ""
+        }
+    }
+
+    private func save() {
+        var body: [String: Any] = ["topics": topics.map { ["subject_id": $0] }, "genre": genre]
+        if let p = primary {
+            body["primary"] = ["subject_id": p]
+        } else {
+            let parts = newPath.components(separatedBy: CharacterSet(charactersIn: "›>")).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            body["primary"] = ["path": parts]
+        }
+        Task {
+            do {
+                let v: JSONValue = try await api!.put("notes/\(noteId)/subjects", body)
+                done(v)
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+}
+
+// MARK: - Reorganising the whole notebook: analyse → preview → apply → (undo)
+
+struct NotebookOrganiser: View {
+    var onDone: () -> Void
+    var open: (Int) -> Void
+    @Environment(\.api) private var api
+    @Environment(AppModel.self) private var model
+    @State private var inventory: JSONValue?
+    @State private var overview: NotebookOverview?
+    @State private var preview: JSONValue?
+    @State private var learning: JSONValue?
+    @State private var snapshots: [JSONValue] = []
+    @State private var job: Job?
+    @State private var loadingPreview = false
+    @State private var confirmApply = false
+    @State private var confirmRollback: JSONValue?
+    @State private var result: String?
+    @State private var error: String?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Notizbuch ordnen").font(Theme.title(22))
+                    Text("ATLAS liest jedes Dokument vollständig (alle Seiten, vorhandene Handschrift-Erkennung, PDF-Text, Markdown), bestimmt Fach, Themen und Art und schlägt eine Ordnung vor. Nichts wird übernommen, bevor du die Vorschau gesehen hast; Dateien werden nie verschoben oder gelöscht.")
+                        .font(Theme.body).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+                if let error { ErrorBanner(message: error) }
+                if let result { Label(result, systemImage: "checkmark.circle").font(Theme.body).foregroundStyle(Theme.good) }
+                inventoryPanel
+                stepAnalyse
+                if loadingPreview { HStack { ProgressView().controlSize(.small); Text("Vorschau wird berechnet…").font(Theme.caption) } }
+                if let p = preview { previewPanel(p) }
+                learningPanel
+                snapshotsPanel
+            }
+            .padding(24).frame(maxWidth: 900, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+        .task { await load(); if (overview?.pending ?? 0) > 0 { await loadPreview() } }
+        .confirmationDialog("Vorgeschlagene Ordnung übernehmen?", isPresented: $confirmApply) {
+            Button("Übernehmen") { Task { await apply() } }
+        } message: {
+            Text("Sichere Zuordnungen werden eingeordnet, unsichere als Vorschlag markiert, unklare kommen nach „Zu überprüfen“. Deine eigenen Zuordnungen bleiben. Vorher wird ein Wiederherstellungspunkt angelegt.")
+        }
+        .confirmationDialog("Zu diesem Stand zurückkehren?", isPresented: Binding(get: { confirmRollback != nil }, set: { if !$0 { confirmRollback = nil } })) {
+            Button("Wiederherstellen", role: .destructive) { if let s = confirmRollback { Task { await rollback(s) } } }
+        } message: {
+            Text("Fächer, Zuordnungen und Zusammenhänge werden auf „\(confirmRollback?["label"]?.string ?? "")“ zurückgesetzt. Dokumente werden nicht gelöscht; der aktuelle Stand wird vorher gesichert.")
+        }
+    }
+
+    private var inventoryPanel: some View {
+        Panel {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionLabel(text: "Bestand")
+                if let inv = inventory {
+                    let types = inv["byType"]
+                    FlowLayout(spacing: 16) {
+                        stat("\(inv["notes"]?.int ?? 0)", "Dokumente")
+                        ForEach(["handwritten", "pdf", "typed", "markdown", "research", "import"], id: \.self) { t in
+                            if let n = types?[t]?.int, n > 0 { stat("\(n)", DocKind.label(t == "import" ? "document" : t)) }
+                        }
+                        stat("\(overview?.neverAnalysed ?? 0)", "noch nicht analysiert")
+                        stat("\(overview?.review ?? 0)", "zu überprüfen")
+                    }
+                } else { ProgressView().controlSize(.small) }
+            }
+        }
+    }
+
+    private var stepAnalyse: some View {
+        Panel {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionLabel(text: "1 · Analysieren")
+                Text("Unveränderte, bereits analysierte Dokumente werden übersprungen – ein abgebrochener Lauf setzt dort fort, wo er aufgehört hat. Etwa 30–60 Sekunden pro Dokument mit der lokalen KI.")
+                    .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                if let job {
+                    JobProgress(job: job, fallback: "Analysiert…")
+                    Button("Abbrechen") { Task { _ = try? await api?.post("notebook/reorganise/cancel", as: JSONValue.self) } }.controlSize(.small)
+                } else {
+                    Button("Alle Dokumente analysieren") { Task { await analyse() } }.buttonStyle(.borderedProminent).tint(Theme.accent)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func previewPanel(_ p: JSONValue) -> some View {
+        let s = p["stats"]
+        Panel {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionLabel(text: "2 · Vorschau")
+                FlowLayout(spacing: 16) {
+                    stat("\(s?["analysed"]?.int ?? 0)", "analysiert")
+                    stat("\(s?["confident"]?.int ?? 0)", "sicher eingeordnet", Theme.good)
+                    stat("\(s?["suggested"]?.int ?? 0)", "als Vorschlag", Theme.caution)
+                    stat("\(s?["review"]?.int ?? 0)", "zu überprüfen", Theme.caution)
+                    stat("\(s?["multiTopic"]?.int ?? 0)", "mit mehreren Themen")
+                    stat("\(s?["userKept"]?.int ?? 0)", "von dir zugeordnet (bleibt)")
+                    stat("\(s?["recognitionIncomplete"]?.int ?? 0)", "Erkennung unvollständig")
+                }
+                let newCats = p["newCategories"]?.array ?? []
+                if !newCats.isEmpty {
+                    Text("Neue Kategorien (\(newCats.count))").font(Theme.heading)
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(Array(newCats.enumerated()), id: \.offset) { _, c in
+                            HStack {
+                                Text(c["path"]?.string ?? "").font(Theme.body)
+                                Spacer()
+                                Text("\(c["documents"]?.int ?? 0) Dok.").font(Theme.caption).foregroundStyle(Theme.ink3)
+                            }
+                        }
+                    }
+                }
+                let merges = p["mergeCandidates"]?.array ?? []
+                if !merges.isEmpty {
+                    Text("Möglicherweise doppelte Kategorien").font(Theme.heading)
+                    ForEach(Array(merges.enumerated()), id: \.offset) { _, m in
+                        HStack {
+                            Text("\(m["aLabel"]?.string ?? "") ↔ \(m["bLabel"]?.string ?? "")").font(Theme.body)
+                            Text(m["why"]?.string ?? "").font(Theme.caption).foregroundStyle(Theme.ink3)
+                            Spacer()
+                            Button("Zusammenführen") {
+                                Task {
+                                    _ = try? await api?.post("notebook/categories/\(m["a"]?.int ?? 0)/merge", ["into": m["b"]?.int ?? 0], as: JSONValue.self)
+                                    await loadPreview(); onDone()
+                                }
+                            }.controlSize(.small)
+                        }
+                    }
+                }
+                let review = p["review"]?.array ?? []
+                if !review.isEmpty {
+                    Text("Zur Überprüfung (\(review.count))").font(Theme.heading)
+                    ForEach(Array(review.prefix(40).enumerated()), id: \.offset) { _, d in docRow(d) }
+                }
+                let docs = (p["documents"]?.array ?? []).filter { $0["confidence"]?.string == "hoch" && $0["userAssigned"]?.bool != true }
+                if !docs.isEmpty {
+                    DisclosureGroup("Sicher eingeordnet (\(docs.count))") {
+                        VStack(alignment: .leading, spacing: 0) { ForEach(Array(docs.enumerated()), id: \.offset) { _, d in docRow(d) } }
+                    }
+                    .font(Theme.heading)
+                }
+                HStack {
+                    Spacer()
+                    Button("3 · Ordnung übernehmen") { confirmApply = true }
+                        .buttonStyle(.borderedProminent).tint(Theme.accent)
+                        .disabled(job != nil || (s?["pending"]?.int ?? 0) == 0)
+                        .help((s?["pending"]?.int ?? 0) == 0 ? "Keine neuen Vorschläge – erst analysieren" : "")
+                }
+            }
+        }
+    }
+
+    private func docRow(_ d: JSONValue) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                Button(d["title"]?.string ?? "") { open(d["noteId"]?.int ?? 0) }.buttonStyle(.atlasLink).font(Theme.body)
+                Text(DocKind.label(d["docType"]?.string)).font(Theme.caption).foregroundStyle(Theme.ink3)
+                if let g = DocKind.genre(d["genre"]?.string) { Tag(text: g) }
+            }
+            let path = (d["path"]?.strings ?? []).joined(separator: " › ")
+            HStack(spacing: 6) {
+                Text(path.isEmpty ? "keine Zuordnung" : path).foregroundStyle(path.isEmpty ? Theme.caution : Theme.accent)
+                Text(["hoch": "sicher", "mittel": "Vorschlag", "gering": "unsicher"][d["confidence"]?.string ?? ""] ?? "").foregroundStyle(Theme.ink3)
+                let t = d["topics"]?.strings ?? []
+                if !t.isEmpty { Text("+ " + t.map { $0.components(separatedBy: " › ").last ?? $0 }.joined(separator: ", ")).foregroundStyle(Theme.ink2) }
+            }
+            .font(Theme.caption).lineLimit(1)
+            if let r = d["reason"]?.string, !r.isEmpty, d["confidence"]?.string != "hoch" {
+                Text(r + ((d["notes"]?.strings ?? []).isEmpty ? "" : " – " + (d["notes"]?.strings ?? []).joined(separator: "; ")))
+                    .font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(2)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var learningPanel: some View {
+        Panel {
+            VStack(alignment: .leading, spacing: 6) {
+                SectionLabel(text: "Lernen aus deiner Ordnung")
+                let d = learning?["decisions"]
+                Text("Getrennt vom Handschrift-Lernen: deine Zuordnungen, Bestätigungen, Umbenennungen und Zusammenführungen. Ähnliche neue Dokumente werden an deinen Entscheidungen gemessen; zusammengeführte oder gelöschte Namen werden nicht wieder angelegt.")
+                    .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                FlowLayout(spacing: 16) {
+                    stat("\(learning?["verifiedDocuments"]?.int ?? 0)", "von dir eingeordnet")
+                    stat("\((d?["accept"]?.int ?? 0))", "Vorschläge bestätigt")
+                    stat("\((d?["rename"]?.int ?? 0) + (d?["merge"]?.int ?? 0) + (d?["move"]?.int ?? 0) + (d?["delete"]?.int ?? 0))", "Kategorie-Änderungen")
+                    stat("\(learning?["aliases"]?.int ?? 0)", "bekannte Synonyme")
+                    if let n = learning?["compared"]?.int, n > 0 {
+                        stat("\(learning?["automaticAgreed"]?.int ?? 0)/\(n)", "automatisch schon richtig")
+                    }
+                }
+            }
+        }
+    }
+
+    private var snapshotsPanel: some View {
+        Panel {
+            VStack(alignment: .leading, spacing: 6) {
+                SectionLabel(text: "Wiederherstellungspunkte")
+                if snapshots.isEmpty {
+                    Text("Noch keine – sie entstehen vor jeder Neuordnung und jeder Kategorie-Änderung.").font(Theme.caption).foregroundStyle(Theme.ink3)
+                }
+                ForEach(Array(snapshots.prefix(10).enumerated()), id: \.offset) { _, s in
+                    HStack {
+                        Text(s["label"]?.string ?? "").font(Theme.body).lineLimit(1)
+                        Text(Fmt.relative(s["createdAt"]?.string ?? "")).font(Theme.caption).foregroundStyle(Theme.ink3)
+                        Spacer()
+                        Button("Zurückkehren…") { confirmRollback = s }.controlSize(.small)
+                    }
+                }
+            }
+        }
+    }
+
+    private func stat(_ v: String, _ label: String, _ color: Color = Theme.ink) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(v).font(Theme.title(20)).foregroundStyle(color)
+            Text(label).font(Theme.caption).foregroundStyle(Theme.ink3)
+        }
+    }
+
+    private func load() async {
+        guard let api else { return }
+        inventory = try? await api.get("notebook/inventory")
+        overview = try? await api.get("notebook/overview")
+        learning = try? await api.get("notebook/learning")
+        snapshots = (try? await api.get("notebook/snapshots")) ?? []
+        if job == nil, let b = overview?.bulk {
+            job = try? await api.get("jobs/\(b.id)")
+            if let id = job?.id { await follow(id) }
+        }
+    }
+
+    private func loadPreview() async {
+        loadingPreview = true
+        defer { loadingPreview = false }
+        do { preview = try await api?.get("notebook/reorganise/preview") } catch { self.error = error.localizedDescription }
+    }
+
+    private func follow(_ id: Int) async {
+        do {
+            let j = try await api!.waitForJob(id) { self.job = $0 }
+            job = nil
+            if j.kind == "notebook_apply" {
+                let r = j.result
+                result = "Übernommen: \(r?["applied"]?["auto"]?.int ?? 0) eingeordnet, \(r?["applied"]?["suggested"]?.int ?? 0) als Vorschlag, \(r?["applied"]?["notFiled"]?.int ?? 0) zu überprüfen; \(r?["links"]?.int ?? 0) Zusammenhänge"
+                model.flash("Neue Ordnung übernommen")
+            } else if let r = j.result {
+                result = (r["cancelled"]?.bool == true ? "Abgebrochen – " : "") + "\(r["analysed"]?.int ?? 0) analysiert, \(r["skipped"]?.int ?? 0) unverändert übersprungen" +
+                    ((r["failed"]?.int ?? 0) > 0 ? ", \(r["failed"]?.int ?? 0) nicht lesbar" : "") +
+                    (r["secondsPerDocument"]?.double.map { String(format: " · %.0f s pro Dokument", $0) } ?? "")
+            }
+        } catch { job = nil; self.error = error.localizedDescription }
+        await load(); await loadPreview(); onDone()
+    }
+
+    private func analyse() async {
+        result = nil; error = nil
+        guard let r: JobRef = try? await api?.post("notebook/reorganise/analyse") else { return }
+        await follow(r.jobId)
+    }
+
+    private func apply() async {
+        result = nil; error = nil
+        do {
+            let r: JobRef = try await api!.post("notebook/reorganise/apply")
+            await follow(r.jobId)
+        } catch { self.error = error.localizedDescription }
+    }
+
+    private func rollback(_ s: JSONValue) async {
+        do {
+            let r: JSONValue = try await api!.post("notebook/snapshots/\(s["id"]?.int ?? 0)/rollback")
+            result = "Wiederhergestellt: \(r["label"]?.string ?? "")"
+            await load(); await loadPreview(); onDone()
+        } catch { self.error = error.localizedDescription }
+    }
+}

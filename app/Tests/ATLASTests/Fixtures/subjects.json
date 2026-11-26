@@ -1,37 +1,51 @@
 {
  "tree": [
   {
-   "id": 3,
+   "id": 4,
    "name": "Mathematik",
    "parent_id": null,
-   "notes": 0,
+   "origin": "auto",
    "children": [
     {
-     "id": 4,
+     "id": 5,
      "name": "Funktionalanalysis",
-     "parent_id": 3,
-     "notes": 1,
+     "parent_id": 4,
+     "origin": "auto",
      "children": [],
+     "notes": 1,
      "total": 1
     }
    ],
+   "notes": 0,
    "total": 1
   },
   {
    "id": 1,
    "name": "Physik",
    "parent_id": null,
-   "notes": 0,
+   "origin": "auto",
    "children": [
     {
      "id": 2,
      "name": "Quantenmechanik",
      "parent_id": 1,
+     "origin": "auto",
+     "children": [
+      {
+       "id": 3,
+       "name": "Hilbertraum",
+       "parent_id": 2,
+       "origin": "auto",
+       "children": [],
+       "notes": 1,
+       "total": 1
+      }
+     ],
      "notes": 1,
-     "children": [],
      "total": 1
     }
    ],
+   "notes": 0,
    "total": 1
   }
  ],

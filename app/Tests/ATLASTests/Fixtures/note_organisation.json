@@ -13,20 +13,54 @@
    "state": "auto",
    "confidence": 0.9,
    "reason": "Hilbertraum",
-   "label": "Physik › Quantenmechanik"
+   "pages": [],
+   "label": "Physik › Quantenmechanik",
+   "path": [
+    "Physik",
+    "Quantenmechanik"
+   ]
   },
   {
-   "subject_id": 4,
+   "subject_id": 3,
+   "role": "topic",
+   "state": "auto",
+   "confidence": 0.9,
+   "reason": "weiteres Thema im Dokument",
+   "pages": [
+    1
+   ],
+   "label": "Physik › Quantenmechanik › Hilbertraum",
+   "path": [
+    "Physik",
+    "Quantenmechanik",
+    "Hilbertraum"
+   ]
+  },
+  {
+   "subject_id": 5,
    "role": "secondary",
    "state": "auto",
    "confidence": null,
    "reason": "Nebenfach laut Inhaltsanalyse",
-   "label": "Mathematik › Funktionalanalysis"
+   "pages": [],
+   "label": "Mathematik › Funktionalanalysis",
+   "path": [
+    "Mathematik",
+    "Funktionalanalysis"
+   ]
   }
  ],
  "duplicate_of": null,
  "duplicate_title": null,
  "related": [],
+ "genre": "theory",
+ "genre_label": "Theorie",
+ "confidence": 0.9,
+ "recognition_status": "none",
+ "doc_type": null,
+ "source_format": "typed",
+ "source_path": null,
+ "analysed_at": null,
  "concepts": [
   {
    "id": 2,

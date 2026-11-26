@@ -1,0 +1,40 @@
+[
+ {
+  "id": 1,
+  "title": "Hilbertraum",
+  "subject": "Physik",
+  "chapter": null,
+  "programme_id": 1,
+  "module_id": null,
+  "origin": "typed",
+  "status": "ready",
+  "language": "de",
+  "latex_status": "ok",
+  "created_at": "2026-11-26T22:11:03+00:00",
+  "updated_at": "2026-11-26T22:11:03+00:00",
+  "preview": "Hilbertraum Definition (Hilbertraum): vollständiger Raum $\\langle x,y\\rangle$. …",
+  "programme_title": "title text",
+  "doc_type": null,
+  "duplicate_of": null,
+  "favorite": 1,
+  "genre": "theory",
+  "source_format": "typed",
+  "hw_doc_id": null,
+  "recognition_status": "none",
+  "class_confidence": 0.9,
+  "primary_subject_id": 2,
+  "topic_count": 1,
+  "subject_path": "Quantenmechanik",
+  "subject_state": "auto",
+  "page_count": 0,
+  "review_count": 0,
+  "tags": [
+   "qm",
+   "Hilbertraum"
+  ],
+  "subject_path_full": [
+   "Physik",
+   "Quantenmechanik"
+  ]
+ }
+]

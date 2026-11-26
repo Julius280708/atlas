@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum NavSection: String, CaseIterable, Identifiable, Hashable {
-    case home, discover, learning, library, notebook, handwriting, professor, exams, graph, settings
+    case home, discover, learning, library, notebook, professor, exams, graph, settings
     var id: String { rawValue }
 
     var title: String {
@@ -11,7 +11,6 @@ enum NavSection: String, CaseIterable, Identifiable, Hashable {
         case .learning: return "Mein Studium"
         case .library: return "Bibliothek"
         case .notebook: return "Notizbuch"
-        case .handwriting: return "Handschriftliche Notizen"
         case .professor: return "KI-Professor"
         case .exams: return "Prüfungen"
         case .graph: return "Wissensgraph"
@@ -26,7 +25,6 @@ enum NavSection: String, CaseIterable, Identifiable, Hashable {
         case .learning: return "graduationcap"
         case .library: return "books.vertical"
         case .notebook: return "note.text"
-        case .handwriting: return "pencil.and.scribble"
         case .professor: return "person.crop.circle.badge.questionmark"
         case .exams: return "checklist"
         case .graph: return "point.3.connected.trianglepath.dotted"
@@ -41,7 +39,6 @@ enum NavSection: String, CaseIterable, Identifiable, Hashable {
         case .learning: return "3"
         case .library: return "4"
         case .notebook: return "5"
-        case .handwriting: return "0"
         case .professor: return "6"
         case .exams: return "7"
         case .graph: return "8"
@@ -134,7 +131,18 @@ final class AppModel {
             return
         }
         if cmd.hasPrefix("hwdoc/"), let id = Int(cmd.dropFirst(6)) {
+            open(.notebook)                     // handwritten documents live in the Notizbuch
             NotificationCenter.default.post(name: Notification.Name("atlasHWOpen"), object: id)
+            return
+        }
+        if cmd.hasPrefix("notebook-search/") {
+            open(.notebook)
+            NotificationCenter.default.post(name: Notification.Name("atlasNotebookSearch"), object: String(cmd.dropFirst(16)).removingPercentEncoding)
+            return
+        }
+        if cmd.hasPrefix("notebook-scope/") {
+            open(.notebook)
+            NotificationCenter.default.post(name: Notification.Name("atlasNotebookScope"), object: String(cmd.dropFirst(15)))
             return
         }
         if cmd == "hwreport" {
@@ -142,6 +150,7 @@ final class AppModel {
             return
         }
         if cmd == "hwprofile" {
+            open(.notebook)
             NotificationCenter.default.post(name: Notification.Name("atlasHWOpen"), object: "profile")
             return
         }
@@ -158,7 +167,8 @@ final class AppModel {
             return
         }
         let parts = cmd.split(separator: "/").map(String.init)
-        guard let sec = NavSection(rawValue: parts.first ?? "") else { return }
+        // "handwriting" was a section of its own before V8; it is part of the Notizbuch now
+        guard let sec = NavSection(rawValue: parts.first == "handwriting" ? "notebook" : (parts.first ?? "")) else { return }
         var route: Route?
         if parts.count >= 3, let id = Int(parts[2]) {
             switch parts[1] {

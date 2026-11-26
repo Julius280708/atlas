@@ -10,17 +10,26 @@
   "status": "ready",
   "language": "de",
   "latex_status": "ok",
-  "created_at": "2026-11-19T10:28:06+00:00",
-  "updated_at": "2026-11-19T10:28:11+00:00",
+  "created_at": "2026-11-26T22:11:05+00:00",
+  "updated_at": "2026-11-26T22:11:09+00:00",
   "preview": "Lecture Notes: Thermodynamics 1 Topic 1: Entropy The second law of thermodynamics states that the entropy of an isolated system never decreases. The second law of thermodynamics states that the entrop",
   "programme_title": null,
   "doc_type": null,
   "duplicate_of": null,
+  "favorite": 0,
+  "genre": null,
+  "source_format": "pdf",
+  "hw_doc_id": null,
+  "recognition_status": "complete",
+  "class_confidence": null,
+  "primary_subject_id": null,
+  "topic_count": 0,
   "subject_path": null,
   "subject_state": null,
   "page_count": 12,
   "review_count": 0,
-  "tags": []
+  "tags": [],
+  "subject_path_full": []
  },
  {
   "id": 1,
@@ -33,12 +42,20 @@
   "status": "ready",
   "language": "de",
   "latex_status": "ok",
-  "created_at": "2026-11-19T10:28:04+00:00",
-  "updated_at": "2026-11-19T10:28:04+00:00",
+  "created_at": "2026-11-26T22:11:03+00:00",
+  "updated_at": "2026-11-26T22:11:03+00:00",
   "preview": "Hilbertraum Definition (Hilbertraum): vollständiger Raum $\\langle x,y\\rangle$. …",
   "programme_title": "title text",
   "doc_type": null,
   "duplicate_of": null,
+  "favorite": 1,
+  "genre": "theory",
+  "source_format": "typed",
+  "hw_doc_id": null,
+  "recognition_status": "none",
+  "class_confidence": 0.9,
+  "primary_subject_id": 2,
+  "topic_count": 1,
   "subject_path": "Quantenmechanik",
   "subject_state": "auto",
   "page_count": 0,
@@ -46,6 +63,10 @@
   "tags": [
    "qm",
    "Hilbertraum"
+  ],
+  "subject_path_full": [
+   "Physik",
+   "Quantenmechanik"
   ]
  }
 ]
