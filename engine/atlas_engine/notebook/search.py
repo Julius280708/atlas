@@ -106,6 +106,8 @@ async def search(db: Database, llm, q: str, *, limit: int = 30, genre: str | Non
             for i, idx in enumerate(order):
                 if sims[idx] < floor:
                     break
+                if len((rows[int(idx)]["text"] or "").strip()) < 40:
+                    continue                           # a one-word fragment ("Nenner") carries no meaning
                 add(rows[int(idx)]["note_id"], 1 / (20 + i), rows[int(idx)], "Bedeutung")
     except Exception:  # noqa: BLE001 - no embedding model: full text only
         pass

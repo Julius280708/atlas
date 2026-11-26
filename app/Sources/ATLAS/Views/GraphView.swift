@@ -526,7 +526,7 @@ func plainLabel(_ s: String, limit: Int = 34) -> String {
     let map: [(String, String)] = [("\\mathbb{R}", "ℝ"), ("\\mathbb{C}", "ℂ"), ("\\mathbb{N}", "ℕ"), ("\\mathbb{Z}", "ℤ"), ("\\mathbb{Q}", "ℚ"),
         ("\\alpha", "α"), ("\\beta", "β"), ("\\gamma", "γ"), ("\\delta", "δ"), ("\\epsilon", "ε"), ("\\lambda", "λ"),
         ("\\mu", "μ"), ("\\pi", "π"), ("\\sigma", "σ"), ("\\psi", "ψ"), ("\\phi", "φ"), ("\\omega", "ω"), ("\\hbar", "ħ"),
-        ("\\Delta", "Δ"), ("\\Omega", "Ω"), ("\\infty", "∞"), ("\\to", "→"), ("\\in", "∈"), ("\\cdot", "·"), ("\\times", "×"),
+        ("\\Delta", "Δ"), ("\\Omega", "Ω"), ("\\infty", "∞"), ("\\int", "∫"), ("\\to", "→"), ("\\in", "∈"), ("\\cdot", "·"), ("\\times", "×"),
         ("\\langle", "⟨"), ("\\rangle", "⟩"), ("\\partial", "∂"), ("\\nabla", "∇"), ("^2", "²"), ("^3", "³"), ("^n", "ⁿ")]
     for (a, b) in map { t = t.replacingOccurrences(of: a, with: b) }
     t = t.replacingOccurrences(of: "$", with: "")

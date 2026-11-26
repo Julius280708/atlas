@@ -94,7 +94,7 @@ enum NoteScope: Hashable {
     var symbol: String {
         switch self {
         case .all: return "books.vertical"
-        case .recent: return "clock.badge.plus"
+        case .recent: return "plus.circle"
         case .modified: return "clock.arrow.circlepath"
         case .review: return "tray"
         case .favorites: return "star"
