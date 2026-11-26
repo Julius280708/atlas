@@ -1006,3 +1006,18 @@ exact 37 / 44 / 43 / 35 %; lost formulas 28 / 3 / 4 / 6; compiled 25 / 25 / 25 /
 Frame failure fixed (21-10 VK p2 0.377 → 0.067); sketched-graph pages worse than V2. Visual inspection with a real-click
 correction done; import/processing not inspected. Sample PDFs vanished twice during runs (restored by the user;
 evaluations now read through a verified mirror folder). Tests: engine 191, Swift 17.
+
+
+## Handwriting studio V6 (2026-11-26)
+
+Learning from verified corrections; report `docs/handwriting-v6.md`, branch `v6`. Reused the existing capture
+(`hw_samples` from review actions) and profile; added: learning fields and version/usage logs (migration 9),
+structure-preserving maths atoms and patterns (x2 / x^2 / x_2 distinct; greek, number sets, scripts, structures, changes
+inside arguments), word patterns, a grid-free HOG descriptor, context-first retrieval with evidence rules (≥ 2 other
+documents or visual ≥ 0.80; contradictions and ≤ 2 per document guarded; never the same document), applied readings stay
+marked with the original as alternative, helped/hurt outcomes, per-example rollback, reclassification (formula ↔ text),
+leave-one-document-out evaluation with regression count, Settings panel and review explanations. Measured: visual
+retrieval on 73 real word crops 27 % top-1 (chance 3 %), TexTeller encoder no better → visual evidence secondary.
+Effectiveness on real handwriting NOT ESTABLISHED (0 real corrections; user data not read). Fine-tuning investigated,
+not possible with the current stack and data. Inspection found and fixed three panel/formula display defects.
+Tests: engine 203, Swift 18.

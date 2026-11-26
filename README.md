@@ -278,6 +278,15 @@ formulas exactly right 35 % (V3 44 %), 26/26 compiled; the framed-theorem failur
 still weak. New pages with transcriptions checked by the writer are needed for an independent comparison
 (`engine/tests/live/hw_reference_kit.py`).
 
+**V6 learning from corrections** (details: `docs/handwriting-v6.md`). Every correction saved in the review ("Stimmt",
+"Korrigieren", "Typ → Formel/Text") is stored with the original crop as a verified example; ATLAS extracts what changed
+(words; for maths structure-preserving patterns such as v → ν, x2 → x², R → ℝ) and a visual descriptor of the
+handwriting. On later documents, uncertain readings are checked against examples from *other* documents: applied (still
+marked for review) when two documents agree or the handwriting is visually almost identical, otherwise offered as an
+alternative. Settings → "Lernen aus Korrekturen" shows what was learned, where it was used, and its measured
+effectiveness — reported as "nicht belegt" until 6 real corrections from 2 documents exist. Retrieval, not fine-tuning:
+no model weights change.
+
 **Files.** `~/Library/Application Support/ATLAS/handwritten/<nr>-<name>/<name>.tex` and `<name>.pdf`,
 plus `source/` (copies of the imported files — originals are never modified), `pages/`, `figures/`
 (original crop, scene JSON, every TikZ rendering), `review/` (crops of uncertain passages),

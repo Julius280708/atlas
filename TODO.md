@@ -105,5 +105,11 @@
 - [ ] Graph pages: labels and writing inside drawings as text lines; faint pencil graphs
 - [ ] Formulas in V5 regions: small-block re-reading of formula lines (V3 had 44 % exact, V5 35 %)
 - [ ] Formula confirmation only with an image check (TexTeller), not reader agreement alone
-- [ ] Review UX: change an item's kind (formula ↔ text)
+- [x] Review UX: change an item's kind (formula ↔ text) — V6 "Typ" menu
 - [ ] Inspect import and processing in the V5 app (not done: models were busy with the benchmark)
+
+## Handwriting V6 follow-ups (2026-11-26, docs/handwriting-v6.md §11)
+- [ ] Real corrections in the app (≥ 6 from ≥ 2 documents, text and maths) → leave-one-document-out evaluation in Settings
+- [ ] Character-level crops for symbol corrections (visual evidence below word level)
+- [ ] Capture paths for reading-order and diagram-label corrections; use classification examples in recognition
+- [ ] Fine-tuning only if hundreds of verified formula pairs exist (TexTeller, PyTorch weights needed)

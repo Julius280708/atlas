@@ -125,7 +125,7 @@ formulas re-assembled without spaces (`F=mb`).
 
 ## 10. Tests
 
-Engine: 203 passed before the last fixes, V6 file 12 passed after (structure x2/x^2/x_2, evidence and per-document
+Engine: 203 passed (final state; V6 file 12) (structure x2/x^2/x_2, evidence and per-document
 cap, context, contradictions, visual evidence, descriptor, capture with crop and log, cross-document use and no
 self-use, rollback and disabling, reclassification, evaluation status, regression detection). Swift: 18 passed (contract
 test for the learning report).
