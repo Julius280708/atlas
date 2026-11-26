@@ -1,0 +1,12 @@
+{
+ "documents": 3000,
+ "chunks": 24000,
+ "build_seconds": 1.4,
+ "list_all_ms": 88,
+ "list_subject_ms": 16,
+ "tree_ms": 7,
+ "search_ms": 195,
+ "duplicates_one_document_ms": 30,
+ "links_one_document_cold_ms": 192,
+ "links_one_document_warm_ms": 45
+}

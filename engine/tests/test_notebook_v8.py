@@ -30,9 +30,10 @@ class Model:
     async def chat_json(self, role, messages, schema, **k):
         user = messages[-1]["content"]
         self.calls.append(user)
-        if "Neu:" in user:                                            # taxonomy.ask_same
-            new = re.search(r"Neu: (.*)", user).group(1).strip()
-            return {"gleich": self.same.get(new, "keiner")}
+        if "\nA: " in user:                                          # taxonomy.ask_same (yes/no per candidate)
+            a = re.search(r"A: (.*)", user).group(1).strip()
+            b = re.search(r"B: (.*)", user).group(1).strip()
+            return {"begruendung": "-", "gleich": self.same.get(a) == b}
         doc = user.split('"""')[1] if '"""' in user else user
         low = doc.lower()
         r = {"fach": "Mathematik", "teilgebiet": "Analysis", "thema": "", "art": "erklaerung", "konfidenz": self.conf,
@@ -181,8 +182,12 @@ async def test_synonyms_do_not_create_duplicate_categories(fake_engine, monkeypa
     f, _ = await T.resolve_path(db, llm, ["Mathematik", "Analysis"])
     assert e == f
     g, _ = await T.resolve_path(db, llm, ["Wirtschaft", "Mikroökonomie"])
-    h, _ = await T.resolve_path(db, llm, ["Wirtschaft", "Makroökonomie"])        # the model says "keiner"
+    h, _ = await T.resolve_path(db, llm, ["Wirtschaft", "Makroökonomie"])        # the model says "not the same"
     assert g != h
+    # subjects are never merged by the model, even if it would say so
+    llm2 = Model(same={"Physik": "Mathematik"})
+    p, _ = await T.resolve_path(db, llm2, ["Physik", "Mechanik"])
+    assert T.path_of(db, p) == ["Physik", "Mechanik"] and T.find(db, "Physik", None) != T.find(db, "Mathematik", None)
 
 
 async def test_rename_merge_move_delete_keep_documents_and_are_remembered(fake_engine):
@@ -504,3 +509,8 @@ def test_corrupt_pdf_is_refused_cleanly(fake_engine, tmp_path):
         N.create_import(db, paths, [bad], title="kaputt")
     assert db.scalar("SELECT count(*) FROM notes") == 0                        # nothing half-created
     assert bad.read_bytes().startswith(b"%PDF-1.4 this")                       # the original is untouched
+
+
+def test_formula_extraction_never_shifts_pairs():
+    t = "Eine Kraft $F$ auf die Masse $m$ verrichtet $W = F \\cdot s$, also $E_{kin} = \\frac{1}{2} m v^2$."
+    assert C.formulas(t) == ["W = F \\cdot s", "E_{kin} = \\frac{1}{2} m v^2"]

@@ -1,0 +1,2378 @@
+{
+ "started": "2026-11-26 23:18",
+ "data_dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v8eval",
+ "B_bulk": {
+  "analyse": {
+   "cancelled": false,
+   "analysed": 17,
+   "skipped": 0,
+   "failed": 0,
+   "total": 17,
+   "seconds_per_document": 21.5
+  },
+  "seconds": 408,
+  "preview_stats": {
+   "analysed": 17,
+   "confident": 17,
+   "suggested": 0,
+   "review": 0,
+   "multi_topic": 13,
+   "user_kept": 0,
+   "recognition_incomplete": 0,
+   "pending": 17
+  },
+  "preview_new_categories": [
+   {
+    "path": "Mathematik",
+    "documents": 30
+   },
+   {
+    "path": "Mathematik › Analysis",
+    "documents": 17
+   },
+   {
+    "path": "Mathematik › Analysis › Ableitungsregeln",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Analysis › Exponentialfunktion",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Analysis › Extremwertaufgaben",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Analysis › Funktionsscharen und Extremwertaufgaben",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Analysis › Kurvendiskussion",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Analysis › Nullstellenbestimmung",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Analysis › Potenzfunktionen",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Analysis › Potenzreihen oder rationale Funktionen",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Analysis › Stammfunktionen und Integration",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Analysis › Stammfunktionen von Potenzfunktionen",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Analysis › Tangenten an Kurvenscharen",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Analysis › Tangentenberechnung",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Analysis › Trigonometrische Funktionen",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Analysis › Wendepunkte",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Komplexe Zahlen",
+    "documents": 12
+   },
+   {
+    "path": "Mathematik › Komplexe Zahlen › Anordnung komplexer Zahlen",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Komplexe Zahlen › Argument und Polardarstellung",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Komplexe Zahlen › Beispiele zur Argumentberechnung",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Komplexe Zahlen › Division von komplexen Zahlen",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Komplexe Zahlen › Exponentialform komplexer Zahlen",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Komplexe Zahlen › Komplexe Konjugation",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Komplexe Zahlen › Konjugierte komplexe Zahl",
+    "documents": 1
+   },
+   {
+    "path": "Mathematik › Komplexe Zahlen › Multiplikation von komplexen Zahlen",
+    "documents": 1
+   },
+   {
+    "path": "Philosophie",
+    "documents": 2
+   },
+   {
+    "path": "Philosophie › Existenzialismus",
+    "documents": 1
+   },
+   {
+    "path": "Physik",
+    "documents": 2
+   },
+   {
+    "path": "Physik › Festkörperphysik",
+    "documents": 2
+   },
+   {
+    "path": "Physik › Festkörperphysik › Elastizitaet und Plastizitaet",
+    "documents": 1
+   },
+   {
+    "path": "Physik › Festkörperphysik › Metallische Bindung und Eigenschaften",
+    "documents": 1
+   },
+   {
+    "path": "Religion",
+    "documents": 5
+   },
+   {
+    "path": "Religion › Theologie",
+    "documents": 4
+   },
+   {
+    "path": "Religion › Theologie der Religionen",
+    "documents": 1
+   },
+   {
+    "path": "Religion › Theologie › Gott als Befreier",
+    "documents": 1
+   },
+   {
+    "path": "Religion › Theologie › Gott als Schöpfer",
+    "documents": 1
+   },
+   {
+    "path": "Sozialwissenschaften",
+    "documents": 1
+   },
+   {
+    "path": "Sozialwissenschaften › Empirische Sozialforschung",
+    "documents": 1
+   }
+  ],
+  "preview_merge_candidates": [],
+  "apply": {
+   "snapshot": 2,
+   "documents": 17,
+   "applied": {
+    "auto": 17,
+    "suggested": 0,
+    "not_filed": 0,
+    "user_kept": 0
+   },
+   "links": 20
+  },
+  "categories_created": [
+   "Mathematik",
+   "Mathematik › Analysis",
+   "Mathematik › Analysis › Ableitungsregeln",
+   "Mathematik › Analysis › Exponentialfunktion",
+   "Mathematik › Analysis › Funktionsscharen und Extremwertaufgaben",
+   "Mathematik › Analysis › Nullstellenbestimmung",
+   "Mathematik › Analysis › Stammfunktionen und Integration",
+   "Mathematik › Analysis › Stammfunktionen von Potenzfunktionen",
+   "Mathematik › Analysis › Tangenten an Kurvenscharen",
+   "Mathematik › Analysis › Trigonometrische Funktionen",
+   "Mathematik › Analysis › Wendepunkte",
+   "Mathematik › Komplexe Zahlen",
+   "Mathematik › Komplexe Zahlen › Anordnung komplexer Zahlen",
+   "Mathematik › Komplexe Zahlen › Argument und Polardarstellung",
+   "Mathematik › Komplexe Zahlen › Division von komplexen Zahlen",
+   "Mathematik › Komplexe Zahlen › Exponentialform komplexer Zahlen",
+   "Mathematik › Komplexe Zahlen › Komplexe Konjugation",
+   "Mathematik › Komplexe Zahlen › Konjugierte komplexe Zahl",
+   "Physik › Festkörperphysik",
+   "Physik › Festkörperphysik › Elastizitaet und Plastizitaet",
+   "Physik › Festkörperphysik › Metallische Bindung und Eigenschaften",
+   "Religion",
+   "Religion › Theologie",
+   "Religion › Theologie › Gott als Schöpfer",
+   "Sozialwissenschaften › Empirische Sozialforschung"
+  ]
+ },
+ "B_documents": [
+  {
+   "file": "01-10-2026 Mathe H.pdf",
+   "expected": "Mathematik",
+   "label_source": "writer (file name)",
+   "predicted_path": [
+    "Mathematik",
+    "Analysis",
+    "Stammfunktionen von Potenzfunktionen"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "explanation",
+   "topics": [],
+   "reason": "Das Dokument führt die Regel zur Bildung der Stammfunktion für Potenzfunktionen her und definiert den Integrationsparameter c, was eine klare Erklärung des Konzepts darstellt.",
+   "notes": [],
+   "pages": 1,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "02-10-2026 Mathe H.pdf",
+   "expected": "Mathematik",
+   "label_source": "writer (file name)",
+   "predicted_path": [
+    "Mathematik",
+    "Analysis"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "theory",
+   "topics": [
+    "Mathematik › Analysis › Potenzfunktionen",
+    "Mathematik › Analysis › Trigonometrische Funktionen"
+   ],
+   "reason": "Das Dokument behandelt grundlegende analytische Konzepte der Differential- und Integralrechnung, nämlich die Stammfunktionen von Potenzfunktionen sowie die Ableitungen von Sinus- und Kosinusfunktion.",
+   "notes": [],
+   "pages": 1,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "07-10-2026 VK H.pdf",
+   "expected": "Mathematik",
+   "label_source": "assistant (content; VK = Vorkurs)",
+   "predicted_path": [
+    "Mathematik",
+    "Komplexe Zahlen"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "theory",
+   "topics": [
+    "Mathematik › Komplexe Zahlen › Komplexe Konjugation",
+    "Mathematik › Komplexe Zahlen › Anordnung komplexer Zahlen"
+   ],
+   "reason": "Das Dokument definiert die komplexe Konjugation, beweist Eigenschaften der imaginären Einheit i und behandelt Rechenoperationen wie Division mit komplexen Zahlen.",
+   "notes": [],
+   "pages": 2,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "10-11-2026 VK H.pdf",
+   "expected": "Mathematik",
+   "label_source": "assistant (content; VK = Vorkurs)",
+   "predicted_path": [
+    "Mathematik",
+    "Komplexe Zahlen"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "theory",
+   "topics": [
+    "Mathematik › Komplexe Zahlen › Multiplikation von komplexen Zahlen",
+    "Mathematik › Komplexe Zahlen › Division von komplexen Zahlen",
+    "Mathematik › Komplexe Zahlen › Konjugierte komplexe Zahl"
+   ],
+   "reason": "Das Dokument behandelt Definitionen und Eigenschaften komplexer Zahlen in Polarform (Euler-Formel, Multiplikation, Division, Konjugation) sowie einen Beweis zur Spiegelung an der reellen Achse.",
+   "notes": [],
+   "pages": 1,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "11-11-2026 Religion H.pdf",
+   "expected": "Religion",
+   "label_source": "writer (file name)",
+   "predicted_path": [
+    "Religion",
+    "Theologie"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "explanation",
+   "topics": [
+    "Religion › Theologie › Gott als Schöpfer",
+    "Religion › Theologie › Gott als Befreier"
+   ],
+   "reason": "Das Dokument behandelt grundlegende biblische Theologiekonzepte wie Gottesnamen, Schöpfung und Befreiung.",
+   "notes": [],
+   "pages": 3,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "13-10-2026 Religion H.pdf",
+   "expected": "Religion",
+   "label_source": "writer (file name)",
+   "predicted_path": [
+    "Religion",
+    "Theologie"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "explanation",
+   "topics": [],
+   "reason": "Der Text erläutert Friedrich Schleiermachers Definition der Religion als Gefühl schlechthiniger Abhängigkeit und grenzt diese Erfahrungstheologie von Dogmatik und Ethik ab.",
+   "notes": [],
+   "pages": 1,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "14-10-2026 VK H.pdf",
+   "expected": "Mathematik",
+   "label_source": "assistant (content; VK = Vorkurs)",
+   "predicted_path": [
+    "Mathematik",
+    "Komplexe Zahlen"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "explanation",
+   "topics": [],
+   "reason": "Das Dokument behandelt Definitionen und Darstellungen komplexer Zahlen in der Gaußschen Zahlenebene (kartesische Form, Polarsform, Betrag), was eindeutig dem Teilgebiet Komplexe Zahlen zuzuordnen ist.",
+   "notes": [],
+   "pages": 2,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "16-09-2026 Mathe H.pdf",
+   "expected": "Mathematik",
+   "label_source": "writer (file name)",
+   "predicted_path": [
+    "Mathematik",
+    "Analysis"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "explanation",
+   "topics": [
+    "Mathematik › Analysis › Ableitungsregeln",
+    "Mathematik › Analysis › Exponentialfunktion"
+   ],
+   "reason": "Das Dokument behandelt grundlegende Konzepte der Analysis, nämlich Funktionen mit Parametern (Funktionsscharen) und deren Ableitungseigenschaften.",
+   "notes": [],
+   "pages": 1,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "21-10-2026 Religion H.pdf",
+   "expected": "Religion",
+   "label_source": "writer (file name)",
+   "predicted_path": [
+    "Religion",
+    "Theologie der Religionen"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "explanation",
+   "topics": [],
+   "reason": "Das Dokument behandelt theologische Konzepte (Gott als 'Graff des Seins', Auslegung des ersten Gebots nach Luther, Paul Tillich) und ist damit eindeutig dem Fachbereich Religion/Theologie zuzuordnen.",
+   "notes": [],
+   "pages": 1,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "21-10-2026 VK H.pdf",
+   "expected": "Mathematik",
+   "label_source": "assistant (content; VK = Vorkurs)",
+   "predicted_path": [
+    "Mathematik",
+    "Komplexe Zahlen",
+    "Argument und Polardarstellung"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "theory",
+   "topics": [
+    "Mathematik › Komplexe Zahlen › Beispiele zur Argumentberechnung",
+    "Mathematik › Komplexe Zahlen › Exponentialform komplexer Zahlen"
+   ],
+   "reason": "Das Dokument definiert das Argument komplexer Zahlen, behandelt die Berechnungsmethoden (inklusive quadrantenspezifischer Korrekturen), führt den Einheitskreis ein und leitet bzw. gibt die Polardarstellung ($r(\\text{cos } \\theta + i\\text{ sin } \\theta)$) sowie die Exponentialform von komplexen Zahlen vor.",
+   "notes": [],
+   "pages": 2,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "22-09-2026 Mathe H.pdf",
+   "expected": "Mathematik",
+   "label_source": "writer (file name)",
+   "predicted_path": [
+    "Mathematik",
+    "Analysis",
+    "Funktionsscharen und Extremwertaufgaben"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "theory",
+   "topics": [
+    "Mathematik › Analysis › Nullstellenbestimmung",
+    "Mathematik › Analysis › Extremwertaufgaben",
+    "Mathematik › Analysis › Wendepunkte"
+   ],
+   "reason": "Das Dokument behandelt die Untersuchung einer Funktionsschar $f_a(x) = x^3 - 3ax$ durch Bestimmung von Nullstellen, Ableitungen zur Ermittlung von Hoch- und Tiefpunkten sowie Wendepunkten unter Berücksichtigung der Parameterabhängigkeit.",
+   "notes": [],
+   "pages": 1,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "24-09-2026 Mathe H.pdf",
+   "expected": "Mathematik",
+   "label_source": "writer (file name)",
+   "predicted_path": [
+    "Mathematik",
+    "Analysis"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "exercises",
+   "topics": [],
+   "reason": "Das Dokument behandelt die Bestimmung von Extremwerten (Hochpunkt, Tiefpunkt) und Wendepunkten für eine Parameterfunktion $f_a(x)$ unter verschiedenen Bedingungen des Parameters $a$, was klassischer Stoff der Analysis ist.",
+   "notes": [],
+   "pages": 1,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "25-09-2026 Mathe H.pdf",
+   "expected": "Mathematik",
+   "label_source": "writer (file name)",
+   "predicted_path": [
+    "Mathematik",
+    "Analysis",
+    "Tangenten an Kurvenscharen"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "exercises",
+   "topics": [
+    "Mathematik › Analysis › Tangentenberechnung",
+    "Mathematik › Analysis › Kurvendiskussion"
+   ],
+   "reason": "Das Dokument enthält eine handschriftliche Herleitung zur Bestimmung von Tangenten an die Kurvenschar f_a(x) = x^3 - 3ax, was ein klassisches Thema der Analysis ist.",
+   "notes": [],
+   "pages": 1,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "29-09-26 Religion H.pdf",
+   "expected": "Religion",
+   "label_source": "writer (file name)",
+   "predicted_path": [
+    "Sozialwissenschaften",
+    "Empirische Sozialforschung"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "theory",
+   "topics": [],
+   "reason": "Der Text behandelt theoretisch die Sinnangabe in der empirischen Sozialforschung (Merkmale wie Bedeutsamkeit, Stimmigkeit etc.) sowie Screenshotgebote; das mathematische Formelbild ist irrelevant für den Inhalt.",
+   "notes": [],
+   "pages": 1,
+   "subject_correct": false,
+   "filed_correct": true
+  },
+  {
+   "file": "30-09-2026 Mathe H.pdf",
+   "expected": "Mathematik",
+   "label_source": "writer (file name)",
+   "predicted_path": [
+    "Mathematik",
+    "Analysis",
+    "Stammfunktionen und Integration"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "theory",
+   "topics": [],
+   "reason": "Das Dokument behandelt Definitionen, Berechnungsmethoden (Fundamentalsatz der Analysis) und rechnerische Überprüfungen von Stammfunktionen sowie eine Skizze zur Flächenberechnung mittels Integration.",
+   "notes": [],
+   "pages": 2,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "30-09-2026 VK H.pdf",
+   "expected": "Mathematik",
+   "label_source": "assistant (content; VK = Vorkurs)",
+   "predicted_path": [
+    "Mathematik",
+    "Komplexe Zahlen"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "theory",
+   "topics": [
+    "Mathematik › Analysis › Potenzreihen oder rationale Funktionen"
+   ],
+   "reason": "Das Dokument definiert komplexe Zahlen, den Imaginärteil und behandelt Rechenoperationen (Addition, Multiplikation) sowie Potenzen von i.",
+   "notes": [],
+   "pages": 3,
+   "subject_correct": true,
+   "filed_correct": true
+  },
+  {
+   "file": "Test.pdf",
+   "expected": "Chemie",
+   "label_source": "assistant (content)",
+   "predicted_path": [
+    "Physik",
+    "Festkörperphysik",
+    "Metallische Bindung und Eigenschaften"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "explanation",
+   "topics": [
+    "Physik › Festkörperphysik › Elastizitaet und Plastizitaet"
+   ],
+   "reason": "Das Dokument behandelt die physikalischen Grundlagen der metallischen Bindung (Elektronengas-Modell), makroskopische Materialeigenschaften wie Duktilität, sowie das elastisch-plastische Verhalten von Metallen unter Zugbelastung.",
+   "notes": [],
+   "pages": 2,
+   "subject_correct": false,
+   "filed_correct": false
+  }
+ ],
+ "B_prime_reference_text": [
+  {
+   "file": "01-10-2026 Mathe H.pdf",
+   "expected": "Mathematik",
+   "predicted_path": [
+    "Mathematik",
+    "Analysis",
+    "Stammfunktionen von Potenzfunktionen"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "02-10-2026 Mathe H.pdf",
+   "expected": "Mathematik",
+   "predicted_path": [
+    "Mathematik",
+    "Analysis"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "07-10-2026 VK H.pdf",
+   "expected": "Mathematik",
+   "predicted_path": [
+    "Mathematik",
+    "Komplexe Zahlen"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "10-11-2026 VK H.pdf",
+   "expected": "Mathematik",
+   "predicted_path": [
+    "Mathematik",
+    "Komplexe Zahlen"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "11-11-2026 Religion H.pdf",
+   "expected": "Religion",
+   "predicted_path": [
+    "Religion",
+    "Theologie"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "13-10-2026 Religion H.pdf",
+   "expected": "Religion",
+   "predicted_path": [
+    "Religion",
+    "Theologie",
+    "Gefühl schlechthiniger Abhängigkeit"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "14-10-2026 VK H.pdf",
+   "expected": "Mathematik",
+   "predicted_path": [
+    "Mathematik",
+    "Komplexe Zahlen"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "16-09-2026 Mathe H.pdf",
+   "expected": "Mathematik",
+   "predicted_path": [
+    "Mathematik",
+    "Analysis",
+    "Ableitungsregeln und Funktionsscharen"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "21-10-2026 Religion H.pdf",
+   "expected": "Religion",
+   "predicted_path": [
+    "Religion",
+    "Theologie"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "21-10-2026 VK H.pdf",
+   "expected": "Mathematik",
+   "predicted_path": [
+    "Mathematik",
+    "Komplexe Zahlen",
+    "Argument und Polardarstellung"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "22-09-2026 Mathe H.pdf",
+   "expected": "Mathematik",
+   "predicted_path": [
+    "Mathematik",
+    "Analysis"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "24-09-2026 Mathe H.pdf",
+   "expected": "Mathematik",
+   "predicted_path": [
+    "Mathematik",
+    "Analysis",
+    "Funktionsscharen und Extremwertaufgaben"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "25-09-2026 Mathe H.pdf",
+   "expected": "Mathematik",
+   "predicted_path": [
+    "Mathematik",
+    "Analysis",
+    "Tangenten an Kurvenscharen"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "29-09-26 Religion H.pdf",
+   "expected": "Religion",
+   "predicted_path": [
+    "Religion",
+    "Empirische Sinnforschung"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "30-09-2026 Mathe H.pdf",
+   "expected": "Mathematik",
+   "predicted_path": [
+    "Mathematik",
+    "Analysis",
+    "Stammfunktionen"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "30-09-2026 VK H.pdf",
+   "expected": "Mathematik",
+   "predicted_path": [
+    "Mathematik",
+    "Komplexe Zahlen"
+   ],
+   "confidence": "hoch",
+   "subject_correct": true
+  },
+  {
+   "file": "Test.pdf",
+   "expected": "Chemie",
+   "predicted_path": [
+    "Physik",
+    "Festkörperphysik"
+   ],
+   "confidence": "mittel",
+   "subject_correct": false
+  }
+ ],
+ "C_documents": [
+  {
+   "doc": "mikro_vl3.md",
+   "path": [
+    "Wirtschaft",
+    "Makroökonomie"
+   ],
+   "topics": [],
+   "confidence": "hoch",
+   "genre": "theory",
+   "state": "auto",
+   "seconds": 24.2,
+   "secondary": [
+    "Mathematik › Analysis"
+   ],
+   "expected": {
+    "fach": [
+     "Wirtschaft",
+     "Volkswirtschaft"
+    ],
+    "gebiet": [
+     "Mikro"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": false,
+   "topics_expected": 1,
+   "topics_found": 0,
+   "genre_correct": true
+  },
+  {
+   "doc": "mikro_vl4.md",
+   "path": [
+    "Wirtschaft",
+    "Mikroökonomie"
+   ],
+   "topics": [
+    "Wirtschaft › Mikroökonomie › Preiselastizität",
+    "Wirtschaft › Mikroökonomie › Marktformen"
+   ],
+   "confidence": "hoch",
+   "genre": "theory",
+   "state": "auto",
+   "seconds": 27.1,
+   "secondary": [],
+   "expected": {
+    "fach": [
+     "Wirtschaft",
+     "Volkswirtschaft"
+    ],
+    "gebiet": [
+     "Mikro"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true,
+   "topics_expected": 2,
+   "topics_found": 2,
+   "genre_correct": true
+  },
+  {
+   "doc": "makro_geldpolitik.md",
+   "path": [
+    "Wirtschaft",
+    "Makroökonomie",
+    "Geldpolitik und Inflation"
+   ],
+   "topics": [
+    "Geldpolitik und Inflation"
+   ],
+   "confidence": "hoch",
+   "genre": "explanation",
+   "state": "auto",
+   "seconds": 27.1,
+   "secondary": [
+    "Mathematik › Analysis"
+   ],
+   "expected": {
+    "fach": [
+     "Wirtschaft",
+     "Volkswirtschaft"
+    ],
+    "gebiet": [
+     "Makro"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true,
+   "topics_expected": 1,
+   "topics_found": 1,
+   "genre_correct": true
+  },
+  {
+   "doc": "analysis_drei_themen.md",
+   "path": [
+    "Mathematik",
+    "Analysis"
+   ],
+   "topics": [
+    "Mathematik › Analysis › Ableitungen",
+    "Mathematik › Analysis › Kurvendiskussion",
+    "Mathematik › Analysis › Exponentialfunktionen"
+   ],
+   "confidence": "hoch",
+   "genre": "summary",
+   "state": "auto",
+   "seconds": 30.1,
+   "secondary": [],
+   "expected": {
+    "fach": [
+     "Mathematik"
+    ],
+    "gebiet": [
+     "Analysis",
+     "Differential"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true,
+   "topics_expected": 3,
+   "topics_found": 3,
+   "genre_correct": true
+  },
+  {
+   "doc": "bedingte_wk_theorie.md",
+   "path": [
+    "Mathematik",
+    "Stochastik"
+   ],
+   "topics": [],
+   "confidence": "hoch",
+   "genre": "theory",
+   "state": "auto",
+   "seconds": 27.1,
+   "secondary": [],
+   "expected": {
+    "fach": [
+     "Mathematik"
+    ],
+    "gebiet": [
+     "Stochastik",
+     "Wahrscheinlichkeit"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true,
+   "topics_expected": 1,
+   "topics_found": 0,
+   "genre_correct": true
+  },
+  {
+   "doc": "stochastik_uebungsblatt.md",
+   "path": [
+    "Mathematik",
+    "Stochastik"
+   ],
+   "topics": [
+    "Mathematik › Stochastik › Bedingte Wahrscheinlichkeiten",
+    "Mathematik › Stochastik › Satz von Bayes",
+    "Mathematik › Stochastik › Unabhängigkeit von Ereignissen"
+   ],
+   "confidence": "hoch",
+   "genre": "exercises",
+   "state": "auto",
+   "seconds": 30.1,
+   "secondary": [],
+   "expected": {
+    "fach": [
+     "Mathematik"
+    ],
+    "gebiet": [
+     "Stochastik",
+     "Wahrscheinlichkeit"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true,
+   "topics_expected": 1,
+   "topics_found": 1,
+   "genre_correct": true
+  },
+  {
+   "doc": "formelsammlung_mechanik.md",
+   "path": [
+    "Physik",
+    "Mechanik"
+   ],
+   "topics": [],
+   "confidence": "hoch",
+   "genre": "formulas",
+   "state": "auto",
+   "seconds": 24.1,
+   "secondary": [],
+   "expected": {
+    "fach": [
+     "Physik"
+    ],
+    "gebiet": [
+     "Mechanik",
+     "Kinematik",
+     "Dynamik"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true,
+   "topics_expected": 0,
+   "topics_found": 0,
+   "genre_correct": true
+  },
+  {
+   "doc": "energie_erklaerung.md",
+   "path": [
+    "Physik",
+    "Mechanik"
+   ],
+   "topics": [],
+   "confidence": "hoch",
+   "genre": "explanation",
+   "state": "auto",
+   "seconds": 21.1,
+   "secondary": [
+    "Mathematik › Analysis"
+   ],
+   "expected": {
+    "fach": [
+     "Physik"
+    ],
+    "gebiet": [
+     "Mechanik",
+     "Energie",
+     "Dynamik"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true,
+   "topics_expected": 1,
+   "topics_found": 0,
+   "genre_correct": true
+  },
+  {
+   "doc": "matrizen_multiplikation.md",
+   "path": [
+    "Mathematik",
+    "Lineare Algebra"
+   ],
+   "topics": [],
+   "confidence": "hoch",
+   "genre": "theory",
+   "state": "auto",
+   "seconds": 24.1,
+   "secondary": [],
+   "expected": {
+    "fach": [
+     "Mathematik"
+    ],
+    "gebiet": [
+     "Lineare Algebra"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true,
+   "topics_expected": 1,
+   "topics_found": 0,
+   "genre_correct": true
+  },
+  {
+   "doc": "gauss_loesung.md",
+   "path": [
+    "Mathematik",
+    "Lineare Algebra",
+    "Lösung linearer Gleichungssysteme"
+   ],
+   "topics": [
+    "Lösung linearer Gleichungssysteme"
+   ],
+   "confidence": "hoch",
+   "genre": "solution",
+   "state": "auto",
+   "seconds": 18.1,
+   "secondary": [],
+   "expected": {
+    "fach": [
+     "Mathematik"
+    ],
+    "gebiet": [
+     "Lineare Algebra"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true,
+   "topics_expected": 1,
+   "topics_found": 1,
+   "genre_correct": true
+  },
+  {
+   "doc": "schwingung_dgl.md",
+   "path": [
+    "Physik",
+    "Mechanik",
+    "Harmonischer Oszillator"
+   ],
+   "topics": [
+    "Harmonischer Oszillator"
+   ],
+   "confidence": "hoch",
+   "genre": "theory",
+   "state": "auto",
+   "seconds": 66.1,
+   "secondary": [
+    "Mathematik › Analysis"
+   ],
+   "expected": {
+    "fach": [
+     "Physik"
+    ],
+    "gebiet": [
+     "Mechanik",
+     "Schwingung"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true,
+   "topics_expected": 1,
+   "topics_found": 1,
+   "secondary_correct": true,
+   "genre_correct": true
+  },
+  {
+   "doc": "erinnerung.md",
+   "path": [
+    "Persönliches"
+   ],
+   "topics": [],
+   "confidence": "mittel",
+   "genre": "reminder",
+   "state": "suggested",
+   "seconds": 18.1,
+   "secondary": [],
+   "expected": "personal note: under Persönliches or not filed — never a school subject",
+   "subject_correct": true,
+   "genre_correct": true
+  }
+ ],
+ "C_links": {
+  "expected": {
+   "bedingte_wk_theorie.md ~ stochastik_uebungsblatt.md": {
+    "kind": "theory_exercises",
+    "found": true
+   },
+   "formelsammlung_mechanik.md ~ energie_erklaerung.md": {
+    "kind": "shared_formula",
+    "found": false
+   },
+   "mikro_vl3.md ~ mikro_vl4.md": {
+    "kind": "continuation",
+    "found": true
+   }
+  },
+  "must_not_link": {
+   "mikro_vl3.md ~ makro_geldpolitik.md": [],
+   "matrizen_multiplikation.md ~ bedingte_wk_theorie.md": []
+  },
+  "all": [
+   [
+    "11",
+    "analysis_drei_themen.md",
+    "same_concept"
+   ],
+   [
+    "12",
+    "analysis_drei_themen.md",
+    "theory_exercises"
+   ],
+   [
+    "12",
+    "energie_erklaerung.md",
+    "theory_exercises"
+   ],
+   [
+    "12",
+    "formelsammlung_mechanik.md",
+    "theory_exercises"
+   ],
+   [
+    "12",
+    "matrizen_multiplikation.md",
+    "theory_exercises"
+   ],
+   [
+    "12",
+    "mikro_vl3.md",
+    "theory_exercises"
+   ],
+   [
+    "12",
+    "mikro_vl4.md",
+    "theory_exercises"
+   ],
+   [
+    "13",
+    "analysis_drei_themen.md",
+    "theory_exercises"
+   ],
+   [
+    "bedingte_wk_theorie.md",
+    "stochastik_uebungsblatt.md",
+    "same_concept"
+   ],
+   [
+    "bedingte_wk_theorie.md",
+    "stochastik_uebungsblatt.md",
+    "theory_exercises"
+   ],
+   [
+    "energie_erklaerung.md",
+    "formelsammlung_mechanik.md",
+    "same_concept"
+   ],
+   [
+    "mikro_vl3.md",
+    "mikro_vl4.md",
+    "continuation"
+   ]
+  ]
+ },
+ "A_documents": [
+  {
+   "doc": "analysis_folgen.pdf",
+   "route": "notebook",
+   "seconds": 71.3,
+   "path": [
+    "Mathematik",
+    "Analysis",
+    "Folgen und Grenzwerte"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "theory",
+   "topics": [
+    "Mathematik › Analysis › Reihenkonvergenz",
+    "Mathematik › Stochastik"
+   ],
+   "secondary": [],
+   "duplicate_of": null,
+   "recognition": "complete",
+   "expected": {
+    "fach": "Mathematik",
+    "alt": null,
+    "sub": [
+     "Analysis"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true
+  },
+  {
+   "doc": "analysis_folgen_kopie.pdf",
+   "route": "notebook",
+   "seconds": 51.2,
+   "path": [
+    "Mathematik",
+    "Analysis",
+    "Folgen und Grenzwerte"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "theory",
+   "topics": [
+    "Mathematik › Analysis › Reihenkonvergenz"
+   ],
+   "secondary": [],
+   "duplicate_of": "Analysis I – Vorlesung 5: Folgen und Grenzwerte",
+   "recognition": "complete",
+   "expected": {
+    "duplicate_of": "analysis_folgen.pdf"
+   },
+   "duplicate_correct": true
+  },
+  {
+   "doc": "attention_paper.pdf",
+   "route": "notebook",
+   "seconds": 170.2,
+   "path": [
+    "Informatik",
+    "Neuronale Netze",
+    "Transformer-Architektur"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "theory",
+   "topics": [
+    "Informatik › Neuronale Netze › Aufmerksamkeitsmechanismen",
+    "Informatik › Allgemein › Maschinelles Lernen"
+   ],
+   "secondary": [],
+   "duplicate_of": null,
+   "recognition": "complete",
+   "expected": {
+    "fach": "Informatik",
+    "alt": null,
+    "sub": [
+     "KI",
+     "Künstliche",
+     "Maschinelles",
+     "Machine",
+     "Deep",
+     "Neuron"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true
+  },
+  {
+   "doc": "physik_mechanik.jpg",
+   "route": "handwriting",
+   "seconds": 233.8,
+   "path": [
+    "Physik",
+    "Mechanik",
+    "Newton'sche Gesetze und Energieerhaltung"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "explanation",
+   "topics": [],
+   "secondary": [],
+   "duplicate_of": null,
+   "recognition": "partial",
+   "expected": {
+    "fach": "Physik",
+    "alt": null,
+    "sub": [
+     "Mechanik"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true
+  },
+  {
+   "doc": "qm_mathematik.pdf",
+   "route": "notebook",
+   "seconds": 67.2,
+   "path": [
+    "Physik",
+    "Quantenmechanik"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "theory",
+   "topics": [],
+   "secondary": [
+    "Mathematik › Lineare Algebra",
+    "Mathematik › Stochastik"
+   ],
+   "duplicate_of": null,
+   "recognition": "complete",
+   "expected": {
+    "fach": "Physik",
+    "alt": null,
+    "sub": [
+     "Quanten"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true,
+   "secondary_correct": true
+  },
+  {
+   "doc": "reichsgruendung.pdf",
+   "route": "notebook",
+   "seconds": 58.3,
+   "path": [
+    "Geschichte",
+    "Deutsche Geschichte des 19. Jahrhunderts"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "explanation",
+   "topics": [],
+   "secondary": [],
+   "duplicate_of": null,
+   "recognition": "complete",
+   "expected": {
+    "fach": "Geschichte",
+    "alt": null,
+    "sub": []
+   },
+   "subject_correct": true,
+   "subtopic_correct": true
+  },
+  {
+   "doc": "Kopie von hw_mathe_integrale (2).jpg",
+   "route": "handwriting",
+   "seconds": 200.7,
+   "path": [
+    "Mathematik",
+    "Analysis"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "formulas",
+   "topics": [
+    "Mathematik › Analysis › Partielle Integration",
+    "Mathematik › Analysis › Substitutionsmethode",
+    "Mathematik › Analysis › Uneigentliche Integrale"
+   ],
+   "secondary": [],
+   "duplicate_of": null,
+   "recognition": "partial",
+   "expected": {
+    "duplicate_of": "hw_mathe_integrale.jpg"
+   },
+   "duplicate_correct": false
+  },
+  {
+   "doc": "hw_mathe_integrale.jpg",
+   "route": "handwriting",
+   "seconds": 200.9,
+   "path": [
+    "Mathematik",
+    "Analysis"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "formulas",
+   "topics": [
+    "Mathematik › Analysis › Partielle Integration",
+    "Mathematik › Analysis › Substitution bei Integralen",
+    "Mathematik › Analysis › Uneigentliche Integrale und Konvergenz"
+   ],
+   "secondary": [],
+   "duplicate_of": "Kopie von hw_mathe_integrale (2)",
+   "recognition": "partial",
+   "expected": {
+    "fach": "Mathematik",
+    "alt": [],
+    "sub": [
+     "Analysis",
+     "Integral"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true
+  },
+  {
+   "doc": "hw_physik_oszillator.jpg",
+   "route": "handwriting",
+   "seconds": 254.8,
+   "path": [
+    "Physik",
+    "Mechanik",
+    "Harmonischer Oszillator"
+   ],
+   "confidence": "mittel",
+   "state": "suggested",
+   "genre": "theory",
+   "topics": [
+    "Physik › Mechanik › Energie im harmonischen Oszillator",
+    "Physik › Mathematik › Differentialgleichungen zweiter Ordnung"
+   ],
+   "secondary": [],
+   "duplicate_of": null,
+   "recognition": "partial",
+   "expected": {
+    "fach": "Physik",
+    "alt": [],
+    "sub": [
+     "Mechanik",
+     "Schwingung",
+     "Oszillator"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true,
+   "secondary_correct": false
+  },
+  {
+   "doc": "kant_ethics_en.pdf",
+   "route": "notebook",
+   "seconds": 53.2,
+   "path": [
+    "Philosophie",
+    "Ethik",
+    "Kants Moralphilosophie"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "explanation",
+   "topics": [
+    "Philosophie › Ethik › Universalisierungsprinzip",
+    "Philosophie › Ethik › Utilitarismus im Vergleich"
+   ],
+   "secondary": [],
+   "duplicate_of": null,
+   "recognition": "complete",
+   "expected": {
+    "fach": "Philosophie",
+    "alt": [],
+    "sub": [
+     "Ethik",
+     "Kant",
+     "Moral"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true
+  },
+  {
+   "doc": "notiz_kurz.txt",
+   "route": "text",
+   "seconds": 15.1,
+   "path": [
+    "Persönliches"
+   ],
+   "confidence": "mittel",
+   "state": "suggested",
+   "genre": "reminder",
+   "topics": [],
+   "secondary": [],
+   "duplicate_of": null,
+   "recognition": "none",
+   "expected": "not filed automatically",
+   "subject_correct": true
+  },
+  {
+   "doc": "oekonometrie_regression.pdf",
+   "route": "notebook",
+   "seconds": 58.2,
+   "path": [
+    "Wirtschaft",
+    "Ökonometrie"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "theory",
+   "topics": [
+    "Wirtschaft › Ökonometrie › Regressionsanalyse",
+    "Wirtschaft › Ökonometrie › Schätzer und Inferenz"
+   ],
+   "secondary": [],
+   "duplicate_of": null,
+   "recognition": "complete",
+   "expected": {
+    "fach": "Wirtschaft",
+    "alt": [
+     "Mathematik",
+     "Statistik"
+    ],
+    "sub": [
+     "Ökonometrie",
+     "Regression",
+     "Statistik"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true
+  },
+  {
+   "doc": "ringe_koerper.pdf",
+   "route": "notebook",
+   "seconds": 46.2,
+   "path": [
+    "Mathematik",
+    "Algebraische Strukturen",
+    "Ringe, Ideale und Körper"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "theory",
+   "topics": [],
+   "secondary": [],
+   "duplicate_of": null,
+   "recognition": "complete",
+   "expected": {
+    "fach": "Mathematik",
+    "alt": [],
+    "sub": [
+     "Algebra"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true
+  },
+  {
+   "doc": "scan_zellbiologie.pdf",
+   "route": "handwriting",
+   "seconds": 213.2,
+   "path": [
+    "Biologie",
+    "Zellbiologie"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "explanation",
+   "topics": [],
+   "secondary": [],
+   "duplicate_of": null,
+   "recognition": "partial",
+   "expected": {
+    "fach": "Biologie",
+    "alt": [],
+    "sub": [
+     "Zell",
+     "Mitose"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true
+  },
+  {
+   "doc": "spannung_drama.pdf",
+   "route": "notebook",
+   "seconds": 49.2,
+   "path": [
+    "Deutsch",
+    "Dramentheorie"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "explanation",
+   "topics": [],
+   "secondary": [],
+   "duplicate_of": null,
+   "recognition": "complete",
+   "expected": {
+    "fach": "Literatur",
+    "alt": [
+     "Literaturwissenschaft",
+     "Germanistik"
+    ],
+    "sub": [
+     "Drama",
+     "Dramen",
+     "Lessing"
+    ]
+   },
+   "subject_correct": false,
+   "subtopic_correct": true
+  },
+  {
+   "doc": "vl3_stichpunkte.txt",
+   "route": "text",
+   "seconds": 42.1,
+   "path": [
+    "Wirtschaft",
+    "Makroökonomie",
+    "Inflation und Geldpolitik"
+   ],
+   "confidence": "hoch",
+   "state": "auto",
+   "genre": "summary",
+   "topics": [
+    "Wirtschaft › Makroökonomie › Geldmengentheorie",
+    "Wirtschaft › Makroökonomie › Phillipskurve"
+   ],
+   "secondary": [],
+   "duplicate_of": null,
+   "recognition": "none",
+   "expected": {
+    "fach": "Wirtschaft",
+    "alt": [],
+    "sub": [
+     "Geld",
+     "Makro",
+     "Inflation",
+     "Zins"
+    ]
+   },
+   "subject_correct": true,
+   "subtopic_correct": true
+  }
+ ],
+ "search": [
+  {
+   "query": "Wo habe ich über partielle Integration geschrieben?",
+   "understood": {
+    "query": "Wo habe ich über partielle Integration geschrieben",
+    "core": "partielle Integration",
+    "genres": []
+   },
+   "expected": [
+    "hw_mathe_integrale.jpg",
+    "Kopie von hw_mathe_integrale (2).jpg"
+   ],
+   "top3": [
+    "Kopie von hw_mathe_integrale (2).jpg",
+    "hw_mathe_integrale.jpg",
+    "07-10-2026 VK H.pdf"
+   ],
+   "hit_at_1": true,
+   "hit_at_3": true,
+   "first": {
+    "note_id": 36,
+    "title": "Kopie von hw_mathe_integrale (2)",
+    "doc_type": "handwritten",
+    "genre": "formulas",
+    "subject": "Mathematik › Analysis",
+    "topic": "Mathematik › Analysis › Stammfunktionen und Integration",
+    "excerpt": "…so gilt $\\int$ von $a$ bis $b$ $f(x)$ $$dx = F(b) - F(a).$$ Partielle Integration: $\\int u v' dx = uv - \\int u' v dx$ Bsp: $\\int x e^x dx = x e^x - e^x + C$ Substitution: $x = g(t)$, $dx = g'(t) \\, dt$ Uneigentliches Int…",
+    "page": 1,
+    "section": null,
+    "matched": [
+     "Bedeutung",
+     "Konzept: Partielle Integration",
+     "Text"
+    ],
+    "score": 0.17
+   }
+  },
+  {
+   "query": "Finde meine Notizen über Angebot und Nachfrage",
+   "understood": {
+    "query": "Finde meine Notizen über Angebot und Nachfrage",
+    "core": "Angebot und Nachfrage",
+    "genres": []
+   },
+   "expected": [
+    "mikro_vl3.md"
+   ],
+   "top3": [
+    "mikro_vl3.md",
+    "07-10-2026 VK H.pdf",
+    "mikro_vl4.md"
+   ],
+   "hit_at_1": true,
+   "hit_at_3": true,
+   "first": {
+    "note_id": 18,
+    "title": "Mikro VL 3 – Angebot und Nachfrage",
+    "doc_type": "markdown",
+    "genre": "theory",
+    "subject": "Mathematik › Analysis",
+    "topic": null,
+    "excerpt": "Im Schnittpunkt von Angebot und Nachfrage liegt der Gleichgewichtspreis $p^*$ mit $q_D(p^*) = q_S(p^*)$. Ein Höchstpreis unter $p^*$ führt zu einem Nachfrageüberhang.",
+    "page": null,
+    "section": "Marktgleichgewicht",
+    "matched": [
+     "Text",
+     "Titel"
+    ],
+    "score": 0.2431
+   }
+  },
+  {
+   "query": "Zeige mir alle Übungen zu bedingter Wahrscheinlichkeit",
+   "understood": {
+    "query": "Zeige mir alle Übungen zu bedingter Wahrscheinlichkeit",
+    "core": "bedingter Wahrscheinlichkeit",
+    "genres": [
+     "exercises"
+    ]
+   },
+   "expected": [
+    "stochastik_uebungsblatt.md"
+   ],
+   "top3": [
+    "stochastik_uebungsblatt.md",
+    "bedingte_wk_theorie.md",
+    "07-10-2026 VK H.pdf"
+   ],
+   "hit_at_1": true,
+   "hit_at_3": true,
+   "first": {
+    "note_id": 23,
+    "title": "Übungsblatt 5",
+    "doc_type": "markdown",
+    "genre": "exercises",
+    "subject": "Mathematik › Stochastik",
+    "topic": null,
+    "excerpt": "…eln. Es wird zweimal ohne Zurücklegen gezogen. Berechne die Wahrscheinlichkeit, dass die zweite Kugel rot ist, wenn die erste blau war. **Aufgabe 2.** Ein Test erkennt eine Krankheit mit 99 % Sicherheit, 2 % der Gesunden…",
+    "page": null,
+    "section": "Übungsblatt 5",
+    "matched": [
+     "Bedeutung",
+     "Text"
+    ],
+    "score": 0.2218
+   }
+  },
+  {
+   "query": "Welche Dokumente erklären Matrixmultiplikation?",
+   "understood": {
+    "query": "Welche Dokumente erklären Matrixmultiplikation",
+    "core": "Welche erklären Matrixmultiplikation",
+    "genres": [
+     "explanation"
+    ]
+   },
+   "expected": [
+    "matrizen_multiplikation.md"
+   ],
+   "top3": [
+    "matrizen_multiplikation.md",
+    "29-09-26 Religion H.pdf"
+   ],
+   "hit_at_1": true,
+   "hit_at_3": true,
+   "first": {
+    "note_id": 26,
+    "title": "Matrixmultiplikation",
+    "doc_type": "markdown",
+    "genre": "theory",
+    "subject": "Mathematik › Analysis",
+    "topic": null,
+    "excerpt": "Das Produkt $C = AB$ einer $m\\times n$-Matrix $A$ mit einer $n\\times p$-Matrix $B$ hat die Einträge $c_{ij} = \\sum_{k=1}^n a_{ik} b_{kj}$: Zeile mal Spalte. Die Multiplikation ist assoziativ, aber nicht kommutativ. Die E…",
+    "page": null,
+    "section": "Matrixmultiplikation",
+    "matched": [
+     "Bedeutung",
+     "Konzept: Matrixmultiplikation",
+     "Text"
+    ],
+    "score": 0.17
+   }
+  },
+  {
+   "query": "Finde die Formel für kinetische Energie",
+   "understood": {
+    "query": "Finde die Formel für kinetische Energie",
+    "core": "für kinetische Energie",
+    "genres": [
+     "formulas"
+    ]
+   },
+   "expected": [
+    "formelsammlung_mechanik.md",
+    "energie_erklaerung.md"
+   ],
+   "top3": [
+    "formelsammlung_mechanik.md",
+    "energie_erklaerung.md",
+    "analysis_folgen.pdf"
+   ],
+   "hit_at_1": true,
+   "hit_at_3": true,
+   "first": {
+    "note_id": 24,
+    "title": "Formelsammlung Mechanik",
+    "doc_type": "markdown",
+    "genre": "formulas",
+    "subject": "Mathematik › Analysis",
+    "topic": null,
+    "excerpt": "Kinetische Energie: $E_{kin} = \\frac{1}{2} m v^2$",
+    "page": null,
+    "section": null,
+    "matched": [
+     "Bedeutung",
+     "Konzept: Kinetische Energie",
+     "Text"
+    ],
+    "score": 0.3218
+   }
+  },
+  {
+   "query": "Where did I write about the chain rule?",
+   "understood": {
+    "query": "Where did I write about the chain rule",
+    "core": "chain rule",
+    "genres": []
+   },
+   "expected": [
+    "analysis_drei_themen.md"
+   ],
+   "top3": [
+    "07-10-2026 VK H.pdf",
+    "analysis_drei_themen.md",
+    "10-11-2026 VK H.pdf"
+   ],
+   "hit_at_1": false,
+   "hit_at_3": true,
+   "first": {
+    "note_id": 3,
+    "title": "Notizen 07-10-2026",
+    "doc_type": "handwritten",
+    "genre": "theory",
+    "subject": "Mathematik › Komplexe Zahlen",
+    "topic": "Mathematik › Komplexe Zahlen › Komplexe Konjugation",
+    "excerpt": "Nenner",
+    "page": 1,
+    "section": null,
+    "matched": [
+     "Bedeutung"
+    ],
+    "score": 0.1366
+   }
+  },
+  {
+   "query": "Satz von Bayes",
+   "understood": {
+    "query": "Satz von Bayes",
+    "core": "Satz Bayes",
+    "genres": []
+   },
+   "expected": [
+    "bedingte_wk_theorie.md",
+    "stochastik_uebungsblatt.md"
+   ],
+   "top3": [
+    "bedingte_wk_theorie.md",
+    "stochastik_uebungsblatt.md",
+    "07-10-2026 VK H.pdf"
+   ],
+   "hit_at_1": true,
+   "hit_at_3": true,
+   "first": {
+    "note_id": 22,
+    "title": "Bedingte Wahrscheinlichkeit",
+    "doc_type": "markdown",
+    "genre": "theory",
+    "subject": "Mathematik › Stochastik",
+    "topic": null,
+    "excerpt": "…Ereignisse sind unabhängig, wenn $P(A\\cap B)=P(A)P(B)$. Der Satz von Bayes kehrt die Bedingung um: $P(A\\mid B)=\\frac{P(B\\mid A)P(A)}{P(B)}$. Mit dem Satz der totalen Wahrscheinlichkeit wird $P(B)$ aus einer Zerlegung ber…",
+    "page": null,
+    "section": "Bedingte Wahrscheinlichkeit",
+    "matched": [
+     "Bedeutung",
+     "Text"
+    ],
+    "score": 0.1155
+   }
+  },
+  {
+   "query": "E_{kin} = \\frac{1}{2} m v^2",
+   "understood": {
+    "query": "E_{kin} = \\frac{1}{2} m v^2",
+    "core": "E_{kin} = \\frac{1}{2} m v^2",
+    "genres": []
+   },
+   "expected": [
+    "formelsammlung_mechanik.md",
+    "energie_erklaerung.md"
+   ],
+   "top3": [
+    "formelsammlung_mechanik.md",
+    "energie_erklaerung.md",
+    "07-10-2026 VK H.pdf"
+   ],
+   "hit_at_1": true,
+   "hit_at_3": true,
+   "first": {
+    "note_id": 24,
+    "title": "Formelsammlung Mechanik",
+    "doc_type": "markdown",
+    "genre": "formulas",
+    "subject": "Mathematik › Analysis",
+    "topic": null,
+    "excerpt": "- Geschwindigkeit: $v = \\frac{\\Delta s}{\\Delta t}$ - Gleichmäßig beschleunigt: $s = \\frac12 a t^2 + v_0 t$ - Kraft: $F = m a$ - Kinetische Energie: $E_{kin} = \\frac{1}{2} m v^2$ - Potentielle Energie: $E_{pot} = m g h$ -…",
+    "page": null,
+    "section": "Formelsammlung Mechanik",
+    "matched": [
+     "Bedeutung",
+     "Formel",
+     "Text"
+    ],
+    "score": 0.1976
+   }
+  }
+ ],
+ "categories": {
+  "total": 47,
+  "tree": [
+   {
+    "id": 1,
+    "name": "Mathematik",
+    "parent_id": null,
+    "origin": "auto",
+    "children": [
+     {
+      "id": 44,
+      "name": "Algebraische Strukturen",
+      "parent_id": 1,
+      "origin": "auto",
+      "children": [
+       {
+        "id": 45,
+        "name": "Ringe, Ideale und Körper",
+        "parent_id": 44,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       }
+      ],
+      "notes": 0,
+      "total": 1
+     },
+     {
+      "id": 2,
+      "name": "Analysis",
+      "parent_id": 1,
+      "origin": "auto",
+      "children": [
+       {
+        "id": 13,
+        "name": "Ableitungsregeln",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 2,
+        "total": 2
+       },
+       {
+        "id": 14,
+        "name": "Exponentialfunktion",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 2,
+        "total": 2
+       },
+       {
+        "id": 33,
+        "name": "Folgen und Grenzwerte",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 4,
+        "total": 4
+       },
+       {
+        "id": 17,
+        "name": "Funktionsscharen und Extremwertaufgaben",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 32,
+        "name": "Harmonischer Oszillator",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 31,
+        "name": "Lösung linearer Gleichungssysteme",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 27,
+        "name": "Marktformen",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 37,
+        "name": "Maschinelles Lernen",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 18,
+        "name": "Nullstellenbestimmung",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 47,
+        "name": "Phillipskurve",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 26,
+        "name": "Preiselastizität",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 34,
+        "name": "Reihenkonvergenz",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 3,
+        "total": 3
+       },
+       {
+        "id": 22,
+        "name": "Stammfunktionen und Integration",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 3,
+        "total": 3
+       },
+       {
+        "id": 3,
+        "name": "Stammfunktionen von Potenzfunktionen",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 3,
+        "total": 3
+       },
+       {
+        "id": 20,
+        "name": "Tangenten an Kurvenscharen",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 2,
+        "total": 2
+       },
+       {
+        "id": 4,
+        "name": "Trigonometrische Funktionen",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 19,
+        "name": "Wendepunkte",
+        "parent_id": 2,
+        "origin": "auto",
+        "children": [],
+        "notes": 2,
+        "total": 2
+       }
+      ],
+      "notes": 15,
+      "total": 26
+     },
+     {
+      "id": 38,
+      "name": "Deutsche Geschichte des 19. Jahrhunderts",
+      "parent_id": 1,
+      "origin": "auto",
+      "children": [],
+      "notes": 1,
+      "total": 1
+     },
+     {
+      "id": 46,
+      "name": "Dramentheorie",
+      "parent_id": 1,
+      "origin": "auto",
+      "children": [],
+      "notes": 1,
+      "total": 1
+     },
+     {
+      "id": 23,
+      "name": "Festkörperphysik",
+      "parent_id": 1,
+      "origin": "auto",
+      "children": [
+       {
+        "id": 25,
+        "name": "Elastizitaet und Plastizitaet",
+        "parent_id": 23,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 24,
+        "name": "Metallische Bindung und Eigenschaften",
+        "parent_id": 23,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       }
+      ],
+      "notes": 0,
+      "total": 1
+     },
+     {
+      "id": 5,
+      "name": "Komplexe Zahlen",
+      "parent_id": 1,
+      "origin": "auto",
+      "children": [
+       {
+        "id": 7,
+        "name": "Anordnung komplexer Zahlen",
+        "parent_id": 5,
+        "origin": "auto",
+        "children": [],
+        "notes": 2,
+        "total": 2
+       },
+       {
+        "id": 15,
+        "name": "Argument und Polardarstellung",
+        "parent_id": 5,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 8,
+        "name": "Division von komplexen Zahlen",
+        "parent_id": 5,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 16,
+        "name": "Exponentialform komplexer Zahlen",
+        "parent_id": 5,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 6,
+        "name": "Komplexe Konjugation",
+        "parent_id": 5,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 9,
+        "name": "Konjugierte komplexe Zahl",
+        "parent_id": 5,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       }
+      ],
+      "notes": 4,
+      "total": 5
+     },
+     {
+      "id": 35,
+      "name": "Neuronale Netze",
+      "parent_id": 1,
+      "origin": "auto",
+      "children": [
+       {
+        "id": 36,
+        "name": "Transformer-Architektur",
+        "parent_id": 35,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       }
+      ],
+      "notes": 0,
+      "total": 1
+     },
+     {
+      "id": 28,
+      "name": "Stochastik",
+      "parent_id": 1,
+      "origin": "auto",
+      "children": [
+       {
+        "id": 29,
+        "name": "Bedingte Wahrscheinlichkeiten",
+        "parent_id": 28,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 42,
+        "name": "Regressionsanalyse",
+        "parent_id": 28,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 43,
+        "name": "Schätzer und Inferenz",
+        "parent_id": 28,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 30,
+        "name": "Unabhängigkeit von Ereignissen",
+        "parent_id": 28,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       }
+      ],
+      "notes": 5,
+      "total": 5
+     }
+    ],
+    "notes": 1,
+    "total": 38
+   },
+   {
+    "id": 10,
+    "name": "Religion",
+    "parent_id": null,
+    "origin": "auto",
+    "children": [
+     {
+      "id": 21,
+      "name": "Empirische Sozialforschung",
+      "parent_id": 10,
+      "origin": "auto",
+      "children": [],
+      "notes": 1,
+      "total": 1
+     },
+     {
+      "id": 11,
+      "name": "Theologie",
+      "parent_id": 10,
+      "origin": "auto",
+      "children": [
+       {
+        "id": 12,
+        "name": "Gott als Schöpfer",
+        "parent_id": 11,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 40,
+        "name": "Kants Moralphilosophie",
+        "parent_id": 11,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       },
+       {
+        "id": 41,
+        "name": "Universalisierungsprinzip",
+        "parent_id": 11,
+        "origin": "auto",
+        "children": [],
+        "notes": 1,
+        "total": 1
+       }
+      ],
+      "notes": 3,
+      "total": 4
+     }
+    ],
+    "notes": 1,
+    "total": 5
+   }
+  ],
+  "merge_candidates": [],
+  "labels": [
+   "Mathematik",
+   "Mathematik › Algebraische Strukturen",
+   "Mathematik › Algebraische Strukturen › Ringe, Ideale und Körper",
+   "Mathematik › Analysis",
+   "Mathematik › Analysis › Ableitungsregeln",
+   "Mathematik › Analysis › Exponentialfunktion",
+   "Mathematik › Analysis › Folgen und Grenzwerte",
+   "Mathematik › Analysis › Funktionsscharen und Extremwertaufgaben",
+   "Mathematik › Analysis › Harmonischer Oszillator",
+   "Mathematik › Analysis › Lösung linearer Gleichungssysteme",
+   "Mathematik › Analysis › Marktformen",
+   "Mathematik › Analysis › Maschinelles Lernen",
+   "Mathematik › Analysis › Nullstellenbestimmung",
+   "Mathematik › Analysis › Phillipskurve",
+   "Mathematik › Analysis › Preiselastizität",
+   "Mathematik › Analysis › Reihenkonvergenz",
+   "Mathematik › Analysis › Stammfunktionen und Integration",
+   "Mathematik › Analysis › Stammfunktionen von Potenzfunktionen",
+   "Mathematik › Analysis › Tangenten an Kurvenscharen",
+   "Mathematik › Analysis › Trigonometrische Funktionen",
+   "Mathematik › Analysis › Wendepunkte",
+   "Mathematik › Deutsche Geschichte des 19. Jahrhunderts",
+   "Mathematik › Dramentheorie",
+   "Mathematik › Festkörperphysik",
+   "Mathematik › Festkörperphysik › Elastizitaet und Plastizitaet",
+   "Mathematik › Festkörperphysik › Metallische Bindung und Eigenschaften",
+   "Mathematik › Komplexe Zahlen",
+   "Mathematik › Komplexe Zahlen › Anordnung komplexer Zahlen",
+   "Mathematik › Komplexe Zahlen › Argument und Polardarstellung",
+   "Mathematik › Komplexe Zahlen › Division von komplexen Zahlen",
+   "Mathematik › Komplexe Zahlen › Exponentialform komplexer Zahlen",
+   "Mathematik › Komplexe Zahlen › Komplexe Konjugation",
+   "Mathematik › Komplexe Zahlen › Konjugierte komplexe Zahl",
+   "Mathematik › Neuronale Netze",
+   "Mathematik › Neuronale Netze › Transformer-Architektur",
+   "Mathematik › Stochastik",
+   "Mathematik › Stochastik › Bedingte Wahrscheinlichkeiten",
+   "Mathematik › Stochastik › Differentialgleichungen zweiter Ordnung",
+   "Mathematik › Stochastik › Regressionsanalyse",
+   "Mathematik › Stochastik › Schätzer und Inferenz",
+   "Mathematik › Stochastik › Unabhängigkeit von Ereignissen",
+   "Religion",
+   "Religion › Empirische Sozialforschung",
+   "Religion › Theologie",
+   "Religion › Theologie › Gott als Schöpfer",
+   "Religion › Theologie › Kants Moralphilosophie",
+   "Religion › Theologie › Universalisierungsprinzip"
+  ]
+ },
+ "finished": "2026-11-27 00:06"
+}

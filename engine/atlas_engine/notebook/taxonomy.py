@@ -97,22 +97,30 @@ def add_alias(db: Database, name: str, sid: int, origin: str) -> None:
             (key(name), sid, origin, now_iso()))
 
 
+SAME_SYSTEM = (
+    "Du pflegst eine Ordnerstruktur für Lernnotizen. Entscheide, ob zwei Ordnernamen EXAKT DASSELBE Thema bezeichnen – "
+    "also Synonyme, andere Schreibweise, Singular/Plural, Übersetzung oder Nummerierung desselben Themas. Verwandte, "
+    "benachbarte, übergeordnete oder untergeordnete Themen sind NICHT gleich (Mikroökonomie ≠ Makroökonomie, Ableitungen ≠ "
+    "Integrale, Analysis ≠ Kurvendiskussion, Multiplikation ≠ Division). Im Zweifel: nicht gleich. Erst kurz begründen, "
+    "dann entscheiden.")
+SAME_SCHEMA = {"type": "object", "properties": {"begruendung": {"type": "string"}, "gleich": {"type": "boolean"}},
+               "required": ["begruendung", "gleich"]}
+
+
 async def ask_same(llm, parent: str, new: str, candidates: list[str]) -> str | None:
-    """The model decides whether `new` is one of `candidates` (same subtopic, not just related)."""
-    schema = {"type": "object", "properties": {"gleich": {"type": "string"}}, "required": ["gleich"]}
-    try:
-        r = await llm.chat_json("document", [
-            {"role": "system", "content": "Du pflegst eine Ordnerstruktur für Lernnotizen. Entscheide, ob ein neuer "
-             "Ordnername DASSELBE Thema bezeichnet wie ein vorhandener (Synonym, andere Schreibweise, Übersetzung, "
-             "Nummerierung) – nicht nur ein verwandtes Thema. Mikroökonomie und Makroökonomie sind verschieden; "
-             "Ableitungen und Integrale sind verschieden; Stochastik und Wahrscheinlichkeitsrechnung sind gleich. "
-             "Antworte mit dem exakten vorhandenen Namen oder 'keiner'."},
-            {"role": "user", "content": f"Übergeordnet: {parent}\nNeu: {new}\nVorhanden: " + "; ".join(candidates)}],
-            schema, options={"temperature": 0.0})
-    except Exception:  # noqa: BLE001 - no model: create the category (a merge can be done later)
-        return None
-    g = (r.get("gleich") or "").strip()
-    return next((c for c in candidates if key(c) == key(g)), None)
+    """One strict yes/no question per candidate (most similar first). Measured on 27 pairs (docs/notebook-v8.md):
+    0/14 different topics judged the same, 10/13 synonyms recognised — errs towards keeping categories apart."""
+    for cand in candidates[:2]:
+        try:
+            r = await llm.chat_json("document", [
+                {"role": "system", "content": SAME_SYSTEM},
+                {"role": "user", "content": f"Übergeordneter Ordner: {parent}\nA: {new}\nB: {cand}"}],
+                SAME_SCHEMA, options={"temperature": 0.0})
+        except Exception:  # noqa: BLE001 - no model: create the category (a merge can be done later)
+            return None
+        if r.get("gleich") is True:
+            return cand
+    return None
 
 
 async def _embed_names(llm, texts: list[str]) -> np.ndarray | None:
@@ -135,7 +143,9 @@ async def resolve_path(db: Database, llm, path: list[str], *, dry: bool = False,
     virtual = False
     for name in path:
         sid = None if virtual else find(db, name, parent)
-        if sid is None and not virtual:
+        if sid is None and not virtual and parent is not None:
+            # subjects (top level) are never merged by the model: "Physik" is not "Mathematik", however similar the
+            # names look to an embedding; below that, one strict yes/no question per close sibling
             sibs = children(db, parent)
             if sibs and llm is not None:
                 names = [s["name"] for s in sibs]

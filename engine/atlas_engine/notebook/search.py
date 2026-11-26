@@ -24,7 +24,7 @@ GENRE_WORDS = {
 }
 FLUFF = re.compile(r"^(wo|where|welche|which|was|what|find|finde|zeig|zeige|show|search|suche)\b.*?\b("
                    r"über|about|zu|zum|zur|for|on|of|von|that|die|der|das)\b\s+", re.I)
-STOP_TAIL = re.compile(r"\b(geschrieben|notiert|written|wrote|erklärt|explained|habe ich|did i|i wrote|meine notizen|my notes|notes|"
+STOP_TAIL = re.compile(r"\b(welche[nrs]?|which|wo|where|was|what|gibt es|is there|geschrieben|notiert|written|wrote|erklärt|explained|habe ich|did i|i wrote|meine notizen|my notes|notes|"
                        r"notizen|dokumente|documents|alle|all|mir|me|show|zeige?)\b", re.I)
 
 

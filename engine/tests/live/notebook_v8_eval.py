@@ -228,7 +228,9 @@ def main():
                          "confidence": cl.get("confidence"), "state": prim["state"] if prim else None, "genre": cl.get("genre"),
                          "topics": [" › ".join(t["path"]) for t in cl.get("topics") or []], "reason": cl.get("reason"),
                          "notes": cl.get("notes"), "pages": cl.get("pages"),
-                         "subject_correct": bool(cl.get("path")) and norm(cl["path"][0]) == norm(exp),
+                         "filed_path": prim["path"] if prim else None,
+                         "subject_correct": bool(prim) and norm(prim["path"][0]) == norm(exp),
+                         "proposed_subject_correct": bool(cl.get("path")) and norm(cl["path"][0]) == norm(exp),
                          "filed_correct": bool(prim) and prim["state"] != "suggested" and norm(prim["path"][0]) == norm(exp)})
         res["B_documents"] = rows
         # B': reference transcriptions, same pipeline, in a separate pass (diagnostic, not filed)
@@ -267,7 +269,10 @@ def main():
             hit = [any(matches(ft, opts) or any(norm(o) in norm(ft) for o in opts) for ft in found_topics + [" › ".join(path)]) for opts in exp_topics]
             prim = next((s for s in v["subjects"] if s["role"] == "primary"), None)
             row = {"doc": name, "path": path, "topics": found_topics, "confidence": cl.get("confidence"), "genre": cl.get("genre"),
-                   "state": prim["state"] if prim else None, "seconds": times[name], "secondary": cl.get("secondary")}
+                   "state": prim["state"] if prim else None, "seconds": times[name], "secondary": cl.get("secondary"),
+                   "filed_path": prim["path"] if prim else None}
+            if prim:
+                path = prim["path"]                    # judge where the document was actually filed
             if exp["fach"] is None:
                 row["expected"] = "personal note: under Persönliches or not filed — never a school subject"
                 row["subject_correct"] = (not prim or prim["state"] == "suggested") or path[:1] == ["Persönliches"]
@@ -334,6 +339,8 @@ def main():
                 cl = v["classification"]
                 path = cl.get("path") or []
                 prim = next((s for s in v["subjects"] if s["role"] == "primary"), None)
+                if prim:
+                    path = prim["path"]                # judge where the document was actually filed
                 row = {"doc": name, "route": a_times.get(name, {}).get("route"), "seconds": a_times.get(name, {}).get("seconds"),
                        "path": path, "confidence": cl.get("confidence"), "state": prim["state"] if prim else None,
                        "genre": cl.get("genre"), "topics": [" › ".join(t["path"]) for t in cl.get("topics") or []],

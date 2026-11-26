@@ -93,10 +93,11 @@ def content_hash(text: str) -> str:
     return hashlib.sha1(norm.encode()).hexdigest()
 
 
-_FORMULA = re.compile(r"\$\$(.+?)\$\$|\$([^$\n]{3,}?)\$", re.S)
+_FORMULA = re.compile(r"\$\$(.+?)\$\$|\$([^$\n]+?)\$", re.S)
 
 
 def formulas(text: str) -> list[str]:
+    """Every $…$ / $$…$$ in order (one-letter formulas like $F$ are consumed too, so pairs never shift), ≥ 3 chars."""
     return [(a or b).strip() for a, b in _FORMULA.findall(text or "") if len((a or b).strip()) >= 3]
 
 
