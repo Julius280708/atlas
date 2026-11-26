@@ -135,6 +135,8 @@ struct ConversationView: View {
     @State private var draft = ""
     @State private var streaming: String?
     @State private var pendingUser: String?
+    @State private var historyLoaded = false
+    @State private var roomBelow = false                  // once a question was sent: space stays below the answer
     @State private var error: String?
     @State private var task: Task<Void, Never>?
     @State private var waitingFor: String?
@@ -152,7 +154,7 @@ struct ConversationView: View {
                     VStack(alignment: .leading, spacing: 22) {
                         header
                         ForEach(messages) { m in messageView(m) }
-                        if let u = pendingUser { userBlock(u) }
+                        if let u = pendingUser { userBlock(u).id("question") }
                         if let s = streaming {
                             if s.isEmpty, let w = waitingFor {
                                 Label("Das lokale Modell beendet zuerst eine andere Aufgabe (\(w)). Deine Antwort beginnt direkt danach.", systemImage: "hourglass")
@@ -161,20 +163,29 @@ struct ConversationView: View {
                             professorBlock(s.isEmpty ? "…" : s, live: true)
                         }
                         if let error { ErrorBanner(message: error) }
+                        // while an answer is written: room below it, so the question can be scrolled to the top right
+                        // when it is sent (otherwise the scroll only completes later, once the answer is long enough)
+                        // (kept after the answer is complete — removing it made a short answer jump)
+                        if roomBelow { Color.clear.frame(height: 640) }
                         Color.clear.frame(height: 1).id("bottom")
                     }
                     .frame(maxWidth: 760, alignment: .leading)
                     .padding(.horizontal, 32).padding(.vertical, 24)
                     .frame(maxWidth: .infinity)
                 }
-                .onChange(of: streaming) { proxy.scrollTo("bottom", anchor: .bottom) }
-                .onChange(of: messages.count) { proxy.scrollTo("bottom", anchor: .bottom) }
+                // Scroll once when a question is sent (question at the top, the answer grows below it) — never while
+                // the answer is being written, so it can be read at its own pace.
+                .onChange(of: pendingUser) {
+                    if pendingUser != nil { withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo("question", anchor: .top) } }
+                }
+                .onChange(of: historyLoaded) { if historyLoaded, !messages.isEmpty { proxy.scrollTo("bottom", anchor: .bottom) } }
             }
             Divider()
             composer
         }
         .task {
             messages = session.messages ?? []
+            historyLoaded = true                              // an existing conversation opens at its end (once)
             if let q = initialQuestion, !q.isEmpty { send(q, action: nil) }
         }
         .onDisappear { task?.cancel() }
@@ -262,6 +273,7 @@ struct ConversationView: View {
         guard !t.isEmpty || action != nil else { return }
         draft = ""
         error = nil
+        roomBelow = true
         streaming = ""
         waitingFor = nil
         Task {
