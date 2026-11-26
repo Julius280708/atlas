@@ -17,7 +17,9 @@ def _ex(i, doc, src, dst, typ="greek", left="", desc=None):
 
 def test_maths_structure_is_kept_x2_x_sup_x_sub():
     assert L.tex_atoms("x2") == ["x", "2"] and L.tex_atoms("x^2") == ["x", "^{2}"] and L.tex_atoms("x_{2}") == ["x", "_{2}"]
-    assert L.math_patterns("x2", "x^2") == [{"type": "subsup", "from": ["2"], "to": ["^{2}"], "left": "x"}]
+    p = L.math_patterns("x2", "x^2")
+    assert len(p) == 1 and {k: p[0][k] for k in ("type", "from", "to", "left")} == \
+        {"type": "subsup", "from": ["2"], "to": ["^{2}"], "left": "x"}
     assert L.math_patterns("x2", "x_2")[0]["to"] == ["_{2}"]
     assert L.math_patterns("v(t)", "\\nu(t)")[0]["type"] == "greek"
     assert L.math_patterns("x \\in R", "x \\in \\mathbb{R}")[0]["type"] == "number_set"

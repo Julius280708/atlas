@@ -18,6 +18,7 @@ from . import verify as V
 from . import arbitrate as AR
 from . import structure as ST
 from . import learning as LE
+from . import chars as CH
 from . import reader as R
 from . import store as S
 from . import template as T
@@ -528,6 +529,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
         learn_mode = "off"                                # personalisation switched off: nothing learned is used
     learn_ex = {"text": LE.examples(db, exclude_doc=doc["id"], family="text") if learn_mode != "off" else [],
                 "math": LE.examples(db, exclude_doc=doc["id"], family="math") if learn_mode == "text_math" else []}
+    learn_ex["chars_text"] = CH.examples(db, "text", doc["id"]) if learn_mode != "off" else []
+    learn_ex["chars_math"] = CH.examples(db, "math", doc["id"]) if learn_mode == "text_math" else []
     prof_reader = prof
     if formula_pass and prof.mode == "text_math_img":
         # hybrid: ordinary recognition stays configuration C (no image examples); formula examples only in the formula pass
@@ -882,7 +885,7 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 P.crop(img, (box[0], max(0, box[1] - int(0.3 * (box[3] - box[1]))), box[2],
                              min(img.height, box[3] + int(0.3 * (box[3] - box[1])))), revdir / name)
                 it["crop"], it["bbox"], it["page"] = f"review/{name}", list(box), pi
-            if learn_ex["text"] or learn_ex["math"]:
+            if any(learn_ex.values()):
                 tex = _apply_learning(items, tex, revdir, learn_ex, comp)
             for it in items:
                 it.setdefault("page", pi)
@@ -1232,7 +1235,8 @@ def _reclassify_item(db: Database, paths, it: dict, meta: dict, doc: dict, tex: 
                                                        "corrected_at": now_iso()})
         LE.record_example(db, sample, crop, machine=_plain(reading), text=final, sample_kind=skind, item_kind=old_kind,
                           corrected_kind=target, page=it["page"],
-                          item_box=jloads(it["bbox"], None) if it["bbox"] else None)
+                          item_box=jloads(it["bbox"], None) if it["bbox"] else None, profile_dir=paths.hw_profile,
+                          doc_id=doc["id"])
         LE.log(db, sample, "reclassify", f"{old_kind} → {target}")
     S.refresh_counts(db, it["doc_id"])
     out = {"ok": True, "source_changed": changed, "marker_found": found, "sample_id": sample, "kind": target}
@@ -1253,20 +1257,26 @@ def _apply_learning(items: list[dict], tex: str, revdir: Path, learn_ex: dict, c
             continue
         fam = "text" if kind == "word" else "math"
         exs = learn_ex.get(fam) or []
-        if not exs:
+        if not exs and not learn_ex.get("chars_" + fam):
             continue
         reading = it["reading"]
         m = re.match(r"^(\s*(?:\$\$?|\\\[)\s*)(.*?)(\s*(?:\$\$?|\\\])\s*)$", reading, re.S) if fam == "math" else None
         pre, body, post = (m.group(1), m.group(2), m.group(3)) if m else ("", reading, "")
-        desc = None
-        if kind == "word" and it.get("crop"):
-            f = revdir.parent / it["crop"]
-            if f.exists():
-                try:
-                    desc = LE.descriptor(_Image.open(f))
-                except Exception:  # noqa: BLE001 - without the crop only the context decides
-                    desc = None
-        sug = LE.suggest(body, fam, exs, desc)
+        desc, votes = None, []
+        f = (revdir.parent / it["crop"]) if it.get("crop") else None
+        if f is not None and f.exists():
+            try:
+                im = _Image.open(f).convert("RGB")
+                if kind == "word":
+                    desc = LE.descriptor(im)
+                cex = learn_ex.get("chars_" + fam) or []
+                if cex:
+                    votes = CH.votes(im, body, fam, cex)   # V7: personal dictionary (only certain glyphs)
+            except Exception:  # noqa: BLE001 - without the crop only the context decides
+                desc, votes = None, []
+        sug = LE.suggest(body, fam, exs, desc, alternatives=[re.sub(r"^\s*(\$\$?|\\\[)|(\$\$?|\\\])\s*$", "", a).strip()
+                                                          for a in (it.get("alternatives") or [])],
+                         char_votes=votes)
         if not sug or LE.atoms_to_tex(LE.tex_atoms(sug["text"])) == LE.atoms_to_tex(LE.tex_atoms(body)):
             continue
         new_reading = pre + sug["text"] + post
@@ -1331,6 +1341,9 @@ def resolve_item(db: Database, paths, iid: int, action: str, text: str | None = 
         S.refresh_counts(db, it["doc_id"])
         return {"ok": True, "source_changed": False}
     reading = it["reading"] or ""
+    # the original recognition (before learned examples changed it) is what a new example learns from
+    learned_ = meta.get("learned") or {}
+    orig_reading = learned_.get("before") if learned_.get("decision") == "apply" and learned_.get("before") else reading
     new_text = None
     if found:
         if kind == "word":
@@ -1378,8 +1391,8 @@ def resolve_item(db: Database, paths, iid: int, action: str, text: str | None = 
                       "segmentation": db.get_setting("hw.segmentation") or "v3", "formula_pass": bool(db.get_setting("hw.formula_pass", False)),
                       "recognition": db.get_setting("hw.recognition") or "adaptive"}
             sample = PS.add_sample(db, paths.hw_profile, kind=skind, image=crop,
-                                   machine=_plain(reading).strip("$") if kind != "display_math" else
-                                   re.sub(r"^\\\[|\\\]$", "", reading.strip()).strip(),
+                                   machine=_plain(orig_reading).strip("$") if kind != "display_math" else
+                                   re.sub(r"^\\\[|\\\]$", "", orig_reading.strip()).strip(),
                                    text=final, status="confirmed",
                                    origin="confirmation" if action == "confirm" else "correction",
                                    source=f"{doc['title']}, S. {it['page']}", doc_id=doc["id"],
@@ -1391,9 +1404,10 @@ def resolve_item(db: Database, paths, iid: int, action: str, text: str | None = 
                                          "context": _context(tex, marker), "why": meta.get("why"),
                                          "flag_source": meta.get("source"), "action": action})
             # V6: learning fields (descriptor of the original crop, structured patterns, category)
-            LE.record_example(db, sample, crop, machine=_plain(reading).strip("$") if kind != "display_math" else
-                              re.sub(r"^\\\[|\\\]$", "", reading.strip()).strip(), text=final, sample_kind=skind,
-                              item_kind=kind, page=it["page"], item_box=jloads(it["bbox"], None) if it["bbox"] else None)
+            LE.record_example(db, sample, crop, machine=_plain(orig_reading).strip("$") if kind != "display_math" else
+                              re.sub(r"^\\\[|\\\]$", "", orig_reading.strip()).strip(), text=final, sample_kind=skind,
+                              item_kind=kind, page=it["page"], item_box=jloads(it["bbox"], None) if it["bbox"] else None,
+                              profile_dir=paths.hw_profile, doc_id=doc["id"], flag_source=meta.get("source"))
     if meta.get("learned") and action in ("confirm", "correct"):
         learned = meta["learned"].get("text") or ""
         given = reading if action == "confirm" else (text or "")

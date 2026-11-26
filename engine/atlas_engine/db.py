@@ -541,6 +541,31 @@ MIGRATIONS: list[str] = [
     CREATE INDEX idx_hw_learning_uses_sample ON hw_learning_uses(sample_id);
     """,
 
+    # V7 — personal handwriting dictionary (single characters / symbols, only where their boundaries were certain) and
+    # evaluation snapshots (learning progress over time)
+    """
+    CREATE TABLE hw_char_examples (
+        id INTEGER PRIMARY KEY,
+        sample_id INTEGER NOT NULL,
+        doc_id INTEGER,
+        family TEXT NOT NULL,                     -- text | math
+        char TEXT NOT NULL,                       -- a letter / digit / punctuation or a maths atom (\\nu, ^{2})
+        left_ctx TEXT, right_ctx TEXT,
+        box TEXT NOT NULL,                        -- glyph box inside the sample crop
+        image TEXT NOT NULL,                      -- glyph image, relative to the profile folder
+        descriptor BLOB,
+        active INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+    );
+    CREATE INDEX idx_hw_char_examples ON hw_char_examples(family, char);
+    CREATE TABLE hw_learning_evals (
+        id INTEGER PRIMARY KEY,
+        at TEXT NOT NULL,
+        corrections INTEGER, documents INTEGER, status TEXT,
+        result TEXT NOT NULL                      -- JSON of learning.evaluate()
+    );
+    """,
+
 ]
 
 
