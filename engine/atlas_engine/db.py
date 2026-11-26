@@ -625,6 +625,12 @@ MIGRATIONS: list[str] = [
         created_at TEXT NOT NULL
     );
     """,
+    # ---- v12: one stored vector per document (mean of its chunk embeddings) — duplicate and relationship checks
+    #      compare documents without loading every chunk of every document
+    """
+    ALTER TABLE notes ADD COLUMN vector BLOB;
+    ALTER TABLE notes ADD COLUMN vector_model TEXT;
+    """,
 ]
 
 

@@ -66,6 +66,7 @@ async def index_note(db: Database, llm, note_id: int, concept_names: list[str] |
     blocks = doc.get("blocks", [])
     chunks = chunk_blocks(blocks)
     with db.tx() as c:
+        c.execute("UPDATE notes SET vector=NULL WHERE id=?", (note_id,))      # the document vector is recomputed lazily
         c.execute("DELETE FROM chunks WHERE note_id=?", (note_id,))
         for i, ch in enumerate(chunks):
             c.execute("INSERT INTO chunks(note_id, page_no, section, position, text, kind) VALUES(?,?,?,?,?,?)",

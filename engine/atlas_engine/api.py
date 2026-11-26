@@ -549,6 +549,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         from .handwriting import store as HS
         from .notebook import unify as U
         HS.set_status(db, did, status="processing", stage="Warteschlange")
+        U.attach_hw(db, eng.paths, did)                 # the notebook shows "wird erkannt" right away
 
         async def run(pr):
             try:

@@ -79,6 +79,7 @@ def get(db: Database, note_id: int) -> dict:
                "LEFT JOIN programmes p ON p.id=n.programme_id LEFT JOIN modules m ON m.id=n.module_id WHERE n.id=?", (note_id,))
     if not n:
         raise LookupError("note not found")
+    n.pop("vector", None)                         # binary; internal to duplicate/relationship checks
     n["document"] = jloads(n["document"], {}) or {}
     n["tags"] = [r["name"] for r in db.q("SELECT t.name FROM note_tags nt JOIN tags t ON t.id=nt.tag_id WHERE nt.note_id=?", (note_id,))]
     n["pages"] = [_page_view(p) for p in db.q("SELECT * FROM note_pages WHERE note_id=? ORDER BY page_no", (note_id,))]

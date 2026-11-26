@@ -43,6 +43,9 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         if running:
             return running["id"]
         S.set_status(db, did, status="processing", stage="Warteschlange")
+        if db.scalar("SELECT note_id FROM hw_documents WHERE id=?", (did,)):
+            from ..notebook import unify as U
+            U.attach_hw(db, paths, did)                 # the notebook shows "wird erkannt"
 
         async def run(pr):
             try:

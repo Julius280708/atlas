@@ -134,13 +134,25 @@ def similarity_sketch(a: list[int], b: list[int]) -> float:
 
 
 def note_vector(db: Database, note_id: int) -> np.ndarray | None:
+    """The document's vector (normalised mean of its chunk embeddings), stored on the note after indexing."""
     from ..knowledge.retrieval import blob_to_vec
-    rows = db.q("SELECT embedding FROM chunks WHERE note_id=? AND embedding IS NOT NULL", (note_id,))
+    r = db.one("SELECT vector FROM notes WHERE id=?", (note_id,))
+    if r and r["vector"]:
+        return blob_to_vec(r["vector"])
+    return store_vector(db, note_id)
+
+
+def store_vector(db: Database, note_id: int) -> np.ndarray | None:
+    from ..knowledge.retrieval import blob_to_vec, vec_to_blob
+    rows = db.q("SELECT embedding, embedding_model FROM chunks WHERE note_id=? AND embedding IS NOT NULL", (note_id,))
     if not rows:
+        db.exec("UPDATE notes SET vector=NULL, vector_model=NULL WHERE id=?", (note_id,))
         return None
     v = np.mean([blob_to_vec(r["embedding"]) for r in rows], axis=0)
     n = np.linalg.norm(v)
-    return v / n if n else None
+    v = (v / n).astype(np.float32) if n else None
+    db.exec("UPDATE notes SET vector=?, vector_model=? WHERE id=?", (vec_to_blob(v) if v is not None else None, rows[0]["embedding_model"], note_id))
+    return v
 
 
 def doc_type(db: Database, note_id: int) -> str:
@@ -626,6 +638,7 @@ async def organise(db: Database, llm, note_id: int, progress=None, *, force: boo
             await index_note(db, llm, note_id)
         except Exception:  # noqa: BLE001 - search falls back to full text
             pass
+        store_vector(db, note_id)
         # concept links with a quoted passage survive re-indexing as long as the passage is still in the document
         from ..research.report import quote_supported
         text_now = note_text(db, note_id, 200000)
