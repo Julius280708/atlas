@@ -128,13 +128,21 @@ def digest(title: str, segs: list[dict], budget: int = 7000) -> tuple[str, list[
         segs = nxt
     heads = [s["section"] for s in segs if s.get("section")]
     outline = ("Gliederung: " + " | ".join(dict.fromkeys(heads)))[:900] if heads else ""
-    per = max(120, (budget - len(outline) - len(title or "") - 50) // len(segs))
+    prefixes = [f"[{i}] ({('S. ' + str(s['page'])) if s.get('page') else '—'}"
+                f"{', ' + s['section'][:60] if s.get('section') else ''}) " for i, s in enumerate(segs, 1)]
+    fixed = len(outline) + len(title or "") + 20 + sum(len(p) + 2 for p in prefixes)
+    per = max(80, (budget - fixed) // len(segs))
     lines = [f"Titel: {title}" if title else "", outline]
-    for i, s in enumerate(segs, 1):
+    for i, s in enumerate(segs):
         t = re.sub(r"\s+", " ", s["text"]).strip()
-        fs = [f for f in formulas(s["text"]) if f not in t[:per]][:3]
         body = t[:per] + ("…" if len(t) > per else "")
-        extra = (" Formeln: " + "; ".join("$" + f[:80] + "$" for f in fs)) if fs and len(body) < per * 0.8 else ""
-        where = f"S. {s['page']}" if s.get("page") else "—"
-        lines.append(f"[{i}] ({where}{', ' + s['section'] if s.get('section') else ''}) {body}{extra}")
+        room = per - len(body)
+        fs = [f for f in formulas(s["text"]) if f not in body][:3]
+        extra = ""
+        for f in fs:                                   # formulas beyond the excerpt, only within the segment's share
+            add = ("; " if extra else " Formeln: ") + "$" + f[:80] + "$"
+            if len(extra) + len(add) > room:
+                break
+            extra += add
+        lines.append(prefixes[i] + body + extra)
     return "\n".join(x for x in lines if x), segs

@@ -21,7 +21,7 @@ from ..db import Database, jdumps, jloads, now_iso
 from ..textutil import concept_key
 
 MAX_DEPTH = 3                       # Fach › Gebiet › Thema
-SIBLING_ASK = 0.88                  # name-embedding similarity above which the model is asked "same topic?"
+SIBLING_ASK = 0.80                  # name-embedding similarity above which the model is asked "same topic?" (measured: synonyms 0.83–1.00)
 MERGE_HINT = 0.90                   # preview: sibling pairs at least this similar are shown as possible merges
 
 _ROMAN = re.compile(r"\s+(?:[ivx]{1,4}|\d{1,2})$")

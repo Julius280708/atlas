@@ -41,6 +41,21 @@ def understand(q: str) -> dict:
     return {"query": raw, "core": core, "genres": genres}
 
 
+def _fts_stems(text: str) -> str:
+    stop = {"und", "oder", "the", "and", "der", "die", "das", "mit", "von", "for", "with"}
+    out = []
+    for w in re.findall(r"[\wäöüß]{3,}", text.lower()):
+        if w in stop:
+            continue
+        st = w
+        for suf in ("ungen", "en", "er", "es", "e", "n", "s"):
+            if len(w) - len(suf) >= 5 and w.endswith(suf):
+                st = w[: -len(suf)] if suf != "ungen" else w[:-2]
+                break
+        out.append(f'"{st}"*' if len(st) >= 4 else f'"{w}"')
+    return " OR ".join(dict.fromkeys(out[:12]))
+
+
 def _excerpt(text: str, terms: list[str], n: int = 220) -> str:
     t = re.sub(r"\s+", " ", text or "").strip()
     low = t.lower()
@@ -65,8 +80,8 @@ async def search(db: Database, llm, q: str, *, limit: int = 30, genre: str | Non
         if why:
             whys.setdefault(nid, set()).add(why)
 
-    # 1. passages (chunks): full text + embeddings, rank fusion
-    fq = fts_query(core)
+    # 1. passages (chunks): full text (word forms: "Ableitungen" also finds "Ableitung") + embeddings, rank fusion
+    fq = _fts_stems(core) or fts_query(core)
     if fq:
         for i, r in enumerate(db.q("SELECT c.id, c.note_id, c.page_no, c.section, c.text FROM chunks_fts f JOIN chunks c ON c.id=f.rowid "
                                    "WHERE chunks_fts MATCH ? AND c.note_id IS NOT NULL ORDER BY bm25(chunks_fts) LIMIT 60", (fq,))):
@@ -86,8 +101,10 @@ async def search(db: Database, llm, q: str, *, limit: int = 30, genre: str | Non
         if rows:
             m = np.stack([blob_to_vec(r["embedding"]) for r in rows])
             sims = m @ qv / (np.linalg.norm(m, axis=1) + 1e-9)
-            for i, idx in enumerate(np.argsort(-sims)[:60]):
-                if sims[idx] < 0.35:
+            order = np.argsort(-sims)[:60]
+            floor = max(0.35, float(sims[order[0]]) - 0.15) if len(order) else 1.0   # weak matches relative to the best
+            for i, idx in enumerate(order):
+                if sims[idx] < floor:
                     break
                 add(rows[int(idx)]["note_id"], 1 / (20 + i), rows[int(idx)], "Bedeutung")
     except Exception:  # noqa: BLE001 - no embedding model: full text only
@@ -145,5 +162,6 @@ async def search(db: Database, llm, q: str, *, limit: int = 30, genre: str | Non
                     "subject": T.label(db, prim["subject_id"]) if prim else None, "topic": topic,
                     "excerpt": _excerpt(p.get("text") or "", terms) if p.get("text") else None, "page": page,
                     "section": p.get("section"), "matched": sorted(whys.get(nid, set())), "score": round(s, 4)})
-    out.sort(key=lambda x: -x["score"])
+    # a document kind named in the query ("Übungen zu …") is a filter in spirit: matching documents first
+    out.sort(key=lambda x: (-(x["genre"] in want) if want else 0, -x["score"]))
     return {"understood": u, "results": out[:limit]}
