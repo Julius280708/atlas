@@ -14,8 +14,23 @@ struct HWLearningRecent: Decodable, Hashable, Identifiable {
     let pattern: String?
 }
 
+struct HWLearningRates: Decodable, Hashable {
+    let textCerA: Double?; let textCerB: Double?
+    let formulaExactA: Double?; let formulaExactB: Double?
+    let symbolAccA: Double?; let symbolAccB: Double?
+}
+
+struct HWLearningSnapshot: Decodable, Hashable {
+    let at: String; let corrections: Int?; let documents: Int?; let status: String?; let rates: HWLearningRates?
+}
+
+struct HWLearningDictionary: Decodable, Hashable {
+    let text: [String: Int]; let math: [String: Int]; let contradictions: Int
+}
+
 struct HWLearningEvaluation: Decodable, Hashable {
     let status: String
+    let rates: HWLearningRates?
     let note: String?
     let corrections: Int
     let documents: Int
@@ -40,6 +55,11 @@ struct HWLearningReport: Decodable, Hashable {
     let helped: Int
     let hurt: Int
     let evaluation: HWLearningEvaluation
+    let words: Int?
+    let charExamples: Int?
+    let dictionary: HWLearningDictionary?
+    let harmful: Int?
+    let history: [HWLearningSnapshot]?
 }
 
 struct LearningPanel: View {
@@ -67,6 +87,10 @@ struct LearningPanel: View {
                         GridRow { Text("Bestätigte Beispiele").foregroundStyle(Theme.ink3); Text("\(r.verified) (davon \(r.corrections) Korrekturen)") }
                         GridRow { Text("Text / Formeln").foregroundStyle(Theme.ink3); Text("\(r.text) / \(r.math)") }
                         GridRow { Text("Gelernte Muster").foregroundStyle(Theme.ink3); Text("\(r.patterns)" + (r.disabled > 0 ? " · \(r.disabled) abgeschaltet" : "")) }
+                        GridRow { Text("Wörter / Zeichen").foregroundStyle(Theme.ink3)
+                            Text("Wörter: \(r.words ?? 0) · einzelne Zeichen: \(r.charExamples ?? 0) (nur wo ihre Grenzen sicher waren)") }
+                        GridRow { Text("Schädlich").foregroundStyle(Theme.ink3)
+                            Text("\(r.harmful ?? r.hurt) (verworfen, falsch vorgeschlagen oder richtige Lesung verändert)") }
                         GridRow { Text("Verwendet").foregroundStyle(Theme.ink3)
                             Text("\(r.uses?.filter { $0.key.hasPrefix("apply") }.map(\.value).reduce(0, +) ?? 0) übernommen · \(r.uses?.filter { $0.key.hasPrefix("suggest") }.map(\.value).reduce(0, +) ?? 0) vorgeschlagen · \(r.helped) bestätigt · \(r.hurt) verworfen") }
                         GridRow { Text("Wirksamkeit").foregroundStyle(Theme.ink3)
@@ -75,12 +99,27 @@ struct LearningPanel: View {
                                  : "nicht belegt").foregroundStyle(r.evaluation.status == "MEASURED" ? Theme.ink : Theme.caution) }
                     }
                     .font(Theme.caption)
+                    if r.evaluation.status == "MEASURED", let ra = r.evaluation.rates {
+                        // measured on other documents only (leave-one-document-out); A = without, B = with learning
+                        Text(Self.ratesLine(ra)).font(Theme.caption).foregroundStyle(Theme.ink)
+                    }
                     if r.evaluation.status != "MEASURED", let n = r.evaluation.note {
                         Text(n).font(Theme.caption).foregroundStyle(Theme.caution).fixedSize(horizontal: false, vertical: true)
                     }
                     if let cats = r.byCategory, !cats.isEmpty {
                         Text(cats.sorted { $0.value > $1.value }.map { "\(Self.categoryLabel($0.key)) \($0.value)" }.joined(separator: " · "))
                             .font(Theme.caption).foregroundStyle(Theme.ink2)
+                    }
+                    if let d = r.dictionary, !(d.text.isEmpty && d.math.isEmpty) {
+                        Text("Zeichen-Wörterbuch: " + (d.text.merging(d.math) { $0 + $1 }).sorted { $0.key < $1.key }
+                                .map { "\($0.key) \($0.value)" }.joined(separator: " · ")
+                             + (d.contradictions > 0 ? " · \(d.contradictions) Widersprüche (nicht verwendet)" : ""))
+                            .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let h = r.history, h.count > 1 {
+                        Text("Verlauf: " + h.prefix(6).map { "\($0.at.prefix(10)): \($0.corrections ?? 0) Korr. \($0.status == "MEASURED" ? "gemessen" : "nicht belegt")" }
+                                .joined(separator: " · "))
+                            .font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
                     }
                     if !r.recent.isEmpty {
                         Divider()
@@ -107,6 +146,15 @@ struct LearningPanel: View {
             }
         }
         .task { await load() }
+    }
+
+    static func ratesLine(_ r: HWLearningRates) -> String {
+        func pct(_ x: Double?) -> String { x.map { String(format: "%.1f %%", $0 * 100) } ?? "–" }
+        var parts: [String] = []
+        if r.textCerA != nil { parts.append("Text-Fehlerrate \(pct(r.textCerA)) → \(pct(r.textCerB))") }
+        if r.formulaExactA != nil { parts.append("Formeln exakt \(pct(r.formulaExactA)) → \(pct(r.formulaExactB))") }
+        if r.symbolAccA != nil { parts.append("Symbole \(pct(r.symbolAccA)) → \(pct(r.symbolAccB))") }
+        return "Gemessen auf anderen Dokumenten (ohne → mit Lernen): " + parts.joined(separator: " · ")
     }
 
     private func load() async {

@@ -44,10 +44,10 @@
    "origin": "correction",
    "source": "Kräfte V2, S. 1",
    "doc_id": 2,
-   "context": "Die Kraft ist kontroll gerichtet.",
-   "why": null,
+   "context": "Die Kraft ist konkret gerichtet.",
+   "why": " · verbessert mit 1 bestätigten Beispiel(en)",
    "flag_source": "disagreement",
-   "at": "2026-11-26T15:38:04+00:00"
+   "at": "2026-11-26T16:20:24+00:00"
   },
   {
    "id": 1,
@@ -60,7 +60,7 @@
    "context": "1.1 Kräfte Die Kraft ist kontroll gerichtet. \\[ F = ma \\] [htbp] \\centering \\begin{tikzpi",
    "why": null,
    "flag_source": "reader",
-   "at": "2026-11-26T15:37:28+00:00"
+   "at": "2026-11-26T16:19:54+00:00"
   }
  ],
  "evaluations": [],

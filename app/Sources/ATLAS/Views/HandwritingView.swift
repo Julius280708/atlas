@@ -842,7 +842,7 @@ struct HWReviewRow: View {
                           : "Vorschlag aus \(n) bestätigten Beispiel\(n == 1 ? "" : "en"): \(l["from"]?.string ?? "") → \(l["to"]?.string ?? "") – bitte prüfen",
                           systemImage: applied ? "sparkles" : "lightbulb")
                         .font(Theme.caption).foregroundStyle(Theme.accent)
-                        .help("Aus deinen früheren Korrekturen gelernt (Einstellungen → Lernen aus Korrekturen). Die ursprüngliche Lesung steht bei den Alternativen.")
+                        .help("Aus deinen früheren Korrekturen gelernt (Einstellungen → Lernen aus Korrekturen): \(l["rule"]?.string ?? ""). Die ursprüngliche Lesung steht bei den Alternativen.")
                 }
                 if !item.alternatives.isEmpty {
                     HStack(spacing: 6) {

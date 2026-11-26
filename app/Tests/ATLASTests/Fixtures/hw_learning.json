@@ -34,19 +34,35 @@
   }
  ],
  "uses": {
-  "suggest:kept": 1
+  "apply:kept": 1
  },
  "helped": 1,
  "hurt": 0,
+ "words": 1,
+ "char_examples": 0,
+ "dictionary": {
+  "text": {},
+  "math": {},
+  "contradictions": 0
+ },
+ "harmful": 0,
  "evaluation": {
   "corrections": 2,
   "documents": 2,
-  "fixed_applied": 0,
-  "fixed_suggested": 2,
+  "fixed_applied": 1,
+  "fixed_suggested": 1,
   "wrong": 0,
   "none": 0,
   "regressions": 0,
   "checked_confirmations": 0,
+  "by_category": {
+   "word": {
+    "corrections": 2,
+    "fixed": 2,
+    "wrong": 0,
+    "regressions": 0
+   }
+  },
   "details": [
    {
     "sample": 1,
@@ -54,7 +70,8 @@
     "machine": "kontroll",
     "user": "konkret",
     "suggested": "konkret",
-    "decision": "suggest",
+    "decision": "apply",
+    "rule": "bestätigtes Beispiel + Leser hatte diese Lesung als Alternative",
     "ok": true
    },
    {
@@ -64,10 +81,33 @@
     "user": "konkret",
     "suggested": "konkret",
     "decision": "suggest",
+    "rule": "zu wenig unabhängige Belege",
     "ok": true
    }
   ],
+  "text": {
+   "chars": 14,
+   "err_a": 8,
+   "err_b": 4
+  },
+  "math": {
+   "n": 0,
+   "exact_a": 0,
+   "exact_b": 0,
+   "atoms": 0,
+   "err_a": 0,
+   "err_b": 0
+  },
   "status": "NOT ESTABLISHED",
   "note": "Zu wenig echte Korrekturen: 2 aus 2 Dokument(en) — mindestens 6 aus 2 Dokumenten nötig. Wirksamkeit nicht belegt."
- }
+ },
+ "history": [
+  {
+   "at": "2026-11-26T16:20:41+00:00",
+   "corrections": 2,
+   "documents": 2,
+   "status": "NOT ESTABLISHED",
+   "rates": null
+  }
+ ]
 }
