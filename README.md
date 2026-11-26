@@ -177,11 +177,21 @@ Alternatives offered in Settings: `gemma4:12b` (excellent explanations, tight on
   checked against a real university course (TUM catalogue, MIT OpenCourseWare/MITx) or an established textbook —
   not Wikipedia. Shown as *Sehr hohe Relevanz*, *Hohe Relevanz* and (collapsed) *Ergänzende Themen*, each with the
   reason, the verified sources and the AI explanation labelled as such.
-- **Notizbuch-Organisation** — every imported or written document is assigned to a subject and subtopic
-  (Fach › Teilgebiet) with secondary subjects and tags: high confidence is filed automatically, medium is offered as a
-  suggestion, low stays under *Noch nicht zugeordnet*. Your own assignments always win; nothing is moved or deleted.
-  Duplicates, related documents, programme links and knowledge-graph links (with the passage from the note as
-  evidence) are found automatically.
+- **Notizbuch (V8, one notebook for everything)** — handwritten notes (scans, photos, PDFs), typed and printed PDFs,
+  Markdown and text files, notes written in ATLAS and saved research reports live in one place. Import routes each
+  file automatically: handwriting → the handwriting studio below (its document *is* the notebook entry and opens inside
+  the Notizbuch), PDFs with a text layer → page-aware text import, Markdown/text → a note with the original Markdown.
+  ATLAS reads the **whole** document (every page; existing recognition results are reused, never re-run), and files it
+  as Fach › Gebiet › Thema with further topics (with the pages they cover), the kind of document (explanation, theory,
+  exercises, worked solution, formula sheet, summary, reference, personal note) and a measured confidence: high →
+  filed, medium → suggestion, low → *Zu überprüfen*. Categories are created only when no existing one fits (aliases,
+  spelling variants and the local model's synonym check prevent near-duplicates); rename / merge / move / delete keep
+  every document and are remembered. Relationships (same concept with quotes, theory ↔ exercises, summary of,
+  continuation, shared formula, prerequisite) are created only with stored evidence. One search covers titles, text,
+  PDF text, handwriting, formulas, categories and concepts, understands questions ("Wo habe ich über … geschrieben?",
+  "alle Übungen zu …") and shows subject, topic, excerpt and page. *Notizbuch ordnen* analyses existing documents,
+  shows a preview, applies it after a restore point and can roll back. Your own assignments always win and teach the
+  classification (kept apart from handwriting learning). Details and measurements: docs/notebook-v8.md.
 - **Library** — everything found plus what you add (links, DOIs, PDFs): collections,
   tags, favourites, reading status, annotations.
 - **Library → Recherche (Research 2.0)** — finds the *best* resources for learning a subject: scientific books and
@@ -219,11 +229,12 @@ Keyboard: ⌘1–⌘9 sections, ⌘N new note, ⇧⌘I import notes, ⇧⌘K ask
 
 ## Handwritten notes → LaTeX studio
 
-Sidebar → **Handschriftliche Notizen** (⌘0). Turns handwritten university notes into a genuine LaTeX
-document with TikZ figures and a compiled PDF. Markdown is not used anywhere in this workflow.
+Part of the **Notizbuch** since V8 (there is no separate section any more): importing handwriting into the notebook
+runs this studio, and a handwritten document opens here inside the notebook. Turns handwritten university notes into a
+genuine LaTeX document with TikZ figures and a compiled PDF. Markdown is not used anywhere in this workflow.
 
-**Workflow.** *Importieren* (PDF scans or photos, several images become pages of one document; or
-*Aus dem Notizbuch übernehmen* for notes that are already in the notebook). Processing runs in the
+**Workflow.** *Importieren* in the Notizbuch (PDF scans or photos, several images become pages of one document).
+Processing runs in the
 background with live progress (page *n* of *m*, line *n* of *m*, figure *n* of *m*):
 
 1. **drawings** are found (vision model as a hint) and their area is taken from the ink itself — the

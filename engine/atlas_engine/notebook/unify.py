@@ -193,10 +193,13 @@ def import_route(files: list[Path]) -> str:
         if ext in TEXT_EXT:
             return "notebook"
         if ext == ".pdf":
-            with fitz.open(f) as doc:
-                pages = list(doc)[:12]
-                text_pages = sum(1 for p in pages if len(p.get_text().strip()) > 200)
-                if text_pages >= max(1, len(pages) // 2):
-                    return "notebook"
+            try:
+                with fitz.open(f) as doc:
+                    pages = list(doc)[:12]
+                    text_pages = sum(1 for p in pages if len(p.get_text().strip()) > 200)
+            except Exception:  # noqa: BLE001 - unreadable PDF: the notebook importer refuses it with a clear message
+                return "notebook"
+            if text_pages >= max(1, len(pages) // 2):
+                return "notebook"
     return "handwriting"
 

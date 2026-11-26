@@ -38,8 +38,11 @@ CONF_VALUE = {"hoch": 0.9, "mittel": 0.6, "gering": 0.3}
 DOC_TYPES = {"handwritten": "Handschrift", "pdf": "PDF", "typed": "Notiz", "markdown": "Markdown", "research": "Recherchebericht",
              "document": "Dokument"}
 GENRES = {"erklaerung": "explanation", "theorie": "theory", "uebungen": "exercises", "loesung": "solution",
-          "formelsammlung": "formulas", "zusammenfassung": "summary", "notiz": "reminder", "referenz": "reference",
-          "gemischt": "mixed"}
+          "formelsammlung": "formulas", "zusammenfassung": "summary", "persoenliche_erinnerung": "reminder",
+          "referenz": "reference", "gemischt": "mixed"}
+PERSONAL = "Persönliches"
+MAX_TOPIC_WORDS = 4            # a category name is a chapter title, not a description of one document
+MAX_TOPIC_CHARS = 40
 GENRE_LABEL = {"explanation": "Erklärung", "theory": "Theorie", "exercises": "Übungen", "solution": "Lösung",
                "formulas": "Formelsammlung", "summary": "Zusammenfassung", "reminder": "Notiz", "reference": "Referenz",
                "mixed": "Gemischt"}
@@ -84,11 +87,16 @@ def _clean_path(fach: str, teil: str) -> tuple[str, str]:
     return fach, teil
 
 
+def _short_name(name: str) -> bool:
+    return len(name) <= MAX_TOPIC_CHARS and len(name.split()) <= MAX_TOPIC_WORDS
+
+
 def _clean_full_path(fach: str, gebiet: str, thema: str | None) -> list[str]:
+    """Fach › Gebiet › Thema; a document-specific description instead of a topic name is not made a folder."""
     fach, gebiet = _clean_path(fach, gebiet)
     out = [fach, gebiet]
     t = T.clean_name(thema or "")
-    if t and concept_key(t) not in {concept_key(fach), concept_key(gebiet), "allgemein", ""} and len(t) <= 60:
+    if t and concept_key(t) not in {concept_key(fach), concept_key(gebiet), "allgemein", ""} and _short_name(t):
         out.append(t)
     return out
 
@@ -200,14 +208,18 @@ SYSTEM = (
     "Das Dokument kommt als nummerierte Abschnitte [1], [2], … aus ALLEN Seiten (S. = Seite). Lies alle.\n"
     "teilgebiet: das Gebiet im Fach (z. B. Analysis, Lineare Algebra, Mechanik, Mikroökonomie, Ethik), nie leer, nie das "
     "Fach wiederholt. thema: das konkrete Hauptthema darin (z. B. Ableitungen, Integrale, Matrizen, Angebot und "
-    "Nachfrage) oder leer, wenn das Dokument das Gebiet allgemein behandelt. Nutze vorhandene Ordner, wenn sie inhaltlich "
-    "passen (gleiche Schreibweise), lege nur dann neue an, wenn keiner passt; keine Fast-Dubletten.\n"
-    "themen: WEITERE eigenständige Themen des Dokuments (nicht das Hauptthema), jeweils mit den Nummern der Abschnitte, "
-    "in denen sie behandelt werden; leer, wenn es nur ein Thema hat. Ein Thema nur nennen, wenn es wirklich erklärt oder "
-    "geübt wird, nicht wenn es nur erwähnt wird.\n"
+    "Nachfrage, Bedingte Wahrscheinlichkeit) oder leer, wenn das Dokument das Gebiet allgemein behandelt. Ordnernamen "
+    "sind wie Kapitelüberschriften eines Lehrbuchs: 1–3 Wörter, allgemein, nie auf dieses eine Dokument zugeschnitten "
+    "(„Bedingte Wahrscheinlichkeit“, nicht „Bedingte Wahrscheinlichkeiten und Urnenmodelle“; „Satz von Bayes“, nicht "
+    "„Satz von Bayes und medizinische Tests“). Nutze vorhandene Ordner, wenn sie inhaltlich passen (gleiche Schreibweise), "
+    "lege nur dann neue an, wenn keiner passt; keine Fast-Dubletten.\n"
+    "themen: höchstens 3 WEITERE eigenständige Lehrbuch-Themen des Dokuments (nicht das Hauptthema), jeweils mit den "
+    "Nummern der Abschnitte, in denen sie ausführlich behandelt werden; leer, wenn es im Kern ein Thema hat. Einzelne "
+    "Aufgaben, Beispiele oder Anwendungen eines Themas sind KEINE eigenen Themen.\n"
     "art: erklaerung (erklärt ein Konzept), theorie (Definitionen/Sätze/Beweise), uebungen (Aufgabensammlung), loesung "
-    "(durchgerechnete Lösungen), formelsammlung, zusammenfassung, notiz (persönliche Erinnerung, Organisatorisches), "
-    "referenz (Nachschlagewerk, Artikel), gemischt.\n"
+    "(durchgerechnete Lösungen), formelsammlung, zusammenfassung (Wiederholung/Überblick eines Stoffgebiets), "
+    "persoenliche_erinnerung (Termine, Einkäufe, Organisatorisches ohne Lernstoff – dafür kein Schulfach erfinden), referenz (Nachschlagewerk, Artikel), "
+    "gemischt.\n"
     "konfidenz: hoch = Fach und Teilgebiet eindeutig; mittel = plausibel, aber mehrdeutig; gering = unklar oder zu wenig "
     "Inhalt. Unsicher erkannte Handschrift kann Fehler enthalten – nicht an Einzelwörtern festmachen.\n"
     "begruendung: ein deutscher Satz mit dem inhaltlichen Grund. nebenfaecher: andere Fächer, die substanziell behandelt "
@@ -267,12 +279,21 @@ async def analyse(db: Database, llm, note_id: int, *, force: bool = False) -> di
         _store(db, note_id, result, text, h)
         return result
     path = _clean_full_path(r["fach"], r["teilgebiet"], r.get("thema"))
+    personal = GENRES.get(r.get("art") or "") == "reminder"
+    if personal:
+        # appointments, shopping lists, organisation: never invented as a school subject — one fixed place
+        path = [PERSONAL]
+        r["themen"], r["nebenfaecher"] = [], []
     secondary = [f"{x['fach']} › {x['teilgebiet']}" if x.get("teilgebiet") else x["fach"]
                  for x in (r.get("nebenfaecher") or []) if x.get("fach") and concept_key(x["fach"]) != concept_key(path[0])][:3]
     topics = []
     for t in r.get("themen") or []:
+        if t.get("thema") and not _short_name(T.clean_name(t["thema"])):
+            continue                                   # "Satz von Bayes und medizinische Tests" is a description
+        if not _short_name(T.clean_name(t.get("teilgebiet") or path[1])):
+            continue
         tp = _clean_full_path(path[0], t.get("teilgebiet") or path[1], t.get("thema"))
-        if tp == path or tp in [x["path"] for x in topics]:
+        if tp == path or tp in [x["path"] for x in topics] or len(topics) >= 3:
             continue
         idx = [i for i in (t.get("abschnitte") or []) if isinstance(i, int) and 1 <= i <= len(nsegs)]
         if not idx and len(nsegs) > 1:
@@ -298,7 +319,7 @@ async def analyse(db: Database, llm, note_id: int, *, force: bool = False) -> di
     if n["recognition_status"] in ("processing", "failed") and conf == "hoch":
         conf = "mittel"
         notes.append("Handschrift noch nicht vollständig erkannt")
-    result.update(status="ok", path=path, fach=path[0], teilgebiet=path[1], thema=path[2] if len(path) > 2 else "",
+    result.update(status="ok", path=path, fach=path[0], teilgebiet=path[1] if len(path) > 1 else "", thema=path[2] if len(path) > 2 else "",
                   topics=topics, genre=GENRES.get(r.get("art") or "", None), confidence=conf, model_confidence=r["konfidenz"],
                   reason=(r.get("begruendung") or "").strip(), secondary=secondary, tags=tags, check=check,
                   learning={"examples": examples, "agree": len(agree), "disagree": len(disagree)}, notes=notes,

@@ -198,6 +198,18 @@ def create_import(db: Database, paths, files: list[Path], *, title: str | None =
     nid = db.exec("INSERT INTO notes(title, subject, programme_id, module_id, origin, status, created_at, updated_at) "
                   "VALUES(?,?,?,?,'import','processing',?,?)",
                   (title or files[0].stem, subject, programme_id, module_id, ts, ts))
+    try:
+        return _import_pages(db, paths, nid, files)
+    except Exception as e:
+        # a broken or unsupported file leaves nothing behind (no note stuck in "processing")
+        db.exec("DELETE FROM notes WHERE id=?", (nid,))
+        shutil.rmtree(paths.notebook_files / str(nid), ignore_errors=True)
+        if isinstance(e, ValueError):
+            raise
+        raise ValueError(f"Die Datei ließ sich nicht lesen (beschädigt oder kein gültiges PDF/Bild): {type(e).__name__}") from e
+
+
+def _import_pages(db: Database, paths, nid: int, files: list[Path]) -> int:
     d = note_dir(paths, nid)
     (d / "originals").mkdir(exist_ok=True)
     (d / "pages").mkdir(exist_ok=True)

@@ -52,6 +52,11 @@ class Model:
             r.update(fach="Physik", teilgebiet="Mechanik", thema="")
         if "matrix" in low:
             r.update(teilgebiet="Lineare Algebra I", thema="Matrizen")
+        if "zahnarzt" in low:
+            r.update(fach="Allgemeinbildung", teilgebiet="Organisation", art="persoenliche_erinnerung")
+        if "urnenmodell" in low:
+            r["themen"] = [{"teilgebiet": "Analysis", "thema": "Bedingte Wahrscheinlichkeiten und Urnenmodelle mit Zurücklegen",
+                            "abschnitte": [1]}]
         return r
 
     async def chat(self, role, messages, **k):
@@ -471,3 +476,31 @@ async def test_broken_document_does_not_stop_the_run(fake_engine, monkeypatch):
     out = await RO.analyse_all(db, llm)
     assert out["failed"] == 1 and out["analysed"] == 1
     assert db.scalar("SELECT classification FROM notes WHERE id=?", (good,))
+
+
+async def test_personal_notes_are_never_filed_as_a_school_subject(fake_engine):
+    db = fake_engine.db
+    nid = _note(db, "Nicht vergessen: Mittwoch Zahnarzt 14 Uhr, Bücher zurückgeben, Mama anrufen und Brot kaufen.")
+    out = await _org(db, Model(), nid)
+    assert out["path"] == ["Persönliches"] and out["genre"] == "reminder"
+    assert [s["label"] for s in ORG.view(db, nid)["subjects"]] == ["Persönliches"]
+    assert not T.find(db, "Allgemeinbildung", None)
+
+
+async def test_document_specific_descriptions_do_not_become_folders(fake_engine):
+    db = fake_engine.db
+    nid = _note(db, ABL + " Urnenmodell als Anwendung.")
+    out = await _org(db, Model(), nid)
+    assert out["topics"] == []                                  # a 7-word description is not a category
+    assert db.scalar("SELECT count(*) FROM subjects WHERE length(name) > 40") == 0
+
+
+def test_corrupt_pdf_is_refused_cleanly(fake_engine, tmp_path):
+    db, paths = fake_engine.db, fake_engine.paths
+    bad = tmp_path / "kaputt.pdf"
+    bad.write_bytes(b"%PDF-1.4 this is not really a pdf")
+    assert U.import_route([bad]) == "notebook"                                   # → the importer, which refuses it
+    with pytest.raises(ValueError):
+        N.create_import(db, paths, [bad], title="kaputt")
+    assert db.scalar("SELECT count(*) FROM notes") == 0                        # nothing half-created
+    assert bad.read_bytes().startswith(b"%PDF-1.4 this")                       # the original is untouched
