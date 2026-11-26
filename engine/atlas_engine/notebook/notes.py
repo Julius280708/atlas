@@ -41,6 +41,7 @@ def create_typed(db: Database, *, title: str, body: str = "", subject: str | Non
                   "VALUES(?,?,?,?,?,'typed','ready',?,?,?,?,?)",
                   (title, subject, chapter, programme_id, module_id, body,
                    jdumps({"title": title, "subject": subject, "blocks": blocks}), detect_language(body or title), ts, ts))
+    db.exec("UPDATE notes SET source_format='typed', recognition_status='none' WHERE id=?", (nid,))
     if tags:
         set_tags(db, nid, tags)
     return nid
@@ -98,19 +99,28 @@ def _page_view(p: dict) -> dict:
 
 def list_notes(db: Database, *, q: str | None = None, subject: str | None = None, programme_id: int | None = None,
                tag: str | None = None, subject_id: int | None = None, unassigned: bool = False, doc_type: str | None = None,
-               since: str | None = None) -> list[dict]:
-    where, params = ["1=1"], []
+               since: str | None = None, modified_since: str | None = None, favorites: bool = False, genre: str | None = None,
+               source_format: str | None = None, order: str = "updated") -> list[dict]:
+    where, params = ["coalesce(n.status,'') != 'merged'"], []
     if subject_id:
-        # a subject includes its subtopics
-        where.append("n.id IN (SELECT ns.note_id FROM note_subjects ns WHERE ns.state IN ('auto','user') AND "
-                     "(ns.subject_id=? OR ns.subject_id IN (SELECT id FROM subjects WHERE parent_id=?)))")
-        params += [subject_id, subject_id]
+        # a category includes all its subcategories (any depth), and documents that have it as a further topic
+        where.append("n.id IN (SELECT ns.note_id FROM note_subjects ns WHERE ns.state IN ('auto','user') AND ns.subject_id IN "
+                     "(WITH RECURSIVE d(id) AS (SELECT ? UNION SELECT s.id FROM subjects s JOIN d ON s.parent_id=d.id) SELECT id FROM d))")
+        params += [subject_id]
     if unassigned:
         where.append("NOT EXISTS (SELECT 1 FROM note_subjects ns WHERE ns.note_id=n.id AND ns.state IN ('auto','user'))")
     if doc_type:
         where.append("n.doc_type=?"); params.append(doc_type)
+    if genre:
+        where.append("n.genre=?"); params.append(genre)
+    if source_format:
+        where.append("n.source_format=?"); params.append(source_format)
+    if favorites:
+        where.append("n.favorite=1")
     if since:
         where.append("n.created_at >= ?"); params.append(since)
+    if modified_since:
+        where.append("n.updated_at >= ?"); params.append(modified_since)
     if q:
         hits = db.q("SELECT rowid FROM notes_fts WHERE notes_fts MATCH ? ORDER BY rank LIMIT 200", (_fts(q),))
         chunk_hits = db.q("SELECT DISTINCT c.note_id AS rowid FROM chunks_fts f JOIN chunks c ON c.id=f.rowid WHERE chunks_fts MATCH ? LIMIT 200", (_fts(q),))
@@ -125,19 +135,34 @@ def list_notes(db: Database, *, q: str | None = None, subject: str | None = None
         where.append("n.programme_id=?"); params.append(programme_id)
     if tag:
         where.append("n.id IN (SELECT nt.note_id FROM note_tags nt JOIN tags t ON t.id=nt.tag_id WHERE t.name=?)"); params.append(tag)
+    order_sql = {"created": "n.created_at DESC", "title": "n.title COLLATE NOCASE"}.get(order, "n.updated_at DESC")
     rows = db.q(f"SELECT n.id, n.title, n.subject, n.chapter, n.programme_id, n.module_id, n.origin, n.status, n.language, "
-                f"n.latex_status, n.created_at, n.updated_at, substr(n.body, 1, 240) AS preview, p.title AS programme_title, n.doc_type, n.duplicate_of, "
+                f"n.latex_status, n.created_at, n.updated_at, substr(replace(n.body, '<!-- page ', ''), 1, 240) AS preview, p.title AS programme_title, n.doc_type, n.duplicate_of, "
+                f"n.favorite, n.genre, n.source_format, n.hw_doc_id, n.recognition_status, n.class_confidence, "
+                f"(SELECT ns.subject_id FROM note_subjects ns WHERE ns.note_id=n.id AND ns.role='primary' "
+                f"AND ns.state IN ('auto','user','suggested') ORDER BY ns.state='suggested' LIMIT 1) AS primary_subject_id, "
+                f"(SELECT count(*) FROM note_subjects ns WHERE ns.note_id=n.id AND ns.role='topic' AND ns.state IN ('auto','user')) AS topic_count, "
                 f"(SELECT s.name FROM note_subjects ns JOIN subjects s ON s.id=ns.subject_id WHERE ns.note_id=n.id AND ns.role='primary' "
                 f"AND ns.state IN ('auto','user')) AS subject_path, "
                 f"(SELECT ns.state FROM note_subjects ns WHERE ns.note_id=n.id AND ns.role='primary') AS subject_state, "
                 f"(SELECT count(*) FROM note_pages np WHERE np.note_id=n.id) AS page_count, "
                 f"(SELECT count(*) FROM note_pages np WHERE np.note_id=n.id AND np.needs_review=1) AS review_count "
-                f"FROM notes n LEFT JOIN programmes p ON p.id=n.programme_id WHERE {' AND '.join(where)} ORDER BY n.updated_at DESC", params)
+                f"FROM notes n LEFT JOIN programmes p ON p.id=n.programme_id WHERE {' AND '.join(where)} ORDER BY {order_sql}", params)
     tags: dict[int, list[str]] = {}
     for t in db.q("SELECT nt.note_id, t.name FROM note_tags nt JOIN tags t ON t.id=nt.tag_id"):
         tags.setdefault(t["note_id"], []).append(t["name"])
+    from . import taxonomy as TX
+    labels: dict[int, list[str]] = {}
     for r in rows:
         r["tags"] = tags.get(r["id"], [])
+        sid = r["primary_subject_id"]
+        if sid:
+            if sid not in labels:
+                labels[sid] = TX.path_of(db, sid)
+            r["subject_path_full"] = labels[sid]
+        else:
+            r["subject_path_full"] = []
+        r["preview"] = re.sub(r"^\d+ -->\s*", "", (r["preview"] or "")).replace(" -->", "")
         r["preview"] = plain_preview(r["preview"] or "")
     return rows
 
@@ -205,10 +230,34 @@ def create_import(db: Database, paths, files: list[Path], *, title: str | None =
             R.preprocess(src, img)
             db.exec("INSERT INTO note_pages(note_id, page_no, source_file, image_path, kind) VALUES(?,?,?,?,?)",
                     (nid, page_no, f.name, str(img), "image"))
+        elif ext in (".md", ".markdown", ".txt", ".text"):
+            raise ValueError("Markdown- und Textdateien werden mit import_text übernommen")
         else:
             raise ValueError(f"Nicht unterstützter Dateityp: {f.name}")
     if page_no == 0:
         raise ValueError("In den importierten Dateien wurden keine Seiten gefunden.")
+    exts = {f.suffix.lower() for f in files}
+    db.exec("UPDATE notes SET source_format=?, source_path=?, recognition_status='processing' WHERE id=?",
+            ("pdf" if ".pdf" in exts else "image", json.dumps([f.name for f in files]), nid))
+    return nid
+
+
+def import_text(db: Database, paths, f: Path, *, subject: str | None = None, programme_id: int | None = None) -> int:
+    """A Markdown or text file becomes a typed note with its original Markdown kept unchanged (body) and a copy of the
+    file in the note's folder. The file itself is not modified."""
+    raw = f.read_bytes()
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        text = raw.decode("latin-1")
+    first = next((ln.strip("# \t") for ln in text.splitlines() if ln.strip("# \t")), "")
+    title = first[:80] if text.lstrip().startswith("#") and first else f.stem
+    nid = create_typed(db, title=title, body=text, subject=subject, programme_id=programme_id)
+    d = note_dir(paths, nid) / "originals"
+    d.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(f, d / f.name)
+    db.exec("UPDATE notes SET source_format=?, source_path=?, recognition_status='none', doc_type='markdown' WHERE id=?",
+            ("markdown" if f.suffix.lower() in (".md", ".markdown") else "text", json.dumps([f.name]), nid))
     return nid
 
 
@@ -248,7 +297,8 @@ async def process(db: Database, llm, note_id: int, progress) -> dict:
     progress(0.88, "LaTeX wird erzeugt und kompiliert")
     await build_latex(db, llm, note_id)
     review = db.scalar("SELECT count(*) FROM note_pages WHERE note_id=? AND needs_review=1", (note_id,))
-    db.exec("UPDATE notes SET status=?, updated_at=? WHERE id=?", ("needs_review" if review else "ready", now_iso(), note_id))
+    db.exec("UPDATE notes SET status=?, updated_at=?, recognition_status=? WHERE id=?",
+            ("needs_review" if review else "ready", now_iso(), "partial" if review else "complete", note_id))
     return {"note_id": note_id, "pages": len(pages), "needs_review": review}
 
 

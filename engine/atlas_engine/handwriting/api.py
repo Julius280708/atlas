@@ -27,6 +27,17 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     def _running(did: int) -> dict | None:
         return next((j for j in jobs.active() if j["ref_type"] == "hw_document" and j["ref_id"] == did), None)
 
+    def _resync(did: int, organise: bool = True) -> None:
+        """Unified Notizbuch: the document's note follows every change of the handwritten document."""
+        from ..notebook import service as SV
+        from ..notebook import unify as U
+        try:
+            nid = U.sync_hw(db, paths, did)
+        except Exception:  # noqa: BLE001 - the note is derived from the document
+            return
+        if organise:
+            SV.organise_later(eng, nid)
+
     def _start(did: int) -> int:
         running = _running(did)
         if running:
@@ -35,10 +46,13 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
 
         async def run(pr):
             try:
-                return await PL.process(db, llm, paths, did, pr)
+                out = await PL.process(db, llm, paths, did, pr)
             except Exception:
                 S.set_status(db, did, status="failed", stage=None)
+                _resync(did)
                 raise
+            _resync(did)                                # the notebook entry is analysed and filed afterwards
+            return out
         return jobs.start("hw_process", run, "hw_document", did)
 
     @app.get("/hw/status")
@@ -72,8 +86,10 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
                 did = S.create(db, paths, ps, title=title, subject=subject, lang=lang if lang in ("de", "en") else "de")
             except ValueError as e:
                 raise HTTPException(400, str(e))
+        from ..notebook import unify as U
+        nid = U.attach_hw(db, paths, did)              # in the Notizbuch at once, while it is being recognised
         job = _start(did) if process else None
-        return {"doc_id": did, "job_id": job}
+        return {"doc_id": did, "job_id": job, "note_id": nid}
 
     @app.get("/hw/notebook-candidates")
     async def hw_notebook_candidates():
@@ -92,7 +108,9 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         if not imgs:
             raise HTTPException(400, "Diese Notiz hat keine Seitenbilder.")
         did = S.create(db, paths, imgs, title=note["title"], subject=body.get("subject"))
-        return {"doc_id": did, "job_id": _start(did) if body.get("process", True) else None}
+        from ..notebook import unify as U
+        U.attach_hw(db, paths, did, note_id=nid)        # the same notebook document — no second note
+        return {"doc_id": did, "job_id": _start(did) if body.get("process", True) else None, "note_id": nid}
 
     @app.post("/hw/documents/{did}/process")
     async def hw_process(did: int):
@@ -124,13 +142,20 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         _doc(did)
         kw = {k: v for k, v in body.items() if k in ("title", "subject", "lang", "doc_date")}
         S.set_status(db, did, **kw)
+        if "title" in kw:
+            _resync(did, organise=False)
         return S.get(db, did)
 
     @app.delete("/hw/documents/{did}")
     async def hw_delete(did: int):
         if _running(did):
             raise HTTPException(409, "Das Dokument wird gerade verarbeitet.")
-        S.delete(db, paths, did)
+        nid = db.scalar("SELECT note_id FROM hw_documents WHERE id=?", (did,))
+        if nid and db.one("SELECT id FROM notes WHERE id=?", (nid,)):
+            from ..notebook import unify as U
+            U.delete_document(db, paths, nid)          # one document: the note goes with it
+        else:
+            S.delete(db, paths, did)
         return {"ok": True}
 
     @app.get("/hw/documents/{did}/source")
@@ -146,6 +171,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
             raise HTTPException(400, "text fehlt")
         S.write_source(paths, d, text, reason="edit")
         S.set_status(db, did, source_edited_at=now_iso())
+        _resync(did)
         return {"ok": True}
 
     @app.post("/hw/documents/{did}/compile")
@@ -155,7 +181,9 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         if _running(did):
             raise HTTPException(409, "Das Dokument wird gerade verarbeitet.")
         text = (body or {}).get("text")
-        return await asyncio.to_thread(PL.save_and_compile, db, paths, did, text if isinstance(text, str) else None)
+        out = await asyncio.to_thread(PL.save_and_compile, db, paths, did, text if isinstance(text, str) else None)
+        _resync(did)
+        return out
 
     @app.get("/hw/documents/{did}/pdf")
     async def hw_pdf(did: int):
@@ -185,10 +213,14 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     async def hw_resolve(iid: int, body: dict[str, Any]):
         import asyncio
         try:
-            return await asyncio.to_thread(PL.resolve_item, db, paths, iid, str(body.get("action") or ""), body.get("text"),
-                                           new_kind=body.get("kind"))
+            out = await asyncio.to_thread(PL.resolve_item, db, paths, iid, str(body.get("action") or ""), body.get("text"),
+                                          new_kind=body.get("kind"))
         except ValueError as e:
             raise HTTPException(400, str(e))
+        did = db.scalar("SELECT doc_id FROM hw_items WHERE id=?", (iid,))
+        if did and isinstance(out, dict) and out.get("source_changed", out.get("sourceChanged")):
+            _resync(did)                                # a corrected reading changes the notebook text
+        return out
 
     # ---- V6 learning from corrections ----------------------------------------------------------------------------------
     @app.get("/hw/learning")

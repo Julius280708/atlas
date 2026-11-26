@@ -1,0 +1,160 @@
+"""HTTP API of the unified Notizbuch (V8): overview, search, categories, bulk reorganisation, rollback, feedback."""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
+from fastapi import FastAPI, HTTPException
+
+from . import links as LK
+from . import organize as ORG
+from . import reorganise as RO
+from . import search as SR
+from . import service as SV
+from . import taxonomy as T
+from . import unify as U
+
+
+def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
+    db, llm, jobs, paths = eng.db, eng.llm, eng.jobs, eng.paths
+
+    def _ago(days: int) -> str:
+        return (datetime.now(timezone.utc) - timedelta(days=days)).replace(microsecond=0).isoformat()
+
+    @app.get("/notebook/overview")
+    async def overview():
+        live = "coalesce(status,'') != 'merged'"
+        return {
+            "all": db.scalar(f"SELECT count(*) FROM notes WHERE {live}"),
+            "recent": db.scalar(f"SELECT count(*) FROM notes WHERE {live} AND created_at >= ?", (_ago(14),)),
+            "modified": db.scalar(f"SELECT count(*) FROM notes WHERE {live} AND updated_at >= ?", (_ago(14),)),
+            "favorites": db.scalar(f"SELECT count(*) FROM notes WHERE {live} AND favorite=1"),
+            "review": db.scalar(f"SELECT count(*) FROM notes n WHERE {live} AND NOT EXISTS (SELECT 1 FROM note_subjects ns "
+                                "WHERE ns.note_id=n.id AND ns.state IN ('auto','user'))"),
+            "suggested": db.scalar("SELECT count(DISTINCT note_id) FROM note_subjects WHERE state='suggested'"),
+            "processing": db.scalar(f"SELECT count(*) FROM notes WHERE {live} AND recognition_status='processing'"),
+            "tree": T.tree(db),
+            "pending": db.scalar(f"SELECT count(*) FROM notes WHERE {live} AND classification LIKE '%\"pending\": true%'"),
+            "never_analysed": db.scalar(f"SELECT count(*) FROM notes WHERE {live} AND analysed_hash IS NULL"),
+            "bulk": next(({"id": j["id"], "kind": j["kind"], "message": j["message"], "progress": j["progress"]}
+                          for j in jobs.active() if j["kind"] in ("notebook_analyse", "notebook_apply")), None),
+        }
+
+    @app.get("/notebook/search")
+    async def notebook_search(q: str, genre: str | None = None, subject_id: int | None = None, doc_type: str | None = None):
+        if not q.strip():
+            return {"understood": {"query": q, "core": "", "genres": []}, "results": []}
+        return await SR.search(db, llm, q, genre=genre, subject_id=subject_id, doc_type=doc_type)
+
+    @app.post("/notes/{nid}/favorite")
+    async def favorite(nid: int, body: dict[str, Any]):
+        db.exec("UPDATE notes SET favorite=? WHERE id=?", (1 if body.get("favorite") else 0, nid))
+        return {"favorite": bool(body.get("favorite"))}
+
+    @app.get("/notes/{nid}/links")
+    async def note_links(nid: int):
+        return LK.for_note(db, nid)
+
+    @app.post("/notes/{nid}/subjects/reject")
+    async def reject(nid: int):
+        ORG.reject_suggestion(db, nid)
+        return ORG.view(db, nid)
+
+    # ---- categories ------------------------------------------------------------------------------------------------
+    @app.get("/notebook/categories")
+    async def categories():
+        return {"tree": T.tree(db), "all": [{"id": r["id"], "label": T.label(db, r["id"]), "depth": len(T.path_of(db, r["id"]))}
+                                            for r in db.q("SELECT id FROM subjects")]}
+
+    def _guard(fn, *a):
+        try:
+            return fn(db, *a)
+        except LookupError as e:
+            raise HTTPException(404, str(e))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+
+    @app.post("/notebook/categories")
+    async def create_category(body: dict[str, Any]):
+        name = T.clean_name(str(body.get("name") or ""))
+        if not name:
+            raise HTTPException(400, "Name fehlt")
+        parent = body.get("parent_id")
+        sid = T.find(db, name, parent) or T.create(db, name, parent, "user")
+        return {"id": sid, "label": T.label(db, sid)}
+
+    @app.post("/notebook/categories/{sid}/rename")
+    async def rename_category(sid: int, body: dict[str, Any]):
+        return _guard(T.rename, sid, str(body.get("name") or ""))
+
+    @app.post("/notebook/categories/{sid}/merge")
+    async def merge_category(sid: int, body: dict[str, Any]):
+        return _guard(T.merge, sid, int(body.get("into") or 0))
+
+    @app.post("/notebook/categories/{sid}/move")
+    async def move_category(sid: int, body: dict[str, Any]):
+        return _guard(T.move, sid, body.get("parent_id"))
+
+    @app.delete("/notebook/categories/{sid}")
+    async def delete_category(sid: int):
+        return _guard(T.delete, sid)
+
+    # ---- existing documents: unification, bulk analysis, preview, apply, rollback ---------------------------------
+    @app.get("/notebook/inventory")
+    async def inventory():
+        return U.inventory(db, paths)
+
+    @app.post("/notebook/migrate")
+    async def migrate():
+        return U.migrate(db, paths)
+
+    def _bulk_running():
+        return next((j for j in jobs.active() if j["kind"] in ("notebook_analyse", "notebook_apply")), None)
+
+    @app.post("/notebook/reorganise/analyse")
+    async def analyse_all():
+        if (r := _bulk_running()):
+            return {"job_id": r["id"]}
+        return {"job_id": jobs.start("notebook_analyse", lambda pr: RO.analyse_all(db, llm, pr))}
+
+    @app.post("/notebook/reorganise/cancel")
+    async def cancel():
+        RO.cancel(db)
+        return {"ok": True}
+
+    @app.get("/notebook/reorganise/preview")
+    async def preview():
+        return await RO.preview(db, llm)
+
+    @app.post("/notebook/reorganise/apply")
+    async def apply_all():
+        if (r := _bulk_running()):
+            raise HTTPException(409, "Eine Neuordnung läuft bereits.")
+        return {"job_id": jobs.start("notebook_apply", lambda pr: RO.apply_all(db, llm, pr))}
+
+    @app.get("/notebook/snapshots")
+    async def snapshots():
+        return T.snapshots(db)
+
+    @app.post("/notebook/snapshots/{snap}/rollback")
+    async def rollback(snap: int):
+        if _bulk_running():
+            raise HTTPException(409, "Erst die laufende Neuordnung abwarten oder abbrechen.")
+        return _guard(T.rollback, snap)
+
+    @app.get("/notebook/learning")
+    async def learning():
+        return ORG.learning_report(db)
+
+    @app.get("/notebook/log")
+    async def log(note_id: int | None = None, limit: int = 50):
+        from ..db import jloads
+        rows = db.q("SELECT id, note_id, kind, data, created_at FROM org_log " + ("WHERE note_id=? " if note_id else "") +
+                    "ORDER BY id DESC LIMIT ?", ((note_id, limit) if note_id else (limit,)))
+        for r in rows:
+            r["data"] = jloads(r["data"], {})
+        return rows
+
+    @app.post("/notes/{nid}/organise/force")
+    async def organise_force(nid: int):
+        return {"job_id": SV.organise_later(eng, nid, force=True)}

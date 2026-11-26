@@ -42,6 +42,13 @@ def create_app(engine: Engine | None = None) -> FastAPI:
             eng.db.maybe_daily_backup()
         except Exception as e:  # noqa: BLE001
             logging.getLogger("atlas").warning("daily backup failed: %s", e)
+        try:                      # V8: one Notizbuch — every handwritten document has its note (idempotent, snapshotted)
+            from .notebook import unify as U
+            inv = U.inventory(eng.db, eng.paths)
+            if not eng.db.get_setting("notebook.unified_at") or inv["hw_without_note"] or inv["from_note_duplicates"]:
+                U.migrate(eng.db, eng.paths)
+        except Exception as e:  # noqa: BLE001
+            logging.getLogger("atlas").warning("notebook unification failed: %s", e)
         if os.environ.get("ATLAS_NO_BACKGROUND") == "1":
             from .recovery import mark_interrupted_reports
 

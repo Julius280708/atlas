@@ -565,7 +565,66 @@ MIGRATIONS: list[str] = [
         result TEXT NOT NULL                      -- JSON of learning.evaluate()
     );
     """,
-
+    # ---- v11 (ATLAS V8): one unified Notizbuch — every document is a note; organisation with topics, genres,
+    #      relationships, classification learning and rollback. Additive only: nothing is dropped or rewritten.
+    """
+    ALTER TABLE notes ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0;
+    -- explanation | theory | exercises | solution | formulas | summary | reminder | reference | mixed
+    ALTER TABLE notes ADD COLUMN genre TEXT;
+    -- pdf | image | markdown | text | typed | latex
+    ALTER TABLE notes ADD COLUMN source_format TEXT;
+    -- where the original came from (file name(s) as imported; the original is never modified)
+    ALTER TABLE notes ADD COLUMN source_path TEXT;
+    ALTER TABLE notes ADD COLUMN hw_doc_id INTEGER;
+    -- none | processing | partial | complete | failed
+    ALTER TABLE notes ADD COLUMN recognition_status TEXT;
+    ALTER TABLE notes ADD COLUMN analysed_hash TEXT;
+    ALTER TABLE notes ADD COLUMN analysed_at TEXT;
+    ALTER TABLE notes ADD COLUMN class_confidence REAL;
+    -- topics: several per document, with the pages they occur on
+    ALTER TABLE note_subjects ADD COLUMN pages TEXT;
+    ALTER TABLE note_subjects ADD COLUMN evidence TEXT;
+    CREATE TABLE subject_aliases (
+        key TEXT PRIMARY KEY,                     -- concept_key of a name that means this category
+        subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+        origin TEXT NOT NULL DEFAULT 'auto',      -- auto (synonym match) | rename | merge | user
+        created_at TEXT NOT NULL
+    );
+    CREATE TABLE note_links (
+        a INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+        b INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+        -- same_concept | theory_exercises | summary_of | continuation | shared_formula | prerequisite | similar_content
+        kind TEXT NOT NULL,
+        evidence TEXT NOT NULL,                   -- JSON: why (quotes, formula, topic, numbers)
+        score REAL,
+        origin TEXT NOT NULL DEFAULT 'auto',
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (a, b, kind)
+    );
+    CREATE INDEX idx_note_links_b ON note_links(b);
+    -- classification learning (how the user organises knowledge) — separate from handwriting learning (hw_*)
+    CREATE TABLE org_feedback (
+        id INTEGER PRIMARY KEY,
+        note_id INTEGER REFERENCES notes(id) ON DELETE SET NULL,
+        action TEXT NOT NULL,                     -- assign | accept | reject | rename | merge | move | delete
+        before TEXT, after TEXT,                  -- JSON
+        created_at TEXT NOT NULL
+    );
+    CREATE TABLE org_log (
+        id INTEGER PRIMARY KEY,
+        note_id INTEGER,
+        kind TEXT NOT NULL,                       -- analysed | applied | skipped | user | category
+        data TEXT,
+        created_at TEXT NOT NULL
+    );
+    CREATE INDEX idx_org_log_note ON org_log(note_id);
+    CREATE TABLE org_snapshots (
+        id INTEGER PRIMARY KEY,
+        label TEXT NOT NULL,
+        data TEXT NOT NULL,                       -- JSON: subjects, note_subjects, aliases, links, note organisation fields
+        created_at TEXT NOT NULL
+    );
+    """,
 ]
 
 
@@ -655,6 +714,11 @@ class Database:
     def migrate(self) -> int:
         with self._write_lock:
             version = self.conn.execute("PRAGMA user_version").fetchone()[0]
+            if 0 < version < len(MIGRATIONS):
+                try:                      # a schema change of an existing database: keep the state before it
+                    self.backup(f"pre-migration-{version + 1}")
+                except Exception:  # noqa: BLE001 - the migration itself is transactional
+                    pass
             for i, script in enumerate(MIGRATIONS[version:], start=version + 1):
                 self.conn.execute("BEGIN")
                 try:
@@ -723,7 +787,7 @@ class Database:
         return dest
 
     def _prune(self, keep: int) -> None:
-        backups = self.list_backups()
+        backups = [b for b in self.list_backups() if "pre-migration" not in b["name"]]   # kept until deleted by hand
         for b in backups[keep:]:
             Path(b["path"]).unlink(missing_ok=True)
 

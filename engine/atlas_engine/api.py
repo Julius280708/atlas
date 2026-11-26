@@ -30,6 +30,8 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     db, llm, jobs = eng.db, eng.llm, eng.jobs
     from .handwriting import api as hw_api
     hw_api.register(app, eng)
+    from .notebook import api as notebook_api
+    notebook_api.register(app, eng)
 
     # ---- Home -----------------------------------------------------------------
     @app.get("/home")
@@ -440,9 +442,12 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     # ---- Notebook -------------------------------------------------------------------
     @app.get("/notes")
     async def list_notes(q: str | None = None, subject: str | None = None, programme_id: int | None = None, tag: str | None = None,
-                         subject_id: int | None = None, unassigned: bool = False, doc_type: str | None = None, since: str | None = None):
+                         subject_id: int | None = None, unassigned: bool = False, doc_type: str | None = None, since: str | None = None,
+                         modified_since: str | None = None, favorites: bool = False, genre: str | None = None,
+                         source_format: str | None = None, order: str = "updated"):
         return N.list_notes(db, q=q, subject=subject, programme_id=programme_id, tag=tag, subject_id=subject_id,
-                            unassigned=unassigned, doc_type=doc_type, since=since)
+                            unassigned=unassigned, doc_type=doc_type, since=since, modified_since=modified_since,
+                            favorites=favorites, genre=genre, source_format=source_format, order=order)
 
     @app.get("/notes/search")
     async def search_notes(q: str):
@@ -478,9 +483,14 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
 
     @app.delete("/notes/{nid}")
     async def delete_note(nid: int):
-        db.exec("DELETE FROM notes WHERE id=?", (nid,))
-        import shutil
-        shutil.rmtree(eng.paths.notebook_files / str(nid), ignore_errors=True)
+        from .notebook import unify as U
+        if any(j["ref_type"] == "hw_document" for j in jobs.active()
+               if j["ref_id"] == db.scalar("SELECT hw_doc_id FROM notes WHERE id=?", (nid,))):
+            raise HTTPException(409, "Die Handschrift wird gerade erkannt – bitte danach löschen.")
+        try:
+            U.delete_document(db, eng.paths, nid)      # one document: note, files and its handwriting representation
+        except LookupError:
+            raise HTTPException(404, "Notiz nicht gefunden")
         return {"ok": True}
 
     @app.post("/notes/import")
@@ -489,26 +499,72 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         import tempfile
         from pathlib import Path
 
+        from .notebook import unify as U
         with tempfile.TemporaryDirectory() as td:
             paths_ = []
             for f in files:
                 p = Path(td) / Path(f.filename or "page.png").name
                 p.write_bytes(await f.read())
                 paths_.append(p)
+            # Markdown / text: each file is its own note (original Markdown kept), organised right away
+            texts = [p for p in paths_ if p.suffix.lower() in U.TEXT_EXT]
+            others = [p for p in paths_ if p not in texts]
+            created = []
+            for p in texts:
+                nid = N.import_text(db, eng.paths, p, subject=subject, programme_id=programme_id)
+                created.append({"note_id": nid, "job_id": _organise_later(nid), "route": "text"})
+            if others:
+                try:
+                    route = U.import_route(others)
+                except Exception:  # noqa: BLE001 - unreadable PDF: let the importer report it
+                    route = "notebook"
+                if route == "handwriting":
+                    # scans and photos of handwriting → the handwriting pipeline (V7), same notebook document
+                    from .handwriting import store as HS
+                    try:
+                        did = HS.create(db, eng.paths, others, title=title, subject=subject)
+                    except ValueError as e:
+                        raise HTTPException(400, str(e))
+                    nid = U.attach_hw(db, eng.paths, did)
+                    created.append({"note_id": nid, "job_id": _start_hw(did), "route": "handwriting", "doc_id": did})
+                else:
+                    try:
+                        nid = N.create_import(db, eng.paths, others, title=title, subject=subject, programme_id=programme_id)
+                    except ValueError as e:
+                        raise HTTPException(400, str(e))
+
+                    async def import_and_organise(pr, nid=nid):
+                        out = await N.process(db, llm, nid, pr)
+                        _organise_later(nid)       # subject classification runs as its own background job
+                        return out
+                    created.append({"note_id": nid, "job_id": jobs.start("note_import", import_and_organise, "note", nid),
+                                    "route": "notebook"})
+        if not created:
+            raise HTTPException(400, "Keine Dateien")
+        return {"note_id": created[0]["note_id"], "job_id": created[0]["job_id"], "documents": created}
+
+    def _start_hw(did: int) -> int:
+        """Start the handwriting pipeline the same way the handwriting API does (it re-syncs and organises the note)."""
+        from .handwriting import pipeline as PL
+        from .handwriting import store as HS
+        from .notebook import unify as U
+        HS.set_status(db, did, status="processing", stage="Warteschlange")
+
+        async def run(pr):
             try:
-                nid = N.create_import(db, eng.paths, paths_, title=title, subject=subject, programme_id=programme_id)
-            except ValueError as e:
-                raise HTTPException(400, str(e))
-        async def import_and_organise(pr):
-            out = await N.process(db, llm, nid, pr)
-            _organise_later(nid)                   # subject classification runs as its own background job
+                out = await PL.process(db, llm, eng.paths, did, pr)
+            except Exception:
+                HS.set_status(db, did, status="failed", stage=None)
+                U.sync_hw(db, eng.paths, did)
+                raise
+            nid = U.sync_hw(db, eng.paths, did)
+            _organise_later(nid)
             return out
-        job = jobs.start("note_import", import_and_organise, "note", nid)
-        return {"note_id": nid, "job_id": job}
+        return jobs.start("hw_process", run, "hw_document", did)
 
     def _organise_later(nid: int) -> int:
-        from .notebook import organize as ORG
-        return jobs.start("note_organise", lambda pr: ORG.organise(db, llm, nid, pr), "note", nid)
+        from .notebook import service as SV
+        return SV.organise_later(eng, nid)
 
     # ---- subjects and automatic organisation ------------------------------------------------------------
     @app.get("/subjects")
@@ -531,7 +587,10 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     @app.put("/notes/{nid}/subjects")
     async def note_subjects_set(nid: int, body: dict[str, Any]):
         from .notebook import organize as ORG
-        ORG.assign_manual(db, nid, body.get("primary") or {}, body.get("secondary") or [])
+        from .notebook import links as LK
+        ORG.assign_manual(db, nid, body.get("primary") or {}, body.get("secondary") or [], body.get("topics") or [],
+                          body.get("genre"))
+        LK.compute(db, nid)
         return ORG.view(db, nid)
 
     @app.post("/notes/{nid}/subjects/accept")

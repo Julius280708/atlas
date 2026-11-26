@@ -1484,20 +1484,10 @@ def detex(tex: str) -> str:
 
 
 def _sync_note(db: Database, paths, did: int) -> None:
-    """Keep a notebook entry with the plain text so search, subjects and the knowledge graph include the document.
-    The LaTeX source stays the document; the note is only its index entry."""
-    doc = S.get(db, did)
-    tex = S.read_source(paths, doc)
-    if not tex:
-        return
-    text = detex(tex)
+    """The document's note in the unified Notizbuch gets the current text (page-tagged) — see notebook/unify.py.
+    The LaTeX source stays the document; the note is its notebook entry (search, subjects, relationships)."""
     try:
-        from ..notebook import notes as N
-        if doc.get("note_id") and db.one("SELECT id FROM notes WHERE id=?", (doc["note_id"],)):
-            N.update(db, doc["note_id"], {"body": text, "title": doc["title"]})
-        else:
-            nid = N.create_typed(db, title=doc["title"], body=text, subject=doc.get("subject"))
-            db.exec("UPDATE notes SET doc_type='handwritten' WHERE id=?", (nid,))
-            S.set_status(db, did, note_id=nid)
-    except Exception:  # noqa: BLE001 - the index entry is a convenience; the document itself is complete
+        from ..notebook import unify as U
+        U.sync_hw(db, paths, did)
+    except Exception:  # noqa: BLE001 - the notebook entry is derived; the document itself is complete
         pass

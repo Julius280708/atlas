@@ -1,20 +1,24 @@
-"""Automatic, subject-based organisation of notes ("Fächer" → "Teilgebiete").
+"""Automatic, content-based organisation of the unified Notizbuch (V8).
 
-For every document (imported PDF, scanned handwriting, typed note, LaTeX conversion, saved research report):
-  1. text is taken from the document itself (structured body, page transcriptions);
-  2. the local model names the main subject (Fach), subtopic (Teilgebiet), secondary subjects, tags and a
-     confidence (hoch / mittel / gering) — existing subjects are offered first so the tree stays consistent;
-  3. the confidence is checked against a measurement: the embedding similarity between the note and the
-     chosen subtopic must not be clearly worse than for the alternatives; otherwise it is lowered one level;
-  4. policy — never destructive:
-        hoch    → organised automatically (state 'auto')
-        mittel  → only suggested (state 'suggested'), the note stays under "Noch nicht zugeordnet" until accepted
-        gering  → "Noch nicht zugeordnet"
-     Assignments made by the user (state 'user') are never changed. Nothing is moved, deleted or overwritten
-     on disk; the original document and its files stay exactly where they are.
-  5. duplicates: identical normalised text (hash) or near-identical content (embedding cosine ≥ 0.97);
-  6. programme link: only if the note's subject or concepts clearly match an existing programme;
-  7. knowledge graph: concepts named in the note are linked to it with the passage they occur in as evidence.
+For every document — typed note, Markdown, PDF, scan, handwritten document from the handwriting studio:
+  1. content: the WHOLE document as page-tagged segments (content.py) — existing recognition results only;
+  2. change detection: unchanged content is not analysed again; a small edit of an already classified document keeps
+     its classification (re-indexed only);
+  3. one local-model call on a digest that covers every page/section: subject (Fach), path (Gebiet › Thema, any depth up
+     to 3), further topics with the sections/pages they cover, genre (explanation, exercises, worked solution, formula
+     sheet, summary, theory, reminder, reference), secondary subjects, confidence, reason. The existing category tree and
+     the user's own verified decisions for the most similar documents are part of the prompt (classification learning);
+  4. confidence is measured, not just asserted: the embedding plausibility check and agreement with the nearest
+     user-verified documents can lower (or, with two agreeing verified neighbours, raise) it; recognition still running
+     or failed caps it — reported separately from the classification itself;
+  5. categories are resolved without duplicates (taxonomy.py); policy — never destructive:
+        hoch    → filed automatically (state 'auto')
+        mittel  → suggested (state 'suggested'), the document stays under "Zu überprüfen" until accepted
+        gering  → "Zu überprüfen"
+     User assignments (state 'user') are never changed. Files are never moved, renamed or deleted;
+  6. duplicates, programme link, knowledge-graph concepts with evidence, relationships with evidence (links.py).
+
+Bulk reorganisation runs the analysis without applying it (`pending`), shows a preview, and applies after a snapshot.
 """
 from __future__ import annotations
 
@@ -25,73 +29,100 @@ import numpy as np
 
 from ..db import Database, jdumps, jloads, now_iso
 from ..textutil import concept_key
+from . import content as C
+from . import taxonomy as T
 
+VERSION = "v8.1"
 CONF = ["hoch", "mittel", "gering"]
-DOC_TYPES = {"handwritten": "Handschrift", "pdf": "PDF", "typed": "Notiz", "research": "Recherchebericht", "document": "Dokument"}
+CONF_VALUE = {"hoch": 0.9, "mittel": 0.6, "gering": 0.3}
+DOC_TYPES = {"handwritten": "Handschrift", "pdf": "PDF", "typed": "Notiz", "markdown": "Markdown", "research": "Recherchebericht",
+             "document": "Dokument"}
+GENRES = {"erklaerung": "explanation", "theorie": "theory", "uebungen": "exercises", "loesung": "solution",
+          "formelsammlung": "formulas", "zusammenfassung": "summary", "notiz": "reminder", "referenz": "reference",
+          "gemischt": "mixed"}
+GENRE_LABEL = {"explanation": "Erklärung", "theory": "Theorie", "exercises": "Übungen", "solution": "Lösung",
+               "formulas": "Formelsammlung", "summary": "Zusammenfassung", "reminder": "Notiz", "reference": "Referenz",
+               "mixed": "Gemischt"}
 NEAR_DUPLICATE = 0.97
+SMALL_CHANGE = 0.85            # estimated Jaccard of word 4-grams above which an edit keeps the classification
+VERIFIED_NEAR = 0.80           # a user-verified document this similar is evidence for/against a classification
 
 
-# ---------------------------------------------------------------------------- subjects tree
+# ---------------------------------------------------------------------------- compatibility helpers (two-level API)
 def subject_id(db: Database, name: str, parent_id: int | None = None, origin: str = "auto") -> int:
-    name = re.sub(r"\s+", " ", name).strip()
-    key = concept_key(name) or name.lower()
-    row = db.one("SELECT id FROM subjects WHERE key=? AND parent_id IS ?", (key, parent_id))
-    if row:
-        return row["id"]
-    return db.exec("INSERT INTO subjects(name, parent_id, key, origin, created_at) VALUES(?,?,?,?,?)",
-                   (name, parent_id, key, origin, now_iso()))
+    return T.find(db, name, parent_id) or T.create(db, name, parent_id, origin)
 
 
 def path_id(db: Database, fach: str, teilgebiet: str | None, origin: str = "auto") -> int:
-    pid = subject_id(db, fach, None, origin)
-    return subject_id(db, teilgebiet, pid, origin) if teilgebiet and concept_key(teilgebiet) != concept_key(fach) else pid
+    return resolve_sync(db, [fach] + ([teilgebiet] if teilgebiet and concept_key(teilgebiet) != concept_key(fach) else []), origin)
+
+
+def resolve_sync(db: Database, path: list[str], origin: str = "auto") -> int:
+    parent = None
+    for name in [T.clean_name(p) for p in path if T.clean_name(p)][:T.MAX_DEPTH]:
+        parent = T.find(db, name, parent) or T.create(db, name, parent, origin)
+    return parent
 
 
 def subject_label(db: Database, sid: int) -> str:
-    r = db.one("SELECT s.name, p.name AS parent FROM subjects s LEFT JOIN subjects p ON p.id=s.parent_id WHERE s.id=?", (sid,))
-    return f"{r['parent']} › {r['name']}" if r and r["parent"] else (r["name"] if r else "")
+    return T.label(db, sid)
 
 
 def tree(db: Database) -> list[dict]:
-    rows = db.q("SELECT s.id, s.name, s.parent_id, "
-                "(SELECT count(*) FROM note_subjects ns WHERE ns.subject_id=s.id AND ns.state IN ('auto','user')) AS notes "
-                "FROM subjects s ORDER BY s.name COLLATE NOCASE")
-    by_parent: dict[int | None, list[dict]] = {}
-    for r in rows:
-        by_parent.setdefault(r["parent_id"], []).append({**r, "children": []})
-    def build(pid):
-        out = []
-        for r in by_parent.get(pid, []):
-            r["children"] = [c for c in build(r["id"]) if c["total"] > 0]     # subtopics left empty by a reassignment
-            r["total"] = r["notes"] + sum(c["total"] for c in r["children"])
-            out.append(r)
-        return out
-    return [t for t in build(None) if t["total"] > 0 or t["children"]]
+    return T.tree(db)
+
+
+def _clean_path(fach: str, teil: str) -> tuple[str, str]:
+    """"Philosophie" / "Philosophie › Ethik" → ("Philosophie", "Ethik"): the subtopic field never repeats the subject."""
+    fach = (fach or "").split("›")[0].strip()
+    parts = [p.strip() for p in re.split(r"›|>", teil or "") if p.strip()]
+    while len(parts) > 1 and parts[0].lower() == fach.lower():
+        parts = parts[1:]
+    teil = parts[0] if parts else (teil or "").strip()
+    if teil.lower() == fach.lower():
+        teil = "Allgemein"
+    return fach, teil
+
+
+def _clean_full_path(fach: str, gebiet: str, thema: str | None) -> list[str]:
+    fach, gebiet = _clean_path(fach, gebiet)
+    out = [fach, gebiet]
+    t = T.clean_name(thema or "")
+    if t and concept_key(t) not in {concept_key(fach), concept_key(gebiet), "allgemein", ""} and len(t) <= 60:
+        out.append(t)
+    return out
 
 
 # ---------------------------------------------------------------------------- text, hash, vectors
 def note_text(db: Database, note_id: int, limit: int = 6000) -> str:
-    n = db.one("SELECT title, body FROM notes WHERE id=?", (note_id,))
-    if not n:
-        return ""
-    parts = [n["title"] or "", n["body"] or ""]
-    if len(n["body"] or "") < 200:
-        parts += [p["corrected"] or p["transcription"] or "" for p in
-                  db.q("SELECT corrected, transcription FROM note_pages WHERE note_id=? ORDER BY page_no", (note_id,))]
-    return "\n".join(x for x in parts if x)[:limit]
+    n = db.one("SELECT title FROM notes WHERE id=?", (note_id,))
+    return ((n["title"] + "\n") if n else "") + C.full_text(C.segments(db, note_id))[:limit]
 
 
 def content_only(db: Database, note_id: int) -> str:
     """The document's content without its title — a renamed copy is still a duplicate."""
-    n = db.one("SELECT body FROM notes WHERE id=?", (note_id,))
-    pages = [p["corrected"] or p["transcription"] or "" for p in
-             db.q("SELECT corrected, transcription FROM note_pages WHERE note_id=? ORDER BY page_no", (note_id,))]
-    return "\n".join([n["body"] or ""] + pages) if n else ""
+    return C.full_text(C.segments(db, note_id))
 
 
 def content_hash(text: str) -> str:
-    norm = re.sub(r"[\W_]+", " ", text.lower()).strip()
-    return hashlib.sha1(norm.encode()).hexdigest()
+    return C.content_hash(text)
+
+
+def shingles(text: str, k: int = 256) -> list[int]:
+    """Bottom-k MinHash sketch of word 4-grams: estimates how much of a document changed without storing it."""
+    w = re.findall(r"\w+", (text or "").lower())
+    grams = {" ".join(w[i:i + 4]) for i in range(max(1, len(w) - 3))}
+    hs = sorted(int(hashlib.md5(g.encode()).hexdigest()[:12], 16) for g in grams)
+    return hs[:k]
+
+
+def similarity_sketch(a: list[int], b: list[int]) -> float:
+    if not a or not b:
+        return 0.0
+    k = min(len(a), len(b), 256)
+    union = sorted(set(a) | set(b))[:k]
+    sa, sb = set(a), set(b)
+    return sum(1 for h in union if h in sa and h in sb) / len(union)
 
 
 def note_vector(db: Database, note_id: int) -> np.ndarray | None:
@@ -105,98 +136,182 @@ def note_vector(db: Database, note_id: int) -> np.ndarray | None:
 
 
 def doc_type(db: Database, note_id: int) -> str:
-    n = db.one("SELECT origin, title FROM notes WHERE id=?", (note_id,))
+    n = db.one("SELECT origin, title, hw_doc_id, doc_type, source_format FROM notes WHERE id=?", (note_id,))
+    if n["hw_doc_id"] or n["doc_type"] == "handwritten":
+        return "handwritten"
     if n["origin"] == "typed":
-        return "research" if (n["title"] or "").startswith("Recherche:") else "typed"
+        if (n["title"] or "").startswith("Recherche:"):
+            return "research"
+        return "markdown" if n["source_format"] == "markdown" else "typed"
     kinds = {r["kind"] for r in db.q("SELECT kind FROM note_pages WHERE note_id=?", (note_id,))}
     if "pdf_text" in kinds:
         return "pdf"
+    if n["source_format"] in ("markdown", "text"):
+        return "markdown"
     return "handwritten" if kinds else "document"
 
 
-# ---------------------------------------------------------------------------- classification
+# ---------------------------------------------------------------------------- classification learning (separate from handwriting learning)
+def verified_neighbours(db: Database, vec: np.ndarray | None, exclude: int, k: int = 4, min_sim: float = 0.55) -> list[dict]:
+    """The user's own decisions (state 'user') for the most similar documents."""
+    if vec is None:
+        return []
+    out = []
+    for r in db.q("SELECT DISTINCT ns.note_id, n.title FROM note_subjects ns JOIN notes n ON n.id=ns.note_id "
+                  "WHERE ns.state='user' AND ns.role='primary' AND ns.note_id != ?", (exclude,)):
+        w = note_vector(db, r["note_id"])
+        if w is None:
+            continue
+        s = float(vec @ w)
+        if s >= min_sim:
+            sid = db.scalar("SELECT subject_id FROM note_subjects WHERE note_id=? AND state='user' AND role='primary'", (r["note_id"],))
+            out.append({"note_id": r["note_id"], "title": r["title"], "path": T.path_of(db, sid), "similarity": round(s, 3)})
+    return sorted(out, key=lambda x: -x["similarity"])[:k]
+
+
+# ---------------------------------------------------------------------------- analysis
 CLASSIFY_SCHEMA = {
     "type": "object",
     "properties": {
-        "fach": {"type": "string", "minLength": 2}, "teilgebiet": {"type": "string", "minLength": 2},
-        "konfidenz": {"type": "string", "enum": CONF}, "begruendung": {"type": "string"},
+        "fach": {"type": "string", "minLength": 2},
+        "teilgebiet": {"type": "string", "minLength": 2},
+        "thema": {"type": "string"},
+        "art": {"type": "string", "enum": list(GENRES)},
+        "konfidenz": {"type": "string", "enum": CONF},
+        "begruendung": {"type": "string"},
+        "themen": {"type": "array", "maxItems": 5, "items": {"type": "object", "properties": {
+            "teilgebiet": {"type": "string"}, "thema": {"type": "string"},
+            "abschnitte": {"type": "array", "items": {"type": "integer"}}}, "required": ["teilgebiet", "thema", "abschnitte"]}},
         "nebenfaecher": {"type": "array", "maxItems": 3, "items": {"type": "object", "properties": {
             "fach": {"type": "string"}, "teilgebiet": {"type": "string"}}, "required": ["fach", "teilgebiet"]}},
         "schlagwoerter": {"type": "array", "items": {"type": "string"}, "maxItems": 6},
     },
-    "required": ["fach", "teilgebiet", "konfidenz", "begruendung", "nebenfaecher", "schlagwoerter"],
+    "required": ["fach", "teilgebiet", "thema", "art", "konfidenz", "begruendung", "themen", "nebenfaecher", "schlagwoerter"],
 }
 
+SYSTEM = (
+    "Du ordnest Lern- und Studiendokumente nach ihrem INHALT in eine Ordnerstruktur Fach › Teilgebiet › Thema ein, mit "
+    "deutschen Bezeichnungen wie an Schulen und Universitäten (Fächer z. B. Mathematik, Physik, Informatik, Chemie, "
+    "Biologie, Wirtschaft, Geschichte, Politik, Religion, Philosophie, Deutsch, Englisch, Rechtswissenschaft, "
+    "Literaturwissenschaft, Psychologie – keine feste Liste). Entscheide nach dem Gegenstand, nicht nach den Werkzeugen: "
+    "eine physikalische Herleitung mit Differentialgleichungen ist Physik (Mathematik als Nebenfach); Ökonometrie ist "
+    "Wirtschaft; Maschinelles Lernen und Programmierung sind Informatik; Analysis, Lineare Algebra und Stochastik sind "
+    "Mathematik. Nie nach Dateiname, Verlag, Autoren oder Lizenzhinweisen entscheiden.\n"
+    "Das Dokument kommt als nummerierte Abschnitte [1], [2], … aus ALLEN Seiten (S. = Seite). Lies alle.\n"
+    "teilgebiet: das Gebiet im Fach (z. B. Analysis, Lineare Algebra, Mechanik, Mikroökonomie, Ethik), nie leer, nie das "
+    "Fach wiederholt. thema: das konkrete Hauptthema darin (z. B. Ableitungen, Integrale, Matrizen, Angebot und "
+    "Nachfrage) oder leer, wenn das Dokument das Gebiet allgemein behandelt. Nutze vorhandene Ordner, wenn sie inhaltlich "
+    "passen (gleiche Schreibweise), lege nur dann neue an, wenn keiner passt; keine Fast-Dubletten.\n"
+    "themen: WEITERE eigenständige Themen des Dokuments (nicht das Hauptthema), jeweils mit den Nummern der Abschnitte, "
+    "in denen sie behandelt werden; leer, wenn es nur ein Thema hat. Ein Thema nur nennen, wenn es wirklich erklärt oder "
+    "geübt wird, nicht wenn es nur erwähnt wird.\n"
+    "art: erklaerung (erklärt ein Konzept), theorie (Definitionen/Sätze/Beweise), uebungen (Aufgabensammlung), loesung "
+    "(durchgerechnete Lösungen), formelsammlung, zusammenfassung, notiz (persönliche Erinnerung, Organisatorisches), "
+    "referenz (Nachschlagewerk, Artikel), gemischt.\n"
+    "konfidenz: hoch = Fach und Teilgebiet eindeutig; mittel = plausibel, aber mehrdeutig; gering = unklar oder zu wenig "
+    "Inhalt. Unsicher erkannte Handschrift kann Fehler enthalten – nicht an Einzelwörtern festmachen.\n"
+    "begruendung: ein deutscher Satz mit dem inhaltlichen Grund. nebenfaecher: andere Fächer, die substanziell behandelt "
+    "werden, mit Teilgebiet. schlagwoerter: 3–6 deutsche Schlagwörter.")
 
-def _clean_path(fach: str, teil: str) -> tuple[str, str]:
-    """"Philosophie" / "Philosophie › Ethik" → ("Philosophie", "Ethik"): the subtopic field never repeats the subject."""
-    fach = (fach or "").split("›")[0].strip()
-    parts = [p.strip() for p in re.split(r"›|>", teil or "") if p.strip()]
-    while len(parts) > 1 and parts[0].lower() == fach.lower():
-        parts = parts[1:]
-    teil = parts[0] if parts else (teil or "").strip()        # the tree has two levels: Fach › Teilgebiet
-    if teil.lower() == fach.lower():
-        teil = "Allgemein"
-    return fach, teil
+
+def current_hash(db: Database, note_id: int) -> str:
+    return hashlib.sha1((C.content_hash(C.full_text(C.segments(db, note_id))) + VERSION).encode()).hexdigest()
 
 
-async def classify(db: Database, llm, note_id: int) -> dict:
-    text = note_text(db, note_id)
+async def analyse(db: Database, llm, note_id: int, *, force: bool = False) -> dict:
+    """Classify the document (stored in notes.classification, not yet applied). Returns {"status": "unchanged"} when
+    the content was already analysed, {"status": "small_change"} when an edit was too small to re-classify."""
+    n = db.one("SELECT title, classification, analysed_hash, recognition_status FROM notes WHERE id=?", (note_id,))
+    segs = C.segments(db, note_id)
+    text = C.full_text(segs)
+    h = hashlib.sha1((C.content_hash(text) + VERSION).encode()).hexdigest()
+    prev = jloads(n["classification"], {}) or {}
+    sketch = shingles(text)
+    if not force and n["analysed_hash"] == h:
+        return {"status": "unchanged", "previous": prev}
+    if not force and prev.get("status") == "ok" and prev.get("sketch") and similarity_sketch(prev["sketch"], sketch) >= SMALL_CHANGE:
+        prev["sketch"] = sketch
+        db.exec("UPDATE notes SET analysed_hash=?, classification=? WHERE id=?", (h, jdumps(prev), note_id))
+        _log(db, note_id, "skipped", {"reason": "kleine Änderung – Einordnung behalten"})
+        return {"status": "small_change", "previous": prev}
     dtype = doc_type(db, note_id)
-    result: dict = {"at": now_iso(), "doc_type": dtype}
+    result: dict = {"at": now_iso(), "version": VERSION, "doc_type": dtype, "sketch": sketch,
+                    "pages": len({s["page"] for s in segs if s.get("page")}), "chars": len(text),
+                    "recognition": n["recognition_status"] or "none"}
     if len(re.sub(r"\s+", "", text)) < 40:
-        result.update(status="too_short", confidence="gering", reason="Zu wenig Text für eine Zuordnung.")
-        _store(db, note_id, result, text)
+        result.update(status="too_short", confidence="gering",
+                      reason="Zu wenig Text für eine Zuordnung." if n["recognition_status"] not in ("processing", "failed")
+                      else "Die Handschrift ist noch nicht (vollständig) erkannt – Einordnung folgt danach.")
+        _store(db, note_id, result, text, h)
         return result
-    existing = [subject_label(db, r["id"]) for r in db.q("SELECT id FROM subjects ORDER BY id")]
+    digest, nsegs = C.digest(n["title"] or "", segs)
+    vec = note_vector(db, note_id)
+    examples = verified_neighbours(db, vec, note_id)
+    existing = [T.label(db, r["id"]) for r in db.q("SELECT id FROM subjects ORDER BY id LIMIT 150")]
+    rejected = db.get_setting("org.rejected_categories", []) or []
+    learn = ""
+    if examples:
+        learn = "\n\nSo hat der Nutzer ähnliche Dokumente selbst eingeordnet (nur übernehmen, wenn es inhaltlich passt):\n" + \
+                "\n".join(f"- „{e['title']}“ → {' › '.join(e['path'])}" for e in examples)
     try:
         r = await llm.chat_json("document", [
-            {"role": "system", "content": "Du ordnest akademische Dokumente einem Fach und Teilgebiet zu, mit deutschen "
-             "Fachbezeichnungen wie an Universitäten (Fächer z. B. Mathematik, Physik, Informatik, Chemie, Biologie, "
-             "Wirtschaft, Geschichte, Politik, Philosophie, Rechtswissenschaft, Literaturwissenschaft, Psychologie). "
-             "Entscheide nach dem Gegenstand des Dokuments, nicht nach seinen Werkzeugen: eine physikalische Herleitung "
-             "(Kräfte, Schwingungen, Felder, Energie) ist Physik, auch wenn sie Differentialgleichungen löst – dann mit "
-             "Mathematik als Nebenfach; Ökonometrie und empirische Wirtschaftsforschung sind Wirtschaft (Teilgebiet "
-             "Ökonometrie) mit Mathematik › Statistik als Nebenfach; Maschinelles Lernen, Künstliche Intelligenz, "
-             "Algorithmen und Programmierung sind Informatik; Dramen-, Roman- und Gedichtanalysen sind "
-             "Literaturwissenschaft; Analysis, Lineare Algebra, Algebra und Stochastik sind Mathematik. Entscheide nur nach "
-             "dem fachlichen Inhalt (Definitionen, Sätze, Argumente) – nicht nach Verlag, Autoren oder Lizenzhinweisen. "
-             "Englische Dokumente bekommen deutsche Fachbezeichnungen. konfidenz: hoch = Thema eindeutig; mittel = "
-             "plausibel, aber mehrdeutig; gering = unklar oder zu wenig Inhalt. teilgebiet: NUR der Name des Teilgebiets "
-             "(nie leer, nie das Fach wiederholt, kein '›'), z. B. Analysis, Mechanik, Ethik, Ökonometrie, Neuere "
-             "Geschichte. begruendung: ein deutscher Satz mit dem inhaltlichen Grund. nebenfaecher: jedes weitere Fach, das "
-             "das Dokument substanziell behandelt (eigene Abschnitte, Methoden oder Begriffe), mit Teilgebiet – z. B. "
-             "Physik mit ausführlicher Mathematik, Wirtschaft mit Statistik, Geschichte mit Politik; leer nur, wenn das "
-             "Dokument wirklich bei einem Fach bleibt. schlagwoerter: 3–6 deutsche Schlagwörter."},
-            # the document first, the existing subjects after it: listed first they anchored the choice
-            # (a handwritten oscillator derivation was filed under the existing "Mathematik")
-            {"role": "user", "content": f"Dokument ({DOC_TYPES.get(dtype, dtype)}):\n\"\"\"\n{text[:4500]}\n\"\"\"\n\n"
-             "Bereits vorhandene Fächer (nur verwenden, wenn sie inhaltlich passen): " + ("; ".join(existing) or "noch keine")},
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": f"Dokument ({DOC_TYPES.get(dtype, dtype)}):\n\"\"\"\n{digest}\n\"\"\"\n\n"
+             "Vorhandene Ordner (nur verwenden, wenn sie inhaltlich passen): " + ("; ".join(existing) or "noch keine")
+             + (("\nVom Nutzer gelöschte Ordner (nicht wieder anlegen): " + "; ".join(rejected[-20:])) if rejected else "")
+             + learn},
         ], CLASSIFY_SCHEMA, options={"temperature": 0.1})
     except Exception as e:  # noqa: BLE001
-        result.update(status="failed", confidence="gering", reason=f"Das lokale Modell lieferte keine verwertbare Zuordnung ({type(e).__name__}).")
-        _store(db, note_id, result, text)
+        result.update(status="failed", confidence="gering",
+                      reason=f"Das lokale Modell lieferte keine verwertbare Zuordnung ({type(e).__name__}).")
+        _store(db, note_id, result, text, h)
         return result
+    path = _clean_full_path(r["fach"], r["teilgebiet"], r.get("thema"))
     secondary = [f"{x['fach']} › {x['teilgebiet']}" if x.get("teilgebiet") else x["fach"]
-                 for x in (r.get("nebenfaecher") or []) if x.get("fach")][:3]
+                 for x in (r.get("nebenfaecher") or []) if x.get("fach") and concept_key(x["fach"]) != concept_key(path[0])][:3]
+    topics = []
+    for t in r.get("themen") or []:
+        tp = _clean_full_path(path[0], t.get("teilgebiet") or path[1], t.get("thema"))
+        if tp == path or tp in [x["path"] for x in topics]:
+            continue
+        idx = [i for i in (t.get("abschnitte") or []) if isinstance(i, int) and 1 <= i <= len(nsegs)]
+        if not idx and len(nsegs) > 1:
+            continue                                   # a topic without a section it is treated in is not evidence
+        pages = sorted({nsegs[i - 1]["page"] for i in idx if nsegs[i - 1].get("page")})
+        topics.append({"path": tp, "sections": idx, "pages": pages})
     tags = [t.strip() for t in r.get("schlagwoerter") or [] if t.strip()][:6]
     conf = r["konfidenz"]
-    check = await _embedding_check(db, llm, note_id, text, *_clean_path(r["fach"], r["teilgebiet"]), secondary)
+    notes: list[str] = []
+    check = await _embedding_check(db, llm, text, path, secondary)
     if check.get("downgrade") and conf != "gering":
         conf = CONF[CONF.index(conf) + 1]
-    fach, teil = _clean_path(r["fach"], r["teilgebiet"])
-    result.update(status="ok", fach=fach, teilgebiet=teil, confidence=conf,
-                  model_confidence=r["konfidenz"], reason=r["begruendung"].strip(), secondary=secondary, tags=tags,
-                  check=check)
-    _store(db, note_id, result, text)
+        notes.append("Inhaltsvergleich spricht eher für ein anderes Teilgebiet")
+    near = [e for e in examples if e["similarity"] >= VERIFIED_NEAR]
+    agree = [e for e in near if [concept_key(x) for x in e["path"][:2]] == [concept_key(x) for x in path[:2]]]
+    disagree = [e for e in near if e not in agree]
+    if disagree and conf != "gering":
+        conf = CONF[CONF.index(conf) + 1]
+        notes.append(f"du hast ein sehr ähnliches Dokument anders eingeordnet ({' › '.join(disagree[0]['path'])})")
+    elif len(agree) >= 2 and conf == "mittel":
+        conf = "hoch"
+        notes.append("passt zu deinen eigenen Einordnungen ähnlicher Dokumente")
+    if n["recognition_status"] in ("processing", "failed") and conf == "hoch":
+        conf = "mittel"
+        notes.append("Handschrift noch nicht vollständig erkannt")
+    result.update(status="ok", path=path, fach=path[0], teilgebiet=path[1], thema=path[2] if len(path) > 2 else "",
+                  topics=topics, genre=GENRES.get(r.get("art") or "", None), confidence=conf, model_confidence=r["konfidenz"],
+                  reason=(r.get("begruendung") or "").strip(), secondary=secondary, tags=tags, check=check,
+                  learning={"examples": examples, "agree": len(agree), "disagree": len(disagree)}, notes=notes,
+                  segments=len(nsegs))
+    _store(db, note_id, result, text, h)
     return result
 
 
-async def _embedding_check(db, llm, note_id, text, fach, teil, secondary) -> dict:
+async def _embedding_check(db, llm, text, path, secondary) -> dict:
     """Measured plausibility: is the chosen subtopic at least as close to the note as the alternatives?"""
     try:
-        alts = [f"{fach}: {teil}"] + [s.replace("›", ":") for s in secondary]
-        others = [subject_label(db, x["id"]).replace("›", ":") for x in db.q("SELECT id FROM subjects WHERE parent_id IS NOT NULL LIMIT 40")]
+        alts = [": ".join(path[:2])] + [s.replace(" › ", ": ") for s in secondary]
+        others = [T.label(db, x["id"]).replace(" › ", ": ") for x in db.q("SELECT id FROM subjects WHERE parent_id IS NOT NULL LIMIT 60")]
         cands = list(dict.fromkeys(alts + others))
         vecs, _ = await llm.embed([text[:2000]] + cands)
         q = np.array(vecs[0]); q /= np.linalg.norm(q) or 1
@@ -205,47 +320,104 @@ async def _embedding_check(db, llm, note_id, text, fach, teil, secondary) -> dic
             v = np.array(v); v /= np.linalg.norm(v) or 1
             sims.append(float(q @ v))
         chosen = sims[0]
-        best_other = max([s for c, s in zip(cands[1:], sims[1:]) if c not in alts], default=0.0)
-        return {"similarity": round(chosen, 3), "best_alternative": round(best_other, 3),
-                "downgrade": best_other - chosen > 0.05}
+        alt_keys = {concept_key(a) for a in alts}
+        best_other = max([s for c, s in zip(cands[1:], sims[1:]) if concept_key(c) not in alt_keys
+                          and not concept_key(c).startswith(concept_key(alts[0]))], default=0.0)
+        return {"similarity": round(chosen, 3), "best_alternative": round(best_other, 3), "downgrade": best_other - chosen > 0.05}
     except Exception as e:  # noqa: BLE001 - embedding model missing: keep the model's confidence, say so
         return {"error": f"keine Embedding-Prüfung ({type(e).__name__})"}
 
 
-def _store(db: Database, note_id: int, result: dict, text: str) -> None:
-    body = content_only(db, note_id)
-    h = content_hash(body) if body.strip() else None
-    db.exec("UPDATE notes SET classification=?, content_hash=?, doc_type=? WHERE id=?",
-            (jdumps(result), h, result.get("doc_type"), note_id))
+def _store(db: Database, note_id: int, result: dict, text: str, analysed_hash: str) -> None:
+    h = C.content_hash(text) if text.strip() else None
+    db.exec("UPDATE notes SET classification=?, content_hash=?, doc_type=?, analysed_hash=?, analysed_at=? WHERE id=?",
+            (jdumps(result), h, result.get("doc_type"), analysed_hash, now_iso(), note_id))
+    _log(db, note_id, "analysed", {k: result.get(k) for k in ("status", "path", "confidence", "genre", "topics", "reason", "notes")})
 
 
-def apply(db: Database, note_id: int, result: dict) -> dict:
-    """Apply a classification according to the confidence policy. User assignments are never touched."""
-    if db.scalar("SELECT count(*) FROM note_subjects WHERE note_id=? AND state='user'", (note_id,)):
-        return {"applied": False, "reason": "vom Nutzer zugeordnet"}
-    db.exec("DELETE FROM note_subjects WHERE note_id=? AND state IN ('auto','suggested')", (note_id,))
-    if result.get("status") != "ok":
-        return {"applied": False, "reason": result.get("reason")}
-    conf = result["confidence"]
-    if conf == "gering":
-        return {"applied": False, "reason": "geringe Konfidenz – Noch nicht zugeordnet"}
-    state = "auto" if conf == "hoch" else "suggested"
-    sid = path_id(db, result["fach"], result["teilgebiet"])
-    db.exec("INSERT OR REPLACE INTO note_subjects(note_id, subject_id, role, confidence, state, reason, created_at) VALUES(?,?,?,?,?,?,?)",
-            (note_id, sid, "primary", {"hoch": 0.9, "mittel": 0.6}[conf], state, result.get("reason"), now_iso()))
+def _log(db: Database, note_id: int | None, kind: str, data: dict) -> None:
+    db.exec("INSERT INTO org_log(note_id, kind, data, created_at) VALUES(?,?,?,?)", (note_id, kind, jdumps(data), now_iso()))
+
+
+# ---------------------------------------------------------------------------- applying (never destructive)
+def _result_path(result: dict) -> list[str]:
+    return result.get("path") or [result.get("fach")] + ([result.get("teilgebiet")] if result.get("teilgebiet") else [])
+
+
+def _split(label: str) -> list[str]:
+    return [x.strip() for x in re.split(r"›|>", label) if x.strip()]
+
+
+async def apply_result(db: Database, llm, note_id: int, result: dict, *, dry: bool = False, plan: dict | None = None) -> dict:
+    """File the document according to the confidence policy. dry=True only reports what would happen (preview)."""
+    user = db.scalar("SELECT count(*) FROM note_subjects WHERE note_id=? AND state='user'", (note_id,))
+    if not dry and result.get("genre"):
+        if not db.scalar("SELECT count(*) FROM org_feedback WHERE note_id=? AND action='genre'", (note_id,)):
+            db.exec("UPDATE notes SET genre=? WHERE id=?", (result["genre"], note_id))
+    if user:
+        return {"applied": False, "reason": "von dir zugeordnet"}
+    if result.get("status") != "ok" or result.get("confidence") == "gering":
+        if not dry:
+            db.exec("DELETE FROM note_subjects WHERE note_id=? AND state IN ('auto','suggested')", (note_id,))
+            db.exec("UPDATE notes SET class_confidence=? WHERE id=?", (CONF_VALUE["gering"] if result.get("status") == "ok" else None, note_id))
+            _mark_applied(db, note_id, result)
+        return {"applied": False, "reason": result.get("reason") if result.get("status") != "ok" else "geringe Konfidenz – Zu überprüfen"}
+    state = "auto" if result["confidence"] == "hoch" else "suggested"
+    sid, new = await T.resolve_path(db, llm, _result_path(result), dry=dry, plan=plan)
+    resolved_topics = []
+    for t in result.get("topics") or []:
+        tsid, tnew = await T.resolve_path(db, llm, t["path"], dry=dry, plan=plan)
+        new += tnew
+        resolved_topics.append((tsid, t))
+    resolved_sec = []
     for s in result.get("secondary") or []:
-        parts = [x.strip() for x in s.split("›")] if "›" in s else [x.strip() for x in s.split(">")]
-        if not parts or not parts[0]:
-            continue
-        ssid = path_id(db, parts[0], parts[1] if len(parts) > 1 else None)
-        if ssid != sid:
-            db.exec("INSERT OR IGNORE INTO note_subjects(note_id, subject_id, role, confidence, state, reason, created_at) VALUES(?,?,?,?,?,?,?)",
-                    (note_id, ssid, "secondary", None, state, "Nebenfach laut Inhaltsanalyse", now_iso()))
+        parts = _split(s)
+        if parts:
+            ssid, snew = await T.resolve_path(db, llm, parts, dry=dry, plan=plan)
+            new += snew
+            resolved_sec.append(ssid)
+    if dry:
+        return {"applied": False, "dry": True, "state": state, "new_categories": new}
+    with db.tx() as c:
+        c.execute("DELETE FROM note_subjects WHERE note_id=? AND state IN ('auto','suggested')", (note_id,))
+        allpages = sorted({p for t in result.get("topics") or [] for p in t.get("pages") or []})
+        c.execute("INSERT OR REPLACE INTO note_subjects(note_id, subject_id, role, confidence, state, reason, created_at, pages, evidence) "
+                  "VALUES(?,?,?,?,?,?,?,?,?)", (note_id, sid, "primary", CONF_VALUE[result["confidence"]], state, result.get("reason"),
+                                                now_iso(), None, jdumps({"notes": result.get("notes") or []})))
+        for tsid, t in resolved_topics:
+            if tsid and tsid != sid:
+                c.execute("INSERT OR IGNORE INTO note_subjects(note_id, subject_id, role, confidence, state, reason, created_at, pages, evidence) "
+                          "VALUES(?,?,?,?,?,?,?,?,?)", (note_id, tsid, "topic", CONF_VALUE[result["confidence"]], state,
+                                                        "weiteres Thema im Dokument", now_iso(), jdumps(t.get("pages") or []),
+                                                        jdumps({"sections": t.get("sections")})))
+        for ssid in resolved_sec:
+            if ssid and ssid != sid:
+                c.execute("INSERT OR IGNORE INTO note_subjects(note_id, subject_id, role, confidence, state, reason, created_at) "
+                          "VALUES(?,?,?,?,?,?,?)", (note_id, ssid, "secondary", None, state, "Nebenfach laut Inhaltsanalyse", now_iso()))
+        del allpages
+    db.exec("UPDATE notes SET class_confidence=? WHERE id=?", (CONF_VALUE[result["confidence"]], note_id))
     if state == "auto":
         # keep the legacy free-text subject field in step (used by older views and the knowledge graph)
         db.exec("UPDATE notes SET subject=coalesce(nullif(subject, ''), ?) WHERE id=?", (result["fach"], note_id))
         _tags(db, note_id, result.get("tags") or [])
-    return {"applied": True, "state": state, "subject_id": sid}
+    _mark_applied(db, note_id, result)
+    _log(db, note_id, "applied", {"state": state, "path": T.label(db, sid), "new_categories": new})
+    return {"applied": True, "state": state, "subject_id": sid, "new_categories": new}
+
+
+def _mark_applied(db: Database, note_id: int, result: dict) -> None:
+    result["pending"] = False
+    db.exec("UPDATE notes SET classification=? WHERE id=?", (jdumps(result), note_id))
+
+
+def apply(db: Database, note_id: int, result: dict) -> dict:
+    """Synchronous variant without the model (exact/alias/variant category matching only)."""
+    import asyncio
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(apply_result(db, None, note_id, result))
+    raise RuntimeError("use apply_result inside an event loop")
 
 
 def _tags(db: Database, note_id: int, tags: list[str]) -> None:
@@ -257,26 +429,79 @@ def _tags(db: Database, note_id: int, tags: list[str]) -> None:
         db.exec("INSERT OR IGNORE INTO note_tags(note_id, tag_id) VALUES(?,?)", (note_id, tid))
 
 
-def assign_manual(db: Database, note_id: int, primary: dict, secondary: list[dict] | None = None) -> None:
-    """User decision: replaces automatic/suggested assignments; stays until the user changes it again."""
+# ---------------------------------------------------------------------------- user decisions = classification feedback
+def _current(db: Database, note_id: int) -> dict:
+    return {"subjects": [{"path": T.label(db, r["subject_id"]), "role": r["role"], "state": r["state"]}
+                         for r in db.q("SELECT subject_id, role, state FROM note_subjects WHERE note_id=?", (note_id,))],
+            "genre": db.scalar("SELECT genre FROM notes WHERE id=?", (note_id,))}
+
+
+def assign_manual(db: Database, note_id: int, primary: dict, secondary: list[dict] | None = None,
+                  topics: list[dict] | None = None, genre: str | None = None) -> None:
+    """User decision: replaces automatic/suggested assignments; stays until the user changes it again. Recorded as
+    verified classification feedback (used for similar documents later)."""
+    before = _current(db, note_id)
     db.exec("DELETE FROM note_subjects WHERE note_id=?", (note_id,))
-    if not primary or not primary.get("fach"):
-        return
-    sid = path_id(db, primary["fach"], primary.get("teilgebiet"), origin="user")
-    db.exec("INSERT INTO note_subjects(note_id, subject_id, role, confidence, state, reason, created_at) VALUES(?,?,?,?,?,?,?)",
-            (note_id, sid, "primary", 1.0, "user", "von dir zugeordnet", now_iso()))
-    for s in secondary or []:
-        if s.get("fach"):
-            ssid = path_id(db, s["fach"], s.get("teilgebiet"), origin="user")
-            if ssid != sid:
-                db.exec("INSERT OR IGNORE INTO note_subjects(note_id, subject_id, role, confidence, state, reason, created_at) VALUES(?,?,?,?,?,?,?)",
-                        (note_id, ssid, "secondary", 1.0, "user", "von dir zugeordnet", now_iso()))
-    db.exec("UPDATE notes SET subject=? WHERE id=?", (primary["fach"], note_id))
+    if genre is not None:
+        db.exec("UPDATE notes SET genre=? WHERE id=?", (genre or None, note_id))
+        db.exec("INSERT INTO org_feedback(note_id, action, before, after, created_at) VALUES(?,?,?,?,?)",
+                (note_id, "genre", jdumps(before.get("genre")), jdumps(genre), now_iso()))
+    if primary and (primary.get("path") or primary.get("fach")):
+        path = primary.get("path") or [primary["fach"]] + ([primary["teilgebiet"]] if primary.get("teilgebiet") else []) + \
+            ([primary["thema"]] if primary.get("thema") else [])
+        sid = primary.get("subject_id") or resolve_sync(db, path, origin="user")
+        db.exec("INSERT INTO note_subjects(note_id, subject_id, role, confidence, state, reason, created_at) VALUES(?,?,?,?,?,?,?)",
+                (note_id, sid, "primary", 1.0, "user", "von dir zugeordnet", now_iso()))
+        for role, items in (("topic", topics or []), ("secondary", secondary or [])):
+            for s in items:
+                p = s.get("path") or ([s["fach"]] + ([s["teilgebiet"]] if s.get("teilgebiet") else []) if s.get("fach") else [])
+                ssid = s.get("subject_id") or (resolve_sync(db, p, origin="user") if p else None)
+                if ssid and ssid != sid:
+                    db.exec("INSERT OR IGNORE INTO note_subjects(note_id, subject_id, role, confidence, state, reason, created_at) "
+                            "VALUES(?,?,?,?,?,?,?)", (note_id, ssid, role, 1.0, "user", "von dir zugeordnet", now_iso()))
+        db.exec("UPDATE notes SET subject=?, class_confidence=1.0 WHERE id=?", (T.path_of(db, sid)[0], note_id))
+    db.exec("INSERT INTO org_feedback(note_id, action, before, after, created_at) VALUES(?,?,?,?,?)",
+            (note_id, "assign", jdumps(before), jdumps(_current(db, note_id)), now_iso()))
+    _log(db, note_id, "user", {"after": _current(db, note_id)})
 
 
 def accept_suggestion(db: Database, note_id: int) -> int:
-    return db.exec("UPDATE note_subjects SET state='user', reason=coalesce(reason, '') || ' (von dir bestätigt)' "
-                   "WHERE note_id=? AND state='suggested'", (note_id,))
+    before = _current(db, note_id)
+    n = db.exec("UPDATE note_subjects SET state='user', reason=coalesce(reason, '') || ' (von dir bestätigt)' "
+                "WHERE note_id=? AND state='suggested'", (note_id,))
+    db.exec("INSERT INTO org_feedback(note_id, action, before, after, created_at) VALUES(?,?,?,?,?)",
+            (note_id, "accept", jdumps(before), jdumps(_current(db, note_id)), now_iso()))
+    return n
+
+
+def reject_suggestion(db: Database, note_id: int) -> int:
+    before = _current(db, note_id)
+    n = db.exec("DELETE FROM note_subjects WHERE note_id=? AND state='suggested'", (note_id,))
+    db.exec("INSERT INTO org_feedback(note_id, action, before, after, created_at) VALUES(?,?,?,?,?)",
+            (note_id, "reject", jdumps(before), jdumps(_current(db, note_id)), now_iso()))
+    return n
+
+
+def learning_report(db: Database) -> dict:
+    """Classification learning, kept apart from handwriting learning: what the user decided and how often the automatic
+    classification already agreed with it (measured on the stored analysis made before the decision)."""
+    fb = db.q("SELECT note_id, action, before, after, created_at FROM org_feedback ORDER BY id")
+    agree = total = 0
+    for f in fb:
+        if f["action"] not in ("assign", "accept"):
+            continue
+        b, a = jloads(f["before"], {}) or {}, jloads(f["after"], {}) or {}
+        bp = next((s["path"] for s in b.get("subjects", []) if s["role"] == "primary"), None)
+        ap = next((s["path"] for s in a.get("subjects", []) if s["role"] == "primary"), None)
+        if ap and bp:
+            total += 1
+            agree += 1 if _split(bp)[:2] == _split(ap)[:2] else 0
+    counts: dict[str, int] = {}
+    for f in fb:
+        counts[f["action"]] = counts.get(f["action"], 0) + 1
+    return {"decisions": counts, "compared": total, "automatic_agreed": agree,
+            "aliases": db.scalar("SELECT count(*) FROM subject_aliases"),
+            "verified_documents": db.scalar("SELECT count(DISTINCT note_id) FROM note_subjects WHERE state='user'")}
 
 
 # ---------------------------------------------------------------------------- duplicates, programmes, related
@@ -284,11 +509,11 @@ def duplicates(db: Database, note_id: int) -> list[dict]:
     me = db.one("SELECT content_hash FROM notes WHERE id=?", (note_id,))
     out = []
     if me and me["content_hash"]:
-        for r in db.q("SELECT id, title FROM notes WHERE content_hash=? AND id != ?", (me["content_hash"], note_id)):
+        for r in db.q("SELECT id, title FROM notes WHERE content_hash=? AND id != ? AND coalesce(status,'') != 'merged'", (me["content_hash"], note_id)):
             out.append({"note_id": r["id"], "title": r["title"], "kind": "identisch", "similarity": 1.0})
     v = note_vector(db, note_id)
     if v is not None:
-        for r in db.q("SELECT id, title FROM notes WHERE id != ?", (note_id,)):
+        for r in db.q("SELECT id, title FROM notes WHERE id != ? AND coalesce(status,'') != 'merged'", (note_id,)):
             if any(o["note_id"] == r["id"] for o in out):
                 continue
             w = note_vector(db, r["id"])
@@ -315,30 +540,6 @@ def link_programme(db: Database, note_id: int, result: dict) -> int | None:
         db.exec("UPDATE notes SET programme_id=? WHERE id=?", (best["pid"], note_id))
         return best["pid"]
     return None
-
-
-def related(db: Database, note_id: int, limit: int = 6) -> list[dict]:
-    """Related documents with the reason they are related (shared subject, shared concepts, similar content)."""
-    out: dict[int, dict] = {}
-    for r in db.q("SELECT n.id, n.title, s.name FROM note_subjects a JOIN note_subjects b ON b.subject_id=a.subject_id AND b.note_id != a.note_id "
-                  "JOIN notes n ON n.id=b.note_id JOIN subjects s ON s.id=a.subject_id WHERE a.note_id=? AND b.state IN ('auto','user')", (note_id,)):
-        out.setdefault(r["id"], {"note_id": r["id"], "title": r["title"], "reasons": []})["reasons"].append(f"gleiches Teilgebiet: {r['name']}")
-    for r in db.q("SELECT n.id, n.title, group_concat(c.name, ', ') AS names, count(*) AS k FROM note_concepts a "
-                  "JOIN note_concepts b ON b.concept_id=a.concept_id AND b.note_id != a.note_id JOIN notes n ON n.id=b.note_id "
-                  "JOIN concepts c ON c.id=a.concept_id WHERE a.note_id=? GROUP BY n.id ORDER BY k DESC LIMIT 10", (note_id,)):
-        out.setdefault(r["id"], {"note_id": r["id"], "title": r["title"], "reasons": []})["reasons"].append(f"gemeinsame Konzepte: {r['names']}")
-    v = note_vector(db, note_id)
-    if v is not None:
-        sims = []
-        for r in db.q("SELECT id, title FROM notes WHERE id != ?", (note_id,)):
-            w = note_vector(db, r["id"])
-            if w is not None:
-                sims.append((float(v @ w), r))
-        for s, r in sorted(sims, key=lambda x: -x[0])[:limit]:
-            if s >= 0.6:
-                out.setdefault(r["id"], {"note_id": r["id"], "title": r["title"], "reasons": []})["reasons"].append(
-                    f"ähnlicher Inhalt ({s:.2f})".replace(".", ","))
-    return sorted(out.values(), key=lambda x: -len(x["reasons"]))[:limit]
 
 
 # ---------------------------------------------------------------------------- knowledge graph
@@ -382,36 +583,91 @@ async def link_concepts(db: Database, llm, note_id: int) -> list[dict]:
     return linked
 
 
-async def organise(db: Database, llm, note_id: int, progress=None) -> dict:
+
+
+# ---------------------------------------------------------------------------- the whole step for one document
+async def organise(db: Database, llm, note_id: int, progress=None, *, force: bool = False, apply_now: bool = True) -> dict:
+    """Incremental: unchanged documents are skipped; small edits keep their classification. apply_now=False (bulk
+    reorganisation) stores the analysis as pending for the preview."""
+    from . import links as LK
+    from ..knowledge.index import index_note
     pr = progress or (lambda *a, **k: None)
-    pr(0.1, "Inhalt wird analysiert und einem Fach zugeordnet", step=0, steps=4)
-    result = await classify(db, llm, note_id)
-    applied = apply(db, note_id, result)
-    pr(0.5, "Fachbegriffe werden mit dem Wissensgraph verknüpft", step=1, steps=4)
+    if not db.one("SELECT id FROM notes WHERE id=?", (note_id,)):
+        return {"status": "missing"}
+    pr(0.05, "Inhalt wird gelesen", step=0, steps=4)
+    # index first when the content changed (chunks + embeddings with page numbers): the learning neighbours and the
+    # plausibility check need the current vectors
+    changed = force or db.scalar("SELECT analysed_hash FROM notes WHERE id=?", (note_id,)) != current_hash(db, note_id)
+    if changed or not db.scalar("SELECT count(*) FROM chunks WHERE note_id=?", (note_id,)):
+        pr(0.15, "Wird für die Suche indiziert", step=0, steps=4)
+        kept = db.q("SELECT concept_id, evidence FROM note_concepts WHERE note_id=? AND evidence IS NOT NULL", (note_id,))
+        try:
+            await index_note(db, llm, note_id)
+        except Exception:  # noqa: BLE001 - search falls back to full text
+            pass
+        # concept links with a quoted passage survive re-indexing as long as the passage is still in the document
+        from ..research.report import quote_supported
+        text_now = note_text(db, note_id, 200000)
+        for k in kept:
+            if quote_supported(k["evidence"], text_now)[0]:
+                db.exec("INSERT OR IGNORE INTO note_concepts(note_id, concept_id) VALUES(?,?)", (note_id, k["concept_id"]))
+                db.exec("UPDATE note_concepts SET evidence=? WHERE note_id=? AND concept_id=?", (k["evidence"], note_id, k["concept_id"]))
+    result = await analyse(db, llm, note_id, force=force)
+    if result["status"] in ("unchanged", "small_change"):
+        if result["status"] == "unchanged":
+            _log(db, note_id, "skipped", {"reason": "Inhalt unverändert"})
+        prev = result.get("previous") or {}
+        return {**prev, "skipped": result["status"], "applied": {"applied": False, "reason": result["status"]}}
+    pr(0.45, "Inhalt wird analysiert und eingeordnet", step=1, steps=4)
+    if apply_now:
+        applied = await apply_result(db, llm, note_id, result)
+    else:
+        result["pending"] = True
+        db.exec("UPDATE notes SET classification=? WHERE id=?", (jdumps(result), note_id))
+        applied = {"applied": False, "reason": "Vorschau – noch nicht übernommen"}
+    pr(0.6, "Fachbegriffe werden mit dem Wissensgraph verknüpft", step=2, steps=4)
     concepts = []
-    # a note too short or too unclear to classify ("Morgen 10 Uhr, Raum B 006") gets no concepts either
     if result.get("status") == "ok" and result.get("confidence") != "gering":
         try:
             concepts = await link_concepts(db, llm, note_id)
         except Exception:  # noqa: BLE001 - graph links are an enrichment
             concepts = []
-    pr(0.8, "Dubletten und Lernprogramme werden geprüft", step=2, steps=4)
+    pr(0.8, "Dubletten und Zusammenhänge werden geprüft", step=3, steps=4)
     dups = duplicates(db, note_id)
-    prog = link_programme(db, note_id, result)
-    summary = {**result, "applied": applied, "duplicates": dups, "programme_linked": prog, "concepts": concepts}
+    prog = link_programme(db, note_id, result) if apply_now else None
+    links = LK.compute(db, note_id) if apply_now else []
+    summary = {**result, "applied": applied, "duplicates": dups, "programme_linked": prog, "concepts": concepts,
+               "links": len(links)}
     db.exec("UPDATE notes SET classification=? WHERE id=?", (jdumps(summary), note_id))
     return summary
 
 
+def related(db: Database, note_id: int, limit: int = 8) -> list[dict]:
+    from . import links as LK
+    return LK.for_note(db, note_id)[:limit]
+
+
 def view(db: Database, note_id: int) -> dict:
     c = jloads(db.scalar("SELECT classification FROM notes WHERE id=?", (note_id,)), {}) or {}
-    subs = db.q("SELECT ns.subject_id, ns.role, ns.state, ns.confidence, ns.reason FROM note_subjects ns WHERE ns.note_id=? "
-                "ORDER BY ns.role='primary' DESC", (note_id,))
+    c.pop("sketch", None)
+    subs = db.q("SELECT ns.subject_id, ns.role, ns.state, ns.confidence, ns.reason, ns.pages FROM note_subjects ns WHERE ns.note_id=? "
+                "ORDER BY ns.role='primary' DESC, ns.role='topic' DESC", (note_id,))
     for s in subs:
-        s["label"] = subject_label(db, s["subject_id"])
-    dup_of = db.scalar("SELECT duplicate_of FROM notes WHERE id=?", (note_id,))
+        s["label"] = T.label(db, s["subject_id"])
+        s["path"] = T.path_of(db, s["subject_id"])
+        s["pages"] = jloads(s["pages"], []) or []
+    n = db.one("SELECT duplicate_of, genre, class_confidence, recognition_status, doc_type, source_format, source_path, "
+               "analysed_at FROM notes WHERE id=?", (note_id,))
+    dup_of = n["duplicate_of"] if n else None
     return {"classification": c, "subjects": subs, "duplicate_of": dup_of,
             "duplicate_title": db.scalar("SELECT title FROM notes WHERE id=?", (dup_of,)) if dup_of else None,
-            "related": related(db, note_id),
+            "related": related(db, note_id), "genre": n["genre"] if n else None,
+            "genre_label": GENRE_LABEL.get(n["genre"]) if n and n["genre"] else None,
+            "confidence": n["class_confidence"] if n else None, "recognition_status": n["recognition_status"] if n else None,
+            "doc_type": n["doc_type"] if n else None, "source_format": n["source_format"] if n else None,
+            "source_path": jloads(n["source_path"], None) if n and n["source_path"] and n["source_path"].startswith("[") else (n["source_path"] if n else None),
+            "analysed_at": n["analysed_at"] if n else None,
             "concepts": db.q("SELECT c.id, c.name, nc.evidence FROM note_concepts nc JOIN concepts c ON c.id=nc.concept_id "
                              "WHERE nc.note_id=? ORDER BY nc.evidence IS NULL, c.name", (note_id,))}
+
+__all__ = ["analyse", "apply_result", "apply", "assign_manual", "accept_suggestion", "reject_suggestion", "tree", "view"]
