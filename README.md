@@ -287,6 +287,13 @@ alternative. Settings → "Lernen aus Korrekturen" shows what was learned, where
 effectiveness — reported as "nicht belegt" until 6 real corrections from 2 documents exist. Retrieval, not fine-tuning:
 no model weights change.
 
+**V7 personal handwriting knowledge** (details: `docs/handwriting-v7.md`). A personal dictionary of single characters and
+maths symbols is built from verified corrections — only where the characters' boundaries are certain (for joined
+handwriting that is rare; such words stay word-level). Missing or extra maths symbols are learned with their neighbours.
+A learned reading is applied on one document's evidence only when an independent source agrees (the reader's own
+alternative or the dictionary); otherwise two documents are needed. Settings shows words, characters, harmful reuses and
+— once 6 corrections from 2 documents exist — the measured effect "ohne → mit Lernen" over time.
+
 **Files.** `~/Library/Application Support/ATLAS/handwritten/<nr>-<name>/<name>.tex` and `<name>.pdf`,
 plus `source/` (copies of the imported files — originals are never modified), `pages/`, `figures/`
 (original crop, scene JSON, every TikZ rendering), `review/` (crops of uncertain passages),

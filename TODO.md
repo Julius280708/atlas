@@ -113,3 +113,8 @@
 - [ ] Character-level crops for symbol corrections (visual evidence below word level)
 - [ ] Capture paths for reading-order and diagram-label corrections; use classification examples in recognition
 - [ ] Fine-tuning only if hundreds of verified formula pairs exist (TexTeller, PyTorch weights needed)
+
+## Handwriting V7 follow-ups (2026-11-26, docs/handwriting-v7.md §10)
+- [ ] Real corrections (≥ 6 from ≥ 2 documents) → first measured effect of V6/V7 learning
+- [ ] Use reading-order examples in recognition; capture paths for diagram labels and formula boundaries
+- [ ] Group "Zuletzt gelernt" by pattern with document names

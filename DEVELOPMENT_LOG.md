@@ -1021,3 +1021,16 @@ retrieval on 73 real word crops 27 % top-1 (chance 3 %), TexTeller encoder no be
 Effectiveness on real handwriting NOT ESTABLISHED (0 real corrections; user data not read). Fine-tuning investigated,
 not possible with the current stack and data. Inspection found and fixed three panel/formula display defects.
 Tests: engine 203, Swift 18.
+
+
+## Handwriting studio V7 (2026-11-26)
+
+Personal handwriting knowledge on top of V6; report `docs/handwriting-v7.md`, branch `v7`. Character dictionary
+(`hw_char_examples`, migration 10) filled only when glyphs and verified characters match one to one; measured on
+reference-labelled crops: certain boundaries in 5 of 73 words and 1 of 11 formula lines, cross-document character
+retrieval 22 % top-1 (chance 8 %) vs words 27 % (chance 3 %) → characters are evidence only. Insertions/deletions with
+both neighbours; confidence model (documents, visual, reader alternatives, dictionary votes, context, contradictions;
+single-document evidence applied only with an independent agreeing source); learned items keep the original
+recognition for later learning; A/B leave-one-document-out evaluation per category with snapshots; reading-order items
+captured as "order". Diagram labels / formula boundaries: no capture path (documented). Real effect: NOT ESTABLISHED
+(0 real corrections). Tests: engine 211, Swift 18; app inspected light/dark on synthetic UI data.
