@@ -1,0 +1,71 @@
+{
+ "mode": "text_math",
+ "verified": 2,
+ "corrections": 2,
+ "text": 2,
+ "math": 0,
+ "by_category": {
+  "word": 2
+ },
+ "patterns": 1,
+ "disabled": 0,
+ "recent": [
+  {
+   "id": 2,
+   "machine": "kontroll",
+   "text": "konkret",
+   "category": "word",
+   "uses": 0,
+   "helped": 0,
+   "hurt": 0,
+   "active": true
+  },
+  {
+   "id": 1,
+   "machine": "kontroll",
+   "text": "konkret",
+   "category": "word",
+   "uses": 1,
+   "helped": 1,
+   "hurt": 0,
+   "active": true
+  }
+ ],
+ "uses": {
+  "suggest:kept": 1
+ },
+ "helped": 1,
+ "hurt": 0,
+ "evaluation": {
+  "corrections": 2,
+  "documents": 2,
+  "fixed_applied": 0,
+  "fixed_suggested": 2,
+  "wrong": 0,
+  "none": 0,
+  "regressions": 0,
+  "checked_confirmations": 0,
+  "details": [
+   {
+    "sample": 1,
+    "doc": 1,
+    "machine": "kontroll",
+    "user": "konkret",
+    "suggested": "konkret",
+    "decision": "suggest",
+    "ok": true
+   },
+   {
+    "sample": 2,
+    "doc": 2,
+    "machine": "kontroll",
+    "user": "konkret",
+    "suggested": "konkret",
+    "decision": "suggest",
+    "ok": true
+   }
+  ],
+  "status": "NOT ESTABLISHED",
+  "note": "Zu wenig echte Korrekturen: 2 aus 2 Dokument(en) — mindestens 6 aus 2 Dokumenten nötig. Wirksamkeit nicht belegt."
+ }
+}

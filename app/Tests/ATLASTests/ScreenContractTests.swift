@@ -163,6 +163,14 @@ struct ScreenContractTests {
         #expect(p.regions.allSatisfy { ["text", "formula", "mixed", "unread"].contains($0.kind) })
     }
 
+    @Test func testLearningReport() throws {
+        let r = try decode(HWLearningReport.self, "hw_learning")
+        #expect(r.corrections >= 1 && r.verified >= r.corrections)
+        #expect(["off", "text", "text_math"].contains(r.mode))
+        #expect(r.evaluation.status == "NOT ESTABLISHED", Comment(rawValue: "too few real corrections must never be reported as measured"))
+        #expect(r.recent.allSatisfy { $0.active })
+    }
+
     @Test func testHandwrittenCompileErrorAndProfile() throws {
         let r = try decode(HWCompileResult.self, "hw_compile_failed")
         #expect(!(r.ok))

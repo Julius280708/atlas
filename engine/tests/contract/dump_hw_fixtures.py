@@ -67,6 +67,7 @@ def main(out: Path) -> None:
     asyncio.run(PL.process(eng.db, eng.llm, paths, did3, lambda *a, **k: None))
     with TestClient(create_app(eng)) as c:
         dump["hw_layout_v5"] = c.get(f"/hw/documents/{did3}/layout").json()
+        dump["hw_learning"] = c.get("/hw/learning").json()
     for k, v in dump.items():
         (out / f"{k}.json").write_text(json.dumps(v, ensure_ascii=False, indent=1))
         print("wrote", k)

@@ -113,6 +113,9 @@ struct SettingsView: View {
             TexTellerPanel().padding(.bottom, 10)
             FormulaModelPanel().padding(.bottom, 24)
 
+            SectionLabel(text: "Lernen aus Korrekturen").padding(.bottom, 8)
+            LearningPanel().padding(.bottom, 24)
+
             SectionLabel(text: "Modelle herunterladen").padding(.bottom, 8)
             catalogPanel.padding(.bottom, 24)
 

@@ -833,6 +833,17 @@ struct HWReviewRow: View {
                     Text("Gelesen:").font(Theme.caption).foregroundStyle(Theme.ink3)
                     Text(item.reading ?? "").font(Theme.mono).textSelection(.enabled)
                 }
+                if let l = item.meta?["learned"], let n = l["samples"]?.array.count, n > 0 {
+                    // V6: what verified corrections of other documents contributed to this reading
+                    let docs = l["docs"]?.int ?? 1
+                    let applied = l["decision"]?.string == "apply"
+                    Label(applied
+                          ? "Lesung verbessert mit \(n) bestätigten Beispiel\(n == 1 ? "" : "en") aus \(docs) Dokument\(docs == 1 ? "" : "en") (\(l["from"]?.string ?? "") → \(l["to"]?.string ?? ""))"
+                          : "Vorschlag aus \(n) bestätigten Beispiel\(n == 1 ? "" : "en"): \(l["from"]?.string ?? "") → \(l["to"]?.string ?? "") – bitte prüfen",
+                          systemImage: applied ? "sparkles" : "lightbulb")
+                        .font(Theme.caption).foregroundStyle(Theme.accent)
+                        .help("Aus deinen früheren Korrekturen gelernt (Einstellungen → Lernen aus Korrekturen). Die ursprüngliche Lesung steht bei den Alternativen.")
+                }
                 if !item.alternatives.isEmpty {
                     HStack(spacing: 6) {
                         Text("Alternativen:").font(Theme.caption).foregroundStyle(Theme.ink3)
@@ -848,6 +859,15 @@ struct HWReviewRow: View {
                     Button("Korrigieren") { resolve("correct") }.disabled(text.trimmingCharacters(in: .whitespaces).isEmpty || busy)
                     Button("Stimmt") { resolve("confirm") }.disabled(busy || (item.reading ?? "").isEmpty).help("Die Lesung ist richtig (wird als bestätigtes Beispiel gespeichert)")
                     Button("Markierung entfernen") { resolve("ignore") }.disabled(busy).help("Ohne Prüfung entfernen – kein Trainingsbeispiel")
+                    Menu("Typ") {
+                        // V6: the content is of another kind than ATLAS thought — becomes a learning example too
+                        Button("Ist eine Formel") { resolve("reclassify", kind: "formula") }
+                            .disabled(item.kind == "inline_math" || item.kind == "display_math")
+                        Button("Ist Text") { resolve("reclassify", kind: "text") }
+                            .disabled(item.kind == "word" || item.kind == "region")
+                    }
+                    .menuStyle(.borderlessButton).fixedSize().disabled(busy)
+                    .help("Typ ändern (Formel ↔ Text); der eingegebene Text oder die Lesung wird übernommen")
                 }
             }
             if busy {
@@ -883,7 +903,7 @@ struct HWReviewRow: View {
         }
     }
 
-    private func resolve(_ action: String) {
+    private func resolve(_ action: String, kind: String? = nil) {
         guard let api else { return }
         busy = true
         Task {
@@ -892,7 +912,8 @@ struct HWReviewRow: View {
                 await HWDrafts.shared.flush(docId, api: api)        // unsaved edits first, so the patch applies to them
                 struct R: Decodable { let ok: Bool; let sourceChanged: Bool? }
                 var body: [String: Any] = ["action": action]
-                if action == "correct" { body["text"] = text }
+                if action == "correct" || (action == "reclassify" && !text.isEmpty) { body["text"] = text }
+                if let kind { body["kind"] = kind }
                 let r: R = try await api.post("hw/items/\(item.id)/resolve", body)
                 onResolved(r.sourceChanged ?? false)
             } catch { self.error = error.localizedDescription }

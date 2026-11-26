@@ -18,12 +18,12 @@
  "figures_reconstructed": 1,
  "compile_ok": 1,
  "compile_errors": [],
- "compiled_at": "2026-11-23T12:48:33+00:00",
+ "compiled_at": "2026-11-26T15:28:53+00:00",
  "source_edited_at": null,
  "note_id": 2,
  "meta": {},
- "created_at": "2026-11-23T12:48:02+00:00",
- "updated_at": "2026-11-23T12:48:33+00:00",
+ "created_at": "2026-11-26T15:28:24+00:00",
+ "updated_at": "2026-11-26T15:28:53+00:00",
  "items": [
   {
    "id": 4,
@@ -47,10 +47,23 @@
     "marker": "\\unsicher[konkret]{kontroll}",
     "source": "disagreement",
     "why": null,
-    "rid": "p1-r02"
+    "rid": "p1-r02",
+    "learned": {
+     "decision": "suggest",
+     "text": "konkret",
+     "from": "kontroll",
+     "to": "konkret",
+     "samples": [
+      1
+     ],
+     "docs": 1,
+     "similarity": 0.345,
+     "contradiction": [],
+     "before": "kontroll"
+    }
    },
-   "created_at": "2026-11-23T12:48:26+00:00",
-   "updated_at": "2026-11-23T12:48:26+00:00"
+   "created_at": "2026-11-26T15:28:46+00:00",
+   "updated_at": "2026-11-26T15:28:46+00:00"
   },
   {
    "id": 5,
@@ -76,7 +89,7 @@
     "why": "Leser uneinig: „a“ oder „·b“?",
     "rid": "p1-r03"
    },
-   "created_at": "2026-11-23T12:48:26+00:00",
+   "created_at": "2026-11-26T15:28:46+00:00",
    "updated_at": null
   },
   {
@@ -101,7 +114,7 @@
     "why": null,
     "rid": "p1-r04"
    },
-   "created_at": "2026-11-23T12:48:26+00:00",
+   "created_at": "2026-11-26T15:28:46+00:00",
    "updated_at": null
   }
  ],
@@ -362,7 +375,7 @@
     "paragraphs": []
    }
   ],
-  "started": "2026-11-23T12:48:02+00:00",
+  "started": "2026-11-26T15:28:24+00:00",
   "reading": "regions",
   "completeness": {
    "regions": 4,
@@ -377,6 +390,7 @@
    "leak_neighbour": 0,
    "unlocated": 0,
    "leak_replaced": 0,
+   "learned_suggested": 1,
    "formulas_restored": 0,
    "cache_hits": 0,
    "lines": 4
@@ -566,8 +580,8 @@
    "score": 82,
    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
   },
-  "finished": "2026-11-23T12:48:26+00:00",
-  "seconds": 24.3,
+  "finished": "2026-11-26T15:28:46+00:00",
+  "seconds": 22.2,
   "compile": {
    "ok": true,
    "errors": [],
@@ -579,11 +593,11 @@
  "pages": [
   "page-001.png"
  ],
- "tex_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmpyonhww3x/data/handwritten/0002-Krafte_V2/Krafte_V2.tex",
- "pdf_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmpyonhww3x/data/handwritten/0002-Krafte_V2/Krafte_V2.pdf",
+ "tex_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmpu7esgfh0/data/handwritten/0002-Krafte_V2/Krafte_V2.tex",
+ "pdf_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmpu7esgfh0/data/handwritten/0002-Krafte_V2/Krafte_V2.pdf",
  "history": [
   {
-   "name": "20261123-134826-561191-review-4.tex",
+   "name": "20261126-162846-589705-review-4.tex",
    "size": 7747
   }
  ],

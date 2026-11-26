@@ -47,7 +47,7 @@
    "context": "Die Kraft ist kontroll gerichtet.",
    "why": null,
    "flag_source": "disagreement",
-   "at": "2026-11-23T12:48:26+00:00"
+   "at": "2026-11-26T15:28:46+00:00"
   },
   {
    "id": 1,
@@ -60,7 +60,7 @@
    "context": "1.1 Kräfte Die Kraft ist kontroll gerichtet. \\[ F = ma \\] [htbp] \\centering \\begin{tikzpi",
    "why": null,
    "flag_source": "reader",
-   "at": "2026-11-23T12:47:41+00:00"
+   "at": "2026-11-26T15:28:03+00:00"
   }
  ],
  "evaluations": [],
