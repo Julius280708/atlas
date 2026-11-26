@@ -17,6 +17,7 @@ from . import personal as PS
 from . import verify as V
 from . import arbitrate as AR
 from . import structure as ST
+from . import learning as LE
 from . import reader as R
 from . import store as S
 from . import template as T
@@ -521,6 +522,12 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
     adaptive = adaptive and seg_now.startswith("v3")
     f_examples = ([e for e in prof.examples if e.get("cls") == "math"][:3]
                   if (formula_pass and prof.mode == "text_math_img" and not prof.empty) else [])
+    # V6: verified corrections of OTHER documents (learning.py) — context-matched patterns, visual evidence
+    learn_mode = LE.learning_mode(db) if hasattr(db, "get_setting") else "off"
+    if prof.mode == "off":
+        learn_mode = "off"                                # personalisation switched off: nothing learned is used
+    learn_ex = {"text": LE.examples(db, exclude_doc=doc["id"], family="text") if learn_mode != "off" else [],
+                "math": LE.examples(db, exclude_doc=doc["id"], family="math") if learn_mode == "text_math" else []}
     prof_reader = prof
     if formula_pass and prof.mode == "text_math_img":
         # hybrid: ordinary recognition stays configuration C (no image examples); formula examples only in the formula pass
@@ -875,6 +882,8 @@ async def read_pages_regions(db: Database, llm, paths, doc: dict, imgs: list, pr
                 P.crop(img, (box[0], max(0, box[1] - int(0.3 * (box[3] - box[1]))), box[2],
                              min(img.height, box[3] + int(0.3 * (box[3] - box[1])))), revdir / name)
                 it["crop"], it["bbox"], it["page"] = f"review/{name}", list(box), pi
+            if learn_ex["text"] or learn_ex["math"]:
+                tex = _apply_learning(items, tex, revdir, learn_ex, comp)
             for it in items:
                 it.setdefault("page", pi)
                 it.setdefault("rid", r.rid)
@@ -1067,11 +1076,13 @@ async def process(db: Database, llm, paths, did: int, progress) -> dict:
     # review items (only those whose marker is still in the final source)
     ts = now_iso()
     for it in pending_items:
-        db.exec("INSERT INTO hw_items(doc_id,page,kind,reading,alternatives,crop,bbox,status,meta,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                (did, it["page"], it["kind"], it["reading"], jdumps(it.get("alternatives") or []), it.get("crop"),
-                 jdumps(it.get("bbox")) if it.get("bbox") else None, "open" if (it.get("marker", "") in tex or it.get("source") == "uncovered") else "dismissed",
-                 jdumps({"marker": it.get("marker"), "source": it.get("source", "reader"), "why": it.get("why"),
-                         "rid": it.get("rid")}), ts))
+        iid = db.exec("INSERT INTO hw_items(doc_id,page,kind,reading,alternatives,crop,bbox,status,meta,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                      (did, it["page"], it["kind"], it["reading"], jdumps(it.get("alternatives") or []), it.get("crop"),
+                       jdumps(it.get("bbox")) if it.get("bbox") else None, "open" if (it.get("marker", "") in tex or it.get("source") == "uncovered") else "dismissed",
+                       jdumps({"marker": it.get("marker"), "source": it.get("source", "reader"), "why": it.get("why"),
+                               "rid": it.get("rid"), **({"learned": it["learned"]} if it.get("learned") else {})}), ts))
+        if it.get("learned"):
+            LE.record_use(db, it["learned"], doc_id=did, item_id=iid, rid=it.get("rid"), before=it["learned"]["before"])
     for nfig, f in figures.items():
         r_ = f["result"]
         if r_["status"] != "ok":
@@ -1181,7 +1192,103 @@ def _context(tex: str, marker: str, n: int = 140) -> str:
     return re.sub(r"\s+", " ", detex("\\begin{document}" + seg + "\\end{document}"))[:2 * n]
 
 
-def resolve_item(db: Database, paths, iid: int, action: str, text: str | None = None, *, recompile: bool = True) -> dict:
+def _reclassify_item(db: Database, paths, it: dict, meta: dict, doc: dict, tex: str, marker: str, found: bool,
+                     text: str | None, new_kind: str | None, recompile: bool) -> dict:
+    """V6: the item's content is of another kind than ATLAS thought — 'formula' (maths) or 'text'. The content (typed or
+    the current reading) is set in the source accordingly, and the change is a verified learning example
+    (category 'classification')."""
+    from ..db import jloads
+    if new_kind not in ("formula", "text"):
+        raise ValueError("Typ muss 'formula' oder 'text' sein")
+    reading = it["reading"] or ""
+    content = (text or "").strip() or re.sub(r"^\\\[|\\\]$|^\$|\$$", "", _plain(reading).strip()).strip()
+    if not content:
+        raise ValueError("Bitte den Inhalt eingeben")
+    old_kind = it["kind"]
+    if new_kind == "formula":
+        body = content.strip("$")
+        target = "display_math" if old_kind in ("region", "display_math") else "inline_math"
+        new_seg = ("\\[\n" + body + "\n\\]") if target == "display_math" else "$" + body + "$"
+        final = body
+    else:
+        target = "word" if old_kind in ("word", "inline_math") else "region"
+        new_seg = LF.sanitize(content)
+        final = content
+    changed = False
+    if found:
+        new_text = tex.replace(marker, new_seg, 1)
+        if new_text != tex:
+            S.write_source(paths, doc, new_text, reason=f"review-{it['id']}-kind")
+            changed = True
+    db.exec("UPDATE hw_items SET status='corrected', corrected=?, updated_at=? WHERE id=?", (content, now_iso(), it["id"]))
+    sample = None
+    crop = S.resolve_file(paths, doc, it["crop"]) if it["crop"] else None
+    if crop:
+        skind = "equation" if new_kind == "formula" else ("word" if target == "word" else "line")
+        sample = PS.add_sample(db, paths.hw_profile, kind=skind, image=crop, machine=_plain(reading), text=final,
+                               status="confirmed", origin="reclassification", source=f"{doc['title']}, S. {it['page']}",
+                               doc_id=doc["id"], meta={"item": it["id"], "rid": meta.get("rid"), "item_kind": old_kind,
+                                                       "corrected_kind": target, "action": "reclassify",
+                                                       "corrected_at": now_iso()})
+        LE.record_example(db, sample, crop, machine=_plain(reading), text=final, sample_kind=skind, item_kind=old_kind,
+                          corrected_kind=target, page=it["page"],
+                          item_box=jloads(it["bbox"], None) if it["bbox"] else None)
+        LE.log(db, sample, "reclassify", f"{old_kind} → {target}")
+    S.refresh_counts(db, it["doc_id"])
+    out = {"ok": True, "source_changed": changed, "marker_found": found, "sample_id": sample, "kind": target}
+    if recompile and changed:
+        out["compile"] = save_and_compile(db, paths, it["doc_id"], None)
+    return out
+
+
+def _apply_learning(items: list[dict], tex: str, revdir: Path, learn_ex: dict, comp: dict) -> str:
+    """V6: uncertain readings of a region checked against verified corrections of other documents (learning.suggest).
+    'apply': the reading is changed, stays marked for review with the original reading as alternative, and the item
+    says why ("verbessert mit n bestätigten Beispielen"); 'suggest': the learned reading is offered as first
+    alternative, nothing in the text changes. The original recognition is always kept (alternatives, usage log)."""
+    from PIL import Image as _Image
+    for it in items:
+        kind = it.get("kind")
+        if kind not in ("word", "inline_math", "display_math") or not it.get("reading"):
+            continue
+        fam = "text" if kind == "word" else "math"
+        exs = learn_ex.get(fam) or []
+        if not exs:
+            continue
+        reading = it["reading"]
+        m = re.match(r"^(\s*(?:\$\$?|\\\[)\s*)(.*?)(\s*(?:\$\$?|\\\])\s*)$", reading, re.S) if fam == "math" else None
+        pre, body, post = (m.group(1), m.group(2), m.group(3)) if m else ("", reading, "")
+        desc = None
+        if kind == "word" and it.get("crop"):
+            f = revdir.parent / it["crop"]
+            if f.exists():
+                try:
+                    desc = LE.descriptor(_Image.open(f))
+                except Exception:  # noqa: BLE001 - without the crop only the context decides
+                    desc = None
+        sug = LE.suggest(body, fam, exs, desc)
+        if not sug or LE.atoms_to_tex(LE.tex_atoms(sug["text"])) == LE.atoms_to_tex(LE.tex_atoms(body)):
+            continue
+        new_reading = pre + sug["text"] + post
+        sug = dict(sug, before=reading)
+        it["learned"] = sug
+        alts = [a for a in (it.get("alternatives") or []) if a != new_reading]
+        if sug["decision"] == "apply" and it.get("marker") and reading in it["marker"] and it["marker"] in tex:
+            new_marker = it["marker"].replace(reading, new_reading, 1)
+            tex = tex.replace(it["marker"], new_marker, 1)
+            it["marker"], it["reading"] = new_marker, new_reading
+            it["alternatives"] = [reading] + alts
+            it["why"] = (it.get("why") or "") + f" · verbessert mit {len(sug['samples'])} bestätigten Beispiel(en)"
+            comp["learned_applied"] = comp.get("learned_applied", 0) + 1
+        else:
+            it["learned"]["decision"] = "suggest"
+            it["alternatives"] = [new_reading] + alts
+            comp["learned_suggested"] = comp.get("learned_suggested", 0) + 1
+    return tex
+
+
+def resolve_item(db: Database, paths, iid: int, action: str, text: str | None = None, *, recompile: bool = True,
+                 new_kind: str | None = None) -> dict:
     """confirm: the reading is right; correct: replace by text; ignore: remove the marker without verification.
     confirm/correct also store a confirmed sample for the personal profile (with the original crop)."""
     it = db.one("SELECT * FROM hw_items WHERE id=?", (iid,))
@@ -1194,8 +1301,10 @@ def resolve_item(db: Database, paths, iid: int, action: str, text: str | None = 
     marker = meta.get("marker") or ""
     kind = it["kind"]
     found = bool(marker) and marker in tex
-    if action not in ("confirm", "correct", "ignore"):
+    if action not in ("confirm", "correct", "ignore", "reclassify"):
         raise ValueError("Unbekannte Aktion")
+    if action == "reclassify":
+        return _reclassify_item(db, paths, it, meta, doc, tex, marker, found, text, new_kind, recompile)
     if action == "correct" and not (text or "").strip():
         raise ValueError("Bitte die richtige Lesung eingeben")
     if meta.get("source") == "uncovered":
@@ -1281,6 +1390,16 @@ def resolve_item(db: Database, paths, iid: int, action: str, text: str | None = 
                                          "corrected_at": now_iso(),
                                          "context": _context(tex, marker), "why": meta.get("why"),
                                          "flag_source": meta.get("source"), "action": action})
+            # V6: learning fields (descriptor of the original crop, structured patterns, category)
+            LE.record_example(db, sample, crop, machine=_plain(reading).strip("$") if kind != "display_math" else
+                              re.sub(r"^\\\[|\\\]$", "", reading.strip()).strip(), text=final, sample_kind=skind,
+                              item_kind=kind, page=it["page"], item_box=jloads(it["bbox"], None) if it["bbox"] else None)
+    if meta.get("learned") and action in ("confirm", "correct"):
+        learned = meta["learned"].get("text") or ""
+        given = reading if action == "confirm" else (text or "")
+        same = LE.atoms_to_tex(LE.tex_atoms(given)) == LE.atoms_to_tex(LE.tex_atoms(learned)) if kind != "word" \
+            else given.strip() == learned.strip()
+        LE.record_outcome(db, iid, kept=same)
     S.refresh_counts(db, it["doc_id"])
     out = {"ok": True, "source_changed": new_text is not None and new_text != tex, "marker_found": found, "sample_id": sample}
     if recompile and out["source_changed"]:

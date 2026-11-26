@@ -505,6 +505,42 @@ MIGRATIONS: list[str] = [
     );
     CREATE INDEX idx_hw_samples_status ON hw_samples(status, kind);
     """,
+    # V6 — learning from corrections: hw_samples is the learning store (one row per verified example); a version log
+    # (every add / disable / enable / rollback) and a usage log (every time an example influenced a recognition)
+    """
+    ALTER TABLE hw_samples ADD COLUMN category TEXT;
+    ALTER TABLE hw_samples ADD COLUMN page INTEGER;
+    ALTER TABLE hw_samples ADD COLUMN item_box TEXT;
+    ALTER TABLE hw_samples ADD COLUMN corrected_kind TEXT;
+    ALTER TABLE hw_samples ADD COLUMN patterns TEXT NOT NULL DEFAULT '[]';
+    ALTER TABLE hw_samples ADD COLUMN descriptor BLOB;
+    ALTER TABLE hw_samples ADD COLUMN active INTEGER NOT NULL DEFAULT 1;
+    ALTER TABLE hw_samples ADD COLUMN uses INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE hw_samples ADD COLUMN helped INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE hw_samples ADD COLUMN hurt INTEGER NOT NULL DEFAULT 0;
+    CREATE TABLE hw_learning_log (
+        id INTEGER PRIMARY KEY,
+        sample_id INTEGER,
+        action TEXT NOT NULL,                     -- add | disable | enable | rollback | reclassify
+        note TEXT,
+        at TEXT NOT NULL
+    );
+    CREATE TABLE hw_learning_uses (
+        id INTEGER PRIMARY KEY,
+        sample_id INTEGER NOT NULL,
+        doc_id INTEGER,
+        item_id INTEGER,
+        rid TEXT,
+        decision TEXT NOT NULL,                   -- applied | suggested | rejected_context
+        similarity REAL,
+        before TEXT,
+        after TEXT,
+        outcome TEXT,                             -- NULL until the user reviews: kept | reverted
+        at TEXT NOT NULL
+    );
+    CREATE INDEX idx_hw_learning_uses_sample ON hw_learning_uses(sample_id);
+    """,
+
 ]
 
 

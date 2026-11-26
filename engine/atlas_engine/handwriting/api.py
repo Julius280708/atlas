@@ -185,9 +185,29 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
     async def hw_resolve(iid: int, body: dict[str, Any]):
         import asyncio
         try:
-            return await asyncio.to_thread(PL.resolve_item, db, paths, iid, str(body.get("action") or ""), body.get("text"))
+            return await asyncio.to_thread(PL.resolve_item, db, paths, iid, str(body.get("action") or ""), body.get("text"),
+                                           new_kind=body.get("kind"))
         except ValueError as e:
             raise HTTPException(400, str(e))
+
+    # ---- V6 learning from corrections ----------------------------------------------------------------------------------
+    @app.get("/hw/learning")
+    async def hw_learning():
+        from . import learning as LE
+        return LE.report(db)
+
+    @app.post("/hw/learning/{sid}/active")
+    async def hw_learning_active(sid: int, body: dict[str, Any]):
+        from . import learning as LE
+        if not db.one("SELECT id FROM hw_samples WHERE id=?", (sid,)):
+            raise HTTPException(404, "Beispiel nicht gefunden")
+        LE.set_active(db, sid, bool(body.get("active")), str(body.get("note") or ""))
+        return {"ok": True}
+
+    @app.get("/hw/learning/log")
+    async def hw_learning_log():
+        return {"log": db.q("SELECT * FROM hw_learning_log ORDER BY id DESC LIMIT 200"),
+                "uses": db.q("SELECT * FROM hw_learning_uses ORDER BY id DESC LIMIT 200")}
 
     @app.post("/hw/documents/{did}/figures/{n}/redo")
     async def hw_redo_figure(did: int, n: int):
@@ -274,7 +294,10 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
             db.set_setting("hw.recognition", body["recognition"])   # V4 adaptive (default) or V3 blocks
         if body.get("profile_mode") in PS.PROFILE_MODES:
             db.set_setting("hw.profile_mode", body["profile_mode"])  # legacy = image examples on every line (old)
-        return {"texteller_check": db.get_setting("hw.texteller_check", True),
+        from . import learning as LE
+        if body.get("learning") in LE.LEARNING_MODES:
+            db.set_setting("hw.learning", body["learning"])          # V6: off | text | text_math (default)
+        return {"texteller_check": db.get_setting("hw.texteller_check", True), "learning": LE.learning_mode(db),
                 "reading": db.get_setting("hw.reading") or "regions", "profile_mode": PS.profile_mode(db),
                 "formula_pass": bool(db.get_setting("hw.formula_pass", False)), "segmentation": db.get_setting("hw.segmentation") or "v5", "recognition": db.get_setting("hw.recognition") or "adaptive",
                 "reader_model": llm.handwriting_model(), "second_reader": llm.role_config("vision").model}
