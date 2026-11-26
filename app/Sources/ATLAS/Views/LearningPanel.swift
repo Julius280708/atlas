@@ -11,6 +11,7 @@ struct HWLearningRecent: Decodable, Hashable, Identifiable {
     let helped: Int
     let hurt: Int
     let active: Bool
+    let pattern: String?
 }
 
 struct HWLearningEvaluation: Decodable, Hashable {
@@ -67,7 +68,7 @@ struct LearningPanel: View {
                         GridRow { Text("Text / Formeln").foregroundStyle(Theme.ink3); Text("\(r.text) / \(r.math)") }
                         GridRow { Text("Gelernte Muster").foregroundStyle(Theme.ink3); Text("\(r.patterns)" + (r.disabled > 0 ? " · \(r.disabled) abgeschaltet" : "")) }
                         GridRow { Text("Verwendet").foregroundStyle(Theme.ink3)
-                            Text("\(r.uses?.filter { $0.key.hasPrefix("applied") }.map(\.value).reduce(0, +) ?? 0) übernommen · \(r.uses?.filter { $0.key.hasPrefix("suggested") }.map(\.value).reduce(0, +) ?? 0) vorgeschlagen · \(r.helped) bestätigt · \(r.hurt) verworfen") }
+                            Text("\(r.uses?.filter { $0.key.hasPrefix("apply") }.map(\.value).reduce(0, +) ?? 0) übernommen · \(r.uses?.filter { $0.key.hasPrefix("suggest") }.map(\.value).reduce(0, +) ?? 0) vorgeschlagen · \(r.helped) bestätigt · \(r.hurt) verworfen") }
                         GridRow { Text("Wirksamkeit").foregroundStyle(Theme.ink3)
                             Text(r.evaluation.status == "MEASURED"
                                  ? "gemessen: \(r.evaluation.fixedApplied + r.evaluation.fixedSuggested) von \(r.evaluation.corrections) Korrekturen auf anderen Dokumenten getroffen, \(r.evaluation.wrong) falsch, \(r.evaluation.regressions) Verschlechterungen"
@@ -86,7 +87,8 @@ struct LearningPanel: View {
                         Text("Zuletzt gelernt").font(Theme.eyebrow).foregroundStyle(Theme.ink3)
                         ForEach(r.recent) { e in
                             HStack(spacing: 8) {
-                                Text("\(e.machine ?? "") → \(e.text ?? "")").font(Theme.mono).lineLimit(1)
+                                Text(e.pattern ?? "\(e.machine ?? "") → \(e.text ?? "")").font(Theme.mono).lineLimit(1)
+                                    .help("\(e.machine ?? "") → \(e.text ?? "")")
                                     .foregroundStyle(e.active ? Theme.ink : Theme.ink3).strikethrough(!e.active)
                                 Text(Self.categoryLabel(e.category ?? "")).font(Theme.caption).foregroundStyle(Theme.ink3)
                                 if e.uses > 0 { Text("\(e.uses)× verwendet").font(Theme.caption).foregroundStyle(Theme.ink3) }

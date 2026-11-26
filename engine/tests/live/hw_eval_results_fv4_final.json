@@ -1,0 +1,4296 @@
+{
+ "model": "qwen3.5:9b",
+ "started": "2026-11-22 21:53",
+ "pages": [
+  {
+   "file": "02-10-2026 Mathe H.pdf",
+   "page": 1,
+   "doc_id": 1,
+   "seconds": 526.3,
+   "compile_ok": true,
+   "review_open": 32,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v4runs/fv4/handwritten/0001-02-10-2026_Mathe_H_S1",
+   "text": {
+    "cer": 0.4719,
+    "wer": 1.1,
+    "words_ref": 20,
+    "words_wrong": 20,
+    "words_wrong_flagged": 0,
+    "words_flagged_total": 14,
+    "words_flagged_correct": 0,
+    "math": [
+     {
+      "ref": "f(x) = a \\cdot x^n",
+      "read": "f'(x) = n \\cdot a \\cdot x^{n-1}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.667,
+      "flagged": true
+     },
+     {
+      "ref": "a \\in \\mathbb{R}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "f(x) = a \\cdot x^n   a \\in \\mathbb{R}   n \\in \\mathbb{N} \\setminus \\{0\\}"
+     },
+     {
+      "ref": "n \\in \\mathbb{N} \\setminus \\{0\\}",
+      "read": "f(x) = a \\cdot x^n   a \\in \\mathbb{R}   n \\in \\mathbb{N} \\setminus \\{0\\}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.522,
+      "flagged": true
+     },
+     {
+      "ref": "f'(x) = n \\cdot a \\cdot x^{n-1}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "f'(x) = n \\cdot a \\cdot x^{n-1}"
+     },
+     {
+      "ref": "F(x) = \\frac{a}{n+1} \\cdot x^{n+1} + c",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": null
+     },
+     {
+      "ref": "c \\in \\mathbb{R}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "f(x) = a \\cdot x^n   a \\in \\mathbb{R}   n \\in \\mathbb{N} \\setminus \\{0\\}"
+     },
+     {
+      "ref": "f(x) = \\sin(x) \\Rightarrow f'(x) = \\cos(x)",
+      "read": "f(x) = \\sin(x) \\Rightarrow f'(x) = \\cos(x)",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "f(x) = \\cos(x) \\Rightarrow f'(x) = -\\sin(x)",
+      "read": "f(x) = \\cos(x) \\Rightarrow f'(x) = -\\sin(x)",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     }
+    ],
+    "math_exact": 0.25,
+    "math_equivalent": 0.25,
+    "math_symbol_acc": 0.399,
+    "math_wrong": 6,
+    "math_wrong_flagged": 2,
+    "math_missing": 4,
+    "math_omitted": 1
+   },
+   "figures": {
+    "expected": 3,
+    "detected": 1,
+    "status": [
+     "flagged"
+    ],
+    "scores": [
+     4.4
+    ],
+    "similarity": [
+     0.436
+    ],
+    "labels": [
+     {
+      "label": "x",
+      "found": true
+     },
+     {
+      "label": "y",
+      "found": true
+     },
+     {
+      "label": "HOP",
+      "found": false
+     },
+     {
+      "label": "TIP",
+      "found": false
+     },
+     {
+      "label": "π",
+      "found": true
+     },
+     {
+      "label": "2π",
+      "found": false
+     },
+     {
+      "label": "3π",
+      "found": false
+     },
+     {
+      "label": "x",
+      "found": true
+     },
+     {
+      "label": "y",
+      "found": true
+     },
+     {
+      "label": "1",
+      "found": true
+     },
+     {
+      "label": "-1",
+      "found": true
+     },
+     {
+      "label": "π",
+      "found": true
+     },
+     {
+      "label": "2π",
+      "found": false
+     },
+     {
+      "label": "x",
+      "found": true
+     },
+     {
+      "label": "1",
+      "found": true
+     },
+     {
+      "label": "-1",
+      "found": true
+     },
+     {
+      "label": "π",
+      "found": true
+     },
+     {
+      "label": "2π",
+      "found": false
+     },
+     {
+      "label": "3π",
+      "found": false
+     }
+    ],
+    "labels_found": 12,
+    "labels_expected": 19,
+    "tikz_in_document": 2
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 18,
+    "read": 14,
+    "second_only": 2,
+    "unread": 1,
+    "empty": 0,
+    "figure_like": 1,
+    "formulas": 25,
+    "formulas_second_only": 2,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 0,
+    "leak_replaced": 0,
+    "formulas_restored": 1,
+    "noise": 1,
+    "uncovered_ink": 3,
+    "cache_hits": 0,
+    "lines": 28
+   },
+   "consensus": {
+    "word_disagree": 1,
+    "math_disagree": 4,
+    "math_agree": 1,
+    "math_unchecked": 13,
+    "math_inconsistent": 0,
+    "known_confusion": 0,
+    "math_second_only": 2,
+    "text_second_only": 1
+   },
+   "review_items": 32,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 18,
+     "reconstructed": 6,
+     "uncertain": 11,
+     "unresolved": 0,
+     "missing": 1,
+     "second_as_text": 1,
+     "coverage": 0.944,
+     "preserved": 0.944,
+     "failures": {
+      "recognition": 12,
+      "reconstruction": 0
+     }
+    },
+    "text": {
+     "regions": 17,
+     "in_pdf": 16,
+     "not_in_pdf": [
+      "p1-r15"
+     ],
+     "not_in_source": [],
+     "coverage": 0.941
+    },
+    "pdf": {
+     "pages": 2,
+     "images": 1,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 1,
+     "tikz": 0,
+     "original_image": 1,
+     "lost": 0,
+     "items": [
+      {
+       "n": 1,
+       "status": "flagged",
+       "rendered_as": "original_image",
+       "method": "trace",
+       "in_source": true
+      }
+     ],
+     "preservation": 1.0
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r15",
+      "p1-r16"
+     ],
+     "line_mix_signals": 0,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 3
+    },
+    "structure": {
+     "roles": {
+      "paragraph": 12,
+      "formula": 4,
+      "heading": 1
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 0,
+     "failed_regions": 0
+    },
+    "regions": {
+     "total": 17,
+     "verified": 1,
+     "share": 0.059,
+     "low_agreement": 7,
+     "items": [
+      {
+       "rid": "p1-r01",
+       "page": 1,
+       "verified": true,
+       "agreement": 1.0,
+       "reasons": [],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r02",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.826,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r03",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "Leser stimmen zu 0% überein"
+       ],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r04",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.871,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r05",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 0% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r06",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r07",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r08",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.875,
+       "reasons": [
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r09",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "nur zweiter Leser",
+        "1 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r10",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.0,
+       "reasons": [
+        "Leser stimmen zu 0% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r11",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r12",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.0,
+       "reasons": [
+        "Leser stimmen zu 0% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r13",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "Leser stimmen zu 0% überein"
+       ],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r14",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "nur zweiter Leser",
+        "1 offene Stelle(n)"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r15",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.052,
+       "reasons": [
+        "nicht im PDF",
+        "15 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 5% überein"
+       ],
+       "source": "block",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r16",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.8,
+       "reasons": [
+        "3 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r18",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.0,
+       "reasons": [
+        "1 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 0% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      }
+     ],
+     "rule": "bestätigt = im PDF, keine offene Stelle, Formeln gesetzt, Übereinstimmung ≥ 80%"
+    },
+    "overall": "UNRELIABLE",
+    "reasons": [
+     "1 Formel(n) fehlen",
+     "Formeln erhalten 94%",
+     "Leser uneinig in 7 von 17 Bereichen"
+    ],
+    "score": 73,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  },
+  {
+   "file": "11-11-2026 Religion H.pdf",
+   "page": 2,
+   "doc_id": 2,
+   "seconds": 151.3,
+   "compile_ok": true,
+   "review_open": 10,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v4runs/fv4/handwritten/0002-11-11-2026_Religion_H_S2",
+   "text": {
+    "cer": 0.2246,
+    "wer": 0.3731,
+    "words_ref": 67,
+    "words_wrong": 15,
+    "words_wrong_flagged": 6,
+    "words_flagged_total": 8,
+    "words_flagged_correct": 2,
+    "math": []
+   },
+   "figures": {
+    "expected": 1,
+    "detected": 0,
+    "status": [],
+    "scores": [],
+    "similarity": [],
+    "labels": [
+     {
+      "label": "Gott",
+      "found": false
+     },
+     {
+      "label": "allmächtig",
+      "found": false
+     },
+     {
+      "label": "beschützt",
+      "found": false
+     },
+     {
+      "label": "hilft",
+      "found": false
+     }
+    ],
+    "labels_found": 0,
+    "labels_expected": 4,
+    "tikz_in_document": 0
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 5,
+    "read": 3,
+    "second_only": 2,
+    "unread": 0,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 2,
+    "formulas_second_only": 0,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 0,
+    "leak_replaced": 0,
+    "formulas_restored": 3,
+    "cache_hits": 0,
+    "lines": 15
+   },
+   "consensus": {
+    "word_disagree": 6,
+    "math_disagree": 0,
+    "math_agree": 1,
+    "math_unchecked": 1,
+    "math_inconsistent": 0,
+    "known_confusion": 0
+   },
+   "review_items": 10,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 6,
+     "reconstructed": 1,
+     "uncertain": 1,
+     "unresolved": 3,
+     "missing": 1,
+     "second_as_text": 2,
+     "coverage": 0.333,
+     "preserved": 0.833,
+     "failures": {
+      "recognition": 4,
+      "reconstruction": 1
+     }
+    },
+    "text": {
+     "regions": 5,
+     "in_pdf": 5,
+     "not_in_pdf": [],
+     "not_in_source": [],
+     "coverage": 1.0
+    },
+    "pdf": {
+     "pages": 1,
+     "images": 0,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 0,
+     "tikz": 0,
+     "original_image": 0,
+     "lost": 0,
+     "items": [],
+     "preservation": null
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r02",
+      "p1-r04"
+     ],
+     "line_mix_signals": 0,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 0
+    },
+    "structure": {
+     "roles": {
+      "paragraph": 3,
+      "heading": 1,
+      "formula": 1
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 1,
+     "failed_regions": 0
+    },
+    "regions": {
+     "total": 5,
+     "verified": 0,
+     "share": 0.0,
+     "low_agreement": 1,
+     "items": [
+      {
+       "rid": "p1-r01",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "nur zweiter Leser",
+        "1 offene Stelle(n)"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r02",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.818,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r03",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "nur zweiter Leser",
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r04",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.0,
+       "reasons": [
+        "3 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 0% überein"
+       ],
+       "source": "block",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r05",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.756,
+       "reasons": [
+        "6 offene Stelle(n)",
+        "Leser stimmen zu 76% überein"
+       ],
+       "source": "paragraph",
+       "class": "prose"
+      }
+     ],
+     "rule": "bestätigt = im PDF, keine offene Stelle, Formeln gesetzt, Übereinstimmung ≥ 80%"
+    },
+    "overall": "UNRELIABLE",
+    "reasons": [
+     "1 Formel(n) fehlen",
+     "Formeln erhalten 83%"
+    ],
+    "score": 73,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  },
+  {
+   "file": "11-11-2026 Religion H.pdf",
+   "page": 3,
+   "doc_id": 3,
+   "seconds": 408.4,
+   "compile_ok": false,
+   "review_open": 30,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v4runs/fv4/handwritten/0003-11-11-2026_Religion_H_S3",
+   "text": {
+    "cer": 0.1645,
+    "wer": 0.3455,
+    "words_ref": 55,
+    "words_wrong": 17,
+    "words_wrong_flagged": 12,
+    "words_flagged_total": 15,
+    "words_flagged_correct": 2,
+    "math": []
+   },
+   "figures": {
+    "expected": 0,
+    "detected": 1,
+    "status": [
+     "flagged"
+    ],
+    "scores": [
+     1.7
+    ],
+    "similarity": [
+     0.169
+    ],
+    "labels": [],
+    "labels_found": 0,
+    "labels_expected": 0,
+    "tikz_in_document": 1
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 20,
+    "read": 4,
+    "second_only": 1,
+    "unread": 13,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 0,
+    "formulas_second_only": 0,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 0,
+    "leak_replaced": 0,
+    "noise": 2,
+    "formulas_restored": 0,
+    "cache_hits": 0,
+    "lines": 59
+   },
+   "consensus": {
+    "word_disagree": 9,
+    "math_disagree": 0,
+    "math_agree": 0,
+    "math_unchecked": 0,
+    "math_inconsistent": 0,
+    "known_confusion": 0
+   },
+   "review_items": 30,
+   "verification": {
+    "compilation": "FAIL",
+    "formulas": {
+     "detected": 0,
+     "reconstructed": 0,
+     "uncertain": 0,
+     "unresolved": 0,
+     "missing": 0,
+     "second_as_text": 2,
+     "coverage": null,
+     "preserved": null,
+     "failures": {
+      "recognition": 0,
+      "reconstruction": 0
+     }
+    },
+    "text": {
+     "regions": 18,
+     "in_pdf": 0,
+     "not_in_pdf": [],
+     "not_in_source": [],
+     "coverage": null
+    },
+    "pdf": {
+     "pages": 0,
+     "empty_pages": [],
+     "images": 0
+    },
+    "diagrams": {
+     "total": 1,
+     "tikz": 0,
+     "original_image": 1,
+     "lost": 0,
+     "items": [
+      {
+       "n": 1,
+       "status": "flagged",
+       "rendered_as": "original_image",
+       "method": "trace",
+       "in_source": true
+      }
+     ],
+     "preservation": 1.0
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r03",
+      "p1-r04",
+      "p1-r19",
+      "p1-r20"
+     ],
+     "line_mix_signals": 0,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 0
+    },
+    "structure": {
+     "roles": {
+      "paragraph": 16,
+      "heading": 2
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 2,
+     "warnings": [],
+     "repaired_or_preserved_lines": 0,
+     "failed_regions": 0
+    },
+    "regions": {
+     "total": 18,
+     "verified": 0,
+     "share": 0.0,
+     "low_agreement": 2,
+     "items": [
+      {
+       "rid": "p1-r02",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "nur zweiter Leser",
+        "1 offene Stelle(n)"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r03",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.714,
+       "reasons": [
+        "6 offene Stelle(n)",
+        "Leser stimmen zu 71% überein"
+       ],
+       "source": "paragraph",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r04",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.742,
+       "reasons": [
+        "8 offene Stelle(n)",
+        "Leser stimmen zu 74% überein"
+       ],
+       "source": "paragraph",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r05",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r06",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r07",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r08",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r09",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r10",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r11",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r13",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r14",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r15",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r16",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r17",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r18",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r19",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "Leser stimmen zu 0% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r20",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.0,
+       "reasons": [
+        "Leser stimmen zu 0% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      }
+     ],
+     "rule": "bestätigt = im PDF, keine offene Stelle, Formeln gesetzt, Übereinstimmung ≥ 80%"
+    },
+    "overall": "FAILED",
+    "reasons": [
+     "LaTeX nicht übersetzt"
+    ],
+    "score": 0,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  },
+  {
+   "file": "14-10-2026 VK H.pdf",
+   "page": 2,
+   "doc_id": 4,
+   "seconds": 354.7,
+   "compile_ok": true,
+   "review_open": 14,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v4runs/fv4/handwritten/0004-14-10-2026_VK_H_S2",
+   "text": {
+    "cer": 0.0294,
+    "wer": 0.075,
+    "words_ref": 40,
+    "words_wrong": 2,
+    "words_wrong_flagged": 0,
+    "words_flagged_total": 0,
+    "words_flagged_correct": 0,
+    "math": [
+     {
+      "ref": "z_1 = 3+2i",
+      "read": "z_1 = 3 + 2i",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "z_2 = -2+3i",
+      "read": "z_2 = -2 + 3i",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "z_3 = 3-2i",
+      "read": "z_3 = 3 - 2i",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "z_4 = -3-2i",
+      "read": "z_4 = -3 - 2i",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "z_1, z_2, z_3",
+      "read": "z_1, z_2, z_3",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "z_4",
+      "read": "z_4",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "z = a + ib",
+      "read": "z = a + bi",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.667,
+      "flagged": true
+     },
+     {
+      "ref": "|z| = |a + bi| = \\sqrt{a^2 + b^2}",
+      "read": "|z| = |a + bi| = \\sqrt{a^2 + b^2}",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "|z_1| = \\sqrt{3^2 + 2^2} = \\sqrt{13}",
+      "read": "1201 = \\sqrt{8^2 + 2^2} = \\sqrt{13}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.808,
+      "flagged": true
+     }
+    ],
+    "math_exact": 0.778,
+    "math_equivalent": 0.778,
+    "math_symbol_acc": 0.942,
+    "math_wrong": 2,
+    "math_wrong_flagged": 2,
+    "math_missing": 0,
+    "math_omitted": 0
+   },
+   "figures": {
+    "expected": 2,
+    "detected": 2,
+    "status": [
+     "flagged",
+     "doubtful"
+    ],
+    "scores": [
+     6.2,
+     6.7
+    ],
+    "similarity": [
+     0.622,
+     0.67
+    ],
+    "labels": [
+     {
+      "label": "Re",
+      "found": false
+     },
+     {
+      "label": "Im",
+      "found": false
+     },
+     {
+      "label": "z_1",
+      "found": true
+     },
+     {
+      "label": "z_2",
+      "found": false
+     },
+     {
+      "label": "z_3",
+      "found": false
+     },
+     {
+      "label": "z_4",
+      "found": false
+     },
+     {
+      "label": "a",
+      "found": true
+     },
+     {
+      "label": "b",
+      "found": true
+     }
+    ],
+    "labels_found": 3,
+    "labels_expected": 8,
+    "tikz_in_document": 2
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 16,
+    "read": 11,
+    "second_only": 0,
+    "unread": 0,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 19,
+    "formulas_second_only": 2,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 1,
+    "leak_replaced": 0,
+    "noise": 5,
+    "formulas_restored": 1,
+    "cache_hits": 0,
+    "lines": 22
+   },
+   "consensus": {
+    "word_disagree": 0,
+    "math_disagree": 4,
+    "math_agree": 2,
+    "math_unchecked": 5,
+    "math_inconsistent": 0,
+    "known_confusion": 0,
+    "math_second_only": 2
+   },
+   "review_items": 14,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 17,
+     "reconstructed": 4,
+     "uncertain": 12,
+     "unresolved": 1,
+     "missing": 0,
+     "second_as_text": 0,
+     "coverage": 0.941,
+     "preserved": 1.0,
+     "failures": {
+      "recognition": 13,
+      "reconstruction": 0
+     }
+    },
+    "text": {
+     "regions": 11,
+     "in_pdf": 10,
+     "not_in_pdf": [
+      "p1-r06"
+     ],
+     "not_in_source": [],
+     "coverage": 0.909
+    },
+    "pdf": {
+     "pages": 2,
+     "images": 1,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 2,
+     "tikz": 1,
+     "original_image": 1,
+     "lost": 0,
+     "items": [
+      {
+       "n": 1,
+       "status": "flagged",
+       "rendered_as": "original_image",
+       "method": "trace",
+       "in_source": true
+      },
+      {
+       "n": 2,
+       "status": "doubtful",
+       "rendered_as": "tikz",
+       "method": "trace",
+       "in_source": true
+      }
+     ],
+     "preservation": 1.0
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r04",
+      "p1-r14"
+     ],
+     "line_mix_signals": 1,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 0
+    },
+    "structure": {
+     "roles": {
+      "paragraph": 9,
+      "formula": 1,
+      "heading": 1
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 0,
+     "failed_regions": 0
+    },
+    "regions": {
+     "total": 11,
+     "verified": 3,
+     "share": 0.273,
+     "low_agreement": 3,
+     "items": [
+      {
+       "rid": "p1-r02",
+       "page": 1,
+       "verified": true,
+       "agreement": 1.0,
+       "reasons": [],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r03",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.331,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 33% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r04",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.593,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 59% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r05",
+       "page": 1,
+       "verified": true,
+       "agreement": 1.0,
+       "reasons": [],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r06",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.178,
+       "reasons": [
+        "nicht im PDF",
+        "2 offene Stelle(n)",
+        "3 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 18% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r07",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r11",
+       "page": 1,
+       "verified": true,
+       "agreement": 1.0,
+       "reasons": [],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r12",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.068,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "3 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 7% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r13",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.5,
+       "reasons": [
+        "Leser stimmen zu 50% überein"
+       ],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r14",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.982,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r15",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.785,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 78% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      }
+     ],
+     "rule": "bestätigt = im PDF, keine offene Stelle, Formeln gesetzt, Übereinstimmung ≥ 80%"
+    },
+    "overall": "NEEDS REVIEW",
+    "reasons": [
+     "14 Stellen zu prüfen",
+     "1 Formel(n) nur als Original",
+     "Segmentierung prüfen",
+     "1 Zeichnung(en) nur als Original",
+     "8 von 11 Bereichen nicht bestätigt"
+    ],
+    "score": 73,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  },
+  {
+   "file": "21-10-2026 VK H.pdf",
+   "page": 2,
+   "doc_id": 5,
+   "seconds": 489.5,
+   "compile_ok": true,
+   "review_open": 17,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v4runs/fv4/handwritten/0005-21-10-2026_VK_H_S2",
+   "text": {
+    "cer": 0.3769,
+    "wer": 0.3953,
+    "words_ref": 43,
+    "words_wrong": 3,
+    "words_wrong_flagged": 1,
+    "words_flagged_total": 1,
+    "words_flagged_correct": 0,
+    "math": [
+     {
+      "ref": "\\arg(-1-i) = \\frac{5}{4}\\pi",
+      "read": "\\arg(-1-i)=\\frac{5}{4}\\pi",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "\\arg(-2+3i) = \\pi - 0,98",
+      "read": "\\arg(-2+3i)=\\pi-0{,}58",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.95,
+      "flagged": true
+     },
+     {
+      "ref": "\\arg(-4+3i) = \\pi - 0,64 \\approx 2,49",
+      "read": "(-4;3.) =  - 0{,}64 = 2{,}49",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.64,
+      "flagged": true
+     },
+     {
+      "ref": "z = \\cos(\\varphi) + i \\cdot \\sin(\\varphi)",
+      "read": "2 = \\cos(\\varphi) + i \\cdot \\sin(\\varphi)",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.968,
+      "flagged": true
+     },
+     {
+      "ref": "e^{i\\varphi} = \\cos\\varphi + i \\cdot \\sin\\varphi",
+      "read": "e^{i\\varphi} = \\cos\\varphi + i \\cdot \\sin\\varphi",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "z = r \\cdot (\\cos\\varphi + i \\cdot \\sin\\varphi)",
+      "read": "z = r \\cdot (\\cos\\varphi + i \\cdot \\sin\\varphi)",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "z = r \\cdot e^{i\\varphi}",
+      "read": "z = r \\cdot e^{i\\varphi}",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "r = \\sqrt{a^2+b^2}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": null
+     },
+     {
+      "ref": "\\varphi = \\arg(z)",
+      "read": "\\sin(\\varphi)=\\ln(z)",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.55,
+      "flagged": false
+     }
+    ],
+    "math_exact": 0.444,
+    "math_equivalent": 0.444,
+    "math_symbol_acc": 0.79,
+    "math_wrong": 5,
+    "math_wrong_flagged": 3,
+    "math_missing": 1,
+    "math_omitted": 1
+   },
+   "figures": {
+    "expected": 2,
+    "detected": 2,
+    "status": [
+     "flagged",
+     "flagged"
+    ],
+    "scores": [
+     4.4,
+     5.5
+    ],
+    "similarity": [
+     0.436,
+     0.554
+    ],
+    "labels": [
+     {
+      "label": "Re",
+      "found": false
+     },
+     {
+      "label": "Im",
+      "found": false
+     },
+     {
+      "label": "2+3i",
+      "found": false
+     },
+     {
+      "label": "-2+3i",
+      "found": false
+     },
+     {
+      "label": "2-3i",
+      "found": false
+     },
+     {
+      "label": "0,98",
+      "found": false
+     },
+     {
+      "label": "-0,98",
+      "found": false
+     },
+     {
+      "label": "1",
+      "found": true
+     },
+     {
+      "label": "-1",
+      "found": false
+     },
+     {
+      "label": "z",
+      "found": true
+     },
+     {
+      "label": "φ",
+      "found": false
+     },
+     {
+      "label": "sin(φ) = Im(z)",
+      "found": false
+     },
+     {
+      "label": "cos(φ) = Re(z)",
+      "found": false
+     }
+    ],
+    "labels_found": 2,
+    "labels_expected": 13,
+    "tikz_in_document": 2
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 27,
+    "read": 19,
+    "second_only": 1,
+    "unread": 1,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 17,
+    "formulas_second_only": 3,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 0,
+    "leak_replaced": 0,
+    "formulas_restored": 2,
+    "noise": 6,
+    "cache_hits": 0,
+    "lines": 55
+   },
+   "consensus": {
+    "word_disagree": 1,
+    "math_disagree": 4,
+    "math_agree": 2,
+    "math_unchecked": 0,
+    "math_inconsistent": 1,
+    "known_confusion": 0,
+    "math_second_only": 3
+   },
+   "review_items": 17,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 16,
+     "reconstructed": 1,
+     "uncertain": 13,
+     "unresolved": 2,
+     "missing": 0,
+     "second_as_text": 0,
+     "coverage": 0.875,
+     "preserved": 1.0,
+     "failures": {
+      "recognition": 15,
+      "reconstruction": 0
+     }
+    },
+    "text": {
+     "regions": 21,
+     "in_pdf": 21,
+     "not_in_pdf": [],
+     "not_in_source": [],
+     "coverage": 1.0
+    },
+    "pdf": {
+     "pages": 3,
+     "images": 3,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 2,
+     "tikz": 0,
+     "original_image": 2,
+     "lost": 0,
+     "items": [
+      {
+       "n": 1,
+       "status": "flagged",
+       "rendered_as": "original_image",
+       "method": "trace",
+       "in_source": true
+      },
+      {
+       "n": 2,
+       "status": "flagged",
+       "rendered_as": "original_image",
+       "method": "trace",
+       "in_source": true
+      }
+     ],
+     "preservation": 1.0
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r01",
+      "p1-r02",
+      "p1-r04",
+      "p1-r09",
+      "p1-r10",
+      "p1-r11",
+      "p1-r12",
+      "p1-r14",
+      "p1-r15",
+      "p1-r20",
+      "p1-r22"
+     ],
+     "line_mix_signals": 0,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 0
+    },
+    "structure": {
+     "roles": {
+      "paragraph": 14,
+      "formula": 7
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 0,
+     "failed_regions": 0
+    },
+    "regions": {
+     "total": 21,
+     "verified": 3,
+     "share": 0.143,
+     "low_agreement": 6,
+     "items": [
+      {
+       "rid": "p1-r01",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r02",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r04",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.75,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 75% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r08",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.0,
+       "reasons": [
+        "Leser stimmen zu 0% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r09",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 0% überein"
+       ],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r10",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 0% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r11",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r12",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.9,
+       "reasons": [
+        "1 offene Stelle(n)"
+       ],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r13",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "nur zweiter Leser",
+        "1 offene Stelle(n)"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r14",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.323,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 32% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r15",
+       "page": 1,
+       "verified": true,
+       "agreement": 1.0,
+       "reasons": [],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r16",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r17",
+       "page": 1,
+       "verified": true,
+       "agreement": 1.0,
+       "reasons": [],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r18",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r19",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.198,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 20% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r20",
+       "page": 1,
+       "verified": true,
+       "agreement": 1.0,
+       "reasons": [],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r21",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.264,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 26% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r22",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r23",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r24",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "keine unabhängige Lesung"
+       ],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r25",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      }
+     ],
+     "rule": "bestätigt = im PDF, keine offene Stelle, Formeln gesetzt, Übereinstimmung ≥ 80%"
+    },
+    "overall": "NEEDS REVIEW",
+    "reasons": [
+     "17 Stellen zu prüfen",
+     "2 Formel(n) nur als Original",
+     "Segmentierung prüfen",
+     "2 Zeichnung(en) nur als Original",
+     "18 von 21 Bereichen nicht bestätigt"
+    ],
+    "score": 70,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  },
+  {
+   "file": "25-09-2026 Mathe H.pdf",
+   "page": 1,
+   "doc_id": 6,
+   "seconds": 448.3,
+   "compile_ok": true,
+   "review_open": 32,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v4runs/fv4/handwritten/0006-25-09-2026_Mathe_H_S1",
+   "text": {
+    "cer": 0.526,
+    "wer": 0.7037,
+    "words_ref": 27,
+    "words_wrong": 13,
+    "words_wrong_flagged": 2,
+    "words_flagged_total": 3,
+    "words_flagged_correct": 1,
+    "math": [
+     {
+      "ref": "a = 1",
+      "read": "x=-1",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.5,
+      "flagged": false
+     },
+     {
+      "ref": "a = 0",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "\\alpha = 0"
+     },
+     {
+      "ref": "a = -\\frac{1}{3}",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": null
+     },
+     {
+      "ref": "\\sqrt{3}, -\\sqrt{3}",
+      "read": "\\sqrt{6}, -\\sqrt{3}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.929,
+      "flagged": true
+     },
+     {
+      "ref": "f_0(x) = x^3",
+      "read": "f_0(x) = x^3",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "x = -1",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "x=-1"
+     },
+     {
+      "ref": "f_a(x) = x^3 - 3ax",
+      "read": "\\log_{y} f_a(x) = x^3 - 3ax",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.7,
+      "flagged": true
+     },
+     {
+      "ref": "f_a'(x) = 3x^2 - 3a",
+      "read": "x_a'(x) = 3x^2 - 3a",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.933,
+      "flagged": true
+     },
+     {
+      "ref": "f_a'(-1) = 3 \\cdot (-1)^2 - 3a",
+      "read": "f_a'(-1) = 3\\cdot (-1)^2 = 3a",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.95,
+      "flagged": true
+     },
+     {
+      "ref": "= 3 - 3a = m",
+      "read": "= 3 = 3a = m",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.857,
+      "flagged": true
+     },
+     {
+      "ref": "f_a(-1) = (-1)^3 - 3 \\cdot a \\cdot (-1)",
+      "read": "f_{a}(-1) = (-3a)^{3} - 8 \\cdot a - (-1)",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.833,
+      "flagged": true
+     },
+     {
+      "ref": "= -1 + 3a = y",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": null
+     },
+     {
+      "ref": "y = mx + t",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": null
+     },
+     {
+      "ref": "-1 + 3a = (3 - 3a) \\cdot (-1) + t",
+      "read": "-1 + 8a^3 = 3(3 - 3a)(-1)^2 + 1",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.696,
+      "flagged": true
+     },
+     {
+      "ref": "-1 + 3a = 3a - 3 + t",
+      "read": "-1 + 3a = 3a - 3 + t   1 - 3a + 1",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.667,
+      "flagged": true
+     },
+     {
+      "ref": "0 = -2 + t",
+      "read": "0 = -2 + 1^{I_{ -}E}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.455,
+      "flagged": true
+     },
+     {
+      "ref": "2 = t",
+      "read": "t_2=t",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.6,
+      "flagged": true
+     },
+     {
+      "ref": "y = (3 - 3a)x + 2",
+      "read": "y = (3 - 3a)x + 2   \\text{Schas durch } (0|2)",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.423,
+      "flagged": true
+     }
+    ],
+    "math_exact": 0.056,
+    "math_equivalent": 0.056,
+    "math_symbol_acc": 0.53,
+    "math_wrong": 17,
+    "math_wrong_flagged": 11,
+    "math_missing": 5,
+    "math_omitted": 3
+   },
+   "figures": {
+    "expected": 1,
+    "detected": 1,
+    "status": [
+     "flagged"
+    ],
+    "scores": [
+     3.3
+    ],
+    "similarity": [
+     0.333
+    ],
+    "labels": [
+     {
+      "label": "x",
+      "found": true
+     },
+     {
+      "label": "y",
+      "found": true
+     },
+     {
+      "label": "(1)",
+      "found": true
+     },
+     {
+      "label": "(2)",
+      "found": true
+     },
+     {
+      "label": "(3)",
+      "found": true
+     }
+    ],
+    "labels_found": 5,
+    "labels_expected": 5,
+    "tikz_in_document": 1
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 23,
+    "read": 13,
+    "second_only": 1,
+    "unread": 0,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 37,
+    "formulas_second_only": 4,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 0,
+    "leak_replaced": 0,
+    "noise": 9,
+    "formulas_restored": 1,
+    "cache_hits": 0,
+    "lines": 26
+   },
+   "consensus": {
+    "word_disagree": 3,
+    "math_disagree": 12,
+    "math_agree": 1,
+    "math_unchecked": 7,
+    "math_inconsistent": 0,
+    "known_confusion": 0,
+    "math_second_only": 4
+   },
+   "review_items": 32,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 33,
+     "reconstructed": 1,
+     "uncertain": 31,
+     "unresolved": 1,
+     "missing": 0,
+     "second_as_text": 0,
+     "coverage": 0.97,
+     "preserved": 1.0,
+     "failures": {
+      "recognition": 32,
+      "reconstruction": 0
+     }
+    },
+    "text": {
+     "regions": 14,
+     "in_pdf": 14,
+     "not_in_pdf": [],
+     "not_in_source": [],
+     "coverage": 1.0
+    },
+    "pdf": {
+     "pages": 2,
+     "images": 1,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 1,
+     "tikz": 0,
+     "original_image": 1,
+     "lost": 0,
+     "items": [
+      {
+       "n": 1,
+       "status": "flagged",
+       "rendered_as": "original_image",
+       "method": "scene",
+       "in_source": true
+      }
+     ],
+     "preservation": 1.0
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r02",
+      "p1-r21"
+     ],
+     "line_mix_signals": 0,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 0
+    },
+    "structure": {
+     "roles": {
+      "paragraph": 8,
+      "numbered": 1,
+      "formula": 5
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 0,
+     "failed_regions": 0
+    },
+    "regions": {
+     "total": 14,
+     "verified": 0,
+     "share": 0.0,
+     "low_agreement": 3,
+     "items": [
+      {
+       "rid": "p1-r02",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.632,
+       "reasons": [
+        "13 offene Stelle(n)",
+        "15 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 63% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r05",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r11",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.706,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "Leser stimmen zu 71% überein"
+       ],
+       "source": "block",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r12",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.889,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r13",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r14",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.875,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r15",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r16",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.667,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 67% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r17",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.36,
+       "reasons": [
+        "4 offene Stelle(n)",
+        "3 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 36% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r18",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.333,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 33% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r19",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.909,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r20",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.254,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 25% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r21",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.877,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r22",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "nur zweiter Leser",
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": null,
+       "class": null
+      }
+     ],
+     "rule": "bestätigt = im PDF, keine offene Stelle, Formeln gesetzt, Übereinstimmung ≥ 80%"
+    },
+    "overall": "NEEDS REVIEW",
+    "reasons": [
+     "32 Stellen zu prüfen",
+     "1 Formel(n) nur als Original",
+     "Segmentierung prüfen",
+     "1 Zeichnung(en) nur als Original",
+     "14 von 14 Bereichen nicht bestätigt"
+    ],
+    "score": 71,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  },
+  {
+   "file": "30-09-2026 Mathe H.pdf",
+   "page": 1,
+   "doc_id": 7,
+   "seconds": 1423.3,
+   "compile_ok": true,
+   "review_open": 14,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v4runs/fv4/handwritten/0007-30-09-2026_Mathe_H_S1",
+   "text": {
+    "cer": 0.2537,
+    "wer": 0.36,
+    "words_ref": 25,
+    "words_wrong": 8,
+    "words_wrong_flagged": 1,
+    "words_flagged_total": 1,
+    "words_flagged_correct": 0,
+    "math": [
+     {
+      "ref": "f'",
+      "read": "f'",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "f'",
+      "read": "f'",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     }
+    ],
+    "math_exact": 1.0,
+    "math_equivalent": 1.0,
+    "math_symbol_acc": 1.0,
+    "math_wrong": 0,
+    "math_wrong_flagged": 0,
+    "math_missing": 0,
+    "math_omitted": 0
+   },
+   "figures": {
+    "expected": 3,
+    "detected": 2,
+    "status": [
+     "flagged",
+     "flagged"
+    ],
+    "scores": [
+     6.5,
+     null
+    ],
+    "similarity": [
+     0.647,
+     null
+    ],
+    "labels": [
+     {
+      "label": "x",
+      "found": true
+     },
+     {
+      "label": "y",
+      "found": true
+     },
+     {
+      "label": "HOP",
+      "found": false
+     },
+     {
+      "label": "WEP",
+      "found": false
+     },
+     {
+      "label": "m=0",
+      "found": false
+     },
+     {
+      "label": "G_F",
+      "found": false
+     },
+     {
+      "label": "x",
+      "found": true
+     },
+     {
+      "label": "y",
+      "found": true
+     },
+     {
+      "label": "m=0",
+      "found": false
+     },
+     {
+      "label": "y=1",
+      "found": true
+     },
+     {
+      "label": "G_f",
+      "found": false
+     },
+     {
+      "label": "x",
+      "found": true
+     },
+     {
+      "label": "y",
+      "found": true
+     },
+     {
+      "label": "G_f'",
+      "found": false
+     }
+    ],
+    "labels_found": 7,
+    "labels_expected": 14,
+    "tikz_in_document": 1
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 17,
+    "read": 9,
+    "second_only": 2,
+    "unread": 0,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 15,
+    "formulas_second_only": 1,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 0,
+    "leak_replaced": 0,
+    "formulas_restored": 2,
+    "noise": 6,
+    "uncovered_ink": 1,
+    "cache_hits": 0,
+    "lines": 21
+   },
+   "consensus": {
+    "word_disagree": 1,
+    "math_disagree": 2,
+    "math_agree": 5,
+    "math_unchecked": 1,
+    "math_inconsistent": 0,
+    "known_confusion": 0,
+    "math_second_only": 1
+   },
+   "review_items": 14,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 17,
+     "reconstructed": 1,
+     "uncertain": 14,
+     "unresolved": 1,
+     "missing": 1,
+     "second_as_text": 0,
+     "coverage": 0.882,
+     "preserved": 0.941,
+     "failures": {
+      "recognition": 16,
+      "reconstruction": 0
+     }
+    },
+    "text": {
+     "regions": 11,
+     "in_pdf": 11,
+     "not_in_pdf": [],
+     "not_in_source": [],
+     "coverage": 1.0
+    },
+    "pdf": {
+     "pages": 2,
+     "images": 1,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 2,
+     "tikz": 0,
+     "original_image": 2,
+     "lost": 0,
+     "items": [
+      {
+       "n": 1,
+       "status": "flagged",
+       "rendered_as": "original_image",
+       "method": "trace",
+       "in_source": true
+      },
+      {
+       "n": 2,
+       "status": "flagged",
+       "rendered_as": "original_image",
+       "method": null,
+       "in_source": true
+      }
+     ],
+     "preservation": 1.0
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r01"
+     ],
+     "line_mix_signals": 0,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 1
+    },
+    "structure": {
+     "roles": {
+      "heading": 1,
+      "paragraph": 6,
+      "margin": 2,
+      "formula": 2
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 0,
+     "failed_regions": 0
+    },
+    "regions": {
+     "total": 11,
+     "verified": 2,
+     "share": 0.182,
+     "low_agreement": 3,
+     "items": [
+      {
+       "rid": "p1-r01",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.909,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend"
+       ],
+       "source": "paragraph",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r02",
+       "page": 1,
+       "verified": true,
+       "agreement": 1.0,
+       "reasons": [],
+       "source": "paragraph",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r03",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.333,
+       "reasons": [
+        "Leser stimmen zu 33% überein"
+       ],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r04",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.222,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "3 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 22% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r05",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "nur zweiter Leser",
+        "1 offene Stelle(n)",
+        "4 Formel(n) unsicher/fehlend"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r06",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r11",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.333,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "3 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 33% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r12",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "nur zweiter Leser",
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": null,
+       "class": null
+      },
+      {
+       "rid": "p1-r13",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r14",
+       "page": 1,
+       "verified": true,
+       "agreement": 1.0,
+       "reasons": [],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r16",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)"
+       ],
+       "source": "block",
+       "class": "math"
+      }
+     ],
+     "rule": "bestätigt = im PDF, keine offene Stelle, Formeln gesetzt, Übereinstimmung ≥ 80%"
+    },
+    "overall": "UNRELIABLE",
+    "reasons": [
+     "1 Formel(n) fehlen",
+     "Formeln erhalten 94%"
+    ],
+    "score": 70,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  },
+  {
+   "file": "30-09-2026 VK H.pdf",
+   "page": 2,
+   "doc_id": 8,
+   "seconds": 388.9,
+   "compile_ok": true,
+   "review_open": 19,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v4runs/fv4/handwritten/0008-30-09-2026_VK_H_S2",
+   "text": {
+    "cer": 0.1055,
+    "wer": 0.2745,
+    "words_ref": 51,
+    "words_wrong": 12,
+    "words_wrong_flagged": 0,
+    "words_flagged_total": 2,
+    "words_flagged_correct": 2,
+    "math": [
+     {
+      "ref": "Im(z) = b",
+      "read": "\\operatorname{Im}(z) = 6",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.857,
+      "flagged": false
+     },
+     {
+      "ref": "z = 2+5i",
+      "read": "1)   z = 2 + 5i",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.75,
+      "flagged": true
+     },
+     {
+      "ref": "Re(z) = 2",
+      "read": "\\operatorname{Re}(z)=2  \\operatorname{Im}(z)=5",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.5,
+      "flagged": true
+     },
+     {
+      "ref": "Im(z) = 5",
+      "read": "\\operatorname{Re}(z) = 9   \\operatorname{Im}(z) = -6",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.4,
+      "flagged": true
+     },
+     {
+      "ref": "z = 7-6i",
+      "read": "z = 9 - 6i",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.833,
+      "flagged": true
+     },
+     {
+      "ref": "Re(z) = 7",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "\\operatorname{Re}(z)=2  \\operatorname{Im}(z)=5"
+     },
+     {
+      "ref": "Im(z) = -6",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "\\operatorname{Im}(z) = 6"
+     },
+     {
+      "ref": "z = i-3",
+      "read": "z = i - 3",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "Re(z) = -3",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "\\operatorname{Re}(z) = 9   \\operatorname{Im}(z) = -6"
+     },
+     {
+      "ref": "Im(z) = 1",
+      "read": "\\ln(2) = 1",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.5,
+      "flagged": true
+     },
+     {
+      "ref": "z = 28",
+      "read": "z = 28",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "Re(z) = 28",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "\\operatorname{Re}(z)=2  \\operatorname{Im}(z)=5"
+     },
+     {
+      "ref": "Im(z) = 0",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "\\operatorname{Im}(z) = 6"
+     },
+     {
+      "ref": "z = -28",
+      "read": "z=-28",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "Re(z) = 0",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "\\operatorname{Re}(z)=2  \\operatorname{Im}(z)=5"
+     },
+     {
+      "ref": "Im(z) = -28",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": null
+     },
+     {
+      "ref": "b = 0",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "\\underline{b=0}"
+     },
+     {
+      "ref": "i^1 = i",
+      "read": "i^n = i",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.8,
+      "flagged": true
+     },
+     {
+      "ref": "i^2 = -1",
+      "read": "i^2 = -1",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "i^3 = i^2 \\cdot i = -1 \\cdot i = -i",
+      "read": "i^{-3} = i^{-2} \\cdot i = -1 \\cdot i = -i",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.895,
+      "flagged": true
+     },
+     {
+      "ref": "i^4 = i^2 \\cdot i^2 = (-1)(-1) = 1",
+      "read": "i^{-4} = i^{2} \\cdot i^{-2} = (-1) \\cdot (-1) = 1",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.88,
+      "flagged": false
+     },
+     {
+      "ref": "i^5 = i^4 \\cdot i = 1 \\cdot i = i",
+      "read": "i^{-5} = i^{-4} \\cdot i = 1 \\cdot i = i",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.882,
+      "flagged": false
+     },
+     {
+      "ref": "i^6 = i^4 \\cdot i^2 = 1 \\cdot i^2 = -1",
+      "read": "i^{6} \\cdot i^{4} \\cdot i^{2} = 1 \\cdot i^{2} = -1",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.95,
+      "flagged": false
+     },
+     {
+      "ref": "i^7 = i^4 \\cdot i^3 = 1 \\cdot i^3 = -i",
+      "read": "i^4 \\cdot i^3 = 1",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.45,
+      "flagged": true
+     },
+     {
+      "ref": "i^8 = i^4 \\cdot i^4 = 1",
+      "read": "i^8 = i",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.417,
+      "flagged": true
+     },
+     {
+      "ref": "i^9 = i",
+      "read": "i^3 = -i",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.667,
+      "flagged": false
+     },
+     {
+      "ref": "i^{10} = -1",
+      "read": "i^{40} = -1",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.857,
+      "flagged": false
+     },
+     {
+      "ref": "i^{11} = -i",
+      "read": "i^2 = -1",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.571,
+      "flagged": true
+     },
+     {
+      "ref": "i^{12} = 1",
+      "read": "i^{n2} = 1",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.833,
+      "flagged": true
+     }
+    ],
+    "math_exact": 0.138,
+    "math_equivalent": 0.138,
+    "math_symbol_acc": 0.553,
+    "math_wrong": 25,
+    "math_wrong_flagged": 11,
+    "math_missing": 8,
+    "math_omitted": 1
+   },
+   "figures": {
+    "expected": 0,
+    "detected": 0,
+    "status": [],
+    "scores": [],
+    "similarity": [],
+    "labels": [],
+    "labels_found": 0,
+    "labels_expected": 0,
+    "tikz_in_document": 0
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 15,
+    "read": 15,
+    "second_only": 0,
+    "unread": 0,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 39,
+    "formulas_second_only": 1,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 0,
+    "leak_replaced": 0,
+    "formulas_restored": 2,
+    "cache_hits": 0,
+    "lines": 34
+   },
+   "consensus": {
+    "word_disagree": 2,
+    "math_disagree": 9,
+    "math_agree": 11,
+    "math_unchecked": 11,
+    "math_inconsistent": 1,
+    "known_confusion": 0,
+    "math_second_only": 1
+   },
+   "review_items": 19,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 37,
+     "reconstructed": 13,
+     "uncertain": 22,
+     "unresolved": 2,
+     "missing": 0,
+     "second_as_text": 0,
+     "coverage": 0.946,
+     "preserved": 1.0,
+     "failures": {
+      "recognition": 24,
+      "reconstruction": 0
+     }
+    },
+    "text": {
+     "regions": 15,
+     "in_pdf": 14,
+     "not_in_pdf": [
+      "p1-r02"
+     ],
+     "not_in_source": [],
+     "coverage": 0.933
+    },
+    "pdf": {
+     "pages": 2,
+     "images": 0,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 0,
+     "tikz": 0,
+     "original_image": 0,
+     "lost": 0,
+     "items": [],
+     "preservation": null
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r04",
+      "p1-r05",
+      "p1-r06",
+      "p1-r07",
+      "p1-r08",
+      "p1-r09",
+      "p1-r11"
+     ],
+     "line_mix_signals": 0,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 0
+    },
+    "structure": {
+     "roles": {
+      "paragraph": 11,
+      "formula": 3,
+      "heading": 1
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 0,
+     "failed_regions": 0
+    },
+    "regions": {
+     "total": 15,
+     "verified": 3,
+     "share": 0.2,
+     "low_agreement": 7,
+     "items": [
+      {
+       "rid": "p1-r01",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.01,
+       "reasons": [
+        "1 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 1% überein"
+       ],
+       "source": "block",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r02",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.351,
+       "reasons": [
+        "nicht im PDF",
+        "2 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 35% überein"
+       ],
+       "source": "block",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r03",
+       "page": 1,
+       "verified": true,
+       "agreement": 1.0,
+       "reasons": [],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r04",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.938,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "3 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r05",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.041,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 4% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r06",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.471,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 47% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r07",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.979,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "paragraph",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r08",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.911,
+       "reasons": [
+        "3 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r09",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.867,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r10",
+       "page": 1,
+       "verified": true,
+       "agreement": 1.0,
+       "reasons": [],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r11",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r12",
+       "page": 1,
+       "verified": true,
+       "agreement": 1.0,
+       "reasons": [],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r13",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.371,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "3 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 37% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r14",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.321,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 32% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r15",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.086,
+       "reasons": [
+        "3 offene Stelle(n)",
+        "4 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 9% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      }
+     ],
+     "rule": "bestätigt = im PDF, keine offene Stelle, Formeln gesetzt, Übereinstimmung ≥ 80%"
+    },
+    "overall": "UNRELIABLE",
+    "reasons": [
+     "Leser uneinig in 7 von 15 Bereichen"
+    ],
+    "score": 81,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  },
+  {
+   "file": "30-09-2026 VK H.pdf",
+   "page": 3,
+   "doc_id": 9,
+   "seconds": 433.8,
+   "compile_ok": true,
+   "review_open": 23,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v4runs/fv4/handwritten/0009-30-09-2026_VK_H_S3",
+   "text": {
+    "cer": 0.0758,
+    "wer": 0.1087,
+    "words_ref": 46,
+    "words_wrong": 5,
+    "words_wrong_flagged": 3,
+    "words_flagged_total": 4,
+    "words_flagged_correct": 1,
+    "math": [
+     {
+      "ref": "i^{67} = i^{64} \\cdot i^3 = -i",
+      "read": "i^{67} = i^{64} \\cdot i^3 = -i",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "i^{2026} = i^{2024} \\cdot i^2 = -1",
+      "read": "i^{2028} = i^{2024} \\cdot i^2 = -1",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.95,
+      "flagged": true
+     },
+     {
+      "ref": "(2+3i) + (4+5i) = 6+8i",
+      "read": "(2 + 3i) + (4 + 5i) = 6 + 8i",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "z_1 = a_1 + b_1 i",
+      "read": "z_1 = a_1 + b_1 i",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "z_2 = a_2 + b_2 i",
+      "read": "z_2 = a_2 + b_2 i",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "z_1 + z_2 = (a_1 + a_2) + (b_1 + b_2) \\cdot i",
+      "read": "z_1 + z_2 = (a_1 + a_2) + (b_1 + b_2) \\cdot i",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "(2+6i) + (-2+18i) = 24i",
+      "read": "(2+6i)+(-2+18i)=24i",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "(2+3i) - (4+5i) = -2-2i",
+      "read": "(2 + 3i) - (4 + 5i) = -2 - 2i",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "(7-7i) - (-28-10i) = 35+3i",
+      "read": "(7 - 7i) - (-28 - 10i) = 35 + 3i",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "i^2 = -1",
+      "read": "i^2 = -1",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": false
+     },
+     {
+      "ref": "4i \\cdot 5i = 20i^2 = -20",
+      "read": "4i\\cdot 5i=20i^2=-20",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "i \\cdot (1+2i) = i + 2i^2 = i - 2",
+      "read": "i \\cdot (1 + 2i) : i \\cdot 2i^2 = i - 2",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.895,
+      "flagged": true
+     },
+     {
+      "ref": "(1+2i) \\cdot (7+5i) = 7 + 7 \\cdot 2i + 5i \\cdot 1 + 2i \\cdot 5i",
+      "read": "(1 + 2i) \\cdot (7 + 5i) = 7 + 9 \\cdot 2i + 8i \\cdot 1 + 2i \\cdot 5i",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.935,
+      "flagged": false
+     },
+     {
+      "ref": "= -3 + 19i",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": null
+     },
+     {
+      "ref": "(1-2i) \\cdot (1+2i) = 1^2 - (2i)^2 = 1 - 4i^2 = 5",
+      "read": "(1-2i)\\cdot(1+2i) = 1^2 - (2i)^2 = 1 - 4i^2 = 5",
+      "exact": true,
+      "equivalent": true,
+      "symbol_acc": 1.0,
+      "flagged": true
+     },
+     {
+      "ref": "(1-2i) \\cdot (3+6i) = 3 + 6i - 6i - 12i^2",
+      "read": "(1-2i)\\cdot(8+6i) = 8 + 6i - 16i - \\frac{12i^2}{?12}",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.694,
+      "flagged": true
+     },
+     {
+      "ref": "= 15",
+      "read": "\\in 1 5",
+      "exact": false,
+      "equivalent": false,
+      "symbol_acc": 0.4,
+      "flagged": true
+     }
+    ],
+    "math_exact": 0.647,
+    "math_equivalent": 0.647,
+    "math_symbol_acc": 0.875,
+    "math_wrong": 6,
+    "math_wrong_flagged": 4,
+    "math_missing": 1,
+    "math_omitted": 1
+   },
+   "figures": {
+    "expected": 0,
+    "detected": 0,
+    "status": [],
+    "scores": [],
+    "similarity": [],
+    "labels": [],
+    "labels_found": 0,
+    "labels_expected": 0,
+    "tikz_in_document": 0
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 17,
+    "read": 15,
+    "second_only": 0,
+    "unread": 1,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 21,
+    "formulas_second_only": 2,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 1,
+    "leak_replaced": 0,
+    "formulas_restored": 1,
+    "cache_hits": 0,
+    "lines": 31
+   },
+   "consensus": {
+    "word_disagree": 5,
+    "math_disagree": 5,
+    "math_agree": 4,
+    "math_unchecked": 5,
+    "math_inconsistent": 0,
+    "known_confusion": 0,
+    "text_second_only": 2,
+    "math_second_only": 2
+   },
+   "review_items": 23,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 18,
+     "reconstructed": 3,
+     "uncertain": 14,
+     "unresolved": 1,
+     "missing": 0,
+     "second_as_text": 0,
+     "coverage": 0.944,
+     "preserved": 1.0,
+     "failures": {
+      "recognition": 15,
+      "reconstruction": 0
+     }
+    },
+    "text": {
+     "regions": 16,
+     "in_pdf": 16,
+     "not_in_pdf": [],
+     "not_in_source": [],
+     "coverage": 1.0
+    },
+    "pdf": {
+     "pages": 2,
+     "images": 0,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 0,
+     "tikz": 0,
+     "original_image": 0,
+     "lost": 0,
+     "items": [],
+     "preservation": null
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r01",
+      "p1-r02",
+      "p1-r06",
+      "p1-r14"
+     ],
+     "line_mix_signals": 1,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 0
+    },
+    "structure": {
+     "roles": {
+      "paragraph": 13,
+      "numbered": 1,
+      "formula": 2
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 0,
+     "failed_regions": 0
+    },
+    "regions": {
+     "total": 16,
+     "verified": 1,
+     "share": 0.062,
+     "low_agreement": 2,
+     "items": [
+      {
+       "rid": "p1-r01",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.941,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r02",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.533,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "Leser stimmen zu 53% überein"
+       ],
+       "source": "block",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r03",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r04",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.48,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 48% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r05",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.8,
+       "reasons": [
+        "2 offene Stelle(n)"
+       ],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r06",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.714,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "Leser stimmen zu 71% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r07",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.862,
+       "reasons": [
+        "3 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r08",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "Leser stimmen zu 0% überein"
+       ],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r09",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.75,
+       "reasons": [
+        "Leser stimmen zu 75% überein"
+       ],
+       "source": "paragraph",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r11",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.643,
+       "reasons": [
+        "3 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 64% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r12",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r13",
+       "page": 1,
+       "verified": true,
+       "agreement": 0.937,
+       "reasons": [],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r14",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.848,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "3 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r15",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.667,
+       "reasons": [
+        "2 offene Stelle(n)",
+        "2 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 67% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r16",
+       "page": 1,
+       "verified": false,
+       "agreement": 1.0,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r17",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "nicht gelesen",
+        "1 offene Stelle(n)",
+        "keine unabhängige Lesung"
+       ],
+       "source": null,
+       "class": null
+      }
+     ],
+     "rule": "bestätigt = im PDF, keine offene Stelle, Formeln gesetzt, Übereinstimmung ≥ 80%"
+    },
+    "overall": "NEEDS REVIEW",
+    "reasons": [
+     "23 Stellen zu prüfen",
+     "1 Formel(n) nur als Original",
+     "Segmentierung prüfen",
+     "15 von 16 Bereichen nicht bestätigt"
+    ],
+    "score": 81,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  },
+  {
+   "file": "Test.pdf",
+   "page": 2,
+   "doc_id": 10,
+   "seconds": 222.8,
+   "compile_ok": true,
+   "review_open": 9,
+   "dir": "/private/tmp/claude-501/-Users-julius-Projects/d8416203-cca3-4664-a105-779c1f731a9f/scratchpad/v4runs/fv4/handwritten/0010-Test_S2",
+   "text": {
+    "cer": 0.1803,
+    "wer": 0.2667,
+    "words_ref": 45,
+    "words_wrong": 9,
+    "words_wrong_flagged": 5,
+    "words_flagged_total": 7,
+    "words_flagged_correct": 1,
+    "math": [
+     {
+      "ref": "F = -k \\cdot x",
+      "read": null,
+      "exact": false,
+      "symbol_acc": 0.0,
+      "flagged": false,
+      "inside_other": "F = -\\frac{k}{m} \\cdot x^{\\frac{3}{2}} \\text{ bzw. }"
+     }
+    ],
+    "math_exact": 0.0,
+    "math_equivalent": 0.0,
+    "math_symbol_acc": 0.0,
+    "math_wrong": 1,
+    "math_wrong_flagged": 0,
+    "math_missing": 1,
+    "math_omitted": 0
+   },
+   "figures": {
+    "expected": 0,
+    "detected": 0,
+    "status": [],
+    "scores": [],
+    "similarity": [],
+    "labels": [],
+    "labels_found": 0,
+    "labels_expected": 0,
+    "tikz_in_document": 0
+   },
+   "repaired_bands": 0,
+   "failed_bands": 0,
+   "reading": "regions",
+   "readers": {
+    "primary": "qwen3-vl:8b-instruct",
+    "second": "qwen3.5:9b"
+   },
+   "completeness": {
+    "regions": 11,
+    "read": 7,
+    "second_only": 0,
+    "unread": 0,
+    "empty": 0,
+    "figure_like": 0,
+    "formulas": 4,
+    "formulas_second_only": 0,
+    "leak_example": 0,
+    "leak_neighbour": 0,
+    "unlocated": 0,
+    "leak_replaced": 0,
+    "formulas_restored": 0,
+    "noise": 3,
+    "cache_hits": 0,
+    "lines": 17
+   },
+   "consensus": {
+    "word_disagree": 4,
+    "math_disagree": 2,
+    "math_agree": 1,
+    "math_unchecked": 0,
+    "math_inconsistent": 0,
+    "known_confusion": 0
+   },
+   "review_items": 9,
+   "verification": {
+    "compilation": "PASS",
+    "formulas": {
+     "detected": 3,
+     "reconstructed": 2,
+     "uncertain": 1,
+     "unresolved": 0,
+     "missing": 0,
+     "second_as_text": 0,
+     "coverage": 1.0,
+     "preserved": 1.0,
+     "failures": {
+      "recognition": 1,
+      "reconstruction": 0
+     }
+    },
+    "text": {
+     "regions": 7,
+     "in_pdf": 6,
+     "not_in_pdf": [
+      "p1-r02"
+     ],
+     "not_in_source": [],
+     "coverage": 0.857
+    },
+    "pdf": {
+     "pages": 2,
+     "images": 0,
+     "empty_pages": []
+    },
+    "diagrams": {
+     "total": 0,
+     "tikz": 0,
+     "original_image": 0,
+     "lost": 0,
+     "items": [],
+     "preservation": null
+    },
+    "segmentation": {
+     "status": "WARNING",
+     "multi_line_regions": [
+      "p1-r01",
+      "p1-r03",
+      "p1-r05"
+     ],
+     "line_mix_signals": 0,
+     "reading_order_inversions": 0,
+     "uncovered_ink": 0
+    },
+    "structure": {
+     "roles": {
+      "heading": 3,
+      "paragraph": 4
+     },
+     "tables": "nicht erkannt (nicht unterstützt)"
+    },
+    "latex": {
+     "errors": 0,
+     "warnings": [],
+     "repaired_or_preserved_lines": 0,
+     "failed_regions": 0
+    },
+    "regions": {
+     "total": 7,
+     "verified": 0,
+     "share": 0.0,
+     "low_agreement": 1,
+     "items": [
+      {
+       "rid": "p1-r01",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.909,
+       "reasons": [
+        "1 offene Stelle(n)"
+       ],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r02",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.615,
+       "reasons": [
+        "nicht im PDF",
+        "2 offene Stelle(n)",
+        "Leser stimmen zu 62% überein"
+       ],
+       "source": "block",
+       "class": "math"
+      },
+      {
+       "rid": "p1-r03",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.499,
+       "reasons": [
+        "4 offene Stelle(n)",
+        "1 Formel(n) unsicher/fehlend",
+        "Leser stimmen zu 50% überein"
+       ],
+       "source": "block",
+       "class": "mixed"
+      },
+      {
+       "rid": "p1-r04",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.667,
+       "reasons": [
+        "1 offene Stelle(n)",
+        "Leser stimmen zu 67% überein"
+       ],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r05",
+       "page": 1,
+       "verified": false,
+       "agreement": 0.65,
+       "reasons": [
+        "3 offene Stelle(n)",
+        "Leser stimmen zu 65% überein"
+       ],
+       "source": "paragraph",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r08",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "keine unabhängige Lesung"
+       ],
+       "source": "block",
+       "class": "prose"
+      },
+      {
+       "rid": "p1-r11",
+       "page": 1,
+       "verified": false,
+       "agreement": null,
+       "reasons": [
+        "keine unabhängige Lesung"
+       ],
+       "source": "block",
+       "class": "prose"
+      }
+     ],
+     "rule": "bestätigt = im PDF, keine offene Stelle, Formeln gesetzt, Übereinstimmung ≥ 80%"
+    },
+    "overall": "UNRELIABLE",
+    "reasons": [
+     "Textabdeckung 86%"
+    ],
+    "score": 85,
+    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
+   }
+  }
+ ],
+ "summary": {
+  "pages": 10,
+  "cer_mean": 0.2409,
+  "wer_weighted": 0.3461,
+  "words_wrong": 104,
+  "words_wrong_flagged": 30,
+  "math_n": 93,
+  "math_exact": 0.333,
+  "math_equivalent": 0.333,
+  "math_symbol_acc": 0.658,
+  "math_wrong": 62,
+  "math_wrong_flagged": 33,
+  "math_silent_errors": 29,
+  "math_correct_flagged": 20,
+  "math_not_own_segment": 20,
+  "math_omitted": 7,
+  "figures_expected": 12,
+  "figures_detected": 9,
+  "figure_status": [
+   "flagged",
+   "flagged",
+   "flagged",
+   "doubtful",
+   "flagged",
+   "flagged",
+   "flagged",
+   "flagged",
+   "flagged"
+  ],
+  "labels_found": 29,
+  "labels_expected": 63,
+  "compile_ok": 9,
+  "seconds_total": 4847.3,
+  "words_flagged_correct": 9,
+  "review_items": 200,
+  "regions_unread": 16,
+  "regions_second_only": 9
+ }
+}

@@ -150,12 +150,21 @@ def tex_atoms(tex: str) -> list[str]:
 
 
 def atoms_to_tex(atoms: list[str]) -> str:
-    """Atoms back to LaTeX; a space after a command that would otherwise run into a following letter (\\nu x)."""
+    """Atoms back to readable LaTeX: spaces around relations and binary operators and between two letters / commands
+    (\\nu x, m b); none before scripts, brackets, primes."""
+    rel = {"=", "<", ">", "+", "-", "\\leq", "\\geq", "\\neq", "\\approx", "\\in", "\\Rightarrow", "\\to", "\\cdot",
+           "\\times", "\\pm", "\\rightarrow", "\\equiv"}
     out = ""
+    prev = ""
     for a in atoms:
-        if out and re.search(r"\\[A-Za-z]+$", out) and re.match(r"[A-Za-z]", a):
-            out += " "
+        if out:
+            if a in rel or prev in rel:
+                out += " "
+            elif re.match(r"[A-Za-z0-9\\]", a) and re.search(r"[A-Za-z]$|\\[A-Za-z]+(\{.*\})?$", out) \
+                    and not a.startswith(("^", "_")):
+                out += " "
         out += a
+        prev = a
     return out
 
 
@@ -452,6 +461,8 @@ def report(db) -> dict:
             "by_category": {c: sum(1 for r in corr if r["category"] == c) for c in CATEGORIES if any(r["category"] == c for r in corr)},
             "patterns": len(pats), "disabled": sum(1 for r in rows if not r["active"]),
             "recent": [{"id": r["id"], "machine": r["machine"], "text": r["text"], "category": r["category"],
+                        "pattern": next((" ".join(p["from"]) + " → " + " ".join(p["to"]) for p in jloads(r["patterns"], [])
+                                         if p.get("from") and p.get("to")), None),
                         "uses": r["uses"], "helped": r["helped"], "hurt": r["hurt"], "active": bool(r["active"])} for r in recent],
             "uses": {f"{u['decision']}:{u['outcome'] or 'open'}": u["n"] for u in uses},
             "helped": sum(r["helped"] for r in rows), "hurt": sum(r["hurt"] for r in rows),

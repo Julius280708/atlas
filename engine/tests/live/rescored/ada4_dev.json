@@ -1,0 +1,392 @@
+{
+ "run": "hw_eval_results_ada4_dev.json",
+ "reference": "reference.json",
+ "pages": [
+  {
+   "file": "16-09-2026 Mathe H.pdf",
+   "page": 1,
+   "category": [
+    "Mathematik"
+   ],
+   "seconds": 226.9,
+   "compile_ok": true,
+   "cer": 0.0711,
+   "wer": 0.2769,
+   "formulas": 6,
+   "reading_order": {
+    "pairs": 4,
+    "in_order": 4,
+    "accuracy": 1.0
+   },
+   "formula_exact": 1,
+   "formula_symbol_acc": 0.821,
+   "formula_omitted": 0,
+   "formula_merged": 0,
+   "formula_wrong_unflagged": 0,
+   "coverage": {
+    "detected": 11,
+    "reconstructed": 0,
+    "uncertain": 11,
+    "unresolved": 0,
+    "missing": 0,
+    "coverage": 1.0,
+    "preserved": 1.0
+   },
+   "segmentation": {
+    "ref_lines": 12,
+    "matched": 9,
+    "alone": 3,
+    "merged_lines": 6,
+    "unmatched": 3,
+    "accuracy": 0.333,
+    "regions": 12,
+    "multi_line_regions": 3
+   },
+   "pdf": {
+    "pdf": true,
+    "word_recall": 0.875,
+    "formula_recall": 1.0,
+    "verified": false
+   },
+   "drawings": {
+    "expected": 3,
+    "detected": 4,
+    "tikz": 0,
+    "original_image": 4,
+    "labels": 6,
+    "labels_in_tikz": 6
+   },
+   "verification": "NEEDS REVIEW"
+  },
+  {
+   "file": "30-09-2026 VK H.pdf",
+   "page": 1,
+   "category": [
+    "Mathematik"
+   ],
+   "seconds": 82.9,
+   "compile_ok": true,
+   "cer": 0.1492,
+   "wer": 0.3247,
+   "formulas": 10,
+   "reading_order": {
+    "pairs": 9,
+    "in_order": 8,
+    "accuracy": 0.889
+   },
+   "formula_exact": 8,
+   "formula_symbol_acc": 0.875,
+   "formula_omitted": 0,
+   "formula_merged": 1,
+   "formula_wrong_unflagged": 0,
+   "coverage": {
+    "detected": 14,
+    "reconstructed": 6,
+    "uncertain": 6,
+    "unresolved": 1,
+    "missing": 1,
+    "coverage": 0.857,
+    "preserved": 0.929
+   },
+   "segmentation": {
+    "ref_lines": 16,
+    "matched": 16,
+    "alone": 9,
+    "merged_lines": 7,
+    "unmatched": 0,
+    "accuracy": 0.562,
+    "regions": 15,
+    "multi_line_regions": 2
+   },
+   "pdf": {
+    "pdf": true,
+    "word_recall": 0.946,
+    "formula_recall": 1.0,
+    "verified": true
+   },
+   "drawings": {
+    "expected": 1,
+    "detected": 1,
+    "tikz": 1,
+    "original_image": 0,
+    "labels": 13,
+    "labels_in_tikz": 5
+   },
+   "verification": "UNRELIABLE"
+  },
+  {
+   "file": "21-10-2026 Religion H.pdf",
+   "page": 1,
+   "category": [
+    "Religion"
+   ],
+   "seconds": 42.0,
+   "compile_ok": true,
+   "cer": 0.1275,
+   "wer": 0.232,
+   "formulas": 0,
+   "reading_order": {
+    "pairs": 10,
+    "in_order": 10,
+    "accuracy": 1.0
+   },
+   "formula_exact": 0,
+   "formula_symbol_acc": null,
+   "formula_omitted": 0,
+   "formula_merged": 0,
+   "formula_wrong_unflagged": 0,
+   "coverage": {
+    "detected": 7,
+    "reconstructed": 0,
+    "uncertain": 2,
+    "unresolved": 5,
+    "missing": 0,
+    "coverage": 0.286,
+    "preserved": 1.0
+   },
+   "segmentation": {
+    "ref_lines": 14,
+    "matched": 14,
+    "alone": 12,
+    "merged_lines": 2,
+    "unmatched": 0,
+    "accuracy": 0.857,
+    "regions": 20,
+    "multi_line_regions": 6
+   },
+   "pdf": {
+    "pdf": true,
+    "word_recall": 0.894,
+    "formula_recall": null,
+    "verified": false
+   },
+   "drawings": {
+    "expected": 0,
+    "detected": 0,
+    "tikz": 0,
+    "original_image": 0,
+    "labels": 0,
+    "labels_in_tikz": 0
+   },
+   "verification": "NEEDS REVIEW"
+  },
+  {
+   "file": "Test.pdf",
+   "page": 1,
+   "category": [
+    "Chemie"
+   ],
+   "seconds": 59.1,
+   "compile_ok": true,
+   "cer": 0.1391,
+   "wer": 0.2474,
+   "formulas": 1,
+   "reading_order": {
+    "pairs": 11,
+    "in_order": 11,
+    "accuracy": 1.0
+   },
+   "formula_exact": 0,
+   "formula_symbol_acc": 0.0,
+   "formula_omitted": 1,
+   "formula_merged": 0,
+   "formula_wrong_unflagged": 0,
+   "coverage": {
+    "detected": 1,
+    "reconstructed": 1,
+    "uncertain": 0,
+    "unresolved": 0,
+    "missing": 0,
+    "coverage": 1.0,
+    "preserved": 1.0
+   },
+   "segmentation": {
+    "ref_lines": 14,
+    "matched": 13,
+    "alone": 9,
+    "merged_lines": 4,
+    "unmatched": 1,
+    "accuracy": 0.692,
+    "regions": 13,
+    "multi_line_regions": 6
+   },
+   "pdf": {
+    "pdf": true,
+    "word_recall": 0.889,
+    "formula_recall": 1.0,
+    "verified": false
+   },
+   "drawings": {
+    "expected": 1,
+    "detected": 1,
+    "tikz": 0,
+    "original_image": 1,
+    "labels": 2,
+    "labels_in_tikz": 2
+   },
+   "verification": "NEEDS REVIEW"
+  },
+  {
+   "file": "24-09-2026 Mathe H.pdf",
+   "page": 1,
+   "category": [
+    "Mathematik"
+   ],
+   "seconds": 82.5,
+   "compile_ok": true,
+   "cer": 0.318,
+   "wer": 0.525,
+   "formulas": 14,
+   "reading_order": {
+    "pairs": 1,
+    "in_order": 1,
+    "accuracy": 1.0
+   },
+   "formula_exact": 5,
+   "formula_symbol_acc": 0.737,
+   "formula_omitted": 1,
+   "formula_merged": 1,
+   "formula_wrong_unflagged": 1,
+   "coverage": {
+    "detected": 26,
+    "reconstructed": 8,
+    "uncertain": 18,
+    "unresolved": 0,
+    "missing": 0,
+    "coverage": 1.0,
+    "preserved": 1.0
+   },
+   "segmentation": {
+    "ref_lines": 19,
+    "matched": 17,
+    "alone": 6,
+    "merged_lines": 11,
+    "unmatched": 2,
+    "accuracy": 0.353,
+    "regions": 13,
+    "multi_line_regions": 3
+   },
+   "pdf": {
+    "pdf": true,
+    "word_recall": 0.815,
+    "formula_recall": 1.0,
+    "verified": false
+   },
+   "drawings": {
+    "expected": 1,
+    "detected": 1,
+    "tikz": 0,
+    "original_image": 1,
+    "labels": 0,
+    "labels_in_tikz": 0
+   },
+   "verification": "UNRELIABLE"
+  }
+ ],
+ "summary": {
+  "pages": 5,
+  "cer_mean": 0.161,
+  "reading_order_accuracy": 0.971,
+  "wer_mean": 0.3212,
+  "formulas": 31,
+  "formula_exact": 0.452,
+  "formula_symbol_acc": 0.774,
+  "formula_omission_rate": 0.065,
+  "formula_merged": 2,
+  "formula_wrong_unflagged": 1,
+  "ledger_detected": 59,
+  "formula_coverage": 0.881,
+  "formula_preserved": 0.983,
+  "formula_missing": 1,
+  "segmentation_accuracy": 0.565,
+  "lines_unmatched": 6,
+  "compile_ok": 5,
+  "pdf_word_recall": 0.884,
+  "verified_conversion": 1,
+  "drawings_expected": 6,
+  "drawings_detected": 7,
+  "drawings_tikz": 1,
+  "drawing_labels": "13/21",
+  "seconds_mean": 98.7
+ },
+ "by_category": {
+  "Chemie": {
+   "pages": 1,
+   "cer_mean": 0.1391,
+   "reading_order_accuracy": 1.0,
+   "wer_mean": 0.2474,
+   "formulas": 1,
+   "formula_exact": 0.0,
+   "formula_symbol_acc": 0.0,
+   "formula_omission_rate": 1.0,
+   "formula_merged": 0,
+   "formula_wrong_unflagged": 0,
+   "ledger_detected": 1,
+   "formula_coverage": 1.0,
+   "formula_preserved": 1.0,
+   "formula_missing": 0,
+   "segmentation_accuracy": 0.692,
+   "lines_unmatched": 1,
+   "compile_ok": 1,
+   "pdf_word_recall": 0.889,
+   "verified_conversion": 0,
+   "drawings_expected": 1,
+   "drawings_detected": 1,
+   "drawings_tikz": 0,
+   "drawing_labels": "2/2",
+   "seconds_mean": 59.1
+  },
+  "Mathematik": {
+   "pages": 3,
+   "cer_mean": 0.1794,
+   "reading_order_accuracy": 0.929,
+   "wer_mean": 0.3755,
+   "formulas": 30,
+   "formula_exact": 0.467,
+   "formula_symbol_acc": 0.8,
+   "formula_omission_rate": 0.033,
+   "formula_merged": 2,
+   "formula_wrong_unflagged": 1,
+   "ledger_detected": 51,
+   "formula_coverage": 0.961,
+   "formula_preserved": 0.98,
+   "formula_missing": 1,
+   "segmentation_accuracy": 0.429,
+   "lines_unmatched": 5,
+   "compile_ok": 3,
+   "pdf_word_recall": 0.879,
+   "verified_conversion": 1,
+   "drawings_expected": 5,
+   "drawings_detected": 6,
+   "drawings_tikz": 1,
+   "drawing_labels": "11/19",
+   "seconds_mean": 130.8
+  },
+  "Religion": {
+   "pages": 1,
+   "cer_mean": 0.1275,
+   "reading_order_accuracy": 1.0,
+   "wer_mean": 0.232,
+   "formulas": 0,
+   "formula_exact": null,
+   "formula_symbol_acc": null,
+   "formula_omission_rate": null,
+   "formula_merged": 0,
+   "formula_wrong_unflagged": 0,
+   "ledger_detected": 7,
+   "formula_coverage": 0.286,
+   "formula_preserved": 1.0,
+   "formula_missing": 0,
+   "segmentation_accuracy": 0.857,
+   "lines_unmatched": 0,
+   "compile_ok": 1,
+   "pdf_word_recall": 0.894,
+   "verified_conversion": 0,
+   "drawings_expected": 0,
+   "drawings_detected": 0,
+   "drawings_tikz": 0,
+   "drawing_labels": "0/0",
+   "seconds_mean": 42.0
+  }
+ }
+}

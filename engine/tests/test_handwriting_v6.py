@@ -34,7 +34,7 @@ def test_one_document_alone_is_only_a_suggestion_two_documents_apply():
     assert s["decision"] == "suggest" and s["docs"] == 1 and len(s["samples"]) == L.MAX_PER_DOC   # no domination
     two = one + [_ex(4, 11, ["v"], ["\\nu"])]
     s2 = L.suggest("v(t) = 3t", "math", two)
-    assert s2["decision"] == "apply" and s2["text"] == "\\nu(t)=3t" and s2["docs"] == 2
+    assert s2["decision"] == "apply" and s2["text"] == "\\nu(t) = 3t" and s2["docs"] == 2
 
 
 def test_context_decides_not_the_subject():
@@ -42,7 +42,7 @@ def test_context_decides_not_the_subject():
     assert L.suggest("x^2 + 1", "math", exs) is None                      # no 'v' in the reading: nothing applies
     sub = [_ex(1, 10, ["2"], ["^{2}"], "subsup", left="x"), _ex(2, 11, ["2"], ["^{2}"], "subsup", left="x")]
     assert L.suggest("a2 + 1", "math", sub) is None                       # recorded after 'x', not after 'a'
-    assert L.suggest("x2 + 1", "math", sub)["text"] == "x^{2}+1"
+    assert L.suggest("x2 + 1", "math", sub)["text"] == "x^{2} + 1"
 
 
 def test_contradicting_corrections_are_never_applied():
