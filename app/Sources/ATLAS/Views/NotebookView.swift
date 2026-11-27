@@ -128,7 +128,9 @@ struct NoteEditor: View {
     private func header(_ n: NoteDetail) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                TextField("Titel", text: $title).textFieldStyle(.plain).font(Theme.title(22))
+                // long titles wrap (up to 3 lines) instead of being clipped by the tab picker
+                TextField("Titel", text: $title, axis: .vertical).textFieldStyle(.plain).font(Theme.title(22))
+                    .lineLimit(1...3)
                     .onSubmit { patch(["title": title]) }
                 Spacer()
                 Picker("", selection: $tab) {

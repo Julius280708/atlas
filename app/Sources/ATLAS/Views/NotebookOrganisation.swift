@@ -264,6 +264,7 @@ struct NotebookOrganiser: View {
     @State private var error: String?
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -278,10 +279,15 @@ struct NotebookOrganiser: View {
                 if loadingPreview { HStack { ProgressView().controlSize(.small); Text("Vorschau wird berechnet…").font(Theme.caption) } }
                 if let p = preview { previewPanel(p) }
                 learningPanel
-                snapshotsPanel
+                snapshotsPanel.id("organise-snapshots")
             }
             .padding(24).frame(maxWidth: 900, alignment: .leading)
             .frame(maxWidth: .infinity)
+        }
+        // inspection only (ATLAS_INSPECT, scripts/ui_inspect.sh nav scroll/organise-…): no input events needed
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("atlasScrollTo"))) { n in
+            if let id = n.object as? String, id.hasPrefix("organise-") { withAnimation { proxy.scrollTo(id, anchor: .top) } }
+        }
         }
         .task { await load(); if (overview?.pending ?? 0) > 0 { await loadPreview() } }
         .confirmationDialog("Vorgeschlagene Ordnung übernehmen?", isPresented: $confirmApply) {
@@ -348,7 +354,7 @@ struct NotebookOrganiser: View {
                 }
                 let newCats = p["newCategories"]?.array ?? []
                 if !newCats.isEmpty {
-                    Text("Neue Kategorien (\(newCats.count))").font(Theme.heading)
+                    Text("Neue Kategorien (\(newCats.count))").font(Theme.heading).id("organise-new")
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(Array(newCats.enumerated()), id: \.offset) { _, c in
                             HStack {
@@ -376,9 +382,23 @@ struct NotebookOrganiser: View {
                         }
                     }
                 }
+                let overlaps = p["newCategoryOverlaps"]?.array ?? []
+                if !overlaps.isEmpty {
+                    Text("Neue Kategorien, die einer anderen ähneln").font(Theme.heading).id("organise-overlaps")
+                    Text("Würden beim Übernehmen getrennt angelegt. Danach im Notizbuch per Rechtsklick zusammenführen, falls es dasselbe Thema ist.")
+                        .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                    ForEach(Array(overlaps.enumerated()), id: \.offset) { _, m in
+                        HStack {
+                            Text("\(m["aLabel"]?.string ?? "")\(m["aNew"]?.bool == true ? " (neu)" : "") ↔ \(m["bLabel"]?.string ?? "")\(m["bNew"]?.bool == true ? " (neu)" : "")")
+                                .font(Theme.body)
+                            Text(m["why"]?.string ?? "").font(Theme.caption).foregroundStyle(Theme.ink3)
+                            Spacer()
+                        }
+                    }
+                }
                 let review = p["review"]?.array ?? []
                 if !review.isEmpty {
-                    Text("Zur Überprüfung (\(review.count))").font(Theme.heading)
+                    Text("Zur Überprüfung (\(review.count))").font(Theme.heading).id("organise-review")
                     ForEach(Array(review.prefix(40).enumerated()), id: \.offset) { _, d in docRow(d) }
                 }
                 let docs = (p["documents"]?.array ?? []).filter { $0["confidence"]?.string == "hoch" && $0["userAssigned"]?.bool != true }
@@ -390,7 +410,7 @@ struct NotebookOrganiser: View {
                 }
                 HStack {
                     Spacer()
-                    Button("3 · Ordnung übernehmen") { confirmApply = true }
+                    Button("3 · Ordnung übernehmen") { confirmApply = true }.id("organise-apply")
                         .buttonStyle(.borderedProminent).tint(Theme.accent)
                         .disabled(job != nil || (s?["pending"]?.int ?? 0) == 0)
                         .help((s?["pending"]?.int ?? 0) == 0 ? "Keine neuen Vorschläge – erst analysieren" : "")

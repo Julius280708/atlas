@@ -870,7 +870,10 @@ struct SearchResultsView: View {
                                 }
                                 .font(Theme.caption).lineLimit(1)
                                 if let e = r.excerpt, !e.isEmpty {
-                                    Text(e).font(Theme.caption).foregroundStyle(Theme.ink).lineLimit(3)
+                                    // same readable form as the list previews: no Markdown markers, LaTeX as symbols
+                                    Text(plainLabel(e.replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "**", with: "")
+                                                     .replacingOccurrences(of: "#", with: ""), limit: 400))
+                                        .font(Theme.caption).foregroundStyle(Theme.ink).lineLimit(3)
                                         .padding(8).frame(maxWidth: .infinity, alignment: .leading)
                                         .background(Theme.surfaceSunken, in: RoundedRectangle(cornerRadius: 6))
                                 }

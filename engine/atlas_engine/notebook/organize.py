@@ -47,6 +47,7 @@ GENRE_LABEL = {"explanation": "Erklärung", "theory": "Theorie", "exercises": "�
                "formulas": "Formelsammlung", "summary": "Zusammenfassung", "reminder": "Notiz", "reference": "Referenz",
                "mixed": "Gemischt"}
 NEAR_DUPLICATE = 0.97
+SAME_SOURCE = 0.85             # same original file name + this similar = the same document read twice
 SMALL_CHANGE = 0.85            # estimated Jaccard of word 4-grams above which an edit keeps the classification
 VERIFIED_NEAR = 0.80           # a user-verified document this similar is evidence for/against a classification
 
@@ -251,7 +252,8 @@ async def analyse(db: Database, llm, note_id: int, *, force: bool = False) -> di
     h = hashlib.sha1((C.content_hash(text) + VERSION).encode()).hexdigest()
     prev = jloads(n["classification"], {}) or {}
     sketch = shingles(text)
-    if not force and n["analysed_hash"] == h:
+    # a failed analysis (model unavailable, unusable answer) is never "already analysed": it is retried next time
+    if not force and n["analysed_hash"] == h and prev.get("status") != "failed":
         return {"status": "unchanged", "previous": prev}
     if not force and prev.get("status") == "ok" and prev.get("sketch") and similarity_sketch(prev["sketch"], sketch) >= SMALL_CHANGE:
         prev["sketch"] = sketch
@@ -538,6 +540,11 @@ def learning_report(db: Database) -> dict:
 
 
 # ---------------------------------------------------------------------------- duplicates, programmes, related
+def _source_names(source_path: str | None) -> set[str]:
+    from pathlib import PurePath
+    return {PurePath(f).name.lower() for f in (jloads(source_path, []) or []) if isinstance(f, str) and f.strip()}
+
+
 def duplicates(db: Database, note_id: int) -> list[dict]:
     me = db.one("SELECT content_hash FROM notes WHERE id=?", (note_id,))
     out = []
@@ -545,13 +552,21 @@ def duplicates(db: Database, note_id: int) -> list[dict]:
         for r in db.q("SELECT id, title FROM notes WHERE content_hash=? AND id != ? AND coalesce(status,'') != 'merged'", (me["content_hash"], note_id)):
             out.append({"note_id": r["id"], "title": r["title"], "kind": "identisch", "similarity": 1.0})
     v = note_vector(db, note_id)
+    src = _source_names(db.scalar("SELECT source_path FROM notes WHERE id=?", (note_id,)))
     if v is not None:
-        for r in db.q("SELECT id, title FROM notes WHERE id != ? AND coalesce(status,'') != 'merged'", (note_id,)):
+        for r in db.q("SELECT id, title, source_path FROM notes WHERE id != ? AND coalesce(status,'') != 'merged'", (note_id,)):
             if any(o["note_id"] == r["id"] for o in out):
                 continue
             w = note_vector(db, r["id"])
-            if w is not None and float(v @ w) >= NEAR_DUPLICATE:
-                out.append({"note_id": r["id"], "title": r["title"], "kind": "nahezu identisch", "similarity": round(float(v @ w), 3)})
+            if w is None:
+                continue
+            s = float(v @ w)
+            if s >= NEAR_DUPLICATE:
+                out.append({"note_id": r["id"], "title": r["title"], "kind": "nahezu identisch", "similarity": round(s, 3)})
+            elif s >= SAME_SOURCE and src & _source_names(r["source_path"]):
+                # the same scan recognised twice (two studio runs, or notebook import + studio): the texts differ by the
+                # recognition, so they stay below NEAR_DUPLICATE — the same original file name is the second signal
+                out.append({"note_id": r["id"], "title": r["title"], "kind": "gleiche Quelldatei", "similarity": round(s, 3)})
     first = min([note_id] + [o["note_id"] for o in out])
     db.exec("UPDATE notes SET duplicate_of=? WHERE id=?", (first if first != note_id else None, note_id))
     return out
@@ -631,7 +646,9 @@ async def organise(db: Database, llm, note_id: int, progress=None, *, force: boo
     # index first when the content changed (chunks + embeddings with page numbers): the learning neighbours and the
     # plausibility check need the current vectors
     changed = force or db.scalar("SELECT analysed_hash FROM notes WHERE id=?", (note_id,)) != current_hash(db, note_id)
-    if changed or not db.scalar("SELECT count(*) FROM chunks WHERE note_id=?", (note_id,)):
+    # also when no chunk has an embedding: an indexing run while the model was unavailable replaced the chunks
+    # without embeddings, and the document would otherwise stay without a vector (no duplicates, no semantic search)
+    if changed or not db.scalar("SELECT count(*) FROM chunks WHERE note_id=? AND embedding IS NOT NULL", (note_id,)):
         pr(0.15, "Wird für die Suche indiziert", step=0, steps=4)
         kept = db.q("SELECT concept_id, evidence FROM note_concepts WHERE note_id=? AND evidence IS NOT NULL", (note_id,))
         try:

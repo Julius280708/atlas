@@ -53,6 +53,8 @@ async def analyse_all(db: Database, llm, progress=None) -> dict:
             continue
         if out.get("skipped"):
             skipped += 1
+        elif out.get("status") == "failed":       # the model gave no usable answer: counted, retried on the next run
+            failed += 1
         else:
             done += 1
             times.append(time.time() - t0)
@@ -100,7 +102,53 @@ async def preview(db: Database, llm) -> dict:
     review = [d for d in docs if not d["user_assigned"] and d["confidence"] != "hoch"]
     return {"stats": stats, "new_categories": [{"path": k, "documents": v} for k, v in sorted(plan["new"].items())],
             "merge_candidates": T.merge_candidates(db, sims), "review": review, "documents": docs,
+            "new_category_overlaps": await _new_category_overlaps(db, llm, plan["new"]),
             "existing_categories": db.scalar("SELECT count(*) FROM subjects")}
+
+
+async def _new_category_overlaps(db: Database, llm, new: dict) -> list[dict]:
+    """Categories the apply would create that look like the same topic as a sibling (another new one or an existing
+    one) — by the same rules as merge_candidates, which only sees categories that already exist. Only shown."""
+    import re
+
+    import numpy as np
+    sep = " › "
+    by_parent: dict[str, list[tuple[str, bool]]] = {}
+    for r in db.q("SELECT id FROM subjects"):
+        parts = T.label(db, r["id"]).split(sep)
+        by_parent.setdefault(sep.join(parts[:-1]), []).append((parts[-1], False))
+    for path in new:
+        parts = path.split(sep)
+        sib = by_parent.setdefault(sep.join(parts[:-1]), [])
+        if not any(n == parts[-1] for n, _ in sib):
+            sib.append((parts[-1], True))
+    pairs = [(p, a, b) for p, sibs in by_parent.items() for i, a in enumerate(sibs) for b in sibs[i + 1:] if a[1] or b[1]]
+    vec: dict[str, np.ndarray] = {}
+    texts = sorted({f"{p or 'Fächer'}: {n[0]}" for p, a, b in pairs for n in (a, b)})
+    if texts:
+        try:
+            vs, _ = await llm.embed(texts)
+            for t, v in zip(texts, vs):
+                v = np.asarray(v, dtype=np.float32)
+                vec[t] = v / (np.linalg.norm(v) + 1e-9)
+        except Exception:  # noqa: BLE001 - the deterministic rules still apply
+            pass
+    out = []
+    for p, (a, a_new), (b, b_new) in pairs:
+        ka, kb = T.key(a), T.key(b)
+        why = None
+        if T.variants(a) & T.variants(b):
+            why = "gleiche Schreibweise (Variante)"
+        elif len(min(ka, kb, key=len)) >= 5 and (re.search(r"\b" + re.escape(ka) + r"\b", kb) or re.search(r"\b" + re.escape(kb) + r"\b", ka)):
+            why = "ein Name ist im anderen enthalten"
+        else:
+            ta, tb = f"{p or 'Fächer'}: {a}", f"{p or 'Fächer'}: {b}"
+            if ta in vec and tb in vec and (s := float(vec[ta] @ vec[tb])) >= T.MERGE_HINT:
+                why = f"sehr ähnlicher Name ({s:.2f})"
+        if why:
+            lab = (lambda n: f"{p}{sep}{n}" if p else n)
+            out.append({"a_label": lab(a), "b_label": lab(b), "a_new": a_new, "b_new": b_new, "why": why})
+    return out
 
 
 async def _sibling_similarities(db: Database, llm) -> dict:

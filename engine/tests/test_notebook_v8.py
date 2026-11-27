@@ -395,6 +395,12 @@ def test_migration_links_existing_documents_and_resolves_the_old_duplicate(fake_
     # rollback of the unification restores the old links
     T.rollback(db, rep["snapshot"])
     assert S.get(db, did)["note_id"] == old_index and db.scalar("SELECT status FROM notes WHERE id=?", (old_index,)) != "merged"
+    # starting again after the rollback (the engine migrates on start) must not create a second note for a document
+    # that already has one (found on a rehearsal of the real notebook: 2 handwritten documents → 4 notes)
+    count = db.scalar("SELECT count(*) FROM notes")
+    assert U.migrate(db, paths)["created_notes"] == 0
+    assert db.scalar("SELECT count(*) FROM notes") == count
+    assert db.scalar("SELECT count(*) FROM notes WHERE hw_doc_id=?", (did2,)) == 1
 
 
 def test_markdown_import_keeps_the_original_markdown(fake_engine, tmp_path):
@@ -464,6 +470,90 @@ async def test_bulk_analysis_can_be_cancelled_and_resumed(fake_engine):
     assert out["cancelled"] and out["analysed"] < 4
     rest = await RO.analyse_all(db, llm)
     assert rest["analysed"] + out["analysed"] == 4 and rest["skipped"] == out["analysed"]
+
+
+async def test_preview_shows_near_duplicates_among_categories_it_would_create(fake_engine):
+    # found on the real notebook: one preview proposed "Metallische Bindung und Elektronengas" and "… und Eigenschaften"
+    # side by side, and "Religion" next to the existing "Theologie" — the merge list only looked at existing categories
+    db = fake_engine.db
+    phys = T.create(db, "Physik", None, "auto")
+    T.create(db, "Mechanik", phys, "auto")
+    T.create(db, "Optik", phys, "auto")                                   # existing pair: not this check's business
+    new = {"Physik › Klassische Mechanik": 1, "Physik › Festkörperphysik": 2,
+           "Mathematik › Analysis › Integrale": 1, "Mathematik › Analysis › Ableitungen": 1}
+
+    class Sim(Model):
+        async def embed(self, texts, batch=16):            # Festkörperphysik ≈ Optik (0.95), everything else orthogonal
+            out = []
+            for i, t in enumerate(texts):
+                v = [0.0] * 64
+                v[i] = 1.0
+                if t.endswith(": Festkörperphysik") or t.endswith(": Optik"):
+                    v = [0.0] * 64
+                    v[60], v[61 if t.endswith("Optik") else 62] = 1.0, 0.33
+                out.append(v)
+            return out, "sim"
+
+    ov = await RO._new_category_overlaps(db, Sim(), new)
+    got = {(o["a_label"], o["b_label"]): o["why"] for o in ov}
+    assert got[("Physik › Mechanik", "Physik › Klassische Mechanik")] == "ein Name ist im anderen enthalten"
+    assert got[("Physik › Optik", "Physik › Festkörperphysik")].startswith("sehr ähnlicher Name")
+    assert not any("Integrale" in a + b for a, b in got)                  # different topics are not proposed
+    assert ("Physik › Mechanik", "Physik › Optik") not in got
+    # the embedding model being unavailable leaves the deterministic rules working
+    class NoEmbed(Model):
+        async def embed(self, texts, batch=16):
+            raise ConnectionError("offline")
+    assert [o["b_label"] for o in await RO._new_category_overlaps(db, NoEmbed(), new)] == ["Physik › Klassische Mechanik"]
+    pv = await RO.preview(db, Model())
+    assert "new_category_overlaps" in pv
+
+
+def test_same_scan_recognised_twice_is_a_duplicate(fake_engine):
+    # found on the real notebook: Test.pdf as a notebook import and two studio runs (similarity 0.88 / 0.96) — not flagged
+    import numpy as np
+    from atlas_engine.knowledge.retrieval import vec_to_blob
+    db = fake_engine.db
+
+    def doc(src, vec):
+        nid = _note(db, "Metallische Bindung und Elektronengas " * 5, "Test")
+        v = np.asarray(vec, dtype=np.float32)
+        db.exec("UPDATE notes SET source_path=?, vector=? WHERE id=?",
+                (json.dumps(src), vec_to_blob(v / np.linalg.norm(v)), nid))
+        return nid
+    a = doc(["Test.pdf"], [1, 0, 0])
+    b = doc(["/Users/x/Downloads/test.pdf"], [0.9, 0.436, 0])           # same file, cos 0.90
+    c = doc(["Andere.pdf"], [0.9, 0.436, 0])                            # as similar, different file: not a duplicate
+    d = doc(["Test.pdf"], [0.5, 0, 0.866])                              # same (generic) name, different content
+    got = {o["note_id"]: o["kind"] for o in ORG.duplicates(db, a)}
+    assert got == {b: "gleiche Quelldatei"}
+    assert c not in got and d not in got
+
+
+async def test_analysis_while_the_model_is_offline_is_retried(fake_engine):
+    # found on a rehearsal of the real notebook with Ollama stopped: every document was reported as "analysed" and the
+    # next run skipped them all as unchanged, leaving them in "Zu überprüfen"
+    db = fake_engine.db
+
+    class Offline(Model):
+        async def chat_json(self, role, messages, schema, **k):
+            raise ConnectionError("ollama not running")
+
+        async def embed(self, texts, batch=16):
+            raise ConnectionError("ollama not running")
+
+    ids = [_note(db, ABL, f"Ableitungen {k}") for k in range(2)]
+    out = await RO.analyse_all(db, Offline())
+    assert out["failed"] == 2 and out["analysed"] == 0
+    assert db.scalar("SELECT count(*) FROM chunks WHERE embedding IS NOT NULL") == 0
+    again = await RO.analyse_all(db, Model())
+    assert again["analysed"] == 2 and again["skipped"] == 0
+    assert all(json.loads(db.scalar("SELECT classification FROM notes WHERE id=?", (i,)))["status"] == "ok" for i in ids)
+    # the embeddings lost in the offline run are back: document vectors, duplicate check and semantic search work
+    for i in ids:
+        assert db.scalar("SELECT count(*) FROM chunks WHERE note_id=? AND embedding IS NULL", (i,)) == 0
+        assert db.scalar("SELECT vector IS NOT NULL FROM notes WHERE id=?", (i,))
+    assert (await RO.analyse_all(db, Model()))["skipped"] == 2                             # and then incremental again
 
 
 async def test_broken_document_does_not_stop_the_run(fake_engine, monkeypatch):

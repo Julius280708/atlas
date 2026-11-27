@@ -51,6 +51,8 @@ def attach_hw(db: Database, paths, did: int, note_id: int | None = None) -> int:
         nid = doc["note_id"]
     elif note_id and db.one("SELECT id FROM notes WHERE id=?", (note_id,)):
         nid = note_id
+    else:                 # a note already represents it (e.g. after the unification was rolled back): never a second one
+        nid = db.scalar("SELECT id FROM notes WHERE hw_doc_id=? AND coalesce(status,'') != 'merged' ORDER BY id LIMIT 1", (did,))
     if nid is None:
         ts = doc.get("created_at") or now_iso()
         nid = db.exec("INSERT INTO notes(title, subject, origin, status, body, created_at, updated_at, doc_type) "
@@ -162,9 +164,10 @@ def migrate(db: Database, paths) -> dict:
     for h in db.q("SELECT id, note_id FROM hw_documents"):
         had = bool(h["note_id"] and db.one("SELECT id FROM notes WHERE id=?", (h["note_id"],)))
         before = db.scalar("SELECT body FROM notes WHERE id=?", (h["note_id"],)) if had else None
+        max_before = db.scalar("SELECT coalesce(max(id), 0) FROM notes")
         nid = sync_hw(db, paths, h["id"])
         report["linked_hw"] += 1
-        report["created_notes"] += 0 if had else 1
+        report["created_notes"] += 1 if nid and nid > max_before else 0
         after = db.scalar("SELECT body FROM notes WHERE id=?", (nid,))
         if before is not None and after != before and "<!-- page" in (after or ""):
             report["page_markers_added"] += 1
