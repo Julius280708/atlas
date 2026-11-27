@@ -264,7 +264,7 @@ changes only when the organisation is applied or the user assigns it.
 
 Visual inspection of the installed V8.1.2 (light): overview, preview, duplicate group, review/open subject, suggestion,
 document view with versions line — inspected. The screen locked during the session; studio view, search results and
-dark mode of V8.1.2 were not captured (V8.1 dark mode and search were inspected before, §8). Import dialog and the
+dark mode of the V8.1 views have **not** been visually inspected (dark mode and search were last inspected on V8). Import dialog and the
 assignment sheet need clicks, which need Accessibility permission for the terminal — not inspected.
 
 Tests: engine 266, Swift 20.
