@@ -33,7 +33,7 @@ from . import content as C
 from . import normalize as NZ
 from . import taxonomy as T
 
-VERSION = "v8.1-reliability"
+VERSION = "v8.1.1-decisions"
 CONF = ["hoch", "mittel", "gering"]
 CONF_VALUE = {"hoch": 0.9, "mittel": 0.6, "gering": 0.3}
 DOC_TYPES = {"handwritten": "Handschrift", "pdf": "PDF", "typed": "Notiz", "markdown": "Markdown", "research": "Recherchebericht",
@@ -340,7 +340,8 @@ async def analyse(db: Database, llm, note_id: int, *, force: bool = False) -> di
     if personal:
         cls = {**cls, "level": "hoch" if r["konfidenz"] != "gering" else "gering"}
     title_supports = any(NZ.same_subject(path[0], s) for s in cls["signals"].get("title_subjects", []))
-    decision = R.decide(rec, cls, title_supports=title_supports, version_of=DUP.version_of(db, note_id))
+    decision = R.decide(rec, cls, title_supports=title_supports, version_of=DUP.version_of(db, note_id),
+                        no_folder=NO_FOLDER in norm)
     conf = R.OUTCOME_CONF[decision["outcome"]]
     notes += [x["text"] for x in decision["reasons"] if x.get("kind") == "conflict"][:3]
     result.update(status="ok", path=path, fach=path[0], teilgebiet=path[1] if len(path) > 1 else "", thema=path[2] if len(path) > 2 else "",
@@ -398,7 +399,53 @@ def _normalise(db: Database, path: list[str], topics: list[dict], text: str, rec
         if len(tp) == len(path) and tp[:-1] == path[:-1] and NZ.sibling_match(last, [path[-1]])[0]:
             continue                                   # the same as the main folder in other words
         kept.append({**t, "path": tp})
+    if rec.get("level") in UNCERTAIN_RECOGNITION:
+        # uncertain text never creates a folder: only folders that already exist are proposed (cut back to the deepest
+        # existing level); new names stay keywords until the recognition has been checked
+        have = _existing_prefix(db, path)
+        if have != path:
+            cut = path[len(have):]
+            reasons.append("Ordner „" + " › ".join(path) + "“ wird nicht angelegt – Erkennung unsicher; " +
+                           ("vorgeschlagen: vorhandener Ordner „" + " › ".join(have) + "“" if have else "kein passender vorhandener Ordner"))
+            tags += [x for x in cut if x not in tags]
+            if have:
+                path = have
+            else:
+                reasons.append(NO_FOLDER)             # the proposal stays visible as text; nothing is filed or created
+        still = []
+        for t in kept:
+            if _existing_prefix(db, t["path"]) == t["path"]:
+                still.append(t)
+            else:
+                reasons.append(f"weiteres Thema „{t['path'][-1]}“ nur als Schlagwort – Erkennung unsicher, Ordner existiert noch nicht")
+                tags.append(t["path"][-1])
+        kept = still
     return path, kept, tags, reasons
+
+
+UNCERTAIN_RECOGNITION = ("eingeschraenkt", "schlecht", "ausstehend")
+NO_FOLDER = "kein vorhandener Ordner – Vorschlag nur als Text"
+
+
+def _existing_prefix(db: Database, path: list[str]) -> list[str]:
+    """The longest leading part of a folder path that already exists (same rules as filing: name, alias, subject
+    family, deterministic sibling match), as the existing folders' own names."""
+    out: list[str] = []
+    parent = None
+    for i, name in enumerate(path):
+        sid = T.find(db, name, parent)
+        if sid is None and i == 0:
+            fam = NZ.subject_family(name)
+            sid = next((r["id"] for r in T.children(db, None) if fam and NZ.subject_family(r["name"]) == fam), None)
+        if sid is None and parent is not None:
+            kids = T.children(db, parent)
+            hit, _ = NZ.sibling_match(name, [k["name"] for k in kids])
+            sid = next((k["id"] for k in kids if k["name"] == hit), None) if hit else None
+        if sid is None:
+            break
+        out.append(db.scalar("SELECT name FROM subjects WHERE id=?", (sid,)))
+        parent = sid
+    return out
 
 
 async def _embedding_check(db, llm, text, path, secondary) -> dict:

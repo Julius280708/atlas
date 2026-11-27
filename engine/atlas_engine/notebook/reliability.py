@@ -181,10 +181,12 @@ def classification(*, model_conf: str, subject: str, text: str, pages: list[str]
         runner = max((k for k in weight if k != fam), key=weight.get, default=None)
         if share >= 0.5 and runner and weight[runner] >= 0.75 * mine:
             weak.append(f"Grenzfall: Fachbegriffe aus {fam} ({mine}) und {runner} ({weight[runner]}) fast gleich stark")
+            signals["subject_open"] = [fam, runner]
         elif share >= 0.5:
             support.append(f"Fachbegriffe: {round(share * 100)} % aus {fam} ({', '.join(terms[fam][:4])})")
         elif top != fam and weight[top] < 2 * max(1, mine):
             weak.append(f"Grenzfall: Fachbegriffe aus {top} ({weight[top]}) und {fam} ({mine}) fast gleich stark")
+            signals["subject_open"] = [fam, top]
         elif top != fam and weight[top] >= 2 * max(1, mine):
             conflict.append(f"Fachbegriffe sprechen eher für {top} ({', '.join(terms[top][:4])})")
     elif fam in NZ.TERMS:
@@ -242,7 +244,7 @@ def classification(*, model_conf: str, subject: str, text: str, pages: list[str]
 
 
 # ---------------------------------------------------------------------------- C. decision
-def decide(rec: dict, cls: dict, *, title_supports: bool, version_of: int | None = None) -> dict:
+def decide(rec: dict, cls: dict, *, title_supports: bool, version_of: int | None = None, no_folder: bool = False) -> dict:
     reasons: list[dict] = []
     if version_of:
         return {"outcome": "version", "reasons": [{"cause": "Dublette", "text": f"weitere Erkennung desselben Originals wie Dokument #{version_of}"}]}
@@ -258,6 +260,17 @@ def decide(rec: dict, cls: dict, *, title_supports: bool, version_of: int | None
     if rl == "ausstehend":
         return {"outcome": "wait", "reasons": reasons}
     reliable = rl in ("nicht_noetig", "verifiziert", "gut")
+    open_subject = (cls.get("signals") or {}).get("subject_open")
+    if open_subject:
+        # two subjects almost equally supported: the subject stays open until the user decides — no suggestion for
+        # either (a suggestion would already put the document into one subject's folder)
+        reasons.append({"cause": "Einordnung", "kind": "conflict",
+                        "text": f"Fach offen: {' oder '.join(open_subject)} – bitte selbst entscheiden"})
+        return {"outcome": "review", "reasons": reasons, "subject_open": open_subject}
+    if no_folder:
+        reasons.append({"cause": "Erkennung", "kind": "conflict",
+                        "text": "kein vorhandener Ordner passt, und aus unsicherem Text wird kein neuer angelegt"})
+        return {"outcome": "review", "reasons": reasons}
     if cl == "gering":
         outcome = "review"
     elif reliable:

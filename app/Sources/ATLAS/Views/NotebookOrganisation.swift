@@ -463,7 +463,7 @@ struct NotebookOrganiser: View {
                 HStack(spacing: 6) {
                     Image(systemName: "folder").foregroundStyle(Theme.ink3)
                     Text(path.isEmpty ? "keine Zuordnung" : path).foregroundStyle(path.isEmpty ? Theme.caution : Theme.accent)
-                    if !path.isEmpty {
+                    if !path.isEmpty && outcome != "stale" {   // a stale (old-version) result does not know this
                         Text(d["existingPath"]?.bool == true ? "vorhanden" : "neu").foregroundStyle(Theme.ink3)
                     }
                     let t = d["topics"]?.strings ?? []
@@ -471,12 +471,12 @@ struct NotebookOrganiser: View {
                 }
                 .font(Theme.caption).lineLimit(1)
             }
-            // the two measurements side by side
+            // the two measurements side by side (not for results of an older version: they are re-analysed first)
+            if outcome != "stale" {
             HStack(spacing: 10) {
                 let rl = d["recognitionLevel"]?.string ?? ""
                 let open = d["openItems"]
-                let openText = [("words", "Wörter"), ("formulas", "Formeln"), ("regions", "Bereiche"), ("pages", "Seiten")]
-                    .compactMap { k, l in (open?[k]?.int ?? 0) > 0 ? "\(open?[k]?.int ?? 0) \(l)" : nil }.joined(separator: ", ")
+                let openText = openItemsText(open)
                 Label("Erkennung: \(d["recognitionLabel"]?.string ?? "–")" + (openText.isEmpty ? "" : " (offen: \(openText))"),
                       systemImage: ["gut": "checkmark.circle", "verifiziert": "checkmark.seal", "nicht_noetig": "keyboard",
                                     "eingeschraenkt": "exclamationmark.circle", "schlecht": "xmark.octagon"][rl] ?? "hourglass")
@@ -488,6 +488,7 @@ struct NotebookOrganiser: View {
                 }
             }
             .font(Theme.caption)
+            }
             let reasons = (d["decisionReasons"]?.array ?? []).filter { $0["cause"]?.string != "Erkennung" || outcome == "version" }
             ForEach(Array(reasons.prefix(3).enumerated()), id: \.offset) { _, r in
                 let conflict = r["kind"]?.string == "conflict"
@@ -516,7 +517,11 @@ struct NotebookOrganiser: View {
                 HStack(spacing: 6) {
                     Image(systemName: m["id"]?.int == canonical ? "star.fill" : "doc.on.doc").foregroundStyle(m["id"]?.int == canonical ? Theme.accent : Theme.ink3)
                     Button(m["title"]?.string ?? "") { open(m["id"]?.int ?? 0) }.buttonStyle(.atlasLink)
-                    Text("Erkennung: " + (m["recognition"]?["label"]?.string ?? "–")).foregroundStyle(Theme.ink3)
+                    // readings often share a title ("Test"): source and date tell them apart
+                    Text("\(m["source"]?.string ?? "") · \(Fmt.short(m["recognisedAt"]?.string ?? m["createdAt"]?.string ?? ""))")
+                        .foregroundStyle(Theme.ink2)
+                    let o = openItemsText(m["openItems"])
+                    Text("Erkennung: " + (m["recognition"]?["label"]?.string ?? "–") + (o.isEmpty ? "" : " (offen: \(o))")).foregroundStyle(Theme.ink3)
                     if m["id"]?.int == canonical { Text("wird angezeigt").foregroundStyle(Theme.accent) }
                     else if !confirmed {
                         Button("Diese anzeigen") {
@@ -525,6 +530,9 @@ struct NotebookOrganiser: View {
                     }
                 }
                 .font(Theme.caption)
+            }
+            if let why = g["canonicalReason"]?.string, !why.isEmpty {
+                Text(why).font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
                 if confirmed {
@@ -681,4 +689,14 @@ struct VersionsLine: View {
         }
         .task(id: noteId) { group = (try? await api?.get("notes/\(noteId)/versions", as: JSONValue.self))?["group"] }
     }
+}
+
+/// "2 Formeln, 1 Seite" — open recognition items, singular and plural.
+func openItemsText(_ open: JSONValue?) -> String {
+    [("words", "Wort", "Wörter"), ("formulas", "Formel", "Formeln"), ("regions", "Bereich", "Bereiche"), ("pages", "Seite", "Seiten")]
+        .compactMap { k, one, many in
+            let n = open?[k]?.int ?? 0
+            return n > 0 ? "\(n) \(n == 1 ? one : many)" : nil
+        }
+        .joined(separator: ", ")
 }

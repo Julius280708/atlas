@@ -259,8 +259,29 @@ def group_of(db: Database, note_id: int) -> dict | None:
         r = R.recognition(db, m["id"])
         m["recognition"] = {"level": r.get("level"), "label": R.LEVEL_LABEL.get(r.get("level")), "reasons": r.get("reasons")}
         m["canonical"] = m["id"] == g["canonical_note_id"]
+        m["source"] = "Handschrift-Studio" if m["hw_doc_id"] else "Notizbuch-Import"
+        m["open_items"] = {"words": r.get("uncertain_words", 0), "formulas": r.get("uncertain_math", 0),
+                           "regions": r.get("open_regions", 0), "pages": r.get("pages_to_check", 0)}
+        m["coverage"] = r.get("coverage")
+        if m["hw_doc_id"]:
+            m["recognised_at"] = db.scalar("SELECT created_at FROM hw_documents WHERE id=?", (m["hw_doc_id"],))
     return {"id": g["id"], "kind": g["kind"], "label": KIND_LABEL.get(g["kind"]), "state": g["state"],
-            "canonical_note_id": g["canonical_note_id"], "members": members, "evidence": jloads(g["evidence"], {})}
+            "canonical_note_id": g["canonical_note_id"], "canonical_reason": _canonical_reason(members, g["canonical_note_id"]),
+            "members": members, "evidence": jloads(g["evidence"], {})}
+
+
+def _canonical_reason(members: list[dict], canon: int | None) -> str:
+    """Why this reading is shown (the same order as choose_canonical), in one sentence."""
+    c = next((m for m in members if m["id"] == canon), None)
+    if not c:
+        return ""
+    order = ["verifiziert", "nicht_noetig", "gut", "eingeschraenkt", "schlecht", "ausstehend"]
+    best = [m for m in members if m["id"] != canon]
+    lvl = c["recognition"]["level"]
+    if all(order.index(m["recognition"]["level"]) > order.index(lvl) for m in best if m["recognition"]["level"] in order):
+        return f"Angezeigt wird die Lesung mit der zuverlässigsten Erkennung ({c['recognition']['label']})."
+    return ("Angezeigt wird die Lesung mit den wenigsten offenen Stellen bei gleicher Erkennungsstufe; "
+            "du kannst jede andere wählen.")
 
 
 def groups(db: Database, states: tuple[str, ...] = ("proposed", "confirmed")) -> list[dict]:

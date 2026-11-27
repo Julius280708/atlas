@@ -81,7 +81,11 @@ async def test_poor_text_with_a_clear_file_name_gets_a_suggestion_not_a_filing(f
     db, paths = fake_engine.db, fake_engine.paths
     nid = _studio(db, paths, _img(tmp_path / "13-10-2026 Physik H.png"), PHYS * 2, open_words=40, regions=(20, 14),
                   title="13-10-2026 Physik H")
-    out = await ORG.organise(db, Model(), nid)
+    # no folder exists yet: from uncertain text none is created → review, the proposal stays visible as text
+    first = await ORG.organise(db, Model(), nid)
+    assert first["decision"]["outcome"] == "review" and db.scalar("SELECT count(*) FROM subjects") == 0
+    T.create(db, "Mechanik", T.create(db, "Physik", None))
+    out = await ORG.organise(db, Model(), nid, force=True)
     assert out["recognition_level"] == "schlecht"
     assert out["classification_evidence"]["level"] == "hoch"
     assert out["decision"]["outcome"] == "suggest"                                 # useful, but not verified
@@ -145,6 +149,11 @@ def test_three_readings_of_one_original_form_one_group(fake_engine, tmp_path):
     g = DUP.groups(db)[0]
     assert g["state"] == "proposed" and {m["id"] for m in g["members"]} == {imp, a, b}
     assert g["canonical_note_id"] == b                                           # fewest open items
+    # readings that share a title are told apart (source, date, open items) and the choice is explained
+    src = {m["id"]: m["source"] for m in g["members"]}
+    assert src[imp] == "Notizbuch-Import" and src[a] == src[b] == "Handschrift-Studio"
+    assert next(m for m in g["members"] if m["id"] == a)["open_items"]["words"] == 25
+    assert g["canonical_reason"].startswith("Angezeigt wird")
     assert DUP.version_of(db, a) == b and DUP.version_of(db, b) is None
     # proposal only: all three are still listed until the user confirms
     assert {imp, a, b} <= {n["id"] for n in N.list_notes(db)}
@@ -388,3 +397,49 @@ async def test_stale_v8_analyses_are_never_applied(fake_engine):
     res = await RO.apply_all(db, Model())
     assert res["documents"] == 0 and res["applied"]["stale_skipped"] == 1
     assert db.scalar("SELECT count(*) FROM note_subjects WHERE note_id=?", (nid,)) == 0
+
+
+
+async def test_uncertain_recognition_never_creates_folders(fake_engine, tmp_path):
+    """User decision after the V8.1 preview: no permanent categories from uncertain recognition results."""
+    db, paths = fake_engine.db, fake_engine.paths
+    phys = T.create(db, "Physik", None)
+    fk = T.create(db, "Festkörperphysik", phys)
+
+    class M(Model):
+        async def chat_json(self, role, messages, schema, **k):
+            r = await super().chat_json(role, messages, schema, **k)
+            if "fach" in schema.get("properties", {}):
+                r.update(fach="Physik", teilgebiet="Festkörperphysik", thema="Elektronengas",
+                         themen=[{"teilgebiet": "Festkörperphysik", "thema": "Elastischer Bereich", "abschnitte": [1]}])
+            return r
+    nid = _studio(db, paths, _img(tmp_path / "x.png"), PHYS * 2, open_words=6, regions=(20, 19))
+    n0 = db.scalar("SELECT count(*) FROM subjects")
+    out = await ORG.organise(db, M(), nid)
+    assert out["recognition_level"] == "eingeschraenkt"
+    assert out["path"] == ["Physik", "Festkörperphysik"] and out["topics"] == []          # cut back to what exists
+    assert "Elektronengas" in out["tags"] and "Elastischer Bereich" in out["tags"]
+    assert db.scalar("SELECT count(*) FROM subjects") == n0                              # nothing created
+    pv = await RO.preview(db, M())
+    assert pv["new_categories"] == []
+    assert db.scalar("SELECT subject_id FROM note_subjects WHERE note_id=? AND role='primary'", (nid,)) == fk
+
+
+async def test_subject_borderline_stays_open(fake_engine):
+    """User decision: metallic bonding stays between Chemie and Physik until reviewed — no suggestion for either."""
+    db = fake_engine.db
+    T.create(db, "Physik", None)
+
+    class M(Model):
+        async def chat_json(self, role, messages, schema, **k):
+            r = await super().chat_json(role, messages, schema, **k)
+            if "fach" in schema.get("properties", {}):
+                r.update(fach="Physik", teilgebiet="Festkörperphysik", thema="")
+            return r
+    text = ("Atom Atom Kation Kation Bindung Bindung Bindung Valenzelektron Atomrümpfe duktil. "
+            "elektrisch, Spannung Spannung Spannung, Ladung Ladung, Kristallgitter, elastisch, plastisch, Verformung, Elektronengas.")
+    nid = N.create_typed(db, title="Metallische Bindung", body=text * 2)
+    out = await ORG.organise(db, M(), nid)
+    assert out["decision"]["outcome"] == "review" and set(out["decision"]["subject_open"]) == {"Physik", "Chemie"}
+    assert any("Fach offen" in x["text"] for x in out["decision"]["reasons"])
+    assert db.scalar("SELECT count(*) FROM note_subjects WHERE note_id=? AND state IN ('auto','suggested')", (nid,)) == 0
