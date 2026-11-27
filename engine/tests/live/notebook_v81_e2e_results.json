@@ -1,0 +1,364 @@
+{
+ "checks": {
+  "reimported_test_pdf_joins_the_group": true,
+  "typed_pdf_not_grouped": true,
+  "typed_pdf_needs_no_recognition": true,
+  "search_finds_typed_pdf_first": true,
+  "confirm_hides_other_readings": true,
+  "versions_listed_on_canonical": true,
+  "undo_restores_list": true,
+  "no_existing_file_changed": true,
+  "recognition_items_unchanged": true
+ },
+ "imports": [
+  {
+   "note_id": 7,
+   "job_id": 67,
+   "documents": [
+    {
+     "note_id": 7,
+     "job_id": 67,
+     "route": "handwriting",
+     "doc_id": 3
+    }
+   ]
+  },
+  {
+   "note_id": 8,
+   "job_id": 68,
+   "documents": [
+    {
+     "note_id": 8,
+     "job_id": 68,
+     "route": "notebook"
+    }
+   ]
+  }
+ ],
+ "jobs": [
+  {
+   "id": 67,
+   "kind": "hw_process",
+   "status": "done",
+   "progress": 1.0,
+   "message": "Übersetzungsfehler beheben",
+   "ref_type": "hw_document",
+   "ref_id": 3,
+   "result": {
+    "doc_id": 3,
+    "pages": 2,
+    "seconds": 834.6,
+    "compile_ok": true,
+    "figures": 1,
+    "figures_reconstructed": 0,
+    "review_open": 25
+   },
+   "error": null,
+   "created_at": "2026-11-27T16:28:38+00:00",
+   "updated_at": "2026-11-27T16:42:32+00:00",
+   "step": null,
+   "steps": null,
+   "stage_started_at": "2026-11-27T16:42:24+00:00"
+  },
+  {
+   "id": 68,
+   "kind": "note_import",
+   "status": "done",
+   "progress": 1.0,
+   "message": "LaTeX wird erzeugt und kompiliert",
+   "ref_type": "note",
+   "ref_id": 8,
+   "result": {
+    "note_id": 8,
+    "pages": 1,
+    "needs_review": 0
+   },
+   "error": null,
+   "created_at": "2026-11-27T16:28:39+00:00",
+   "updated_at": "2026-11-27T16:29:40+00:00",
+   "step": null,
+   "steps": null,
+   "stage_started_at": "2026-11-27T16:29:37+00:00"
+  }
+ ],
+ "group_after_import": {
+  "id": 1,
+  "kind": "recognition_runs",
+  "label": "mehrere Erkennungen desselben Originals",
+  "state": "proposed",
+  "canonical_note_id": 3,
+  "members": [
+   {
+    "id": 3,
+    "title": "Metallische Bindung und Elektronengas",
+    "status": "needs_review",
+    "doc_type": "handwritten",
+    "hw_doc_id": null,
+    "created_at": "2026-11-27T08:01:53+00:00",
+    "recognition": {
+     "level": "eingeschraenkt",
+     "label": "eingeschränkt",
+     "reasons": [
+      "2 von 2 Seiten zu prüfen",
+      "1 von 1 Formeln brauchen eine Korrektur"
+     ]
+    },
+    "canonical": true
+   },
+   {
+    "id": 5,
+    "title": "Test",
+    "status": "needs_review",
+    "doc_type": "handwritten",
+    "hw_doc_id": 1,
+    "created_at": "2026-11-20T20:06:15+00:00",
+    "recognition": {
+     "level": "schlecht",
+     "label": "schlecht",
+     "reasons": [
+      "23 unsichere Wörter offen",
+      "3 von 5 Formeln unsicher",
+      "3 Bereiche ungeprüft",
+      "94 % der Textbereiche sicher gelesen"
+     ]
+    },
+    "canonical": false
+   },
+   {
+    "id": 6,
+    "title": "Test",
+    "status": "needs_review",
+    "doc_type": "handwritten",
+    "hw_doc_id": 2,
+    "created_at": "2026-11-23T18:59:37+00:00",
+    "recognition": {
+     "level": "eingeschraenkt",
+     "label": "eingeschränkt",
+     "reasons": [
+      "14 unsichere Wörter offen",
+      "3 von 3 Formeln unsicher",
+      "2 Bereiche ungeprüft",
+      "91 % der Textbereiche sicher gelesen"
+     ]
+    },
+    "canonical": false
+   },
+   {
+    "id": 7,
+    "title": "Test",
+    "status": "needs_review",
+    "doc_type": "handwritten",
+    "hw_doc_id": 3,
+    "created_at": "2026-11-27T16:28:38+00:00",
+    "recognition": {
+     "level": "eingeschraenkt",
+     "label": "eingeschränkt",
+     "reasons": [
+      "18 unsichere Wörter offen",
+      "2 von 4 Formeln unsicher",
+      "4 Bereiche ungeprüft",
+      "94 % der Textbereiche sicher gelesen"
+     ]
+    },
+    "canonical": false
+   }
+  ],
+  "evidence": {
+   "pairs": [
+    {
+     "a": 3,
+     "b": 5,
+     "kind": "recognition_runs",
+     "signals": {
+      "same_file_hash": true,
+      "same_file_name": true,
+      "page_count": [
+       2,
+       2
+      ],
+      "page_hash_distance": 3,
+      "same_pdf_metadata": true,
+      "text_similarity": 0.875,
+      "same_text": false,
+      "linked": false
+     }
+    },
+    {
+     "a": 3,
+     "b": 6,
+     "kind": "recognition_runs",
+     "signals": {
+      "same_file_hash": true,
+      "same_file_name": true,
+      "page_count": [
+       2,
+       2
+      ],
+      "page_hash_distance": 3,
+      "same_pdf_metadata": true,
+      "text_similarity": 0.88,
+      "same_text": false,
+      "linked": false
+     }
+    },
+    {
+     "a": 3,
+     "b": 7,
+     "kind": "recognition_runs",
+     "signals": {
+      "same_file_hash": true,
+      "same_file_name": true,
+      "page_count": [
+       2,
+       2
+      ],
+      "page_hash_distance": 3,
+      "same_pdf_metadata": true,
+      "text_similarity": 0.87,
+      "same_text": false,
+      "linked": false
+     }
+    },
+    {
+     "a": 5,
+     "b": 6,
+     "kind": "recognition_runs",
+     "signals": {
+      "same_file_hash": true,
+      "same_file_name": true,
+      "page_count": [
+       2,
+       2
+      ],
+      "page_hash_distance": 0,
+      "same_pdf_metadata": true,
+      "text_similarity": 0.964,
+      "same_text": false,
+      "linked": false
+     }
+    },
+    {
+     "a": 5,
+     "b": 7,
+     "kind": "recognition_runs",
+     "signals": {
+      "same_file_hash": true,
+      "same_file_name": true,
+      "page_count": [
+       2,
+       2
+      ],
+      "page_hash_distance": 0,
+      "same_pdf_metadata": true,
+      "text_similarity": 0.964,
+      "same_text": false,
+      "linked": false
+     }
+    },
+    {
+     "a": 6,
+     "b": 7,
+     "kind": "recognition_runs",
+     "signals": {
+      "same_file_hash": true,
+      "same_file_name": true,
+      "page_count": [
+       2,
+       2
+      ],
+      "page_hash_distance": 0,
+      "same_pdf_metadata": true,
+      "text_similarity": 0.987,
+      "same_text": false,
+      "linked": false
+     }
+    }
+   ]
+  }
+ },
+ "typed_pdf_reliability": {
+  "recognition": "nicht_noetig",
+  "decision": "review",
+  "path": [
+   "Physik",
+   "Quantenmechanik"
+  ]
+ },
+ "search_hilbertraum": [
+  [
+   8,
+   "mentions",
+   1
+  ],
+  [
+   2,
+   "similar",
+   1
+  ],
+  [
+   1,
+   "similar",
+   1
+  ]
+ ],
+ "search_elektronengas": [
+  [
+   3,
+   "explains",
+   1
+  ],
+  [
+   6,
+   "mentions",
+   1
+  ],
+  [
+   5,
+   "mentions",
+   1
+  ],
+  [
+   7,
+   "mentions",
+   1
+  ]
+ ],
+ "confirm": {
+  "group": 1,
+  "canonical": 3,
+  "versions": [
+   5,
+   6,
+   7
+  ],
+  "snapshot": 2
+ },
+ "rollback": {
+  "restored": 2,
+  "label": "vor Zusammenfassen von 4 Lesungen",
+  "documents_after_snapshot": 0
+ },
+ "preview_stats": {
+  "analysed": 7,
+  "confident": 4,
+  "suggested": 0,
+  "review": 1,
+  "multi_topic": 6,
+  "user_kept": 0,
+  "recognition_incomplete": 4,
+  "pending": 6,
+  "versions": 2,
+  "waiting": 0,
+  "recognition": {
+   "eingeschraenkt": 3,
+   "gut": 1,
+   "verifiziert": 1,
+   "schlecht": 1,
+   "nicht_noetig": 1
+  },
+  "classification": {
+   "gering": 1
+  }
+ },
+ "changed_files": []
+}

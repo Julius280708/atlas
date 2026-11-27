@@ -1,0 +1,23 @@
+{
+ "recognition": {
+  "words": 5,
+  "uncertain_words": 0,
+  "uncertain_math": 0,
+  "math_total": 0,
+  "open_regions": 0,
+  "unread_regions": 0,
+  "coverage": null,
+  "pages": 0,
+  "pages_to_check": 0,
+  "pages_corrected": 0,
+  "source": "text",
+  "reasons": [
+   "getippter Text – keine Erkennung nötig"
+  ],
+  "level": "nicht_noetig",
+  "label": "getippt – keine Erkennung nötig"
+ },
+ "classification": null,
+ "decision": null,
+ "version_of": null
+}

@@ -95,6 +95,10 @@ def delete_document(db: Database, paths, note_id: int) -> dict:
     if not n:
         raise LookupError("note not found")
     hw = n["hw_doc_id"] or db.scalar("SELECT id FROM hw_documents WHERE note_id=?", (note_id,))
+    # V8.1: other readings folded under this document become documents of their own again (never orphaned)
+    from . import duplicates as DUP
+    for g in db.q("SELECT group_id FROM doc_group_members WHERE note_id=?", (note_id,)):
+        DUP.split(db, g["group_id"], dismiss=False)
     if hw:
         S.delete(db, paths, hw)
     db.exec("DELETE FROM notes WHERE id=?", (note_id,))
@@ -132,7 +136,7 @@ def inventory(db: Database, paths) -> dict:
     return {"notes": len([n for n in notes if n["status"] != "merged"]), "handwritten_documents": len(hws),
             "by_type": counts, "hw_without_note": hw_without_note, "from_note_duplicates": from_note_dups,
             "without_metadata": sum(1 for n in notes if not n["source_format"]),
-            "never_analysed": db.scalar("SELECT count(*) FROM notes WHERE analysed_hash IS NULL AND coalesce(status,'') != 'merged'")}
+            "never_analysed": db.scalar("SELECT count(*) FROM notes WHERE analysed_hash IS NULL AND coalesce(status,'') NOT IN ('merged','version')")}
 
 
 def _same_pages(db: Database, paths, hw: dict, note_id: int) -> bool:
@@ -173,7 +177,7 @@ def migrate(db: Database, paths) -> dict:
             report["page_markers_added"] += 1
     # 3. metadata for all other documents (from what is stored; files are not re-read)
     for n in db.q("SELECT id, origin, source_format, recognition_status, status FROM notes WHERE hw_doc_id IS NULL "
-                  "AND coalesce(status,'') != 'merged'"):
+                  "AND coalesce(status,'') NOT IN ('merged','version')"):
         files = [r["source_file"] for r in db.q("SELECT DISTINCT source_file FROM note_pages WHERE note_id=? AND source_file IS NOT NULL", (n["id"],))]
         fmt = n["source_format"] or (_source_format(files) if files else "typed")
         rs = n["recognition_status"] or ("none" if n["origin"] == "typed" or fmt in ("markdown", "text", "typed") else

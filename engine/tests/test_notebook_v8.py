@@ -151,8 +151,10 @@ async def test_running_recognition_caps_confidence_and_is_reported_separately(fa
     nid = _note(db, ABL)
     db.exec("UPDATE notes SET recognition_status='processing' WHERE id=?", (nid,))
     out = await _org(db, Model("hoch"), nid)
-    assert out["confidence"] == "mittel" and out["recognition"] == "processing"
-    assert any("Handschrift" in n for n in out["notes"])
+    # V8.1: no filing decision at all while recognition is still running (V8 allowed a suggestion)
+    assert out["confidence"] == "gering" and out["recognition"] == "processing"
+    assert out["decision"]["outcome"] == "wait" and out["recognition_level"] == "ausstehend"
+    assert any("Erkennung" in n for n in out["notes"])
 
 
 # ------------------------------------------------------------------------------------------------- hierarchy
@@ -322,7 +324,9 @@ async def test_search_understands_questions_genres_pages_and_formulas(fake_engin
     assert u["core"].lower() == "chain rule"
     r = await SR.search(db, llm, "Wo habe ich über die Kettenregel geschrieben?")
     ids = [x["note_id"] for x in r["results"]]
-    assert theory in ids and econ not in ids
+    # V8.1: an unrelated document is absent or, if listed at all, only as "nur inhaltlich ähnlich" below every real match
+    assert theory in ids and (econ not in ids or (next(x for x in r["results"] if x["note_id"] == econ)["role"] == "similar"
+                                                  and ids.index(econ) > ids.index(theory)))
     hit = next(x for x in r["results"] if x["note_id"] == theory)
     assert hit["page"] == 2 and "Kettenregel" in hit["excerpt"] and hit["subject"] == "Mathematik › Analysis › Ableitungen"
     r = await SR.search(db, llm, "Zeige mir alle Übungen zu Ableitungen")

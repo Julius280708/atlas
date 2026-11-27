@@ -169,7 +169,7 @@ def compute(db: Database, note_id: int) -> list[dict]:
     if not db.one("SELECT id FROM notes WHERE id=?", (note_id,)):
         return []
     me = _profile(db, note_id)
-    others = [r["id"] for r in db.q("SELECT id FROM notes WHERE id != ? AND coalesce(status,'') != 'merged' "
+    others = [r["id"] for r in db.q("SELECT id FROM notes WHERE id != ? AND coalesce(status,'') NOT IN ('merged','version') "
                                      "AND (duplicate_of IS NULL OR duplicate_of != ?)", (note_id, note_id))]
     found = []
     profiles = [me]
@@ -191,7 +191,7 @@ def compute(db: Database, note_id: int) -> list[dict]:
 def for_note(db: Database, note_id: int) -> list[dict]:
     rows = db.q("SELECT l.a, l.b, l.kind, l.evidence, l.score, n.title, n.genre, n.doc_type FROM note_links l "
                 "JOIN notes n ON n.id = CASE WHEN l.a=? THEN l.b ELSE l.a END WHERE (l.a=? OR l.b=?) "
-                "AND coalesce(n.status,'') != 'merged'", (note_id, note_id, note_id))
+                "AND coalesce(n.status,'') NOT IN ('merged','version')", (note_id, note_id, note_id))
     out: dict[int, dict] = {}
     order = list(LABEL)
     for r in rows:

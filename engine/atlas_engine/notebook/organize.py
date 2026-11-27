@@ -30,9 +30,10 @@ import numpy as np
 from ..db import Database, jdumps, jloads, now_iso
 from ..textutil import concept_key
 from . import content as C
+from . import normalize as NZ
 from . import taxonomy as T
 
-VERSION = "v8.1"
+VERSION = "v8.1-reliability"
 CONF = ["hoch", "mittel", "gering"]
 CONF_VALUE = {"hoch": 0.9, "mittel": 0.6, "gering": 0.3}
 DOC_TYPES = {"handwritten": "Handschrift", "pdf": "PDF", "typed": "Notiz", "markdown": "Markdown", "research": "Recherchebericht",
@@ -255,7 +256,8 @@ async def analyse(db: Database, llm, note_id: int, *, force: bool = False) -> di
     # a failed analysis (model unavailable, unusable answer) is never "already analysed": it is retried next time
     if not force and n["analysed_hash"] == h and prev.get("status") != "failed":
         return {"status": "unchanged", "previous": prev}
-    if not force and prev.get("status") == "ok" and prev.get("sketch") and similarity_sketch(prev["sketch"], sketch) >= SMALL_CHANGE:
+    if not force and prev.get("status") == "ok" and prev.get("version") == VERSION and prev.get("sketch") and \
+            similarity_sketch(prev["sketch"], sketch) >= SMALL_CHANGE:          # an upgrade re-classifies
         prev["sketch"] = sketch
         db.exec("UPDATE notes SET analysed_hash=?, classification=? WHERE id=?", (h, jdumps(prev), note_id))
         _log(db, note_id, "skipped", {"reason": "kleine Änderung – Einordnung behalten"})
@@ -315,31 +317,88 @@ async def analyse(db: Database, llm, note_id: int, *, force: bool = False) -> di
         pages = sorted({nsegs[i - 1]["page"] for i in idx if nsegs[i - 1].get("page")})
         topics.append({"path": tp, "sections": idx, "pages": pages})
     tags = [t.strip() for t in r.get("schlagwoerter") or [] if t.strip()][:6]
-    conf = r["konfidenz"]
     notes: list[str] = []
+    # V8.1 — recognition (A), normalisation, classification evidence (B), decision (C): docs/notebook-v8.1.md
+    from . import duplicates as DUP
+    from . import reliability as R
+    rec = R.recognition(db, note_id)
+    path, topics, extra_tags, norm = _normalise(db, path, topics, text, rec, personal)
+    tags = list(dict.fromkeys(tags + extra_tags))[:8]
     check = await _embedding_check(db, llm, text, path, secondary)
-    if check.get("downgrade") and conf != "gering":
-        conf = CONF[CONF.index(conf) + 1]
-        notes.append("Inhaltsvergleich spricht eher für ein anderes Teilgebiet")
     near = [e for e in examples if e["similarity"] >= VERIFIED_NEAR]
     agree = [e for e in near if [concept_key(x) for x in e["path"][:2]] == [concept_key(x) for x in path[:2]]]
     disagree = [e for e in near if e not in agree]
-    if disagree and conf != "gering":
-        conf = CONF[CONF.index(conf) + 1]
-        notes.append(f"du hast ein sehr ähnliches Dokument anders eingeordnet ({' › '.join(disagree[0]['path'])})")
-    elif len(agree) >= 2 and conf == "mittel":
-        conf = "hoch"
-        notes.append("passt zu deinen eigenen Einordnungen ähnlicher Dokumente")
-    if n["recognition_status"] in ("processing", "failed") and conf == "hoch":
-        conf = "mittel"
-        notes.append("Handschrift noch nicht vollständig erkannt")
+    by_page: dict = {}
+    for sg in segs:
+        by_page.setdefault(sg.get("page"), []).append(sg.get("text") or "")
+    fp = DUP.fingerprint(db, note_id)
+    cls = R.classification(model_conf=r["konfidenz"], subject=path[0], text=text,
+                           pages=["\n".join(v) for k, v in by_page.items() if k], title=n["title"] or "",
+                           file_names=fp.get("file_names") or [], semantic=check,
+                           learning={"agree": len(agree), "disagree": len(disagree)},
+                           existing_subjects=[x["name"] for x in db.q("SELECT name FROM subjects WHERE parent_id IS NULL")])
+    if personal:
+        cls = {**cls, "level": "hoch" if r["konfidenz"] != "gering" else "gering"}
+    title_supports = any(NZ.same_subject(path[0], s) for s in cls["signals"].get("title_subjects", []))
+    decision = R.decide(rec, cls, title_supports=title_supports, version_of=DUP.version_of(db, note_id))
+    conf = R.OUTCOME_CONF[decision["outcome"]]
+    notes += [x["text"] for x in decision["reasons"] if x.get("kind") == "conflict"][:3]
     result.update(status="ok", path=path, fach=path[0], teilgebiet=path[1] if len(path) > 1 else "", thema=path[2] if len(path) > 2 else "",
                   topics=topics, genre=GENRES.get(r.get("art") or "", None), confidence=conf, model_confidence=r["konfidenz"],
                   reason=(r.get("begruendung") or "").strip(), secondary=secondary, tags=tags, check=check,
                   learning={"examples": examples, "agree": len(agree), "disagree": len(disagree)}, notes=notes,
-                  segments=len(nsegs))
+                  segments=len(nsegs), recognition_level=rec.get("level"), recognition_detail=rec, classification_evidence=cls,
+                  decision=decision, normalised=norm, model_path=_clean_full_path(r["fach"], r["teilgebiet"], r.get("thema")))
     _store(db, note_id, result, text, h)
     return result
+
+
+def _normalise(db: Database, path: list[str], topics: list[dict], text: str, rec: dict, personal: bool):
+    """Deterministic normalisation of the proposed folders (normalize.py): the subject of the user's own tree when it is
+    the same school subject; spelling corrected where the vocabulary supports it; a topic folder only when the text backs
+    it and the text is reliable — otherwise the topic stays a keyword. Returns (path, topics, tags, reasons)."""
+    reasons: list[str] = []
+    tags: list[str] = []
+    if personal or not path:
+        return path, topics, tags, reasons
+    ref = {w for r in db.q("SELECT name FROM subjects") for w in re.findall(r"[a-zäöüß]+", NZ.fold(r["name"])) if len(w) >= 6}
+    tops = [x["name"] for x in db.q("SELECT name FROM subjects WHERE parent_id IS NULL")]
+    fam = NZ.subject_family(path[0])
+    if fam:
+        same = next((t for t in tops if NZ.subject_family(t) == fam), None)
+        target = same or fam
+        if NZ.fold(target) != NZ.fold(path[0]):
+            reasons.append(f"Fach „{path[0]}“ → „{target}“" + (" (vorhandenes Fach)" if same else ""))
+            path = [target] + path[1:]
+    words = {NZ.fold(w) for w in re.findall(r"[A-Za-zÄÖÜäöüß]{4,}", text or "")}
+    weak = rec.get("level") in ("schlecht",)
+
+    def fix(name: str) -> str:
+        nn, why = NZ.normalize_name(name, ref)
+        reasons.extend(why)
+        return nn
+    path = [path[0]] + [fix(x) for x in path[1:]]
+    if len(path) > 2:
+        ok, share = NZ.supported(path[2], text, words)
+        if weak or not ok:
+            reasons.append(f"Thema „{path[2]}“ nicht als Ordner – " + ("Text zu unsicher" if weak else "im Text nicht belegt") + ", als Schlagwort")
+            tags.append(path[2])
+            path = path[:2]
+    kept = []
+    for t in topics:
+        tp = [t["path"][0] if not fam else path[0]] + [fix(x) for x in t["path"][1:]]
+        last = tp[-1]
+        ok, _ = NZ.supported(last, text, words)
+        if weak or not ok:
+            reasons.append(f"weiteres Thema „{last}“ nur als Schlagwort – " + ("Text zu unsicher" if weak else "im Text nicht belegt"))
+            tags.append(last)
+            continue
+        if tp == path or any(x["path"] == tp for x in kept):
+            continue
+        if len(tp) == len(path) and tp[:-1] == path[:-1] and NZ.sibling_match(last, [path[-1]])[0]:
+            continue                                   # the same as the main folder in other words
+        kept.append({**t, "path": tp})
+    return path, kept, tags, reasons
 
 
 async def _embedding_check(db, llm, text, path, secondary) -> dict:
@@ -391,6 +450,10 @@ async def apply_result(db: Database, llm, note_id: int, result: dict, *, dry: bo
             db.exec("UPDATE notes SET genre=? WHERE id=?", (result["genre"], note_id))
     if user:
         return {"applied": False, "reason": "von dir zugeordnet"}
+    from . import duplicates as DUP
+    if (canon := DUP.version_of(db, note_id)):
+        # another reading of the same original: never filed on its own (it would appear twice); it follows its group
+        return {"applied": False, "reason": f"Version von Dokument #{canon}", "version_of": canon, "dry": dry}
     if result.get("status") != "ok" or result.get("confidence") == "gering":
         if not dry:
             db.exec("DELETE FROM note_subjects WHERE note_id=? AND state IN ('auto','suggested')", (note_id,))
@@ -549,12 +612,12 @@ def duplicates(db: Database, note_id: int) -> list[dict]:
     me = db.one("SELECT content_hash FROM notes WHERE id=?", (note_id,))
     out = []
     if me and me["content_hash"]:
-        for r in db.q("SELECT id, title FROM notes WHERE content_hash=? AND id != ? AND coalesce(status,'') != 'merged'", (me["content_hash"], note_id)):
+        for r in db.q("SELECT id, title FROM notes WHERE content_hash=? AND id != ? AND coalesce(status,'') NOT IN ('merged','version')", (me["content_hash"], note_id)):
             out.append({"note_id": r["id"], "title": r["title"], "kind": "identisch", "similarity": 1.0})
     v = note_vector(db, note_id)
     src = _source_names(db.scalar("SELECT source_path FROM notes WHERE id=?", (note_id,)))
     if v is not None:
-        for r in db.q("SELECT id, title, source_path FROM notes WHERE id != ? AND coalesce(status,'') != 'merged'", (note_id,)):
+        for r in db.q("SELECT id, title, source_path FROM notes WHERE id != ? AND coalesce(status,'') NOT IN ('merged','version')", (note_id,)):
             if any(o["note_id"] == r["id"] for o in out):
                 continue
             w = note_vector(db, r["id"])
@@ -663,6 +726,12 @@ async def organise(db: Database, llm, note_id: int, progress=None, *, force: boo
             if quote_supported(k["evidence"], text_now)[0]:
                 db.exec("INSERT OR IGNORE INTO note_concepts(note_id, concept_id) VALUES(?,?)", (note_id, k["concept_id"]))
                 db.exec("UPDATE note_concepts SET evidence=? WHERE note_id=? AND concept_id=?", (k["evidence"], note_id, k["concept_id"]))
+    if apply_now:                     # single document (import, edit): is it another reading of an existing document?
+        try:
+            from . import duplicates as DUP
+            DUP.scan(db, [note_id])
+        except Exception as e:  # noqa: BLE001 - duplicate detection never blocks organising
+            _log(db, note_id, "skipped", {"duplicates": f"{type(e).__name__}: {e}"})
     result = await analyse(db, llm, note_id, force=force)
     if result["status"] in ("unchanged", "small_change"):
         if result["status"] == "unchanged":

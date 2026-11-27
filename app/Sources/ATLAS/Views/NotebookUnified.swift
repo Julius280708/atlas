@@ -29,6 +29,8 @@ struct SearchHit: Decodable, Identifiable, Hashable {
     let page: Int?
     let section: String?
     let matched: [String]
+    var role: String? = nil           // V8.1: explains | exercises | solution | formulas | summary | mentions | similar
+    var roleLabel: String? = nil
     var id: Int { noteId }
 }
 
@@ -867,6 +869,9 @@ struct SearchResultsView: View {
                                     if let t = r.topic { Text("· Thema: \(t.components(separatedBy: " › ").last ?? t)").foregroundStyle(Theme.ink2) }
                                     if let g = DocKind.genre(r.genre) { Tag(text: g) }
                                     if let p = r.page { Text("Seite \(p)").foregroundStyle(Theme.ink2) }
+                                    if let rl = r.roleLabel {
+                                        Text(rl).foregroundStyle(r.role == "similar" ? Theme.ink3 : (r.role == "mentions" ? Theme.ink2 : Theme.accent))
+                                    }
                                 }
                                 .font(Theme.caption).lineLimit(1)
                                 if let e = r.excerpt, !e.isEmpty {
@@ -923,6 +928,7 @@ struct DocumentView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let did = hwDoc {
                 OrganisationBar(noteId: noteId).padding(.horizontal, 16).padding(.vertical, 6)
+                VersionsLine(noteId: noteId).padding(.horizontal, 16).padding(.bottom, 4)
                 Divider()
                 HWWorkspace(docId: did, onChange: onChange).id(did)
             } else {

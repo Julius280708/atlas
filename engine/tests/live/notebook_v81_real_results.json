@@ -1,0 +1,1036 @@
+{
+ "data_dir": "/private/tmp/claude-501/v81work/data",
+ "schema": 13,
+ "duplicate_pairs": [
+  {
+   "a": 3,
+   "b": 5,
+   "kind": "recognition_runs",
+   "signals": {
+    "same_file_hash": true,
+    "same_file_name": true,
+    "page_count": [
+     2,
+     2
+    ],
+    "page_hash_distance": 3,
+    "same_pdf_metadata": true,
+    "text_similarity": 0.875,
+    "same_text": false,
+    "linked": false
+   }
+  },
+  {
+   "a": 3,
+   "b": 6,
+   "kind": "recognition_runs",
+   "signals": {
+    "same_file_hash": true,
+    "same_file_name": true,
+    "page_count": [
+     2,
+     2
+    ],
+    "page_hash_distance": 3,
+    "same_pdf_metadata": true,
+    "text_similarity": 0.88,
+    "same_text": false,
+    "linked": false
+   }
+  },
+  {
+   "a": 5,
+   "b": 6,
+   "kind": "recognition_runs",
+   "signals": {
+    "same_file_hash": true,
+    "same_file_name": true,
+    "page_count": [
+     2,
+     2
+    ],
+    "page_hash_distance": 0,
+    "same_pdf_metadata": true,
+    "text_similarity": 0.964,
+    "same_text": false,
+    "linked": false
+   }
+  }
+ ],
+ "runs": [
+  {
+   "analyse": {
+    "cancelled": false,
+    "analysed": 6,
+    "skipped": 0,
+    "failed": 0,
+    "total": 6,
+    "seconds_per_document": 30.1
+   },
+   "seconds": 183.3,
+   "seconds_analyse": 182.4,
+   "seconds_preview": 0.9,
+   "stats": {
+    "analysed": 6,
+    "confident": 2,
+    "suggested": 2,
+    "review": 0,
+    "multi_topic": 2,
+    "user_kept": 0,
+    "recognition_incomplete": 4,
+    "pending": 6,
+    "versions": 2,
+    "waiting": 0,
+    "recognition": {
+     "eingeschraenkt": 3,
+     "gut": 1,
+     "verifiziert": 1,
+     "schlecht": 1
+    },
+    "classification": {
+     "hoch": 3,
+     "mittel": 3
+    }
+   },
+   "new_categories": [
+    {
+     "path": "Mathematik › Analysis › Funktionsscharen und Extremwertaufgaben",
+     "documents": 1
+    },
+    {
+     "path": "Physik › Festkörperphysik › Elastischer Bereich",
+     "documents": 1
+    },
+    {
+     "path": "Physik › Festkörperphysik › Metallische Bindung und Elektronengas",
+     "documents": 1
+    },
+    {
+     "path": "Physik › Festkörperphysik › Plastischer Bereich",
+     "documents": 1
+    }
+   ],
+   "overlaps": [],
+   "matched_existing": [],
+   "merge_candidates": [],
+   "duplicate_groups": [
+    {
+     "id": 1,
+     "kind": "recognition_runs",
+     "state": "proposed",
+     "canonical": 3,
+     "members": [
+      3,
+      5,
+      6
+     ]
+    }
+   ],
+   "documents": [
+    {
+     "note_id": 1,
+     "title": "1.5 Komplexe Zahlenebene",
+     "outcome": "suggest",
+     "recognition_level": "eingeschraenkt",
+     "recognition_reasons": [
+      "2 von 2 Seiten zu prüfen",
+      "2 von 4 Formeln brauchen eine Korrektur"
+     ],
+     "open_items": {
+      "words": 0,
+      "formulas": 2,
+      "regions": 0,
+      "pages": 2
+     },
+     "classification_level": "hoch",
+     "path": [
+      "Mathematik",
+      "Komplexe Zahlen"
+     ],
+     "model_path": [
+      "Mathematik",
+      "Komplexe Zahlen"
+     ],
+     "topics": [],
+     "tags": [
+      "Gaußsche Ebene",
+      "komplexe Konjugierte",
+      "Vektoraddition",
+      "Betrag komplexer Zahlen",
+      "Polarform"
+     ],
+     "normalised": [],
+     "decision_reasons": [
+      {
+       "cause": "Erkennung",
+       "text": "Erkennung eingeschränkt: 2 von 2 Seiten zu prüfen; 2 von 4 Formeln brauchen eine Korrektur",
+       "kind": "conflict"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "Fachbegriffe: 100 % aus Mathematik (vektor, gauß, ebene, komplexe zahl)",
+       "kind": "support"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "alle 2 Seiten passen zum selben Fach",
+       "kind": "support"
+      },
+      {
+       "cause": "Erkennung",
+       "text": "Inhalt spricht klar für diese Einordnung, aber der gelesene Text ist nicht verlässlich genug für ein automatisches Einordnen",
+       "kind": "conflict"
+      }
+     ],
+     "version_of": null,
+     "genre": "explanation",
+     "new_categories": [],
+     "existing_path": true
+    },
+    {
+     "note_id": 2,
+     "title": "13-10-2026 Religion H",
+     "outcome": "auto",
+     "recognition_level": "gut",
+     "recognition_reasons": [
+      "keine offenen Stellen"
+     ],
+     "open_items": {
+      "words": 0,
+      "formulas": 0,
+      "regions": 0,
+      "pages": 0
+     },
+     "classification_level": "hoch",
+     "path": [
+      "Theologie",
+      "Erfahrungstheologie"
+     ],
+     "model_path": [
+      "Religion",
+      "Erfahrungstheologie"
+     ],
+     "topics": [],
+     "tags": [
+      "Schleiermacher",
+      "Erfahrungstheologie",
+      "Gefühl der Abhängigkeit",
+      "Frömmigkeit",
+      "Theologie"
+     ],
+     "normalised": [
+      "Fach „Religion“ → „Theologie“ (vorhandenes Fach)"
+     ],
+     "decision_reasons": [
+      {
+       "cause": "Erkennung",
+       "text": "Erkennung gut: keine offenen Stellen",
+       "kind": "support"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "Fachbegriffe: 82 % aus Religion (gott, glaube, frömmigkeit, kirche)",
+       "kind": "support"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "Titel/Dateiname nennt Religion",
+       "kind": "support"
+      }
+     ],
+     "version_of": null,
+     "genre": "explanation",
+     "new_categories": [],
+     "existing_path": true
+    },
+    {
+     "note_id": 3,
+     "title": "Metallische Bindung und Elektronengas",
+     "outcome": "suggest",
+     "recognition_level": "eingeschraenkt",
+     "recognition_reasons": [
+      "2 von 2 Seiten zu prüfen",
+      "1 von 1 Formeln brauchen eine Korrektur"
+     ],
+     "open_items": {
+      "words": 0,
+      "formulas": 1,
+      "regions": 0,
+      "pages": 2
+     },
+     "classification_level": "mittel",
+     "path": [
+      "Physik",
+      "Festkörperphysik",
+      "Metallische Bindung und Elektronengas"
+     ],
+     "model_path": [
+      "Physik",
+      "Festkörperphysik",
+      "Metallische Bindung und Elektronengas"
+     ],
+     "topics": [
+      "Physik › Festkörperphysik › Elastischer Bereich",
+      "Physik › Festkörperphysik › Plastischer Bereich"
+     ],
+     "tags": [
+      "Metallische Bindung",
+      "Elektronengas",
+      "Duktilitaet",
+      "Kristallgitter",
+      "Elastizitaet"
+     ],
+     "normalised": [],
+     "decision_reasons": [
+      {
+       "cause": "Erkennung",
+       "text": "Erkennung eingeschränkt: 2 von 2 Seiten zu prüfen; 1 von 1 Formeln brauchen eine Korrektur",
+       "kind": "conflict"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "Grenzfall: Fachbegriffe aus Chemie (12) und Physik (11) fast gleich stark",
+       "kind": "conflict"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "nur 1 von 2 Seiten passen eindeutig zu Physik",
+       "kind": "conflict"
+      }
+     ],
+     "version_of": null,
+     "genre": "explanation",
+     "new_categories": [
+      "Physik › Festkörperphysik › Metallische Bindung und Elektronengas",
+      "Physik › Festkörperphysik › Elastischer Bereich",
+      "Physik › Festkörperphysik › Plastischer Bereich"
+     ],
+     "existing_path": false
+    },
+    {
+     "note_id": 4,
+     "title": "1.2 Diskussion von Funktionsscharren",
+     "outcome": "auto",
+     "recognition_level": "verifiziert",
+     "recognition_reasons": [
+      "alle Seiten von dir korrigiert"
+     ],
+     "open_items": {
+      "words": 0,
+      "formulas": 0,
+      "regions": 0,
+      "pages": 0
+     },
+     "classification_level": "hoch",
+     "path": [
+      "Mathematik",
+      "Analysis",
+      "Funktionsscharen und Extremwertaufgaben"
+     ],
+     "model_path": [
+      "Mathematik",
+      "Analysis",
+      "Funktionsscharren und Extremwertaufgaben"
+     ],
+     "topics": [],
+     "tags": [
+      "Funktionsschar",
+      "Extrempunkte",
+      "Nullstellen",
+      "Parameter a",
+      "Ableitung"
+     ],
+     "normalised": [
+      "Schreibweise „Funktionsscharren“ → „Funktionsscharen“"
+     ],
+     "decision_reasons": [
+      {
+       "cause": "Erkennung",
+       "text": "Erkennung von dir korrigiert: alle Seiten von dir korrigiert",
+       "kind": "support"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "Fachbegriffe: 80 % aus Mathematik (funktion, funktionsschar, ableitung, extrempunkt)",
+       "kind": "support"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "Titel/Dateiname nennt Mathematik",
+       "kind": "support"
+      }
+     ],
+     "version_of": null,
+     "genre": "solution",
+     "new_categories": [
+      "Mathematik › Analysis › Funktionsscharen und Extremwertaufgaben"
+     ],
+     "existing_path": false
+    },
+    {
+     "note_id": 5,
+     "title": "Test",
+     "outcome": "version",
+     "recognition_level": "schlecht",
+     "recognition_reasons": [
+      "23 unsichere Wörter offen",
+      "3 von 5 Formeln unsicher",
+      "3 Bereiche ungeprüft",
+      "94 % der Textbereiche sicher gelesen"
+     ],
+     "open_items": {
+      "words": 23,
+      "formulas": 3,
+      "regions": 3,
+      "pages": 0
+     },
+     "classification_level": "mittel",
+     "path": [
+      "Physik",
+      "Festkörperphysik"
+     ],
+     "model_path": [
+      "Physik",
+      "Festkörperphysik",
+      "Metallische Bindung und Eigenschaften"
+     ],
+     "topics": [],
+     "tags": [
+      "Metallische Bindung",
+      "Elektronengas",
+      "Duktilität",
+      "Elastizität",
+      "Plastizität",
+      "Kristallgitter",
+      "Metallische Bindung und Eigenschaften",
+      "Elastischer Bereich"
+     ],
+     "normalised": [
+      "Thema „Metallische Bindung und Eigenschaften“ nicht als Ordner – Text zu unsicher, als Schlagwort",
+      "weiteres Thema „Elastischer Bereich“ nur als Schlagwort – Text zu unsicher",
+      "weiteres Thema „Plastischer Bereich und Gleiten“ nur als Schlagwort – Text zu unsicher"
+     ],
+     "decision_reasons": [
+      {
+       "cause": "Dublette",
+       "text": "weitere Erkennung desselben Originals wie „Metallische Bindung und Elektronengas“ (#3) – wird nicht getrennt eingeordnet",
+       "kind": "conflict"
+      }
+     ],
+     "version_of": 3,
+     "genre": "explanation",
+     "new_categories": [],
+     "existing_path": true
+    },
+    {
+     "note_id": 6,
+     "title": "Test",
+     "outcome": "version",
+     "recognition_level": "eingeschraenkt",
+     "recognition_reasons": [
+      "14 unsichere Wörter offen",
+      "3 von 3 Formeln unsicher",
+      "2 Bereiche ungeprüft",
+      "91 % der Textbereiche sicher gelesen"
+     ],
+     "open_items": {
+      "words": 14,
+      "formulas": 3,
+      "regions": 2,
+      "pages": 0
+     },
+     "classification_level": "mittel",
+     "path": [
+      "Physik",
+      "Festkörperphysik",
+      "Metallische Bindung und Eigenschaften"
+     ],
+     "model_path": [
+      "Physik",
+      "Festkörperphysik",
+      "Metallische Bindung und Eigenschaften"
+     ],
+     "topics": [
+      "Physik › Festkörperphysik › Elastizität von Metallen",
+      "Physik › Festkörperphysik › Plastische Verformung"
+     ],
+     "tags": [
+      "Metallbindung",
+      "Elektronengas",
+      "Duktilitaet",
+      "Kristallgitter",
+      "Elastizitaet"
+     ],
+     "normalised": [
+      "Schreibweise „Elastizitaet“ → „Elastizität“"
+     ],
+     "decision_reasons": [
+      {
+       "cause": "Dublette",
+       "text": "weitere Erkennung desselben Originals wie „Metallische Bindung und Elektronengas“ (#3) – wird nicht getrennt eingeordnet",
+       "kind": "conflict"
+      }
+     ],
+     "version_of": 3,
+     "genre": "explanation",
+     "new_categories": [],
+     "existing_path": true
+    }
+   ]
+  },
+  {
+   "analyse": {
+    "cancelled": false,
+    "analysed": 6,
+    "skipped": 0,
+    "failed": 0,
+    "total": 6,
+    "seconds_per_document": 28.2
+   },
+   "seconds": 171.1,
+   "seconds_analyse": 170.4,
+   "seconds_preview": 0.7,
+   "stats": {
+    "analysed": 6,
+    "confident": 2,
+    "suggested": 2,
+    "review": 0,
+    "multi_topic": 4,
+    "user_kept": 0,
+    "recognition_incomplete": 4,
+    "pending": 6,
+    "versions": 2,
+    "waiting": 0,
+    "recognition": {
+     "eingeschraenkt": 3,
+     "gut": 1,
+     "verifiziert": 1,
+     "schlecht": 1
+    },
+    "classification": {
+     "hoch": 3,
+     "mittel": 3
+    }
+   },
+   "new_categories": [
+    {
+     "path": "Mathematik › Analysis › Extrempunktberechnung",
+     "documents": 1
+    },
+    {
+     "path": "Mathematik › Analysis › Funktionsscharen und Extremwertaufgaben",
+     "documents": 1
+    },
+    {
+     "path": "Mathematik › Komplexe Zahlen › Betrag komplexer Zahlen",
+     "documents": 1
+    },
+    {
+     "path": "Mathematik › Komplexe Zahlen › Polardarstellung",
+     "documents": 1
+    },
+    {
+     "path": "Physik › Festkörperphysik › Elastischer Bereich",
+     "documents": 1
+    },
+    {
+     "path": "Physik › Festkörperphysik › Metallische Bindung und Elektronengas",
+     "documents": 1
+    },
+    {
+     "path": "Physik › Festkörperphysik › Plastischer Bereich",
+     "documents": 1
+    }
+   ],
+   "overlaps": [],
+   "matched_existing": [],
+   "merge_candidates": [],
+   "duplicate_groups": [
+    {
+     "id": 1,
+     "kind": "recognition_runs",
+     "state": "proposed",
+     "canonical": 3,
+     "members": [
+      3,
+      5,
+      6
+     ]
+    }
+   ],
+   "documents": [
+    {
+     "note_id": 1,
+     "title": "1.5 Komplexe Zahlenebene",
+     "outcome": "suggest",
+     "recognition_level": "eingeschraenkt",
+     "recognition_reasons": [
+      "2 von 2 Seiten zu prüfen",
+      "2 von 4 Formeln brauchen eine Korrektur"
+     ],
+     "open_items": {
+      "words": 0,
+      "formulas": 2,
+      "regions": 0,
+      "pages": 2
+     },
+     "classification_level": "hoch",
+     "path": [
+      "Mathematik",
+      "Komplexe Zahlen"
+     ],
+     "model_path": [
+      "Mathematik",
+      "Komplexe Zahlen"
+     ],
+     "topics": [
+      "Mathematik › Komplexe Zahlen › Polardarstellung",
+      "Mathematik › Komplexe Zahlen › Betrag komplexer Zahlen"
+     ],
+     "tags": [
+      "Gaußsche Zahlenebene",
+      "komplexe Konjugierte",
+      "Vektoraddition",
+      "Betrag komplexer Zahlen",
+      "Polarkoordinaten"
+     ],
+     "normalised": [],
+     "decision_reasons": [
+      {
+       "cause": "Erkennung",
+       "text": "Erkennung eingeschränkt: 2 von 2 Seiten zu prüfen; 2 von 4 Formeln brauchen eine Korrektur",
+       "kind": "conflict"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "Fachbegriffe: 100 % aus Mathematik (vektor, gauß, ebene, komplexe zahl)",
+       "kind": "support"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "alle 2 Seiten passen zum selben Fach",
+       "kind": "support"
+      },
+      {
+       "cause": "Erkennung",
+       "text": "Inhalt spricht klar für diese Einordnung, aber der gelesene Text ist nicht verlässlich genug für ein automatisches Einordnen",
+       "kind": "conflict"
+      }
+     ],
+     "version_of": null,
+     "genre": "theory",
+     "new_categories": [
+      "Mathematik › Komplexe Zahlen › Polardarstellung",
+      "Mathematik › Komplexe Zahlen › Betrag komplexer Zahlen"
+     ],
+     "existing_path": true
+    },
+    {
+     "note_id": 2,
+     "title": "13-10-2026 Religion H",
+     "outcome": "auto",
+     "recognition_level": "gut",
+     "recognition_reasons": [
+      "keine offenen Stellen"
+     ],
+     "open_items": {
+      "words": 0,
+      "formulas": 0,
+      "regions": 0,
+      "pages": 0
+     },
+     "classification_level": "hoch",
+     "path": [
+      "Theologie",
+      "Erfahrungstheologie"
+     ],
+     "model_path": [
+      "Religion",
+      "Erfahrungstheologie"
+     ],
+     "topics": [],
+     "tags": [
+      "Schleiermacher",
+      "Erfahrungstheologie",
+      "Gefühl",
+      "Abhängigkeit von Gott",
+      "Frömmigkeit"
+     ],
+     "normalised": [
+      "Fach „Religion“ → „Theologie“ (vorhandenes Fach)"
+     ],
+     "decision_reasons": [
+      {
+       "cause": "Erkennung",
+       "text": "Erkennung gut: keine offenen Stellen",
+       "kind": "support"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "Fachbegriffe: 82 % aus Religion (gott, glaube, frömmigkeit, kirche)",
+       "kind": "support"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "Titel/Dateiname nennt Religion",
+       "kind": "support"
+      }
+     ],
+     "version_of": null,
+     "genre": "explanation",
+     "new_categories": [],
+     "existing_path": true
+    },
+    {
+     "note_id": 3,
+     "title": "Metallische Bindung und Elektronengas",
+     "outcome": "suggest",
+     "recognition_level": "eingeschraenkt",
+     "recognition_reasons": [
+      "2 von 2 Seiten zu prüfen",
+      "1 von 1 Formeln brauchen eine Korrektur"
+     ],
+     "open_items": {
+      "words": 0,
+      "formulas": 1,
+      "regions": 0,
+      "pages": 2
+     },
+     "classification_level": "mittel",
+     "path": [
+      "Physik",
+      "Festkörperphysik",
+      "Metallische Bindung und Elektronengas"
+     ],
+     "model_path": [
+      "Physik",
+      "Festkörperphysik",
+      "Metallische Bindung und Elektronengas"
+     ],
+     "topics": [
+      "Physik › Festkörperphysik › Elastischer Bereich",
+      "Physik › Festkörperphysik › Plastischer Bereich"
+     ],
+     "tags": [
+      "Metallische Bindung",
+      "Elektronengas",
+      "Duktilitaet",
+      "Kristallgitter",
+      "Elastizitaet"
+     ],
+     "normalised": [],
+     "decision_reasons": [
+      {
+       "cause": "Erkennung",
+       "text": "Erkennung eingeschränkt: 2 von 2 Seiten zu prüfen; 1 von 1 Formeln brauchen eine Korrektur",
+       "kind": "conflict"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "Grenzfall: Fachbegriffe aus Chemie (12) und Physik (11) fast gleich stark",
+       "kind": "conflict"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "nur 1 von 2 Seiten passen eindeutig zu Physik",
+       "kind": "conflict"
+      }
+     ],
+     "version_of": null,
+     "genre": "explanation",
+     "new_categories": [
+      "Physik › Festkörperphysik › Metallische Bindung und Elektronengas",
+      "Physik › Festkörperphysik › Elastischer Bereich",
+      "Physik › Festkörperphysik › Plastischer Bereich"
+     ],
+     "existing_path": false
+    },
+    {
+     "note_id": 4,
+     "title": "1.2 Diskussion von Funktionsscharren",
+     "outcome": "auto",
+     "recognition_level": "verifiziert",
+     "recognition_reasons": [
+      "alle Seiten von dir korrigiert"
+     ],
+     "open_items": {
+      "words": 0,
+      "formulas": 0,
+      "regions": 0,
+      "pages": 0
+     },
+     "classification_level": "hoch",
+     "path": [
+      "Mathematik",
+      "Analysis",
+      "Funktionsscharen und Extremwertaufgaben"
+     ],
+     "model_path": [
+      "Mathematik",
+      "Analysis",
+      "Funktionsscharren und Extremwertaufgaben"
+     ],
+     "topics": [
+      "Mathematik › Analysis › Extrempunktberechnung"
+     ],
+     "tags": [
+      "Funktionsschar",
+      "Nullstellenberechnung",
+      "Extrempunkte",
+      "Parameterabhängigkeit",
+      "Ableitung",
+      "Wendepunktbestimmung"
+     ],
+     "normalised": [
+      "Schreibweise „Funktionsscharren“ → „Funktionsscharen“",
+      "weiteres Thema „Wendepunktbestimmung“ nur als Schlagwort – im Text nicht belegt"
+     ],
+     "decision_reasons": [
+      {
+       "cause": "Erkennung",
+       "text": "Erkennung von dir korrigiert: alle Seiten von dir korrigiert",
+       "kind": "support"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "Fachbegriffe: 80 % aus Mathematik (funktion, funktionsschar, ableitung, extrempunkt)",
+       "kind": "support"
+      },
+      {
+       "cause": "Einordnung",
+       "text": "Titel/Dateiname nennt Mathematik",
+       "kind": "support"
+      }
+     ],
+     "version_of": null,
+     "genre": "solution",
+     "new_categories": [
+      "Mathematik › Analysis › Funktionsscharen und Extremwertaufgaben",
+      "Mathematik › Analysis › Extrempunktberechnung"
+     ],
+     "existing_path": false
+    },
+    {
+     "note_id": 5,
+     "title": "Test",
+     "outcome": "version",
+     "recognition_level": "schlecht",
+     "recognition_reasons": [
+      "23 unsichere Wörter offen",
+      "3 von 5 Formeln unsicher",
+      "3 Bereiche ungeprüft",
+      "94 % der Textbereiche sicher gelesen"
+     ],
+     "open_items": {
+      "words": 23,
+      "formulas": 3,
+      "regions": 3,
+      "pages": 0
+     },
+     "classification_level": "mittel",
+     "path": [
+      "Physik",
+      "Festkörperphysik"
+     ],
+     "model_path": [
+      "Physik",
+      "Festkörperphysik",
+      "Metallische Bindung und Eigenschaften"
+     ],
+     "topics": [],
+     "tags": [
+      "Metallbindung",
+      "Elektronengas",
+      "Kristallgitter",
+      "Duktilitaet",
+      "Elastizitaet",
+      "Metallische Bindung und Eigenschaften"
+     ],
+     "normalised": [
+      "Thema „Metallische Bindung und Eigenschaften“ nicht als Ordner – Text zu unsicher, als Schlagwort"
+     ],
+     "decision_reasons": [
+      {
+       "cause": "Dublette",
+       "text": "weitere Erkennung desselben Originals wie „Metallische Bindung und Elektronengas“ (#3) – wird nicht getrennt eingeordnet",
+       "kind": "conflict"
+      }
+     ],
+     "version_of": 3,
+     "genre": "explanation",
+     "new_categories": [],
+     "existing_path": true
+    },
+    {
+     "note_id": 6,
+     "title": "Test",
+     "outcome": "version",
+     "recognition_level": "eingeschraenkt",
+     "recognition_reasons": [
+      "14 unsichere Wörter offen",
+      "3 von 3 Formeln unsicher",
+      "2 Bereiche ungeprüft",
+      "91 % der Textbereiche sicher gelesen"
+     ],
+     "open_items": {
+      "words": 14,
+      "formulas": 3,
+      "regions": 2,
+      "pages": 0
+     },
+     "classification_level": "mittel",
+     "path": [
+      "Physik",
+      "Festkörperphysik",
+      "Metallische Bindung und Eigenschaften"
+     ],
+     "model_path": [
+      "Physik",
+      "Festkörperphysik",
+      "Metallische Bindung und Eigenschaften"
+     ],
+     "topics": [
+      "Physik › Festkörperphysik › Elastizität von Metallen",
+      "Physik › Festkörperphysik › Plastische Verformung"
+     ],
+     "tags": [
+      "Metallbindung",
+      "Elektronengas",
+      "Duktilitaet",
+      "Kristallgitter",
+      "Elastizitaet"
+     ],
+     "normalised": [
+      "Schreibweise „Elastizitaet“ → „Elastizität“"
+     ],
+     "decision_reasons": [
+      {
+       "cause": "Dublette",
+       "text": "weitere Erkennung desselben Originals wie „Metallische Bindung und Elektronengas“ (#3) – wird nicht getrennt eingeordnet",
+       "kind": "conflict"
+      }
+     ],
+     "version_of": 3,
+     "genre": "explanation",
+     "new_categories": [],
+     "existing_path": true
+    }
+   ]
+  }
+ ],
+ "stability": {
+  "documents": 6,
+  "same_subject": 6,
+  "same_full_path": 6,
+  "same_outcome": 6,
+  "topic_jaccard_mean": 0.67,
+  "new_categories": [
+   4,
+   7
+  ],
+  "new_categories_in_both": 4,
+  "rows": [
+   {
+    "note_id": 1,
+    "run1": [
+     "Mathematik",
+     "Komplexe Zahlen"
+    ],
+    "run2": [
+     "Mathematik",
+     "Komplexe Zahlen"
+    ],
+    "topics1": [],
+    "topics2": [
+     "Mathematik › Komplexe Zahlen › Betrag komplexer Zahlen",
+     "Mathematik › Komplexe Zahlen › Polardarstellung"
+    ]
+   },
+   {
+    "note_id": 2,
+    "run1": [
+     "Theologie",
+     "Erfahrungstheologie"
+    ],
+    "run2": [
+     "Theologie",
+     "Erfahrungstheologie"
+    ],
+    "topics1": [],
+    "topics2": []
+   },
+   {
+    "note_id": 3,
+    "run1": [
+     "Physik",
+     "Festkörperphysik",
+     "Metallische Bindung und Elektronengas"
+    ],
+    "run2": [
+     "Physik",
+     "Festkörperphysik",
+     "Metallische Bindung und Elektronengas"
+    ],
+    "topics1": [
+     "Physik › Festkörperphysik › Elastischer Bereich",
+     "Physik › Festkörperphysik › Plastischer Bereich"
+    ],
+    "topics2": [
+     "Physik › Festkörperphysik › Elastischer Bereich",
+     "Physik › Festkörperphysik › Plastischer Bereich"
+    ]
+   },
+   {
+    "note_id": 4,
+    "run1": [
+     "Mathematik",
+     "Analysis",
+     "Funktionsscharen und Extremwertaufgaben"
+    ],
+    "run2": [
+     "Mathematik",
+     "Analysis",
+     "Funktionsscharen und Extremwertaufgaben"
+    ],
+    "topics1": [],
+    "topics2": [
+     "Mathematik › Analysis › Extrempunktberechnung"
+    ]
+   },
+   {
+    "note_id": 5,
+    "run1": [
+     "Physik",
+     "Festkörperphysik"
+    ],
+    "run2": [
+     "Physik",
+     "Festkörperphysik"
+    ],
+    "topics1": [],
+    "topics2": []
+   },
+   {
+    "note_id": 6,
+    "run1": [
+     "Physik",
+     "Festkörperphysik",
+     "Metallische Bindung und Eigenschaften"
+    ],
+    "run2": [
+     "Physik",
+     "Festkörperphysik",
+     "Metallische Bindung und Eigenschaften"
+    ],
+    "topics1": [
+     "Physik › Festkörperphysik › Elastizität von Metallen",
+     "Physik › Festkörperphysik › Plastische Verformung"
+    ],
+    "topics2": [
+     "Physik › Festkörperphysik › Elastizität von Metallen",
+     "Physik › Festkörperphysik › Plastische Verformung"
+    ]
+   }
+  ]
+ }
+}

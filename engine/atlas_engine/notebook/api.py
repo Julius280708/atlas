@@ -23,7 +23,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
 
     @app.get("/notebook/overview")
     async def overview():
-        live = "coalesce(status,'') != 'merged'"
+        live = "coalesce(status,'') NOT IN ('merged','version')"
         return {
             "all": db.scalar(f"SELECT count(*) FROM notes WHERE {live}"),
             "recent": db.scalar(f"SELECT count(*) FROM notes WHERE {live} AND created_at >= ?", (_ago(14),)),
@@ -154,6 +154,43 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         for r in rows:
             r["data"] = jloads(r["data"], {})
         return rows
+
+    # ---- V8.1: duplicates and recognition versions ----------------------------------------------------------------
+    from . import duplicates as DUP
+    from . import reliability as R
+
+    @app.get("/notebook/duplicates")
+    async def duplicate_groups():
+        return {"groups": [g for g in DUP.groups(db) if g]}
+
+    @app.post("/notebook/duplicates/scan")
+    async def duplicate_scan():
+        r = DUP.scan(db)
+        return {"pairs": r["pairs"], "groups": [g for g in DUP.groups(db) if g]}
+
+    @app.post("/notebook/duplicates/{gid}/confirm")
+    async def duplicate_confirm(gid: int, body: dict[str, Any] | None = None):
+        return _guard(DUP.confirm, gid, (body or {}).get("canonical"))
+
+    @app.post("/notebook/duplicates/{gid}/split")
+    async def duplicate_split(gid: int, body: dict[str, Any] | None = None):
+        return _guard(DUP.split, gid, bool((body or {}).get("dismiss", True)))
+
+    @app.post("/notebook/duplicates/{gid}/canonical")
+    async def duplicate_canonical(gid: int, body: dict[str, Any]):
+        return _guard(DUP.set_canonical, gid, int(body.get("note_id") or 0))
+
+    @app.get("/notes/{nid}/versions")
+    async def note_versions(nid: int):
+        return {"group": DUP.group_of(db, nid)}
+
+    @app.get("/notes/{nid}/reliability")
+    async def note_reliability(nid: int):
+        rec = R.recognition(db, nid)
+        c = ORG.jloads(db.scalar("SELECT classification FROM notes WHERE id=?", (nid,)), {}) or {}
+        return {"recognition": {**rec, "label": R.LEVEL_LABEL.get(rec.get("level"))},
+                "classification": c.get("classification_evidence"), "decision": c.get("decision"),
+                "version_of": DUP.version_of(db, nid)}
 
     @app.post("/notes/{nid}/organise/force")
     async def organise_force(nid: int):

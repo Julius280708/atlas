@@ -243,6 +243,15 @@ struct ScreenContractTests {
         #expect(c.all.contains { $0.label == "Physik › Quantenmechanik › Hilbertraum" && $0.depth == 3 })
         let p = try decode(JSONValue.self, "notebook_preview")
         #expect(p["stats"]?["analysed"] != nil && p["newCategories"] != nil && p["mergeCandidates"] != nil)
+        // V8.1: two measurements, the decision and its reasons per document; duplicate groups; result kinds in search
+        let pd = p["documents"]?.array.first
+        #expect(pd?["outcome"]?.string != nil && pd?["recognitionLevel"]?.string != nil && pd?["decisionReasons"]?.array != nil)
+        #expect(p["duplicateGroups"]?.array != nil && p["newCategoryOverlaps"]?.array != nil)
+        #expect(s.results.first?.role != nil && s.results.first?.roleLabel != nil)
+        let dup = try decode(JSONValue.self, "notebook_duplicates")
+        #expect(dup["groups"]?.array != nil)
+        let rel = try decode(JSONValue.self, "note_reliability")
+        #expect(rel["recognition"]?["level"]?.string != nil)
         let inv = try decode(JSONValue.self, "notebook_inventory")
         #expect(inv["byType"] != nil && inv["hwWithoutNote"]?.array.isEmpty == true)
         let l = try decode(JSONValue.self, "notebook_learning")

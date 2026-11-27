@@ -102,7 +102,7 @@ def list_notes(db: Database, *, q: str | None = None, subject: str | None = None
                tag: str | None = None, subject_id: int | None = None, unassigned: bool = False, doc_type: str | None = None,
                since: str | None = None, modified_since: str | None = None, favorites: bool = False, genre: str | None = None,
                source_format: str | None = None, order: str = "updated") -> list[dict]:
-    where, params = ["coalesce(n.status,'') != 'merged'"], []
+    where, params = ["coalesce(n.status,'') NOT IN ('merged','version')"], []
     if subject_id:
         # a category includes all its subcategories (any depth), and documents that have it as a further topic
         where.append("n.id IN (SELECT ns.note_id FROM note_subjects ns WHERE ns.state IN ('auto','user') AND ns.subject_id IN "

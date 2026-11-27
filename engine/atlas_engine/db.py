@@ -631,6 +631,35 @@ MIGRATIONS: list[str] = [
     ALTER TABLE notes ADD COLUMN vector BLOB;
     ALTER TABLE notes ADD COLUMN vector_model TEXT;
     """,
+    # ---- v13 (V8.1): duplicate detection from several signals, and version groups (several recognitions of one
+    #      original under one canonical notebook entry; nothing is deleted, versions stay readable and restorable)
+    """
+    CREATE TABLE doc_fingerprints (
+        note_id INTEGER PRIMARY KEY REFERENCES notes(id) ON DELETE CASCADE,
+        file_hashes TEXT NOT NULL DEFAULT '[]',   -- JSON: sha256 of every stored original file
+        file_names TEXT NOT NULL DEFAULT '[]',    -- JSON: original file names (lower case)
+        page_count INTEGER,
+        pdf_meta TEXT,                            -- JSON: creation date, producer, creator, title of the original PDF
+        page_hashes TEXT NOT NULL DEFAULT '[]',   -- JSON: 64-bit difference hash of every page image (hex)
+        computed_at TEXT NOT NULL
+    );
+    CREATE TABLE doc_groups (
+        id INTEGER PRIMARY KEY,
+        kind TEXT NOT NULL,                       -- exact_import | recognition_runs | rescan
+        canonical_note_id INTEGER REFERENCES notes(id) ON DELETE SET NULL,
+        state TEXT NOT NULL DEFAULT 'proposed',   -- proposed | confirmed | dismissed
+        evidence TEXT,                            -- JSON: signals per member
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    );
+    CREATE TABLE doc_group_members (
+        group_id INTEGER NOT NULL REFERENCES doc_groups(id) ON DELETE CASCADE,
+        note_id INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+        prior_status TEXT,                        -- the note's status before it became a version (restored on split)
+        PRIMARY KEY (group_id, note_id)
+    );
+    CREATE INDEX idx_doc_group_members_note ON doc_group_members(note_id);
+    """,
 ]
 
 

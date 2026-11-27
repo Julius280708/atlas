@@ -19,6 +19,7 @@ import numpy as np
 
 from ..db import Database, jdumps, jloads, now_iso
 from ..textutil import concept_key
+from . import normalize as NZ
 
 MAX_DEPTH = 3                       # Fach › Gebiet › Thema
 SIBLING_ASK = 0.80                  # name-embedding similarity above which the model is asked "same topic?" (measured: synonyms 0.83–1.00)
@@ -141,6 +142,12 @@ async def resolve_path(db: Database, llm, path: list[str], *, dry: bool = False,
     parent_label = ""
     new: list[str] = []
     virtual = False
+    if path and not find(db, path[0], None):
+        # V8.1: the same school subject under another name ("Religion" ↔ "Theologie") — fixed table, never similarity
+        fam = NZ.subject_family(path[0])
+        same = next((r["name"] for r in children(db, None) if fam and NZ.subject_family(r["name"]) == fam), None)
+        if same:
+            path = [same] + path[1:]
     if path and parent is None and not find(db, path[0], None):
         # "Stochastik › …" given as a subject although Stochastik already exists as an area (Mathematik › Stochastik):
         # continue inside that area instead of creating a second, top-level "Stochastik"
@@ -151,6 +158,21 @@ async def resolve_path(db: Database, llm, path: list[str], *, dry: bool = False,
                 break
     for name in path:
         sid = None if virtual else find(db, name, parent)
+        if sid is None and parent is not None or (sid is None and virtual):
+            # V8.1: deterministic match against existing siblings and against siblings this preview already plans
+            # ("… von Metallen" reuses the general folder, "Metallische Bindung und X/Y" share their core phrase)
+            planned = (plan or {}).get("children", {}).get(parent_label, []) if dry else []
+            existing = [] if virtual else [c["name"] for c in children(db, parent)]
+            hit, why = NZ.sibling_match(name, existing + [x for x in planned if x not in existing])
+            if hit:
+                if hit in existing:
+                    sid = next(c["id"] for c in children(db, parent) if c["name"] == hit)
+                    if not dry:
+                        add_alias(db, name, sid, "auto")
+                else:
+                    name = hit                         # planned sibling: count the document there
+                if plan is not None:
+                    plan.setdefault("matched", []).append({"name": path, "into": hit, "why": why})
         if sid is None and not virtual and parent is not None:
             # subjects (top level) are never merged by the model: "Physik" is not "Mathematik", however similar the
             # names look to an embedding; below that, one strict yes/no question per close sibling
@@ -160,7 +182,8 @@ async def resolve_path(db: Database, llm, path: list[str], *, dry: bool = False,
                 m = await _embed_names(llm, [f"{parent_label or 'Fächer'}: {x}" for x in [name] + names])
                 if m is not None:
                     sims = m[1:] @ m[0]
-                    close = [names[i] for i in np.argsort(-sims) if sims[i] >= SIBLING_ASK][:4]
+                    close = [names[i] for i in np.argsort(-sims) if sims[i] >= SIBLING_ASK
+                             and not NZ.contrast(name, names[i])][:4]          # elastisch ≠ plastisch: never asked
                     if close:
                         same = await ask_same(llm, parent_label or "Fächer", name, close)
                         if same:
@@ -171,6 +194,9 @@ async def resolve_path(db: Database, llm, path: list[str], *, dry: bool = False,
         if sid is None:
             if dry:
                 if plan is not None:
+                    kids = plan.setdefault("children", {}).setdefault(parent_label, [])
+                    if name not in kids:
+                        kids.append(name)
                     plan.setdefault("new", {})
                     if full not in plan["new"]:
                         plan["new"][full] = 0
@@ -213,7 +239,7 @@ def tree(db: Database) -> list[dict]:
     rows = db.q("SELECT id, name, parent_id, origin FROM subjects ORDER BY name COLLATE NOCASE")
     assigned: dict[int, set[int]] = {}
     for r in db.q("SELECT note_id, subject_id FROM note_subjects ns JOIN notes n ON n.id=ns.note_id "
-                  "WHERE ns.state IN ('auto','user') AND coalesce(n.status,'') != 'merged'"):
+                  "WHERE ns.state IN ('auto','user') AND coalesce(n.status,'') NOT IN ('merged','version')"):
         assigned.setdefault(r["subject_id"], set()).add(r["note_id"])
     by_parent: dict[int | None, list[dict]] = {}
     for r in rows:
@@ -251,6 +277,9 @@ def snapshot(db: Database, label_: str, body_notes: list[int] | None = None) -> 
         "bodies": db.q(f"SELECT id, body, document FROM notes WHERE id IN ({','.join('?' * len(body_notes))})", body_notes)
                   if body_notes else [],
         "hw_note_ids": db.q("SELECT id, note_id FROM hw_documents"),
+        # V8.1 version groups: which readings were folded under a canonical entry
+        "doc_groups": db.q("SELECT id, state, canonical_note_id FROM doc_groups"),
+        "versions": [r["id"] for r in db.q("SELECT id FROM notes WHERE status='version'")],
     }
     return db.exec("INSERT INTO org_snapshots(label, data, created_at) VALUES(?,?,?)", (label_, jdumps(data), now_iso()))
 
@@ -298,6 +327,17 @@ def rollback(db: Database, snap_id: int) -> dict:
                 c.execute("UPDATE notes SET body=?, document=? WHERE id=?", (b["body"], b["document"], b["id"]))
         for h in d.get("hw_note_ids") or []:
             c.execute("UPDATE hw_documents SET note_id=? WHERE id=?", (h["note_id"], h["id"]))
+        if "versions" in d:                       # restore folded readings exactly (status before folding is kept)
+            for g in d.get("doc_groups") or []:
+                c.execute("UPDATE doc_groups SET state=?, canonical_note_id=? WHERE id=?", (g["state"], g["canonical_note_id"], g["id"]))
+            was = set(d["versions"])
+            for (vid,) in c.execute("SELECT id FROM notes WHERE status='version'").fetchall():
+                if vid not in was:
+                    prior = c.execute("SELECT prior_status FROM doc_group_members WHERE note_id=? AND prior_status IS NOT NULL",
+                                      (vid,)).fetchone()
+                    c.execute("UPDATE notes SET status=?, duplicate_of=NULL WHERE id=?", (prior[0] if prior else "ready", vid))
+            for vid in was:
+                c.execute("UPDATE notes SET status='version' WHERE id=? AND coalesce(status,'') != 'version'", (vid,))
         later = [i for i in existing if i not in known]
         for i in later:
             c.execute("UPDATE notes SET analysed_hash=NULL WHERE id=?", (i,))
@@ -427,6 +467,8 @@ def merge_candidates(db: Database, sims: dict[tuple[int, int], float] | None = N
         for i, a in enumerate(sibs):
             for b in sibs[i + 1:]:
                 why = None
+                if NZ.contrast(a["name"], b["name"]):
+                    continue                          # different concepts by construction (elastisch / plastisch)
                 ka, kb = key(a["name"]), key(b["name"])
                 if variants(a["name"]) & variants(b["name"]):
                     why = "gleiche Schreibweise (Variante)"

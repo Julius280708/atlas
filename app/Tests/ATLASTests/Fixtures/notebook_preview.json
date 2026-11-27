@@ -7,7 +7,13 @@
   "multi_topic": 0,
   "user_kept": 0,
   "recognition_incomplete": 0,
-  "pending": 0
+  "pending": 0,
+  "versions": 0,
+  "waiting": 0,
+  "recognition": {
+   "nicht_noetig": 1
+  },
+  "classification": {}
  },
  "new_categories": [],
  "merge_candidates": [],
@@ -18,18 +24,42 @@
    "title": "Hilbertraum",
    "doc_type": null,
    "status": "ok",
-   "path": null,
+   "path": [],
    "confidence": "hoch",
    "genre": null,
+   "outcome": "auto",
+   "outcome_label": "automatisch einordnen",
    "topics": [],
    "secondary": [],
    "reason": "Hilbertraum",
    "notes": [],
    "recognition": "none",
+   "recognition_level": "nicht_noetig",
+   "recognition_label": "getippt – keine Erkennung nötig",
+   "recognition_reasons": [
+    "getippter Text – keine Erkennung nötig"
+   ],
+   "open_items": {
+    "words": 0,
+    "formulas": 0,
+    "regions": 0,
+    "pages": 0
+   },
+   "classification_level": null,
+   "decision_reasons": [],
+   "normalised": [],
+   "model_path": null,
+   "tags": [],
+   "version_of": null,
+   "group": null,
+   "existing_path": false,
    "user_assigned": false,
    "pending": false,
    "new_categories": []
   }
  ],
+ "new_category_overlaps": [],
+ "matched_existing": [],
+ "duplicate_groups": [],
  "existing_categories": 5
 }

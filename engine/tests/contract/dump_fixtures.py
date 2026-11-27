@@ -163,6 +163,8 @@ def main():
         "notebook_categories": "/notebook/categories", "notebook_inventory": "/notebook/inventory",
         "notebook_preview": "/notebook/reorganise/preview", "notebook_learning": "/notebook/learning",
         "notebook_snapshots": "/notebook/snapshots", "notes_favorites": "/notes?favorites=true",
+        "notebook_duplicates": "/notebook/duplicates", "note_versions": f"/notes/{ids['nid']}/versions",
+        "note_reliability": f"/notes/{ids['nid']}/reliability",
     }
     OUT.mkdir(parents=True, exist_ok=True)
     with TestClient(create_app(eng)) as c:

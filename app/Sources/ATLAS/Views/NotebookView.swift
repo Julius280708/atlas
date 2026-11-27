@@ -161,6 +161,7 @@ struct NoteEditor: View {
                     .menuStyle(.borderlessButton).fixedSize()
             }
             OrganisationBar(noteId: n.id)
+            VersionsLine(noteId: n.id)
             HStack(alignment: .top, spacing: 6) {
                 // wrapping row: tags were squeezed and broken mid-word ("#Determinan te") in a single HStack
                 FlowLayout(spacing: 6) {

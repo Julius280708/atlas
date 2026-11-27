@@ -21,7 +21,18 @@
     "Thema: Hilbertraum",
     "Titel"
    ],
-   "score": 0.3076
+   "score": 6.0,
+   "role": "explains",
+   "role_label": "erklärt das Thema",
+   "signals": {
+    "phrase": false,
+    "keywords": 1.0,
+    "semantic_z": -0.176,
+    "similarity": 0.0,
+    "title": 1.0,
+    "category": 1.0
+   }
   }
- ]
+ ],
+ "semantic": true
 }

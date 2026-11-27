@@ -345,12 +345,27 @@ struct NotebookOrganiser: View {
                 SectionLabel(text: "2 · Vorschau")
                 FlowLayout(spacing: 16) {
                     stat("\(s?["analysed"]?.int ?? 0)", "analysiert")
-                    stat("\(s?["confident"]?.int ?? 0)", "sicher eingeordnet", Theme.good)
+                    stat("\(s?["confident"]?.int ?? 0)", "automatisch einordnen", Theme.good)
                     stat("\(s?["suggested"]?.int ?? 0)", "als Vorschlag", Theme.caution)
                     stat("\(s?["review"]?.int ?? 0)", "zu überprüfen", Theme.caution)
-                    stat("\(s?["multiTopic"]?.int ?? 0)", "mit mehreren Themen")
-                    stat("\(s?["userKept"]?.int ?? 0)", "von dir zugeordnet (bleibt)")
-                    stat("\(s?["recognitionIncomplete"]?.int ?? 0)", "Erkennung unvollständig")
+                    if (s?["versions"]?.int ?? 0) > 0 { stat("\(s?["versions"]?.int ?? 0)", "weitere Lesungen") }
+                    if (s?["stale"]?.int ?? 0) > 0 { stat("\(s?["stale"]?.int ?? 0)", "neu zu analysieren", Theme.caution) }
+                    if (s?["userKept"]?.int ?? 0) > 0 { stat("\(s?["userKept"]?.int ?? 0)", "von dir zugeordnet (bleibt)") }
+                }
+                // the two measurements, separately: how reliable the text is, how clear the subject is
+                let rec = s?["recognition"]
+                let recParts = [("verifiziert", "von dir korrigiert"), ("nichtNoetig", "getippt"), ("gut", "gut"),
+                                ("eingeschraenkt", "eingeschränkt"), ("schlecht", "schlecht")]
+                    .compactMap { k, l in (rec?[k]?.int ?? 0) > 0 ? "\(rec?[k]?.int ?? 0) \(l)" : nil }
+                if !recParts.isEmpty {
+                    Text("Erkennung: " + recParts.joined(separator: " · ")).font(Theme.caption).foregroundStyle(Theme.ink2)
+                }
+                let groups = (p["duplicateGroups"]?.array ?? []).filter { $0["state"]?.string != "dismissed" }
+                if !groups.isEmpty {
+                    Text("Gleiches Original mehrfach im Notizbuch").font(Theme.heading).id("organise-duplicates")
+                    Text("Mehrere Lesungen derselben Datei werden nicht getrennt eingeordnet. Zusammengefasst bleibt eine Lesung sichtbar; die anderen bleiben mit allen Korrekturen erhalten und sind im Dokument abrufbar.")
+                        .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                    ForEach(Array(groups.enumerated()), id: \.offset) { _, g in duplicateGroup(g) }
                 }
                 let newCats = p["newCategories"]?.array ?? []
                 if !newCats.isEmpty {
@@ -396,14 +411,27 @@ struct NotebookOrganiser: View {
                         }
                     }
                 }
-                let review = p["review"]?.array ?? []
+                let all = (p["documents"]?.array ?? []).filter { $0["userAssigned"]?.bool != true }
+                let review = all.filter { ["review", "wait", "stale"].contains($0["outcome"]?.string ?? "review") }
                 if !review.isEmpty {
                     Text("Zur Überprüfung (\(review.count))").font(Theme.heading).id("organise-review")
                     ForEach(Array(review.prefix(40).enumerated()), id: \.offset) { _, d in docRow(d) }
                 }
-                let docs = (p["documents"]?.array ?? []).filter { $0["confidence"]?.string == "hoch" && $0["userAssigned"]?.bool != true }
+                let suggested = all.filter { $0["outcome"]?.string == "suggest" }
+                if !suggested.isEmpty {
+                    Text("Vorschläge (\(suggested.count))").font(Theme.heading).id("organise-suggested")
+                    ForEach(Array(suggested.prefix(60).enumerated()), id: \.offset) { _, d in docRow(d) }
+                }
+                let versions = all.filter { $0["outcome"]?.string == "version" }
+                if !versions.isEmpty {
+                    DisclosureGroup("Weitere Lesungen – werden nicht getrennt eingeordnet (\(versions.count))") {
+                        VStack(alignment: .leading, spacing: 0) { ForEach(Array(versions.enumerated()), id: \.offset) { _, d in docRow(d) } }
+                    }
+                    .font(Theme.heading)
+                }
+                let docs = all.filter { $0["outcome"]?.string == "auto" }
                 if !docs.isEmpty {
-                    DisclosureGroup("Sicher eingeordnet (\(docs.count))") {
+                    DisclosureGroup("Automatisch einordnen (\(docs.count))") {
                         VStack(alignment: .leading, spacing: 0) { ForEach(Array(docs.enumerated()), id: \.offset) { _, d in docRow(d) } }
                     }
                     .font(Theme.heading)
@@ -420,26 +448,97 @@ struct NotebookOrganiser: View {
     }
 
     private func docRow(_ d: JSONValue) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        let outcome = d["outcome"]?.string ?? "review"
+        let color: Color = ["auto": Theme.good, "suggest": Theme.caution, "version": Theme.ink3][outcome] ?? Theme.caution
+        return VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
                 Button(d["title"]?.string ?? "") { open(d["noteId"]?.int ?? 0) }.buttonStyle(.atlasLink).font(Theme.body)
                 Text(DocKind.label(d["docType"]?.string)).font(Theme.caption).foregroundStyle(Theme.ink3)
                 if let g = DocKind.genre(d["genre"]?.string) { Tag(text: g) }
+                Spacer()
+                Text(d["outcomeLabel"]?.string ?? "").font(Theme.caption.weight(.semibold)).foregroundStyle(color)
             }
             let path = (d["path"]?.strings ?? []).joined(separator: " › ")
-            HStack(spacing: 6) {
-                Text(path.isEmpty ? "keine Zuordnung" : path).foregroundStyle(path.isEmpty ? Theme.caution : Theme.accent)
-                Text(["hoch": "sicher", "mittel": "Vorschlag", "gering": "unsicher"][d["confidence"]?.string ?? ""] ?? "").foregroundStyle(Theme.ink3)
-                let t = d["topics"]?.strings ?? []
-                if !t.isEmpty { Text("+ " + t.map { $0.components(separatedBy: " › ").last ?? $0 }.joined(separator: ", ")).foregroundStyle(Theme.ink2) }
+            if outcome != "version" {
+                HStack(spacing: 6) {
+                    Image(systemName: "folder").foregroundStyle(Theme.ink3)
+                    Text(path.isEmpty ? "keine Zuordnung" : path).foregroundStyle(path.isEmpty ? Theme.caution : Theme.accent)
+                    if !path.isEmpty {
+                        Text(d["existingPath"]?.bool == true ? "vorhanden" : "neu").foregroundStyle(Theme.ink3)
+                    }
+                    let t = d["topics"]?.strings ?? []
+                    if !t.isEmpty { Text("+ " + t.map { $0.components(separatedBy: " › ").last ?? $0 }.joined(separator: ", ")).foregroundStyle(Theme.ink2) }
+                }
+                .font(Theme.caption).lineLimit(1)
             }
-            .font(Theme.caption).lineLimit(1)
-            if let r = d["reason"]?.string, !r.isEmpty, d["confidence"]?.string != "hoch" {
-                Text(r + ((d["notes"]?.strings ?? []).isEmpty ? "" : " – " + (d["notes"]?.strings ?? []).joined(separator: "; ")))
-                    .font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(2)
+            // the two measurements side by side
+            HStack(spacing: 10) {
+                let rl = d["recognitionLevel"]?.string ?? ""
+                let open = d["openItems"]
+                let openText = [("words", "Wörter"), ("formulas", "Formeln"), ("regions", "Bereiche"), ("pages", "Seiten")]
+                    .compactMap { k, l in (open?[k]?.int ?? 0) > 0 ? "\(open?[k]?.int ?? 0) \(l)" : nil }.joined(separator: ", ")
+                Label("Erkennung: \(d["recognitionLabel"]?.string ?? "–")" + (openText.isEmpty ? "" : " (offen: \(openText))"),
+                      systemImage: ["gut": "checkmark.circle", "verifiziert": "checkmark.seal", "nicht_noetig": "keyboard",
+                                    "eingeschraenkt": "exclamationmark.circle", "schlecht": "xmark.octagon"][rl] ?? "hourglass")
+                    .foregroundStyle(["eingeschraenkt": Theme.caution, "schlecht": Theme.bad][rl] ?? Theme.ink2)
+                if let cl = d["classificationLevel"]?.string {
+                    Label("Einordnung: " + (["hoch": "eindeutig", "mittel": "nicht eindeutig", "gering": "unklar"][cl] ?? cl),
+                          systemImage: cl == "hoch" ? "scope" : "questionmark.circle")
+                        .foregroundStyle(cl == "hoch" ? Theme.ink2 : Theme.caution)
+                }
+            }
+            .font(Theme.caption)
+            let reasons = (d["decisionReasons"]?.array ?? []).filter { $0["cause"]?.string != "Erkennung" || outcome == "version" }
+            ForEach(Array(reasons.prefix(3).enumerated()), id: \.offset) { _, r in
+                let conflict = r["kind"]?.string == "conflict"
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Image(systemName: conflict ? "minus.circle" : "plus.circle").foregroundStyle(conflict ? Theme.caution : Theme.good)
+                    Text(r["text"]?.string ?? "").foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+                .font(Theme.caption)
+            }
+            let norm = d["normalised"]?.strings ?? []
+            if !norm.isEmpty {
+                Text(norm.prefix(2).joined(separator: " · ")).font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(2)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
+    }
+
+    @ViewBuilder
+    private func duplicateGroup(_ g: JSONValue) -> some View {
+        let gid = g["id"]?.int ?? 0
+        let canonical = g["canonicalNoteId"]?.int
+        let confirmed = g["state"]?.string == "confirmed"
+        VStack(alignment: .leading, spacing: 4) {
+            Text((g["label"]?.string ?? "Dubletten") + (confirmed ? " – zusammengefasst" : "")).font(Theme.body.weight(.semibold))
+            ForEach(Array((g["members"]?.array ?? []).enumerated()), id: \.offset) { _, m in
+                HStack(spacing: 6) {
+                    Image(systemName: m["id"]?.int == canonical ? "star.fill" : "doc.on.doc").foregroundStyle(m["id"]?.int == canonical ? Theme.accent : Theme.ink3)
+                    Button(m["title"]?.string ?? "") { open(m["id"]?.int ?? 0) }.buttonStyle(.atlasLink)
+                    Text("Erkennung: " + (m["recognition"]?["label"]?.string ?? "–")).foregroundStyle(Theme.ink3)
+                    if m["id"]?.int == canonical { Text("wird angezeigt").foregroundStyle(Theme.accent) }
+                    else if !confirmed {
+                        Button("Diese anzeigen") {
+                            Task { _ = try? await api?.post("notebook/duplicates/\(gid)/canonical", ["note_id": m["id"]?.int ?? 0], as: JSONValue.self); await loadPreview() }
+                        }.controlSize(.small)
+                    }
+                }
+                .font(Theme.caption)
+            }
+            HStack {
+                if confirmed {
+                    Button("Wieder trennen") { Task { _ = try? await api?.post("notebook/duplicates/\(gid)/split", ["dismiss": false], as: JSONValue.self); await loadPreview(); onDone() } }
+                } else {
+                    Button("Als Versionen zusammenfassen") { Task { _ = try? await api?.post("notebook/duplicates/\(gid)/confirm", as: JSONValue.self); await loadPreview(); onDone() } }
+                        .buttonStyle(.borderedProminent).tint(Theme.accent)
+                    Button("Sind verschiedene Dokumente") { Task { _ = try? await api?.post("notebook/duplicates/\(gid)/split", as: JSONValue.self); await loadPreview() } }
+                }
+            }
+            .controlSize(.small)
+        }
+        .padding(10).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.surfaceSunken, in: RoundedRectangle(cornerRadius: 8))
     }
 
     private var learningPanel: some View {
@@ -543,5 +642,43 @@ struct NotebookOrganiser: View {
             result = "Wiederhergestellt: \(r["label"]?.string ?? "")"
             await load(); await loadPreview(); onDone()
         } catch { self.error = error.localizedDescription }
+    }
+}
+
+// MARK: - V8.1: several readings of one original (version group)
+
+/// "3 Lesungen desselben Originals" with links, or "weitere Lesung von …" on a folded reading. Nothing is shown for
+/// documents without a group.
+struct VersionsLine: View {
+    let noteId: Int
+    @Environment(\.api) private var api
+    @Environment(AppModel.self) private var model
+    @State private var group: JSONValue?
+
+    var body: some View {
+        Group {
+            if let g = group, let members = g["members"]?.array, members.count > 1 {
+                let canonical = g["canonicalNoteId"]?.int
+                let confirmed = g["state"]?.string == "confirmed"
+                HStack(spacing: 6) {
+                    Image(systemName: "doc.on.doc").foregroundStyle(Theme.ink3)
+                    if confirmed && canonical != noteId, let c = members.first(where: { $0["id"]?.int == canonical }) {
+                        Text("Weitere Lesung von").foregroundStyle(Theme.ink2)
+                        Button(c["title"]?.string ?? "") { model.open(.notebook, .note(canonical ?? 0)) }.buttonStyle(.atlasLink)
+                    } else {
+                        Text("\(members.count) Lesungen desselben Originals" + (confirmed ? "" : " (Vorschlag)") + ":").foregroundStyle(Theme.ink2)
+                        ForEach(Array(members.enumerated()), id: \.offset) { i, m in
+                            let mid = m["id"]?.int ?? 0
+                            Button("\(i + 1)" + (mid == canonical ? " ★" : "")) { model.open(.notebook, .note(mid)) }
+                                .buttonStyle(.atlasLink)
+                                .help("\(m["title"]?.string ?? "") · Erkennung: \(m["recognition"]?["label"]?.string ?? "–")")
+                                .disabled(mid == noteId)
+                        }
+                    }
+                }
+                .font(Theme.caption)
+            }
+        }
+        .task(id: noteId) { group = (try? await api?.get("notes/\(noteId)/versions", as: JSONValue.self))?["group"] }
     }
 }

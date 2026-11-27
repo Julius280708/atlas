@@ -27,12 +27,18 @@ def _cancelled(db: Database) -> bool:
 
 
 def candidates(db: Database) -> list[int]:
-    return [r["id"] for r in db.q("SELECT id FROM notes WHERE coalesce(status,'') NOT IN ('merged','processing') ORDER BY id")]
+    return [r["id"] for r in db.q("SELECT id FROM notes WHERE coalesce(status,'') NOT IN ('merged','version','processing') ORDER BY id")]
 
 
 async def analyse_all(db: Database, llm, progress=None) -> dict:
     pr = progress or (lambda *a, **k: None)
     db.set_setting(CANCEL_KEY, False)
+    from . import duplicates as DUP
+    try:                              # retrospective duplicate check of the whole notebook (file hash, pages, names …)
+        DUP.scan(db)
+    except Exception as e:  # noqa: BLE001
+        db.exec("INSERT INTO org_log(note_id, kind, data, created_at) VALUES(NULL,'skipped',?,?)",
+                (jdumps({"duplicates": f"{type(e).__name__}: {e}"}), now_iso()))
     ids = candidates(db)
     done = skipped = failed = 0
     times = []
@@ -58,51 +64,102 @@ async def analyse_all(db: Database, llm, progress=None) -> dict:
         else:
             done += 1
             times.append(time.time() - t0)
+    try:
+        DUP.scan(db)                  # again with the document vectors computed during the run (text similarity)
+    except Exception:  # noqa: BLE001
+        pass
     return {"cancelled": False, "analysed": done, "skipped": skipped, "failed": failed, "total": len(ids),
             "seconds_per_document": round(sum(times) / len(times), 1) if times else None}
 
 
 async def preview(db: Database, llm) -> dict:
-    """What applying would do. Category names are resolved like a real apply (aliases, variants, the model's synonym
-    check) but nothing is written."""
+    """What applying would do. Category names are resolved like a real apply (aliases, deterministic normalisation,
+    the strict synonym check) but nothing is written. Per document: the recognition and the classification measurement
+    separately, the decision with its reasons, duplicate groups, and which folders exist already / would be new."""
+    from . import duplicates as DUP
+    from . import reliability as R
     plan: dict = {"new": {}}
     docs = []
     stats = {"analysed": 0, "confident": 0, "suggested": 0, "review": 0, "multi_topic": 0, "user_kept": 0,
-             "recognition_incomplete": 0, "pending": 0}
-    for r in db.q("SELECT id, title, classification, doc_type, recognition_status FROM notes WHERE coalesce(status,'') != 'merged' ORDER BY id"):
+             "recognition_incomplete": 0, "pending": 0, "versions": 0, "waiting": 0,
+             "recognition": {}, "classification": {}}
+    for r in db.q("SELECT id, title, classification, doc_type, recognition_status FROM notes "
+                  "WHERE coalesce(status,'') NOT IN ('merged','version') ORDER BY id"):
         c = jloads(r["classification"], {}) or {}
         if not c:
+            continue
+        if c.get("version") != ORG.VERSION and c.get("pending"):
+            stats["stale"] = stats.get("stale", 0) + 1         # analysed by an older version: not a decision
+            docs.append({"note_id": r["id"], "title": r["title"], "doc_type": r["doc_type"], "outcome": "stale",
+                         "outcome_label": "neu analysieren", "path": c.get("path"), "pending": False,
+                         "decision_reasons": [{"cause": "Einordnung", "kind": "conflict",
+                                               "text": "mit einer älteren ATLAS-Version analysiert – vor dem Übernehmen neu analysieren"}],
+                         "user_assigned": False, "recognition_label": None, "new_categories": []})
             continue
         stats["analysed"] += 1
         pending = bool(c.get("pending"))
         stats["pending"] += 1 if pending else 0
         user = db.scalar("SELECT count(*) FROM note_subjects WHERE note_id=? AND state='user'", (r["id"],))
-        conf = c.get("confidence") if c.get("status") == "ok" else "gering"
+        canon = DUP.version_of(db, r["id"])
+        dec = c.get("decision") or {}
+        outcome = "version" if canon else (dec.get("outcome") or {"hoch": "auto", "mittel": "suggest"}.get(c.get("confidence"), "review"))
+        if c.get("status") != "ok" and not canon:
+            outcome = "review"
+        conf = R.OUTCOME_CONF.get(outcome, "gering")
         if user:
             stats["user_kept"] += 1
-        elif conf == "hoch":
+        elif outcome == "auto":
             stats["confident"] += 1
-        elif conf == "mittel":
+        elif outcome == "suggest":
             stats["suggested"] += 1
+        elif outcome == "version":
+            stats["versions"] += 1
+        elif outcome == "wait":
+            stats["waiting"] += 1
         else:
             stats["review"] += 1
         if len(c.get("topics") or []) >= 1 or len(c.get("secondary") or []) >= 1:
             stats["multi_topic"] += 1
-        if r["recognition_status"] in ("processing", "failed", "partial"):
+        rec = R.recognition(db, r["id"])
+        rl = rec.get("level")
+        stats["recognition"][rl] = stats["recognition"].get(rl, 0) + 1
+        cl = (c.get("classification_evidence") or {}).get("level")
+        if cl:
+            stats["classification"][cl] = stats["classification"].get(cl, 0) + 1
+        if rl in ("eingeschraenkt", "schlecht", "ausstehend"):
             stats["recognition_incomplete"] += 1
         would = {}
-        if pending and not user:
+        if pending and not user and not canon:
             would = await ORG.apply_result(db, llm, r["id"], c, dry=True, plan=plan)
+        reasons = [x for x in (dec.get("reasons") or [])]
+        if canon:
+            reasons = [{"cause": "Dublette", "text": f"weitere Erkennung desselben Originals wie „{db.scalar('SELECT title FROM notes WHERE id=?', (canon,))}“ (#{canon}) – wird nicht getrennt eingeordnet", "kind": "conflict"}]
+        g = DUP.group_of(db, r["id"])
+        path = c.get("path") or []
+        new_here = would.get("new_categories", [])
         docs.append({"note_id": r["id"], "title": r["title"], "doc_type": r["doc_type"], "status": c.get("status"),
-                     "path": c.get("path"), "confidence": conf, "genre": c.get("genre"),
+                     "path": path, "confidence": conf, "genre": c.get("genre"), "outcome": outcome,
+                     "outcome_label": R.OUTCOME_LABEL.get(outcome, outcome),
                      "topics": [" › ".join(t["path"]) for t in c.get("topics") or []], "secondary": c.get("secondary") or [],
                      "reason": c.get("reason"), "notes": c.get("notes") or [], "recognition": r["recognition_status"],
-                     "user_assigned": bool(user), "pending": pending, "new_categories": would.get("new_categories", [])})
+                     "recognition_level": rl, "recognition_label": R.LEVEL_LABEL.get(rl, rl),
+                     "recognition_reasons": rec.get("reasons", []),
+                     "open_items": {"words": rec.get("uncertain_words", 0), "formulas": rec.get("uncertain_math", 0),
+                                    "regions": rec.get("open_regions", 0), "pages": rec.get("pages_to_check", 0)},
+                     "classification_level": cl, "decision_reasons": reasons, "normalised": c.get("normalised") or [],
+                     "model_path": c.get("model_path"), "tags": c.get("tags") or [],
+                     "version_of": canon, "group": ({"id": g["id"], "label": g["label"], "state": g["state"],
+                                                    "canonical": g["canonical_note_id"], "members": [m["id"] for m in g["members"]]}
+                                                   if g else None),
+                     "existing_path": bool(path) and not any(x.endswith(" › ".join(path)) or x == " › ".join(path) for x in new_here),
+                     "user_assigned": bool(user), "pending": pending, "new_categories": new_here})
     sims = await _sibling_similarities(db, llm)
-    review = [d for d in docs if not d["user_assigned"] and d["confidence"] != "hoch"]
+    review = [d for d in docs if not d["user_assigned"] and d["outcome"] in ("review", "wait", "stale")]
     return {"stats": stats, "new_categories": [{"path": k, "documents": v} for k, v in sorted(plan["new"].items())],
             "merge_candidates": T.merge_candidates(db, sims), "review": review, "documents": docs,
             "new_category_overlaps": await _new_category_overlaps(db, llm, plan["new"]),
+            "matched_existing": plan.get("matched", []),
+            "duplicate_groups": [g for g in DUP.groups(db) if g],
             "existing_categories": db.scalar("SELECT count(*) FROM subjects")}
 
 
@@ -134,9 +191,16 @@ async def _new_category_overlaps(db: Database, llm, new: dict) -> list[dict]:
         except Exception:  # noqa: BLE001 - the deterministic rules still apply
             pass
     out = []
+    from . import normalize as NZ
     for p, (a, a_new), (b, b_new) in pairs:
+        if NZ.contrast(a, b):
+            continue                                  # different concepts by construction (elastisch / plastisch)
         ka, kb = T.key(a), T.key(b)
         why = None
+        if (m := NZ.sibling_match(b, [a])[1]) and (a_new or b_new):
+            out.append({"a_label": f"{p} › {a}" if p else a, "b_label": f"{p} › {b}" if p else b, "a_new": a_new,
+                        "b_new": b_new, "why": m})
+            continue
         if T.variants(a) & T.variants(b):
             why = "gleiche Schreibweise (Variante)"
         elif len(min(ka, kb, key=len)) >= 5 and (re.search(r"\b" + re.escape(ka) + r"\b", kb) or re.search(r"\b" + re.escape(kb) + r"\b", ka)):
@@ -177,10 +241,13 @@ async def _sibling_similarities(db: Database, llm) -> dict:
 async def apply_all(db: Database, llm, progress=None) -> dict:
     from . import links as LK
     pr = progress or (lambda *a, **k: None)
-    ids = [r["id"] for r in db.q("SELECT id, classification FROM notes WHERE coalesce(status,'') != 'merged'")
-           if (jloads(r["classification"], {}) or {}).get("pending")]
+    rows = [(r["id"], jloads(r["classification"], {}) or {}) for r in
+            db.q("SELECT id, classification FROM notes WHERE coalesce(status,'') NOT IN ('merged','version')")]
+    # an analysis made by an older version (e.g. V8 before the reliability check) is never applied: analyse again first
+    stale = [nid for nid, c in rows if c.get("pending") and c.get("version") != ORG.VERSION]
+    ids = [nid for nid, c in rows if c.get("pending") and c.get("version") == ORG.VERSION]
     snap = T.snapshot(db, f"vor Neuordnung ({len(ids)} Dokumente)")
-    applied = {"auto": 0, "suggested": 0, "not_filed": 0, "user_kept": 0}
+    applied = {"auto": 0, "suggested": 0, "not_filed": 0, "user_kept": 0, "stale_skipped": len(stale)}
     new_categories: set[str] = set()
     for i, nid in enumerate(ids):
         pr(i / max(1, len(ids)) * 0.8, f"Wird eingeordnet: {i + 1} von {len(ids)}", step=i, steps=len(ids))

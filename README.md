@@ -191,7 +191,7 @@ Alternatives offered in Settings: `gemma4:12b` (excellent explanations, tight on
   PDF text, handwriting, formulas, categories and concepts, understands questions ("Wo habe ich über … geschrieben?",
   "alle Übungen zu …") and shows subject, topic, excerpt and page. *Notizbuch ordnen* analyses existing documents,
   shows a preview, applies it after a restore point and can roll back. Your own assignments always win and teach the
-  classification (kept apart from handwriting learning). Details and measurements: docs/notebook-v8.md.
+  classification (kept apart from handwriting learning). Details and measurements: docs/notebook-v8.md; V8.1 (recognition-aware filing decisions, duplicate readings as versions, deterministic category normalisation, search result kinds): docs/notebook-v8.1.md.
 - **Library** — everything found plus what you add (links, DOIs, PDFs): collections,
   tags, favourites, reading status, annotations.
 - **Library → Recherche (Research 2.0)** — finds the *best* resources for learning a subject: scientific books and

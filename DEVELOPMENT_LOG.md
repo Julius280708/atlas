@@ -1048,3 +1048,23 @@ analyse → preview → apply → rollback, classification learning separate fro
 alias) — fixed and re-measured: subjects A 13/14, B real handwriting 15/17 (writer-labelled 9/11), C 12/12; search hit@3
 8/8. Details: docs/notebook-v8.md. Tests: engine 241, Swift 20. Screenshots taken on run-1 data; screen locked for the
 final ones.
+
+## V8.1 — Classification reliability before organising real notes (2026-11-27)
+
+Branch `v8.1` (from `v8-deployed`). Full report: [docs/notebook-v8.1.md](docs/notebook-v8.1.md). Driven by the V8 preview of
+the user's real notebook (6 documents): 4 with incomplete recognition were all "hoch"; one Test.pdf read three times was
+three documents; "Religion" beside "Theologie"; "Funktionsscharren" as a folder; 14 new folders for 6 documents.
+
+- Recognition (A) and classification evidence (B) measured separately; fixed decision table with reasons per cause
+  (`notebook/reliability.py`). Real notebook: 2 automatic (gut / corrected by the user), 2 suggestions (recognition
+  eingeschränkt; one Physik/Chemie borderline named as such), 2 readings folded under #3; V8: 6 automatic.
+- Duplicates from file hash, names, pages, PDF metadata, page hashes, text (`notebook/duplicates.py`, migration 13);
+  version groups are proposals until confirmed; versions hidden, kept, restorable; never filed separately.
+- Deterministic normalisation (`notebook/normalize.py`): subject families, vocabulary spelling correction (never
+  inflections), contrast guard, sibling matching against existing and planned folders, topic folders only with evidence.
+  Real notebook: 4/7 new folders (V8: 12/14), main folders and decisions identical in two runs, further topics not yet.
+- Search: hub-corrected semantic similarity, bands (treats › mentions › meaning only), result kinds, title genre.
+  Same P@1/MRR as V8 on both labelled sets; fewer irrelevant results above relevant ones on the real notebook.
+- Fixed on the way: version upgrade skipped as "small change"; stale analyses would have been applied; deleting the shown
+  reading orphaned versions; restore points did not cover version groups.
+- Not visually inspected (window capture permission lost during the session).
