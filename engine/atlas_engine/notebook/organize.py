@@ -33,7 +33,7 @@ from . import content as C
 from . import normalize as NZ
 from . import taxonomy as T
 
-VERSION = "v8.1.1-decisions"
+VERSION = "v8.1.2-secondary"
 CONF = ["hoch", "mittel", "gering"]
 CONF_VALUE = {"hoch": 0.9, "mittel": 0.6, "gering": 0.3}
 DOC_TYPES = {"handwritten": "Handschrift", "pdf": "PDF", "typed": "Notiz", "markdown": "Markdown", "research": "Recherchebericht",
@@ -323,6 +323,9 @@ async def analyse(db: Database, llm, note_id: int, *, force: bool = False) -> di
     from . import reliability as R
     rec = R.recognition(db, note_id)
     path, topics, extra_tags, norm = _normalise(db, path, topics, text, rec, personal)
+    secondary, sec_tags, sec_why = _evidenced_secondary(db, secondary, text, rec)
+    extra_tags += sec_tags
+    norm += sec_why
     tags = list(dict.fromkeys(tags + extra_tags))[:8]
     check = await _embedding_check(db, llm, text, path, secondary)
     near = [e for e in examples if e["similarity"] >= VERIFIED_NEAR]
@@ -421,6 +424,27 @@ def _normalise(db: Database, path: list[str], topics: list[dict], text: str, rec
                 tags.append(t["path"][-1])
         kept = still
     return path, kept, tags, reasons
+
+
+def _evidenced_secondary(db: Database, secondary: list[str], text: str, rec: dict):
+    """A further subject ("Nebenfach") never creates a subject from a side remark ("nicht ethisch (Kant)" → Philosophie):
+    it is kept when that subject already exists in the tree, or when the text carries real terminology for it
+    (weight ≥ 3) and the recognition is reliable; otherwise it stays a keyword."""
+    keep, tags, why = [], [], []
+    tops = [r["name"] for r in db.q("SELECT name FROM subjects WHERE parent_id IS NULL")]
+    terms = NZ.terminology(text)
+    for sec in secondary:
+        subj = sec.split(" › ")[0].strip()
+        fam = NZ.subject_family(subj) or subj
+        exists = any(NZ.fold(t) == NZ.fold(subj) or (NZ.subject_family(t) and NZ.subject_family(t) == fam) for t in tops)
+        weight = NZ.term_weight(text, terms.get(fam, []))
+        if exists or (weight >= 3 and rec.get("level") not in UNCERTAIN_RECOGNITION):
+            keep.append(sec)
+        else:
+            tags.append(subj)
+            why.append(f"Nebenfach „{subj}“ nur als Schlagwort – " +
+                       ("Erkennung unsicher" if weight >= 3 else f"im Text kaum Fachbegriffe ({weight})") + ", kein neues Fach")
+    return keep, tags, why
 
 
 UNCERTAIN_RECOGNITION = ("eingeschraenkt", "schlecht", "ausstehend")

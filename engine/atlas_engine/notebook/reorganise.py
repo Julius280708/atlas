@@ -148,6 +148,7 @@ async def preview(db: Database, llm) -> dict:
                                     "regions": rec.get("open_regions", 0), "pages": rec.get("pages_to_check", 0)},
                      "classification_level": cl, "decision_reasons": reasons, "normalised": c.get("normalised") or [],
                      "model_path": c.get("model_path"), "tags": c.get("tags") or [],
+                     "subject_open": None if canon else dec.get("subject_open"),
                      "version_of": canon, "group": ({"id": g["id"], "label": g["label"], "state": g["state"],
                                                     "canonical": g["canonical_note_id"], "members": [m["id"] for m in g["members"]]}
                                                    if g else None),

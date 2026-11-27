@@ -21,7 +21,9 @@ struct OrganisationBar: View {
             Image(systemName: "folder").font(.system(size: 11)).foregroundStyle(Theme.ink3)
             if let p = primary, p["state"]?.string != "suggested" {
                 Text(p["label"]?.string ?? "").font(Theme.caption.weight(.medium)).lineLimit(1)
-                Text(p["state"]?.string == "user" ? "von dir zugeordnet" : "automatisch · \(conf(c))")
+                // the confidence stored WITH this filing — a newer, not yet applied analysis is said separately
+                Text(p["state"]?.string == "user" ? "von dir zugeordnet" : "automatisch · \(filedConf(p["confidence"]?.double))"
+                     + (c?["pending"]?.bool == true ? " · neue Analyse noch nicht übernommen" : ""))
                     .font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1)
                     .help(c?["reason"]?.string ?? "")
             } else if let p = primary {
@@ -146,6 +148,11 @@ struct OrganisationBar: View {
                 Text(v).font(Theme.caption).fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    private func filedConf(_ v: Double?) -> String {
+        guard let v else { return "Sicherheit unbekannt" }
+        return v >= 0.85 ? "hohe Sicherheit" : (v >= 0.5 ? "mittlere Sicherheit" : "geringe Sicherheit")
     }
 
     private func conf(_ c: JSONValue?) -> String {
@@ -459,7 +466,11 @@ struct NotebookOrganiser: View {
                 Text(d["outcomeLabel"]?.string ?? "").font(Theme.caption.weight(.semibold)).foregroundStyle(color)
             }
             let path = (d["path"]?.strings ?? []).joined(separator: " › ")
-            if outcome != "version" {
+            if let open = d["subjectOpen"]?.strings, !open.isEmpty {
+                // the subject is left to the user: no folder is shown as if it were proposed
+                Label("Fach offen: " + open.joined(separator: " oder "), systemImage: "arrow.triangle.branch")
+                    .font(Theme.caption).foregroundStyle(Theme.caution)
+            } else if outcome != "version" {
                 HStack(spacing: 6) {
                     Image(systemName: "folder").foregroundStyle(Theme.ink3)
                     Text(path.isEmpty ? "keine Zuordnung" : path).foregroundStyle(path.isEmpty ? Theme.caution : Theme.accent)
@@ -518,7 +529,7 @@ struct NotebookOrganiser: View {
                     Image(systemName: m["id"]?.int == canonical ? "star.fill" : "doc.on.doc").foregroundStyle(m["id"]?.int == canonical ? Theme.accent : Theme.ink3)
                     Button(m["title"]?.string ?? "") { open(m["id"]?.int ?? 0) }.buttonStyle(.atlasLink)
                     // readings often share a title ("Test"): source and date tell them apart
-                    Text("\(m["source"]?.string ?? "") · \(Fmt.short(m["recognisedAt"]?.string ?? m["createdAt"]?.string ?? ""))")
+                    Text("\(m["source"]?.string ?? "") · \(Fmt.day(m["recognisedAt"]?.string ?? m["createdAt"]?.string))")
                         .foregroundStyle(Theme.ink2)
                     let o = openItemsText(m["openItems"])
                     Text("Erkennung: " + (m["recognition"]?["label"]?.string ?? "–") + (o.isEmpty ? "" : " (offen: \(o))")).foregroundStyle(Theme.ink3)
@@ -685,6 +696,9 @@ struct VersionsLine: View {
                     }
                 }
                 .font(Theme.caption)
+            } else {
+                // a view with no content never appears, so its .task would never load the group
+                Color.clear.frame(height: 0)
             }
         }
         .task(id: noteId) { group = (try? await api?.get("notes/\(noteId)/versions", as: JSONValue.self))?["group"] }

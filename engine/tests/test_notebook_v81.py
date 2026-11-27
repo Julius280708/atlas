@@ -443,3 +443,27 @@ async def test_subject_borderline_stays_open(fake_engine):
     assert out["decision"]["outcome"] == "review" and set(out["decision"]["subject_open"]) == {"Physik", "Chemie"}
     assert any("Fach offen" in x["text"] for x in out["decision"]["reasons"])
     assert db.scalar("SELECT count(*) FROM note_subjects WHERE note_id=? AND state IN ('auto','suggested')", (nid,)) == 0
+    d = next(x for x in (await RO.preview(db, M()))["documents"] if x["note_id"] == nid)
+    assert set(d["subject_open"]) == {"Physik", "Chemie"} and d["outcome"] == "review" and d["new_categories"] == []
+
+
+async def test_a_side_remark_does_not_create_a_new_subject(fake_engine):
+    """Installed V8.1.1 preview: 'nicht ethisch (Kant)' in the religion note created a new subject 'Philosophie'."""
+    db = fake_engine.db
+    T.create(db, "Theologie", None)
+
+    class M(Model):
+        async def chat_json(self, role, messages, schema, **k):
+            r = await super().chat_json(role, messages, schema, **k)
+            if "fach" in schema.get("properties", {}):
+                r.update(fach="Religion", teilgebiet="Erfahrungstheologie", thema="",
+                         nebenfaecher=[{"fach": "Philosophie", "teilgebiet": ""}])
+            return r
+    body = "Schleiermacher: Gefühl schlechthinniger Abhängigkeit, Gott, Glaube, Frömmigkeit, Religion. " * 3 + "Nicht ethisch (Kant)."
+    nid = N.create_typed(db, title="13-10-2026 Religion H", body=body)
+    out = await ORG.organise(db, M(), nid)
+    assert out["secondary"] == [] and "Philosophie" in out["tags"]
+    assert not db.one("SELECT id FROM subjects WHERE name='Philosophie'")
+    T.create(db, "Philosophie", None)                                          # once the subject exists, it is linked
+    out = await ORG.organise(db, M(), nid, force=True)
+    assert out["secondary"] == ["Philosophie"]
