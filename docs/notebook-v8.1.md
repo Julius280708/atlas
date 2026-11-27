@@ -220,3 +220,51 @@ over HTTP (§7). The visual check needs Screen Recording permission for the term
 * Notebook imports have no per-word uncertainty; a flagged page counts as uncertain throughout.
 * Search: meaning-only matches can still be irrelevant (they are labelled); abbreviations ("NS") are not expanded.
 * Not visually inspected (§8).
+
+## 11. Installation on the real notebook (2026-11-27) and V8.1.1 / V8.1.2
+
+Installed builds, each after quitting ATLAS (app *and* engine stopped) and a verified full backup:
+
+| step | build | backup taken before it | data check after first start |
+|---|---|---|---|
+| V8.1 | `f17da0a` (`v8.1-reliability`) | `~/ATLAS-Backups/pre-v8.1-20261127-1810` (V8 app + data, 4 014 files) | migration 12 → 13 with `pre-migration-13.db`; notes, assignments, categories, page recognition, all `hw_*` tables, 209 originals identical |
+| V8.1.1 | `bcf652c` (`v8.1.1-decisions`) | `~/ATLAS-Backups/pre-v8.1.1-20261127-1847` | identical |
+| V8.1.2 | `3e7314a` (`v8.1.2`) — **installed now** | `~/ATLAS-Backups/pre-v8.1.2-20261127-1916` | identical |
+
+Each backup has `data.sha256` (verified against the live folder) and `RESTORE.md`. The pre-V8 backup is unchanged.
+
+Why two more builds: the fresh preview of the installed V8.1 contradicted decisions the user stated after seeing it —
+it would have created 4 folders from uncertain recognition (#1, #3), suggested Physik for the metallic-bonding page whose
+terminology is a tie, and (V8.1.1) created a subject "Philosophie" from "nicht ethisch (Kant)". These became general rules:
+
+* **uncertain recognition creates no folder** — proposals are cut back to existing folders, new names stay keywords,
+  with no fitting folder the document goes to review (proposal kept as text);
+* **a subject tie stays open** — "Fach offen: Physik oder Chemie", Zu überprüfen, no suggestion for either;
+* **a further subject needs evidence** — it must already exist, or the text must carry terminology for it (weight ≥ 3)
+  with reliable recognition.
+
+Fixed from inspecting the installed app: the "Lesungen desselben Originals" line never loaded (empty SwiftUI view never
+ran its task); the document header showed the new analysis' confidence next to an old filing; readings in a group were
+indistinguishable ("Test", "Test") — now source, date, open items and why one is shown; singular/plural of open items;
+old-version rows showed "neu" next to existing folders.
+
+### Preview of the installed V8.1.2 (real notebook, nothing applied; `v8.1.2-preview-installed-3e7314a.json` in the backup)
+
+| # | document | recognition | evidence | decision | folder |
+|---|---|---|---|---|---|
+| 1 | 1.5 Komplexe Zahlenebene | eingeschränkt (2 pages, 2 formulas open) | eindeutig | Vorschlag | Mathematik › Komplexe Zahlen (exists) — topics as keywords |
+| 2 | 13-10-2026 Religion H | gut | eindeutig | automatisch | Theologie › Erfahrungstheologie (exists) |
+| 3 | Metallische Bindung und Elektronengas | eingeschränkt (2 pages, 1 formula) | Grenzfall Chemie 12 / Physik 11 | **Zu überprüfen — Fach offen** | none |
+| 4 | 1.2 Diskussion von Funktionsscharen | verifiziert | eindeutig | automatisch | Mathematik › Analysis › Funktionsscharen und Extremwertaufgaben (new) + Extrempunktberechnung (new) |
+| 5, 6 | Test (studio 20 Nov / 23 Nov) | schlecht / eingeschränkt | — | readings of #3, not filed | — |
+
+New folders: 2 (both from #4, recognition verified by the user). Version group #3/#5/#6 proposed, not confirmed.
+#3 still carries its filing from before V8 (Physik › Festkörperphysik, Mathematik › Mechanik as second subject); it
+changes only when the organisation is applied or the user assigns it.
+
+Visual inspection of the installed V8.1.2 (light): overview, preview, duplicate group, review/open subject, suggestion,
+document view with versions line — inspected. The screen locked during the session; studio view, search results and
+dark mode of V8.1.2 were not captured (V8.1 dark mode and search were inspected before, §8). Import dialog and the
+assignment sheet need clicks, which need Accessibility permission for the terminal — not inspected.
+
+Tests: engine 266, Swift 20.
