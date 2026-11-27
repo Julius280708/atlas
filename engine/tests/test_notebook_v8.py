@@ -514,3 +514,28 @@ def test_corrupt_pdf_is_refused_cleanly(fake_engine, tmp_path):
 def test_formula_extraction_never_shifts_pairs():
     t = "Eine Kraft $F$ auf die Masse $m$ verrichtet $W = F \\cdot s$, also $E_{kin} = \\frac{1}{2} m v^2$."
     assert C.formulas(t) == ["W = F \\cdot s", "E_{kin} = \\frac{1}{2} m v^2"]
+
+
+async def test_area_given_as_subject_and_containment_merge_proposals(fake_engine):
+    db = fake_engine.db
+    llm = Model()
+    a, _ = await T.resolve_path(db, llm, ["Mathematik", "Stochastik"])
+    b, _ = await T.resolve_path(db, llm, ["Stochastik", "Wahrscheinlichkeitstheorie"])   # model wrote the area as subject
+    assert T.path_of(db, b) == ["Mathematik", "Stochastik", "Wahrscheinlichkeitstheorie"] and not T.find(db, "Stochastik", None)
+    await T.resolve_path(db, llm, ["Mathematik", "Analysis", "Folgen"])
+    await T.resolve_path(db, llm, ["Mathematik", "Analysis", "Folgen und Grenzwerte"])
+    m = T.merge_candidates(db)
+    assert any({x["a_label"].split(" › ")[-1], x["b_label"].split(" › ")[-1]} == {"Folgen", "Folgen und Grenzwerte"} for x in m)
+    assert not any("Stochastik" in x["a_label"] and "Analysis" in x["b_label"] for x in m)
+
+
+async def test_numbered_lectures_of_one_subject_continue_each_other_even_in_different_areas(fake_engine):
+    db = fake_engine.db
+    llm = Model()
+    a = _note(db, "Angebot und Nachfrage bestimmen den Preis, der Markt findet ein Gleichgewicht. " * 3, "Mikro VL 3")
+    b = _note(db, "Kraft und Impuls in der Mechanik, Bewegung von Körpern. " * 3, "Mikro VL 4")   # other subject: no link
+    c = _note(db, "Nachfrage reagiert elastisch auf Preise; das Angebot ebenso im Markt. " * 3, "Mikro VL 4 Elastizität")
+    for n in (a, b, c):
+        await _org(db, llm, n)
+    rel = {r["note_id"]: [l["kind"] for l in r["links"]] for r in LK.for_note(db, a)}
+    assert "continuation" in rel.get(c, []) and "continuation" not in rel.get(b, [])

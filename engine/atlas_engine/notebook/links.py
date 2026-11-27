@@ -85,6 +85,11 @@ def _build_profile(db: Database, nid: int) -> dict:
     n = db.one("SELECT id, title, genre, doc_type, created_at FROM notes WHERE id=?", (nid,))
     subs = db.q("SELECT subject_id, role FROM note_subjects WHERE note_id=? AND state IN ('auto','user') AND role IN ('primary','topic')", (nid,))
     specific = {s["subject_id"] for s in subs if len(T.path_of(db, s["subject_id"])) >= 2}
+    tops = set()
+    for s in subs:
+        p = T.path_of(db, s["subject_id"])
+        if p:
+            tops.add(T.find(db, p[0], None))
     themas = {s["subject_id"] for s in subs if len(T.path_of(db, s["subject_id"])) >= 3}
     concepts = {r["concept_id"]: (r["name"], r["evidence"]) for r in db.q(
         "SELECT nc.concept_id, c.name, nc.evidence FROM note_concepts nc JOIN concepts c ON c.id=nc.concept_id "
@@ -94,7 +99,7 @@ def _build_profile(db: Database, nid: int) -> dict:
         nf = _norm_formula(f)
         if _good_formula(nf):
             forms.setdefault(nf, f)
-    return {**n, "specific": specific, "themas": themas, "concepts": concepts, "formulas": forms,
+    return {**n, "specific": specific, "themas": themas, "subjects": tops - {None}, "concepts": concepts, "formulas": forms,
             "vector": note_vector(db, nid), "seq": _seq(n["title"]), "date": _date(n["title"])}
 
 
@@ -118,9 +123,12 @@ def _pairs(db: Database, a: dict, b: dict) -> list[tuple[int, int, str, dict, fl
                     (sim is not None and sim >= SUMMARY_SIM) or len(shared) >= 2):
                 out.append((x["id"], y["id"], "summary_of", {"topic": tl, "similarity": round(sim, 3) if sim is not None else None,
                                                              "shared_concepts": len(shared)}, sim or 0.0))
-        if a["seq"] and b["seq"] and a["seq"][0] == b["seq"][0] and abs(a["seq"][1] - b["seq"][1]) == 1:
-            first, second = (a, b) if a["seq"][1] < b["seq"][1] else (b, a)
-            out.append((first["id"], second["id"], "continuation", {"topic": tl, "sequence": [first["title"], second["title"]]}, 1.0))
+
+    # a numbered sequence in the titles (VL 3 → VL 4, Teil 1 → Teil 2) within the same subject continues the topic
+    if a["seq"] and b["seq"] and a["seq"][0] == b["seq"][0] and abs(a["seq"][1] - b["seq"][1]) == 1 and a["subjects"] & b["subjects"]:
+        first, second = (a, b) if a["seq"][1] < b["seq"][1] else (b, a)
+        out.append((first["id"], second["id"], "continuation",
+                    {"topic": [T.label(db, t) for t in (a["subjects"] & b["subjects"])][:1], "sequence": [first["title"], second["title"]]}, 1.0))
     forms = sorted(set(a["formulas"]) & set(b["formulas"]))
     if forms:
         out.append((a["id"], b["id"], "shared_formula", {"formulas": [a["formulas"][f] for f in forms[:3]]}, float(len(forms))))

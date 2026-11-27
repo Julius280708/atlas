@@ -118,3 +118,13 @@
 - [ ] Real corrections (≥ 6 from ≥ 2 documents) → first measured effect of V6/V7 learning
 - [ ] Use reading-order examples in recognition; capture paths for diagram labels and formula boundaries
 - [ ] Group "Zuletzt gelernt" by pattern with document names
+
+
+## V8 Notizbuch follow-ups (2026-11-27, docs/notebook-v8.md §8)
+- Run *Notizbuch ordnen* on the user's own data (with permission) and measure with real corrections.
+- Inspect in the app: popovers (topics, details, relationships), assignment sheet, category sheets, grid view, import
+  via the open dialog; final screenshots on corrected data (screen was locked).
+- Subject-level near-duplicates (Religion / Religionswissenschaft); granularity drift between runs.
+- Use the original page image when recognised handwriting is ambiguous for classification.
+- Re-measure continuation links live after the title-sequence fix.
+- Typed-note editor header clips long titles.

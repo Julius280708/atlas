@@ -1034,3 +1034,17 @@ single-document evidence applied only with an independent agreeing source); lear
 recognition for later learning; A/B leave-one-document-out evaluation per category with snapshots; reading-order items
 captured as "order". Diagram labels / formula boundaries: no capture path (documented). Real effect: NOT ESTABLISHED
 (0 real corrections). Tests: engine 211, Swift 18; app inspected light/dark on synthetic UI data.
+
+
+## V8 — Unified Notizbuch (2026-11-27)
+
+One notebook for every document: the separate handwriting section is gone (handwritten documents are notes and open in
+the studio inside the Notizbuch); import routes scans → V7 pipeline, text PDFs → notebook import, Markdown/text → notes.
+Whole-document classification (Fach › Gebiet › Thema, further topics with pages, genre, measured confidence),
+duplicate-free categories (aliases, variants, strict per-pair synonym check — never at subject level), rename / merge /
+move / delete with memory, evidence-only relationships, global search, incremental continuous organisation, bulk
+analyse → preview → apply → rollback, classification learning separate from handwriting learning. Migration 11/12
+(additive, backup first). Live evaluation found a severe bug in run 1 (the model merged "Physik" into "Mathematik" via an
+alias) — fixed and re-measured: subjects A 13/14, B real handwriting 15/17 (writer-labelled 9/11), C 12/12; search hit@3
+8/8. Details: docs/notebook-v8.md. Tests: engine 241, Swift 20. Screenshots taken on run-1 data; screen locked for the
+final ones.

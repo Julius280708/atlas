@@ -141,6 +141,14 @@ async def resolve_path(db: Database, llm, path: list[str], *, dry: bool = False,
     parent_label = ""
     new: list[str] = []
     virtual = False
+    if path and parent is None and not find(db, path[0], None):
+        # "Stochastik › …" given as a subject although Stochastik already exists as an area (Mathematik › Stochastik):
+        # continue inside that area instead of creating a second, top-level "Stochastik"
+        for r in db.q("SELECT id, name, parent_id FROM subjects WHERE parent_id IN (SELECT id FROM subjects WHERE parent_id IS NULL)"):
+            if variants(path[0]) & variants(r["name"]):
+                parent, parent_label = r["id"], label(db, r["id"])
+                path = path[1:]
+                break
     for name in path:
         sid = None if virtual else find(db, name, parent)
         if sid is None and not virtual and parent is not None:
@@ -159,21 +167,21 @@ async def resolve_path(db: Database, llm, path: list[str], *, dry: bool = False,
                             sid = next(s["id"] for s in sibs if s["name"] == same)
                             if not dry:
                                 add_alias(db, name, sid, "auto")
-        label = (parent_label + " › " if parent_label else "") + name
+        full = (parent_label + " › " if parent_label else "") + name
         if sid is None:
             if dry:
                 if plan is not None:
                     plan.setdefault("new", {})
-                    if label not in plan["new"]:
-                        plan["new"][label] = 0
-                    plan["new"][label] += 1
-                new.append(label)
+                    if full not in plan["new"]:
+                        plan["new"][full] = 0
+                    plan["new"][full] += 1
+                new.append(full)
                 virtual = True
-                parent_label = label
+                parent_label = full
                 continue
             sid = create(db, name, parent, origin)
-            new.append(label)
-        parent, parent_label = sid, label
+            new.append(full)
+        parent, parent_label = sid, full
     return (None if virtual else parent), new
 
 
@@ -419,8 +427,11 @@ def merge_candidates(db: Database, sims: dict[tuple[int, int], float] | None = N
         for i, a in enumerate(sibs):
             for b in sibs[i + 1:]:
                 why = None
+                ka, kb = key(a["name"]), key(b["name"])
                 if variants(a["name"]) & variants(b["name"]):
                     why = "gleiche Schreibweise (Variante)"
+                elif len(min(ka, kb, key=len)) >= 5 and (re.search(r"\b" + re.escape(ka) + r"\b", kb) or re.search(r"\b" + re.escape(kb) + r"\b", ka)):
+                    why = "ein Name ist im anderen enthalten"
                 elif sims and sims.get((a["id"], b["id"]), 0) >= MERGE_HINT:
                     why = f"sehr ähnlicher Name ({sims[(a['id'], b['id'])]:.2f})"
                 if why:
