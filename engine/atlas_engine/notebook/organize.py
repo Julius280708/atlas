@@ -626,6 +626,23 @@ def outcome_of(result: dict) -> str:
     return dec.get("outcome") or {"hoch": "auto", "mittel": "suggest"}.get(result.get("confidence"), "review")
 
 
+async def proposal_folders(db: Database, llm, note_id: int) -> list[str]:
+    """V8.2: the folders approving this document's pending proposal would create (nothing written) — so the header's
+    "Übernehmen" can say "Ordner anlegen" exactly like the organiser."""
+    from . import duplicates as DUP
+    c = jloads(db.scalar("SELECT classification FROM notes WHERE id=?", (note_id,)), {}) or {}
+    if not c.get("pending") or DUP.version_of(db, note_id) or outcome_of(c) not in ("auto", "suggest"):
+        return []
+    return await _new_folders(db, llm, c)
+
+
+async def proposal_confirms(db: Database, llm, note_id: int) -> bool:
+    """V8.2: the pending analysis agrees exactly with the existing filing — nothing to approve or reject."""
+    c = jloads(db.scalar("SELECT classification FROM notes WHERE id=?", (note_id,)), {}) or {}
+    cur = current_filing(db, note_id)
+    return bool(c.get("pending") and cur["filed"] and not cur["user"] and _same(cur, await proposed_filing(db, llm, c)))
+
+
 async def proposed_filing(db: Database, llm, result: dict) -> list[dict]:
     """What applying the result would file (labels; new folders marked), in the shape of current_filing()['items']."""
     if outcome_of(result) not in ("auto", "suggest"):
@@ -664,7 +681,26 @@ def _pending(db: Database, note_id: int, result: dict, kind: str, reason: str) -
     return {"applied": False, "pending": True, "proposal": kind, "reason": reason}
 
 
-async def auto_policy(db: Database, llm, note_id: int, result: dict) -> dict:
+async def _still_rejected(db: Database, llm, result: dict, rejected: dict | None) -> bool:
+    """V8.2: the user rejected the previous proposal, the content has not changed, and the new analysis proposes the
+    same filing again (e.g. a forced "Neu analysieren") — then the rejection stands."""
+    if not rejected or not rejected.get("rejected") or outcome_of(rejected) != outcome_of(result):
+        return False
+    key = lambda items: sorted((i["label"], i["role"]) for i in items)     # noqa: E731
+    return key(await proposed_filing(db, llm, rejected)) == key(await proposed_filing(db, llm, result))
+
+
+def _keep_rejected(db: Database, note_id: int, result: dict, rejected: dict) -> dict:
+    result["pending"] = False
+    result["rejected"] = True
+    result["proposal"] = rejected.get("proposal")
+    db.exec("UPDATE notes SET classification=? WHERE id=?", (jdumps(result), note_id))
+    reason = "abgelehnter Vorschlag – die neue Analyse kommt zum selben Ergebnis, er bleibt abgelehnt"
+    _log(db, note_id, "skipped", {"reason": reason})
+    return {"applied": False, "rejected": True, "reason": reason}
+
+
+async def auto_policy(db: Database, llm, note_id: int, result: dict, rejected: dict | None = None) -> dict:
     """V8.2 — the ONLY automatic path from an analysis to the organisation (import, edit, studio change, finished or
     repeated recognition, re-analysis, resumed work). Rules:
       * your own assignments are never touched; another reading of the same original is never filed;
@@ -672,8 +708,15 @@ async def auto_policy(db: Database, llm, note_id: int, result: dict) -> dict:
       * A: with "Neue Dokumente automatisch einordnen" off (default) nothing is filed — proposals only;
       * C: a suggestion ("Vorschlag") is never applied automatically and never creates a folder;
       * B: when on, only a confident result ("automatisch") is filed, and only into folders that already exist.
-    Everything else waits in the organiser preview for "Ordnung übernehmen" / per-document approval."""
+    Everything else waits in the organiser preview for "Ordnung übernehmen" / per-document approval.
+    `rejected`: the previous analysis, when the user rejected it and the content is unchanged — an identical new
+    proposal is then not raised again."""
     from . import duplicates as DUP
+
+    async def pend(kind: str, reason: str) -> dict:
+        if await _still_rejected(db, llm, result, rejected):
+            return _keep_rejected(db, note_id, result, rejected)
+        return _pending(db, note_id, result, kind, reason)
     cur = current_filing(db, note_id)
     if cur["user"]:
         return {"applied": False, "reason": "von dir zugeordnet"}
@@ -685,7 +728,7 @@ async def auto_policy(db: Database, llm, note_id: int, result: dict) -> dict:
         if _same(cur, proposed):
             _mark_applied(db, note_id, result)
             return {"applied": False, "kept": True, "reason": "neue Analyse bestätigt die bestehende Einordnung"}
-        return _pending(db, note_id, result, "change",
+        return await pend("change",
                         "Die bestehende Einordnung bleibt erhalten – die neue Analyse weicht ab und wartet auf deine Bestätigung")
     if outcome in ("review", "wait"):
         _mark_applied(db, note_id, result)               # nothing to file, nothing filed: "Zu überprüfen"
@@ -693,19 +736,19 @@ async def auto_policy(db: Database, llm, note_id: int, result: dict) -> dict:
                 (CONF_VALUE["gering"] if result.get("status") == "ok" else None, note_id))
         return {"applied": False, "reason": result.get("reason") if result.get("status") != "ok" else "geringe Konfidenz – Zu überprüfen"}
     if not auto_file_enabled(db):
-        return _pending(db, note_id, result, "new", "Automatisches Einordnen ist aus – Vorschlag unter „Notizbuch ordnen“")
+        return await pend("new", "Automatisches Einordnen ist aus – Vorschlag unter „Notizbuch ordnen“")
     if outcome != "auto":
-        return _pending(db, note_id, result, "new", "Vorschlag – wird erst nach deiner Bestätigung eingeordnet")
+        return await pend("new", "Vorschlag – wird erst nach deiner Bestätigung eingeordnet")
     need = await _new_folders(db, llm, result)
     if need:
-        return _pending(db, note_id, result, "new_folder",
+        return await pend("new_folder",
                         "Neuer Ordner nötig (" + "; ".join(need) + ") – wird nur nach deiner Bestätigung angelegt")
     try:
         out = await apply_result(db, llm, note_id, result)       # no approval context: creating a folder would raise
     except T.FolderNotApproved as e:
-        return _pending(db, note_id, result, "new_folder", str(e))
+        return await pend("new_folder", str(e))
     if not out.get("applied") and out.get("needs_folders"):
-        return _pending(db, note_id, result, "new_folder", out["reason"])
+        return await pend("new_folder", out["reason"])
     return out
 
 
@@ -991,7 +1034,8 @@ async def organise(db: Database, llm, note_id: int, progress=None, *, force: boo
     pr(0.05, "Inhalt wird gelesen", step=0, steps=4)
     # index first when the content changed (chunks + embeddings with page numbers): the learning neighbours and the
     # plausibility check need the current vectors
-    changed = force or db.scalar("SELECT analysed_hash FROM notes WHERE id=?", (note_id,)) != current_hash(db, note_id)
+    same_content = db.scalar("SELECT analysed_hash FROM notes WHERE id=?", (note_id,)) == current_hash(db, note_id)
+    changed = force or not same_content
     # also when no chunk has an embedding: an indexing run while the model was unavailable replaced the chunks
     # without embeddings, and the document would otherwise stay without a vector (no duplicates, no semantic search)
     if changed or not db.scalar("SELECT count(*) FROM chunks WHERE note_id=? AND embedding IS NOT NULL", (note_id,)):
@@ -1031,7 +1075,9 @@ async def organise(db: Database, llm, note_id: int, progress=None, *, force: boo
         return {**prev, "skipped": result["status"], "applied": {"applied": False, "reason": result["status"]}}
     pr(0.45, "Inhalt wird analysiert und eingeordnet", step=1, steps=4)
     if apply_now:
-        applied = await auto_policy(db, llm, note_id, result)       # V8.2: never applies past the user's approval
+        # V8.2: never applies past the user's approval; a rejection stands while the content is unchanged
+        applied = await auto_policy(db, llm, note_id, result,
+                                    rejected=before if same_content and before.get("rejected") else None)
     else:
         result["pending"] = True
         db.exec("UPDATE notes SET classification=? WHERE id=?", (jdumps(result), note_id))

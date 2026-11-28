@@ -279,6 +279,9 @@ struct ScreenContractTests {
         #expect(filed["approval"] == .null && (filed["current"]?.array.count ?? 0) >= 2)    // filed: primary + further
         let org = try decode(JSONValue.self, "note_organisation")
         #expect(org["versionOf"] == .null)
+        // V8.2 (inspection fix): which new folders "Ordnung übernehmen" creates, and for which documents
+        let cat = try #require(p["newCategories"]?.array.first)
+        #expect(cat["onBulk"]?.bool == true && cat["noteIds"]?.array.compactMap(\.int).isEmpty == false)
     }
 
     @Test func testNotebookSearchCategoriesAndOrganiser() throws {

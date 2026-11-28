@@ -54,13 +54,15 @@ and fails the test (all V8.2 tests run under it).
 
 ## 3. Tests
 
-* `tests/test_notebook_v82.py` — 30 tests, the twelve required cases, each with the setting **off and on**: new
+* `tests/test_notebook_v82.py` — 34 tests, the twelve required cases, each with the setting **off and on**: new
   Markdown document with clear subject; new handwritten document with good recognition; uncertain recognition; existing
   folder; missing folder; subject change after an edit (filing, further subject, links, programme, tags, genre kept;
   preview; bulk skips; reject; approve + restore point); folder change after reprocessing; recognition getting worse;
   "Vorschlag"; batch of documents (+ approving a selection); reprocessing unchanged content; restart with pending
   proposals (new connection + start-up recovery). Plus: setting default/persistence, the folder guard, API endpoints,
-  a further reading can never be approved, re-checking one reading keeps the group evidence.
+  a further reading can never be approved, re-checking one reading keeps the group evidence; and (§5) the bulk/individual
+  folder split, a rejection standing against an identical forced re-analysis, the pending badge, a confirmation that is
+  no change.
 * Existing tests updated where they encoded the old behaviour (they now approve explicitly, as the user would); tests
   that assert "a suggestion creates its folder" or "a large edit re-files" were changed to assert the new rules.
 * Live, on a copy of the real notebook, local model (`tests/live/notebook_v82_e2e.py`, results
@@ -74,11 +76,50 @@ and fails the test (all V8.2 tests run under it).
 
 * Approving a single document records it as *your* decision (state "von dir zugeordnet", like the assignment sheet):
   it is then never changed automatically and counts as a verified example for classification learning.
-* "Ablehnen" is remembered until the document's content changes substantially; an identical re-analysis is not proposed
-  again.
+* "Ablehnen" is remembered until the document's content changes substantially; an identical re-analysis — also a forced
+  "Neu analysieren" — is not proposed again (a *different* result of a forced re-analysis is a new proposal).
 * A document filed automatically **before** V8.2 is protected by D like any other; its earlier state ("automatisch") is
   shown as *Bisher*.
 * With the setting off, new documents get relationships to other documents once (computed for a document that has none),
   but no filing, programme link or tags until approval.
 * The pending analyses that already exist in the real notebook (made by V8.1.2's preview) keep their version; the preview
   treats them as before.
+
+## 5. Visual and interaction verification (before installation)
+
+Done with the V8.2 build on disposable copies of the real notebook only (second instance, `ATLAS_DATA_DIR` = copy,
+`ATLAS_NO_BACKGROUND=1`); the live notebook was compared byte for byte before and after. Screenshots:
+`docs/screenshots/v8.2/` (light and dark; `90-`/`91-` show the state before the fixes below).
+
+| | interaction (on the copy) | result |
+|---|---|---|
+| A | setting default; ON; restart; OFF; restart | OFF by default; ON and OFF each survive a restart (stored `org.auto_file_new`) |
+| B | "Ablehnen" for #1 in the organiser | only #1's `pending/proposal/rejected` and one log line changed; filing, genre, links identical; restart keeps it; ordinary re-trigger skipped ("Inhalt unverändert"); forced "Neu analysieren" with the same verdict → stays rejected (**fixed**, see below) |
+| C | "Übernehmen (Ordner anlegen)" for #4 | restore point written first; then exactly: 2 folders (origin `user`), #4's filing (state `user`), #4's tags, `subject`, `class_confidence`, one learning example, one log line; nothing for any other document; "Zurückkehren…" restored the state exactly (**fixed**: tags and learning example too) |
+| D | "Ordnung übernehmen" with #7 pending | confirmation names the folders; exactly "Mathematik › Analysis › Kettenregel" created, only #7 filed, #3/#4 untouched, restore point first. A suggestion whose folder is missing (built from #7's real analysis): automatic path OFF/ON, `apply_result`, bulk approval — no folder; the guard raises; only the explicit per-document confirmation created it |
+| E | #5/#6 (further readings of #3) | approve refused ("Weitere Lesung desselben Originals wie Dokument #3"), automatic path and bulk never file them, header shows no approve buttons; re-checking #3, #5, #6 one by one keeps all three evidence pairs; group rows unchanged, still a proposal |
+
+Defects found and fixed in this round (each with a test that fails without the fix):
+
+1. **"Neue Kategorien" mixed bulk and individual folders.** #4's change folders were listed next to the folder "Ordnung
+   übernehmen" creates, under a confirmation saying "die oben gezeigten neuen Ordner werden angelegt". Now two lists:
+   "Neue Ordner bei „Ordnung übernehmen“" and "Neue Ordner nur bei einzelner Bestätigung", each with the document
+   numbers; the confirmation text refers to the first list only (`preview.new_categories[].on_bulk / note_ids`).
+2. **Header "Übernehmen" did not say it creates folders** (the organiser said "Übernehmen (Ordner anlegen)"). The header
+   now asks `GET /notebook/proposals/{id}/folders` and labels the button the same way; buttons no longer truncate.
+3. **A rejection did not stand against a forced re-analysis.** After "Ablehnen", "Neu analysieren" with the same verdict
+   raised the same proposal again. Now it stays rejected while the content is unchanged.
+4. **Restore point after a single approval kept tags and the learning example.** Restore points now also record
+   `note_tags` and the learning feedback; undoing removes tags and learning examples added after the restore point.
+5. **Pending badge overcounted** (matched a nested, outdated `"pending": true`): now counts the top-level flag only.
+6. **Organiser did not refresh** restore points / learning counts after a per-document decision.
+7. **Preview crashed on analyses from an older version** (no `approval` field) — introduced by fix 1, caught by the full
+   suite before anything was committed.
+8. **A pending analysis identical to the filing was shown as an "Änderung"** (found on a fresh copy of the real
+   notebook: #2's V8.1.2 analysis). It is now a confirmation — no approve/reject asked, "bereits so eingeordnet";
+   "Ordnung übernehmen" clears it without any change.
+9. Cosmetic: already-filed documents in "Automatisch einordnen" say "bereits so eingeordnet"; button sizes consistent.
+
+Not changed (noted): approving sets `notes.subject` to the top-level folder, as the assignment sheet always did; a
+further reading can still be filed by *you* through the assignment sheet ("Zuordnen…"); unused tag names stay in the tag
+list after an undo (no document refers to them).

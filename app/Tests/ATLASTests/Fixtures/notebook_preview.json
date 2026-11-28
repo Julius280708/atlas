@@ -20,7 +20,11 @@
  "new_categories": [
   {
    "path": "Physik › Quantenmechanik › Wellenfunktion",
-   "documents": 1
+   "documents": 1,
+   "on_bulk": true,
+   "note_ids": [
+    3
+   ]
   }
  ],
  "merge_candidates": [],
@@ -147,7 +151,7 @@
    "proposal": {
     "kind": "new",
     "reason": "Automatisches Einordnen ist aus – Vorschlag unter „Notizbuch ordnen“",
-    "at": "2026-11-28T14:32:08+00:00"
+    "at": "2026-11-28T18:09:55+00:00"
    },
    "rejected": false,
    "approval": "bulk",

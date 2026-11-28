@@ -34,7 +34,7 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
             "suggested": db.scalar("SELECT count(DISTINCT note_id) FROM note_subjects WHERE state='suggested'"),
             "processing": db.scalar(f"SELECT count(*) FROM notes WHERE {live} AND recognition_status='processing'"),
             "tree": T.tree(db),
-            "pending": db.scalar(f"SELECT count(*) FROM notes WHERE {live} AND classification LIKE '%\"pending\": true%'"),
+            "pending": db.scalar(f"SELECT count(*) FROM notes WHERE {live} AND json_valid(classification) AND json_extract(classification, '$.pending') = 1"),   # top level only (V8.2: a nested old record said "pending" too)
             "never_analysed": db.scalar(f"SELECT count(*) FROM notes WHERE {live} AND analysed_hash IS NULL"),
             "bulk": next(({"id": j["id"], "kind": j["kind"], "message": j["message"], "progress": j["progress"]}
                           for j in jobs.active() if j["kind"] in ("notebook_analyse", "notebook_apply")), None),
@@ -153,6 +153,11 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
             return await ORG.approve(db, llm, nid)
         except ValueError as e:
             raise HTTPException(400, str(e))
+
+    @app.get("/notebook/proposals/{nid}/folders")
+    async def proposal_folders(nid: int):
+        # V8.2: folders approving this one proposal would create (loaded separately: resolving may ask the model)
+        return {"new_folders": await ORG.proposal_folders(db, llm, nid), "confirms": await ORG.proposal_confirms(db, llm, nid)}
 
     @app.post("/notebook/proposals/{nid}/reject")
     async def reject_proposal(nid: int):

@@ -232,10 +232,17 @@ async def test_6b_approving_a_change_replaces_the_filing_with_a_restore_point(fa
     before = filing(db, nid)
     N.update(db, nid, {"body": MARKT})
     await ORG.organise(db, Model(), nid)
+    tags0 = db.q("SELECT * FROM note_tags ORDER BY 1, 2")
+    feedback0 = db.q("SELECT * FROM org_feedback ORDER BY id")
     out = await ORG.approve(db, Model(), nid)
     assert filing(db, nid)[0][0].startswith("Wirtschaft") and filing(db, nid)[0][2] == "user"
+    assert len(db.q("SELECT * FROM org_feedback")) == len(feedback0) + 1           # a verified learning example
     T.rollback(db, out["snapshot"])                                              # and it can be undone exactly
-    assert filing(db, nid) == before
+    assert filing(db, nid) == before and not T.find(db, "Wirtschaft", None)
+    assert cls(db, nid)["pending"]                                               # the proposal waits again
+    # V8.2 (found in the interaction test): the undone approval keeps neither its tags nor its learning example
+    assert db.q("SELECT * FROM note_tags ORDER BY 1, 2") == tags0
+    assert db.q("SELECT * FROM org_feedback ORDER BY id") == feedback0
 
 
 # ------------------------------------------------------------------- 7 existing handwritten, folder changes (reprocess)
@@ -431,3 +438,103 @@ def test_rechecking_one_reading_keeps_the_whole_group_evidence(fake_engine, tmp_
     assert pairs == {(a, b), (a, c), (b, c)}
     DUP.scan(db, [a])                                                     # what an edit of one reading triggers
     assert db.one("SELECT * FROM doc_groups") == row                      # unchanged, not even the time stamp
+
+
+async def test_preview_separates_folders_of_bulk_approval_from_individual_ones(fake_engine):
+    """Found in the V8.2 UI inspection: "Neue Kategorien" listed the folders of a change to an existing filing next to
+    those "Ordnung übernehmen" creates, under a confirmation saying "die oben gezeigten neuen Ordner werden angelegt".
+    The preview now marks which folders bulk approval really creates; per document, the header asks the same."""
+    from fastapi.testclient import TestClient
+
+    from atlas_engine.server import create_app
+    db = fake_engine.db
+    auto(db, True)
+    changed = await filed_note(db)
+    auto(db, False)
+    N.update(db, changed, {"body": MARKT})
+    await ORG.organise(db, Model(), changed)                       # change proposal → Wirtschaft (new folder)
+    fresh = N.create_typed(db, title="Kettenregel", body=ABL + " Kettenregel für verkettete Funktionen.")
+    await ORG.organise(db, Model(), fresh)                         # new document, OFF → proposal
+    pv = await RO.preview(db, Model())
+    cats = {c["path"]: c for c in pv["new_categories"]}
+    wirtschaft = [c for p, c in cats.items() if p.startswith("Wirtschaft")]
+    assert wirtschaft and all(not c["on_bulk"] and c["note_ids"] == [changed] for c in wirtschaft)
+    on_bulk = {p for p, c in cats.items() if c["on_bulk"]}
+    before = folders(db)
+    res = await RO.apply_all(db, Model())
+    assert set(res["new_categories"]) == on_bulk                    # exactly what the confirmation listed
+    assert folders(db) - before == on_bulk and not T.find(db, "Wirtschaft", None)
+    with TestClient(create_app(fake_engine)) as c:
+        got = c.get(f"/notebook/proposals/{changed}/folders").json()["new_folders"]
+        assert got and all(p.startswith("Wirtschaft") for p in got)  # the header's button says "Ordner anlegen"
+        assert c.get(f"/notebook/proposals/{fresh}/folders").json()["new_folders"] == []   # filed: nothing pending
+        assert c.post(f"/notebook/proposals/{changed}/reject").status_code == 200
+        assert c.get(f"/notebook/proposals/{changed}/folders").json()["new_folders"] == []
+    assert not T.find(db, "Wirtschaft", None)
+
+
+async def test_a_rejection_stands_against_an_identical_forced_reanalysis(fake_engine):
+    """Found in the V8.2 interaction test on the copy: after "Ablehnen", a forced "Neu analysieren" that came to the
+    same result raised the same proposal again. Now it stays rejected while the content is unchanged; a substantial
+    content change is analysed afresh and may be proposed again."""
+    db = fake_engine.db
+    auto(db, True)
+    nid = await filed_note(db)
+    auto(db, False)
+    N.update(db, nid, {"body": MARKT})
+    await ORG.organise(db, Model(), nid)
+    before = filing(db, nid)
+    assert cls(db, nid)["pending"]
+    ORG.reject(db, nid)
+    out = await ORG.organise(db, Model(), nid, force=True)          # identical content, identical analysis
+    assert out["applied"].get("rejected") and not cls(db, nid)["pending"] and cls(db, nid)["rejected"]
+    assert filing(db, nid) == before
+    assert not any(d["note_id"] == nid and d["pending"] for d in (await RO.preview(db, Model()))["documents"])
+    N.update(db, nid, {"body": MARKT + " Preiselastizität der Nachfrage und Marktformen im Vergleich. " * 3})
+    await ORG.organise(db, Model(), nid)                            # content changed: a new proposal is legitimate
+    assert cls(db, nid)["pending"] and not cls(db, nid).get("rejected") and filing(db, nid) == before
+
+
+async def test_the_pending_badge_counts_only_waiting_proposals(fake_engine):
+    """Found in the V8.2 UI inspection: after approving a change the sidebar badge still counted the document — the
+    count matched a nested, outdated "pending" inside the stored classification."""
+    from fastapi.testclient import TestClient
+
+    from atlas_engine.server import create_app
+    db = fake_engine.db
+    auto(db, True)
+    nid = await filed_note(db)
+    auto(db, False)
+    N.update(db, nid, {"body": MARKT})
+    await ORG.organise(db, Model(), nid)
+    with TestClient(create_app(fake_engine)) as c:
+        assert c.get("/notebook/overview").json()["pending"] == 1
+        assert c.post(f"/notebook/proposals/{nid}/approve").status_code == 200
+        assert '"pending": true' in db.scalar("SELECT classification FROM notes WHERE id=?", (nid,))   # the nested record
+        assert c.get("/notebook/overview").json()["pending"] == 0
+
+
+async def test_a_pending_analysis_that_agrees_with_the_filing_is_no_change(fake_engine):
+    """Found on a fresh copy of the real notebook: #2's pending V8.1.2 analysis agrees exactly with its filing, yet the
+    preview listed it as an "Änderung" with nothing to explain (approving would only have turned "automatisch" into
+    "von dir"). It is now a confirmation: no approval asked, and "Ordnung übernehmen" clears it without any change."""
+    from fastapi.testclient import TestClient
+
+    from atlas_engine.server import create_app
+    db = fake_engine.db
+    auto(db, True)
+    nid = await filed_note(db)
+    auto(db, False)
+    c = cls(db, nid)
+    c["pending"] = True                                          # as left by the V8.1.2 preview analysis
+    db.exec("UPDATE notes SET classification=? WHERE id=?", (json.dumps(c), nid))
+    before = filing(db, nid)
+    pv = await RO.preview(db, Model())
+    d = next(x for x in pv["documents"] if x["note_id"] == nid)
+    assert d["confirms"] and d["approval"] is None and not d["explanation"]
+    assert pv["stats"].get("changes", 0) == 0 and pv["stats"].get("confirmations") == 1
+    with TestClient(create_app(fake_engine)) as cl:
+        assert cl.get(f"/notebook/proposals/{nid}/folders").json() == {"new_folders": [], "confirms": True}
+    res = await RO.apply_all(db, Model())
+    assert res["applied"]["confirmed"] == 1 and nid not in res["skipped_changes"]
+    assert filing(db, nid) == before and not cls(db, nid)["pending"]

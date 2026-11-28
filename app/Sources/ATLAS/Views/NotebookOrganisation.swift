@@ -11,6 +11,8 @@ struct OrganisationBar: View {
     @State private var showRelated = false
     @State private var showTopics = false
     @State private var showDetails = false
+    @State private var newFolders: [String] = []
+    @State private var confirms = false     // V8.2: the pending analysis only confirms the filing — nothing to decide
 
     var body: some View {
         let subs = info?["subjects"]?.array ?? []
@@ -30,10 +32,10 @@ struct OrganisationBar: View {
                 // the confidence stored WITH this filing. While a newer analysis is pending, that old confidence is
                 // not repeated ("hohe Sicherheit" next to "Fach offen" contradicted itself) — the new verdict is shown
                 Text(p["state"]?.string == "user" ? "von dir zugeordnet"
-                     : (pending ? "automatisch (frühere Analyse)" : "automatisch · \(filedConf(p["confidence"]?.double))"))
+                     : (pending && !confirms ? "automatisch (frühere Analyse)" : "automatisch · \(filedConf(p["confidence"]?.double))"))
                     .font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1)
                     .help(c?["reason"]?.string ?? "")
-                if pending, let v = pendingVerdict(c) {
+                if pending, !confirms, let v = pendingVerdict(c) {
                     Text(v.text).font(Theme.caption).foregroundStyle(v.caution ? Theme.caution : Theme.ink3).lineLimit(1)
                         .help("Die neue Analyse ist noch nicht übernommen; die bestehende Einordnung bleibt, bis du sie bestätigst.\n"
                               + (c?["decision"]?["reasons"]?.array ?? []).compactMap { $0["text"]?.string }.joined(separator: "\n"))
@@ -208,12 +210,20 @@ struct OrganisationBar: View {
         switch c?["confidence"]?.string { case "hoch": return "hohe Sicherheit"; case "mittel": return "mittlere Sicherheit"; default: return "geringe Sicherheit" }
     }
 
-    private func load() async { info = try? await api?.get("notes/\(noteId)/organisation") }
+    private func load() async {
+        info = try? await api?.get("notes/\(noteId)/organisation")
+        // V8.2: which folders "Übernehmen" would create — said on the button, exactly like the organiser
+        if info?["classification"]?["pending"]?.bool == true {
+            let f: JSONValue? = try? await api?.get("notebook/proposals/\(noteId)/folders")
+            newFolders = f?["newFolders"]?.strings ?? []
+            confirms = f?["confirms"]?.bool == true
+        } else { newFolders = []; confirms = false }
+    }
 
     /// V8.2: approve or reject this document's pending proposal (explicit; a restore point is taken on approval)
     private func proposalButtons(removes: Bool) -> some View {
         HStack(spacing: 4) {
-            Button(removes ? "Einordnung entfernen" : "Übernehmen") {
+            Button(removes ? "Einordnung entfernen" : (newFolders.isEmpty ? "Übernehmen" : "Übernehmen (Ordner anlegen)")) {
                 Task {
                     do {
                         _ = try await api!.post("notebook/proposals/\(noteId)/approve", as: JSONValue.self)
@@ -222,11 +232,12 @@ struct OrganisationBar: View {
                     await load()
                 }
             }
-            .controlSize(.small).help("Nur dieses Dokument, als deine Entscheidung. Rückgängig unter „Notizbuch ordnen“ → Wiederherstellungspunkte.")
+            .controlSize(.small).fixedSize().help((newFolders.isEmpty ? "" : "Neue Ordner: " + newFolders.joined(separator: "; ") + "\n")
+                                      + "Nur dieses Dokument, als deine Entscheidung. Rückgängig unter „Notizbuch ordnen“ → Wiederherstellungspunkte.")
             Button("Ablehnen") {
                 Task { _ = try? await api?.post("notebook/proposals/\(noteId)/reject", as: JSONValue.self); model.flash("Abgelehnt – nichts geändert"); await load() }
             }
-            .controlSize(.small).help("Die bestehende Ordnung bleibt genau so, wie sie ist.")
+            .controlSize(.small).fixedSize().help("Die bestehende Ordnung bleibt genau so, wie sie ist.")
         }
     }
 }
@@ -369,12 +380,29 @@ struct NotebookOrganiser: View {
         .confirmationDialog("Vorgeschlagene Ordnung übernehmen?", isPresented: $confirmApply) {
             Button("Übernehmen") { Task { await apply() } }
         } message: {
-            Text("Nur noch nicht eingeordnete Dokumente: sichere werden eingeordnet (die oben gezeigten neuen Ordner werden angelegt), Vorschläge nur in vorhandene Ordner – ein Vorschlag legt nie einen Ordner an. Bestehende Einordnungen werden dabei nie geändert; Änderungen bestätigst du einzeln. Deine eigenen Zuordnungen bleiben. Vorher wird ein Wiederherstellungspunkt angelegt.")
+            Text("Nur noch nicht eingeordnete Dokumente: sichere werden eingeordnet (nur die unter „Neue Ordner bei Ordnung übernehmen“ gezeigten Ordner werden angelegt), Vorschläge nur in vorhandene Ordner – ein Vorschlag legt nie einen Ordner an. Bestehende Einordnungen werden dabei nie geändert; Änderungen bestätigst du einzeln. Deine eigenen Zuordnungen bleiben. Vorher wird ein Wiederherstellungspunkt angelegt.")
         }
         .confirmationDialog("Zu diesem Stand zurückkehren?", isPresented: Binding(get: { confirmRollback != nil }, set: { if !$0 { confirmRollback = nil } })) {
             Button("Wiederherstellen", role: .destructive) { if let s = confirmRollback { Task { await rollback(s) } } }
         } message: {
             Text("Fächer, Zuordnungen und Zusammenhänge werden auf „\(confirmRollback?["label"]?.string ?? "")“ zurückgesetzt. Dokumente werden nicht gelöscht; der aktuelle Stand wird vorher gesichert.")
+        }
+    }
+
+    private func newCategoryList(_ cats: [JSONValue]) -> some View {
+        let titles = Dictionary((preview?["documents"]?.array ?? []).compactMap { d in d["noteId"]?.int.map { ($0, d["title"]?.string ?? "") } },
+                                uniquingKeysWith: { a, _ in a })
+        return VStack(alignment: .leading, spacing: 2) {
+            ForEach(Array(cats.enumerated()), id: \.offset) { _, c in
+                HStack {
+                    Text(c["path"]?.string ?? "").font(Theme.body)
+                    Spacer()
+                    let ids = (c["noteIds"]?.array ?? []).compactMap(\.int)
+                    Text(ids.isEmpty ? "\(c["documents"]?.int ?? 0) Dok." : ids.map { "#\($0)" }.joined(separator: ", "))
+                        .font(Theme.caption).foregroundStyle(Theme.ink3)
+                        .help(ids.compactMap { titles[$0] }.joined(separator: "\n"))
+                }
+            }
         }
     }
 
@@ -454,18 +482,20 @@ struct NotebookOrganiser: View {
                         .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
                     ForEach(Array(groups.enumerated()), id: \.offset) { _, g in duplicateGroup(g) }
                 }
-                let newCats = p["newCategories"]?.array ?? []
+                let allCats = p["newCategories"]?.array ?? []
+                // V8.2: only the first list is created by "Ordnung übernehmen"; the second only when you confirm that
+                // single document (a suggestion or a change to an existing filing)
+                let newCats = allCats.filter { $0["onBulk"]?.bool != false }
+                let laterCats = allCats.filter { $0["onBulk"]?.bool == false }
                 if !newCats.isEmpty {
-                    Text("Neue Kategorien (\(newCats.count))").font(Theme.heading).id("organise-new")
-                    VStack(alignment: .leading, spacing: 2) {
-                        ForEach(Array(newCats.enumerated()), id: \.offset) { _, c in
-                            HStack {
-                                Text(c["path"]?.string ?? "").font(Theme.body)
-                                Spacer()
-                                Text("\(c["documents"]?.int ?? 0) Dok.").font(Theme.caption).foregroundStyle(Theme.ink3)
-                            }
-                        }
-                    }
+                    Text("Neue Ordner bei „Ordnung übernehmen“ (\(newCats.count))").font(Theme.heading).id("organise-new")
+                    newCategoryList(newCats)
+                }
+                if !laterCats.isEmpty {
+                    Text("Neue Ordner nur bei einzelner Bestätigung (\(laterCats.count))").font(Theme.heading)
+                    Text("Diese Ordner entstehen nur, wenn du das jeweilige Dokument einzeln übernimmst – nie durch „Ordnung übernehmen“.")
+                        .font(Theme.caption).foregroundStyle(Theme.ink3)
+                    newCategoryList(laterCats)
                 }
                 let merges = p["mergeCandidates"]?.array ?? []
                 if !merges.isEmpty {
@@ -527,7 +557,7 @@ struct NotebookOrganiser: View {
                     Spacer()
                     Button("3 · Ordnung übernehmen") { confirmApply = true }.id("organise-apply")
                         .buttonStyle(.borderedProminent).tint(Theme.accent)
-                        .disabled(job != nil || (s?["newProposals"]?.int ?? 0) == 0)
+                        .disabled(job != nil || (s?["newProposals"]?.int ?? 0) + (s?["confirmations"]?.int ?? 0) == 0)
                         .help((s?["newProposals"]?.int ?? 0) == 0 ? "Keine Vorschläge für neue Dokumente – Änderungen bestätigst du oben einzeln" : "")
                 }
             }
@@ -543,7 +573,10 @@ struct NotebookOrganiser: View {
                 Text(DocKind.label(d["docType"]?.string)).font(Theme.caption).foregroundStyle(Theme.ink3)
                 if let g = DocKind.genre(d["genre"]?.string) { Tag(text: g) }
                 Spacer()
-                Text(d["outcomeLabel"]?.string ?? "").font(Theme.caption.weight(.semibold)).foregroundStyle(color)
+                // V8.2: a document already filed this way is not "about to be filed" — nothing happens to it
+                let settled = (d["pending"]?.bool == false || d["confirms"]?.bool == true) && !(d["current"]?.array ?? []).isEmpty
+                Text(settled ? "bereits so eingeordnet" : (d["outcomeLabel"]?.string ?? ""))
+                    .font(Theme.caption.weight(.semibold)).foregroundStyle(settled ? Theme.ink3 : color)
             }
             let path = (d["path"]?.strings ?? []).joined(separator: " › ")
             if let open = d["subjectOpen"]?.strings, !open.isEmpty {
@@ -655,6 +688,7 @@ struct NotebookOrganiser: View {
                 .controlSize(.small).disabled(job != nil)
                 .help("Die bestehende Ordnung bleibt genau so, wie sie ist.")
         }
+        .font(.system(size: 11))     // same size everywhere (inside a disclosure group the heading font was inherited)
     }
 
     private func decide(_ nid: Int, approve: Bool) async {
@@ -662,7 +696,7 @@ struct NotebookOrganiser: View {
         do {
             _ = try await api!.post("notebook/proposals/\(nid)/\(approve ? "approve" : "reject")", as: JSONValue.self)
             result = approve ? "Vorschlag übernommen (Wiederherstellungspunkt angelegt)" : "Vorschlag abgelehnt – nichts geändert"
-            await loadPreview(); onDone()
+            await load(); await loadPreview(); onDone()     // restore points, learning counts and the badge too
         } catch { self.error = error.localizedDescription }
     }
 

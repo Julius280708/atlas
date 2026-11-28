@@ -1089,3 +1089,13 @@ with before/after and reasons, approved or rejected per document. "Ordnung über
 `taxonomy.create` refuses automatic folders outside an approval. Found on the way: approving could file a further reading;
 a duplicate scan of one reading dropped the group's other evidence. Live on a copy of the real notebook 26/26 checks;
 nothing changed in the real notebook; built, not installed.
+
+## V8.2.1 — visual and interaction verification of V8.2 before installation (2026-11-28)
+
+docs/notebook-v8.2.md §5, screenshots docs/screenshots/v8.2. Settings, organiser, change section, headers and approve /
+reject controls inspected in light and dark mode on a copy; setting persistence, rejection, approval with restore point
+and exact undo, bulk folder creation, suggestion folder refusal and further readings exercised on copies. Fixed: bulk vs
+individual new folders shown separately (confirmation no longer over-promises), header button says "Ordner anlegen", a
+rejection stands against an identical forced re-analysis, undo also removes the approval's tags and learning example,
+pending badge count, organiser refresh after a decision, an analysis identical to the filing is a confirmation (real
+notebook #2), preview robust to old analyses. Not installed; real notebook unchanged.

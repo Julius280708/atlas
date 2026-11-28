@@ -140,10 +140,14 @@ async def preview(db: Database, llm) -> dict:
         # V8.2: existing vs proposed filing, per document — what approving would change, and why it differs
         cur = ORG.current_filing(db, r["id"])
         proposed = await ORG.proposed_filing(db, llm, c) if pending and not user and not canon else []
-        change = pending and not user and not canon and cur["filed"]
-        if change:
+        # an analysis that agrees with the existing filing (same folders, roles and state) confirms it — not a change
+        confirms = bool(pending and not user and not canon and cur["filed"] and ORG._same(cur, proposed))
+        change = pending and not user and not canon and cur["filed"] and not confirms
+        if confirms:
+            stats["confirmations"] = stats.get("confirmations", 0) + 1
+        elif change:
             stats["changes"] = stats.get("changes", 0) + 1
-        elif pending and not user and not canon:
+        elif pending and not user and not canon and not cur["filed"]:
             stats["new_proposals"] = stats.get("new_proposals", 0) + 1
         if c.get("rejected"):
             stats["rejected"] = stats.get("rejected", 0) + 1
@@ -166,12 +170,22 @@ async def preview(db: Database, llm) -> dict:
                      "user_assigned": bool(user), "pending": pending, "new_categories": new_here,
                      "current": [{"label": i["label"], "role": i["role"], "state": i["state"]} for i in cur["items"]],
                      "proposed": proposed, "proposal": c.get("proposal"), "rejected": bool(c.get("rejected")),
-                     "approval": None if not pending or user or canon else ("individual" if change else "bulk"),
+                     "approval": None if not pending or user or canon or confirms else ("individual" if change else "bulk"),
+                     "confirms": confirms,
                      "removes_filing": bool(change and not proposed),
                      "explanation": _explain(c, cur["items"], proposed) if change else []})
     sims = await _sibling_similarities(db, llm)
     review = [d for d in docs if not d["user_assigned"] and d["outcome"] in ("review", "wait", "stale")]
-    return {"stats": stats, "auto_file": ORG.auto_file_enabled(db), "new_categories": [{"path": k, "documents": v} for k, v in sorted(plan["new"].items())],
+    # V8.2: which new folders "Ordnung übernehmen" would actually create (confident new documents only) and which only
+    # appear when you confirm a single document — the bulk confirmation must not promise or hide a folder
+    on_bulk = {x for d in docs if d.get("approval") == "bulk" and d.get("outcome") == "auto" for x in d.get("new_categories") or []}
+    by_cat: dict[str, list[int]] = {}
+    for d in docs:                                # (stale pre-V8.2 entries carry no approval field)
+        for x in d.get("new_categories") or []:
+            by_cat.setdefault(x, []).append(d["note_id"])
+    return {"stats": stats, "auto_file": ORG.auto_file_enabled(db),
+            "new_categories": [{"path": k, "documents": v, "on_bulk": k in on_bulk, "note_ids": by_cat.get(k, [])}
+                               for k, v in sorted(plan["new"].items())],
             "merge_candidates": T.merge_candidates(db, sims), "review": review, "documents": docs,
             "new_category_overlaps": await _new_category_overlaps(db, llm, plan["new"]),
             "matched_existing": plan.get("matched", []),
@@ -306,9 +320,18 @@ async def apply_all(db: Database, llm, progress=None, ids: list[int] | None = No
     pend = [nid for nid, c in rows if c.get("pending") and c.get("version") == ORG.VERSION]
     filed = [nid for nid in pend if ORG.current_filing(db, nid)["filed"] and not ORG.current_filing(db, nid)["user"]]
     todo = [nid for nid in pend if nid not in filed]
+    # a pending analysis that agrees exactly with the existing filing only confirms it: cleared, nothing is changed
+    confirmed = []
+    for nid in filed:
+        c = dict(rows)[nid]
+        if not DUP.version_of(db, nid) and ORG._same(ORG.current_filing(db, nid), await ORG.proposed_filing(db, llm, c)):
+            confirmed.append(nid)
+    filed = [nid for nid in filed if nid not in confirmed]
     snap = T.snapshot(db, f"vor Neuordnung ({len(todo)} Dokumente)")
+    for nid in confirmed:
+        ORG._mark_applied(db, nid, dict(rows)[nid])
     applied = {"auto": 0, "suggested": 0, "not_filed": 0, "user_kept": 0, "stale_skipped": len(stale),
-               "changes_need_individual_approval": len(filed), "waiting_for_folder": 0}
+               "changes_need_individual_approval": len(filed), "waiting_for_folder": 0, "confirmed": len(confirmed)}
     new_categories: set[str] = set()
     done: list[int] = []
     with T.approved_creation():

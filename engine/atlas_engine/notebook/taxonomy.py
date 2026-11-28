@@ -310,6 +310,9 @@ def snapshot(db: Database, label_: str, body_notes: list[int] | None = None) -> 
         # V8.1 version groups: which readings were folded under a canonical entry
         "doc_groups": db.q("SELECT id, state, canonical_note_id FROM doc_groups"),
         "versions": [r["id"] for r in db.q("SELECT id FROM notes WHERE status='version'")],
+        # V8.2: an undone approval must not keep its tags or keep teaching the classifier (learning examples)
+        "note_tags": [[r["note_id"], r["tag_id"]] for r in db.q("SELECT note_id, tag_id FROM note_tags")],
+        "feedback_max": db.scalar("SELECT coalesce(max(id), 0) FROM org_feedback"),
     }
     return db.exec("INSERT INTO org_snapshots(label, data, created_at) VALUES(?,?,?)", (label_, jdumps(data), now_iso()))
 
@@ -368,6 +371,13 @@ def rollback(db: Database, snap_id: int) -> dict:
                     c.execute("UPDATE notes SET status=?, duplicate_of=NULL WHERE id=?", (prior[0] if prior else "ready", vid))
             for vid in was:
                 c.execute("UPDATE notes SET status='version' WHERE id=? AND coalesce(status,'') != 'version'", (vid,))
+        if "note_tags" in d:                      # tags added after the restore point go; earlier ones stay
+            had = {tuple(x) for x in d["note_tags"]}
+            for nid_, tid in c.execute("SELECT note_id, tag_id FROM note_tags").fetchall():
+                if (nid_, tid) not in had and nid_ in known:
+                    c.execute("DELETE FROM note_tags WHERE note_id=? AND tag_id=?", (nid_, tid))
+        if "feedback_max" in d:                   # decisions after the restore point are undone: no longer examples
+            c.execute("DELETE FROM org_feedback WHERE id > ?", (d["feedback_max"],))
         later = [i for i in existing if i not in known]
         for i in later:
             c.execute("UPDATE notes SET analysed_hash=NULL WHERE id=?", (i,))
