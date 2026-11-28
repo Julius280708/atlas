@@ -11,6 +11,7 @@ from atlas_engine.notebook import organize as ORG
 from atlas_engine.notebook import taxonomy as T
 from tests.test_notebook_v8 import Model
 from tests.test_notebook_v81 import METALL, _img, _studio
+from tests.test_notebook_v8 import _org
 
 
 def _page(tmp_path):
@@ -56,7 +57,7 @@ async def test_one_shared_word_is_not_mentioning_the_topic(fake_engine):
     metall = N.create_typed(db, title="Metallbindung", body=METALL + " n_e = Zahl der Elektronen, die jedes Atom abgibt. " * 2)
     llm = Model()
     for n in (kz, metall):
-        await ORG.organise(db, llm, n)
+        await _org(db, llm, n)
     r = await SR.search(db, llm, "komplexe Zahlen")
     role = {x["note_id"]: x for x in r["results"]}
     assert role[kz]["role"] in ("explains", "mentions")
@@ -101,9 +102,9 @@ async def test_a_category_says_why_a_document_from_elsewhere_is_listed(fake_engi
     (it is there through its further subject)."""
     db = fake_engine.db
     n = N.create_typed(db, title="Metallische Bindung", body=METALL)
-    phys = T.create(db, "Festkörperphysik", T.create(db, "Physik", None))
-    math = T.create(db, "Mathematik", None)
-    mech = T.create(db, "Mechanik", math)
+    phys = T.create(db, "Festkörperphysik", T.create(db, "Physik", None, "user"), "user")
+    math = T.create(db, "Mathematik", None, "user")
+    mech = T.create(db, "Mechanik", math, "user")
     db.exec("INSERT INTO note_subjects(note_id, subject_id, role, state, created_at) VALUES(?,?,?,?,?)", (n, phys, "primary", "auto", "x"))
     db.exec("INSERT INTO note_subjects(note_id, subject_id, role, state, created_at) VALUES(?,?,?,?,?)", (n, mech, "secondary", "auto", "x"))
     row = next(r for r in N.list_notes(db, subject_id=math) if r["id"] == n)

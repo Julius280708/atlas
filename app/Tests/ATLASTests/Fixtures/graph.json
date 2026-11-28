@@ -67,6 +67,13 @@
    "label": "Thermo",
    "ref": 2,
    "degree": 2
+  },
+  {
+   "id": "n3",
+   "type": "note",
+   "label": "Wellenfunktion",
+   "ref": 3,
+   "degree": 0
   }
  ],
  "edges": [

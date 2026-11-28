@@ -19,7 +19,7 @@ struct OrganisationBar: View {
         let c = info?["classification"]
         HStack(spacing: 8) {
             Image(systemName: "folder").font(.system(size: 11)).foregroundStyle(Theme.ink3)
-            if c?["decision"]?["outcome"]?.string == "version" {
+            if c?["decision"]?["outcome"]?.string == "version" || info?["versionOf"]?.int != nil {
                 // V8.1.3: a further reading of another document is never filed on its own — not "Zu überprüfen"
                 Text("Weitere Lesung eines anderen Dokuments – wird nicht getrennt eingeordnet")
                     .font(Theme.caption).foregroundStyle(Theme.ink2).lineLimit(1)
@@ -35,8 +35,9 @@ struct OrganisationBar: View {
                     .help(c?["reason"]?.string ?? "")
                 if pending, let v = pendingVerdict(c) {
                     Text(v.text).font(Theme.caption).foregroundStyle(v.caution ? Theme.caution : Theme.ink3).lineLimit(1)
-                        .help("Die neue Analyse ist noch nicht übernommen; sie ändert nichts, bis du „Ordnung übernehmen“ wählst oder selbst zuordnest.\n"
+                        .help("Die neue Analyse ist noch nicht übernommen; die bestehende Einordnung bleibt, bis du sie bestätigst.\n"
                               + (c?["decision"]?["reasons"]?.array ?? []).compactMap { $0["text"]?.string }.joined(separator: "\n"))
+                    proposalButtons(removes: c?["decision"]?["outcome"]?.string == "review")
                 }
             } else if let p = primary {
                 Text("Vorschlag: \(p["label"]?.string ?? "")").font(Theme.caption.weight(.medium)).foregroundStyle(Theme.caution).lineLimit(1)
@@ -45,12 +46,18 @@ struct OrganisationBar: View {
                     .controlSize(.small)
                 Button("Ablehnen") { Task { info = try? await api?.post("notes/\(noteId)/subjects/reject") } }
                     .controlSize(.small)
+            } else if c?["pending"]?.bool == true, let path = c?["path"]?.strings, !path.isEmpty {
+                // V8.2: analysed, nothing filed — the proposal waits for the user
+                Text("Vorschlag: " + path.joined(separator: " › ")).font(Theme.caption.weight(.medium)).foregroundStyle(Theme.caution).lineLimit(1)
+                Text("wartet auf deine Bestätigung").font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1)
+                    .help(c?["proposal"]?["reason"]?.string ?? "")
+                proposalButtons(removes: false)
             } else if c?["status"] != nil {
                 Text(c?["status"]?.string == "ok" ? "Zu überprüfen – Zuordnung unsicher" : "Zu überprüfen")
                     .font(Theme.caption).foregroundStyle(Theme.caution).help(c?["reason"]?.string ?? "")
             } else {
-                Text(info?["recognitionStatus"]?.string == "processing" ? "Wird nach der Erkennung automatisch eingeordnet"
-                                                                         : "Wird automatisch eingeordnet")
+                Text(info?["recognitionStatus"]?.string == "processing" ? "Wird nach der Erkennung analysiert"
+                                                                         : "Wird analysiert")
                     .font(Theme.caption).foregroundStyle(Theme.ink3)
             }
             if let g = info?["genreLabel"]?.string { Tag(text: g) }
@@ -202,6 +209,26 @@ struct OrganisationBar: View {
     }
 
     private func load() async { info = try? await api?.get("notes/\(noteId)/organisation") }
+
+    /// V8.2: approve or reject this document's pending proposal (explicit; a restore point is taken on approval)
+    private func proposalButtons(removes: Bool) -> some View {
+        HStack(spacing: 4) {
+            Button(removes ? "Einordnung entfernen" : "Übernehmen") {
+                Task {
+                    do {
+                        _ = try await api!.post("notebook/proposals/\(noteId)/approve", as: JSONValue.self)
+                        model.flash(removes ? "Einordnung entfernt (Wiederherstellungspunkt angelegt)" : "Vorschlag übernommen (Wiederherstellungspunkt angelegt)")
+                    } catch { model.flash(error.localizedDescription) }
+                    await load()
+                }
+            }
+            .controlSize(.small).help("Nur dieses Dokument, als deine Entscheidung. Rückgängig unter „Notizbuch ordnen“ → Wiederherstellungspunkte.")
+            Button("Ablehnen") {
+                Task { _ = try? await api?.post("notebook/proposals/\(noteId)/reject", as: JSONValue.self); model.flash("Abgelehnt – nichts geändert"); await load() }
+            }
+            .controlSize(.small).help("Die bestehende Ordnung bleibt genau so, wie sie ist.")
+        }
+    }
 }
 
 // MARK: - Manual assignment (verified feedback for future classification)
@@ -342,7 +369,7 @@ struct NotebookOrganiser: View {
         .confirmationDialog("Vorgeschlagene Ordnung übernehmen?", isPresented: $confirmApply) {
             Button("Übernehmen") { Task { await apply() } }
         } message: {
-            Text("Sichere Zuordnungen werden eingeordnet, unsichere als Vorschlag markiert, unklare kommen nach „Zu überprüfen“. Deine eigenen Zuordnungen bleiben. Vorher wird ein Wiederherstellungspunkt angelegt.")
+            Text("Nur noch nicht eingeordnete Dokumente: sichere werden eingeordnet (die oben gezeigten neuen Ordner werden angelegt), Vorschläge nur in vorhandene Ordner – ein Vorschlag legt nie einen Ordner an. Bestehende Einordnungen werden dabei nie geändert; Änderungen bestätigst du einzeln. Deine eigenen Zuordnungen bleiben. Vorher wird ein Wiederherstellungspunkt angelegt.")
         }
         .confirmationDialog("Zu diesem Stand zurückkehren?", isPresented: Binding(get: { confirmRollback != nil }, set: { if !$0 { confirmRollback = nil } })) {
             Button("Wiederherstellen", role: .destructive) { if let s = confirmRollback { Task { await rollback(s) } } }
@@ -392,11 +419,22 @@ struct NotebookOrganiser: View {
         Panel {
             VStack(alignment: .leading, spacing: 12) {
                 SectionLabel(text: "2 · Vorschau")
+                AutoFileToggle()
+                let changes = (p["documents"]?.array ?? []).filter { $0["approval"]?.string == "individual" }
+                if !changes.isEmpty {
+                    Text("Änderungen an bestehenden Einordnungen (\(changes.count)) – einzeln bestätigen").font(Theme.heading).id("organise-changes")
+                    Text("Eine neue Analyse weicht von der bestehenden Einordnung ab. Die bestehende Einordnung bleibt, bis du hier „Übernehmen“ wählst; „Ablehnen“ lässt alles, wie es ist. „Ordnung übernehmen“ ändert diese Dokumente nie.")
+                        .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                    ForEach(Array(changes.enumerated()), id: \.offset) { _, d in changeRow(d) }
+                    Divider()
+                }
                 FlowLayout(spacing: 16) {
                     stat("\(s?["analysed"]?.int ?? 0)", "analysiert")
                     stat("\(s?["confident"]?.int ?? 0)", "automatisch einordnen", Theme.good)
                     stat("\(s?["suggested"]?.int ?? 0)", "als Vorschlag", Theme.caution)
                     stat("\(s?["review"]?.int ?? 0)", "zu überprüfen", Theme.caution)
+                    if (s?["changes"]?.int ?? 0) > 0 { stat("\(s?["changes"]?.int ?? 0)", "Änderungen – einzeln bestätigen", Theme.caution) }
+                    if (s?["rejected"]?.int ?? 0) > 0 { stat("\(s?["rejected"]?.int ?? 0)", "abgelehnt (bleibt wie es ist)") }
                     if (s?["versions"]?.int ?? 0) > 0 { stat("\(s?["versions"]?.int ?? 0)", "weitere Lesungen") }
                     if (s?["stale"]?.int ?? 0) > 0 { stat("\(s?["stale"]?.int ?? 0)", "neu zu analysieren", Theme.caution) }
                     if (s?["userKept"]?.int ?? 0) > 0 { stat("\(s?["userKept"]?.int ?? 0)", "von dir zugeordnet (bleibt)") }
@@ -460,7 +498,7 @@ struct NotebookOrganiser: View {
                         }
                     }
                 }
-                let all = (p["documents"]?.array ?? []).filter { $0["userAssigned"]?.bool != true }
+                let all = (p["documents"]?.array ?? []).filter { $0["userAssigned"]?.bool != true && $0["approval"]?.string != "individual" }
                 let review = all.filter { ["review", "wait", "stale"].contains($0["outcome"]?.string ?? "review") }
                 if !review.isEmpty {
                     Text("Zur Überprüfung (\(review.count))").font(Theme.heading).id("organise-review")
@@ -489,8 +527,8 @@ struct NotebookOrganiser: View {
                     Spacer()
                     Button("3 · Ordnung übernehmen") { confirmApply = true }.id("organise-apply")
                         .buttonStyle(.borderedProminent).tint(Theme.accent)
-                        .disabled(job != nil || (s?["pending"]?.int ?? 0) == 0)
-                        .help((s?["pending"]?.int ?? 0) == 0 ? "Keine neuen Vorschläge – erst analysieren" : "")
+                        .disabled(job != nil || (s?["newProposals"]?.int ?? 0) == 0)
+                        .help((s?["newProposals"]?.int ?? 0) == 0 ? "Keine Vorschläge für neue Dokumente – Änderungen bestätigst du oben einzeln" : "")
                 }
             }
         }
@@ -555,8 +593,77 @@ struct NotebookOrganiser: View {
             if !norm.isEmpty {
                 Text(norm.prefix(2).joined(separator: " · ")).font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(2)
             }
+            if d["approval"]?.string == "bulk" { proposalActions(d) }
         }
         .padding(.vertical, 6)
+    }
+
+    /// V8.2: one proposal that would change an existing filing — before / after / why, approve or reject.
+    private func changeRow(_ d: JSONValue) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Button(d["title"]?.string ?? "") { open(d["noteId"]?.int ?? 0) }.buttonStyle(.atlasLink).font(Theme.body)
+                Text("#\(d["noteId"]?.int ?? 0)").font(Theme.caption).foregroundStyle(Theme.ink3)
+                Text(DocKind.label(d["docType"]?.string)).font(Theme.caption).foregroundStyle(Theme.ink3)
+                Spacer()
+            }
+            filingLine("Bisher", d["current"]?.array ?? [], empty: "nicht eingeordnet")
+            filingLine("Vorschlag", d["proposed"]?.array ?? [],
+                       empty: d["removesFiling"]?.bool == true ? "keine Einordnung – das Dokument käme nach „Zu überprüfen“" : "keine Einordnung")
+            Label("Erkennung: \(d["recognitionLabel"]?.string ?? "–")", systemImage: "text.viewfinder").font(Theme.caption).foregroundStyle(Theme.ink2)
+            ForEach(Array((d["explanation"]?.strings ?? []).prefix(6).enumerated()), id: \.offset) { _, e in
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Image(systemName: "arrow.right.circle").foregroundStyle(Theme.caution)
+                    Text(e).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+                .font(Theme.caption)
+            }
+            proposalActions(d)
+        }
+        .padding(10)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.separator))
+    }
+
+    private func filingLine(_ title: String, _ items: [JSONValue], empty: String) -> some View {
+        let role = ["primary": "", "topic": " (Thema)", "secondary": " (weiteres Fach)"]
+        let text = items.map { ($0["label"]?.string ?? "") + (role[$0["role"]?.string ?? ""] ?? "")
+                               + ($0["new"]?.bool == true ? " – neuer Ordner" : "")
+                               + ($0["state"]?.string == "suggested" ? " – Vorschlag" : "") }.joined(separator: " · ")
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(title).font(Theme.caption.weight(.semibold)).foregroundStyle(Theme.ink3).frame(width: 70, alignment: .leading)
+            Image(systemName: "folder").foregroundStyle(Theme.ink3)
+            Text(items.isEmpty ? empty : text).foregroundStyle(items.isEmpty ? Theme.caution : Theme.accent).fixedSize(horizontal: false, vertical: true)
+        }
+        .font(Theme.caption)
+    }
+
+    /// Übernehmen / Ablehnen for one document (explicit approval; a restore point is taken before "Übernehmen").
+    private func proposalActions(_ d: JSONValue) -> some View {
+        let nid = d["noteId"]?.int ?? 0
+        let removes = d["removesFiling"]?.bool == true
+        let newFolders = (d["proposed"]?.array ?? []).contains { $0["new"]?.bool == true }
+        return HStack(spacing: 8) {
+            if let r = d["proposal"]?["reason"]?.string { Text(r).font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(2) }
+            Spacer()
+            Button(removes ? "Einordnung entfernen" : (newFolders ? "Übernehmen (Ordner anlegen)" : "Übernehmen")) {
+                Task { await decide(nid, approve: true) }
+            }
+            .controlSize(.small).disabled(job != nil)
+            .help("Nur dieses Dokument – als deine Entscheidung. Vorher wird ein Wiederherstellungspunkt angelegt.")
+            Button("Ablehnen") { Task { await decide(nid, approve: false) } }
+                .controlSize(.small).disabled(job != nil)
+                .help("Die bestehende Ordnung bleibt genau so, wie sie ist.")
+        }
+    }
+
+    private func decide(_ nid: Int, approve: Bool) async {
+        result = nil; error = nil
+        do {
+            _ = try await api!.post("notebook/proposals/\(nid)/\(approve ? "approve" : "reject")", as: JSONValue.self)
+            result = approve ? "Vorschlag übernommen (Wiederherstellungspunkt angelegt)" : "Vorschlag abgelehnt – nichts geändert"
+            await loadPreview(); onDone()
+        } catch { self.error = error.localizedDescription }
     }
 
     @ViewBuilder
@@ -790,4 +897,29 @@ func openItemsText(_ open: JSONValue?) -> String {
             return n > 0 ? "\(n) \(n == 1 ? one : many)" : nil
         }
         .joined(separator: ", ")
+}
+
+
+/// V8.2: "Neue Dokumente automatisch einordnen" (default off) — persisted in the engine's settings.
+struct AutoFileToggle: View {
+    @Environment(\.api) private var api
+    @State private var on = false
+    @State private var loaded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle("Neue Dokumente automatisch einordnen", isOn: Binding(get: { on }, set: { v in
+                on = v
+                Task { if let r: JSONValue = try? await api?.put("notebook/settings", ["auto_file": v]) { on = r["autoFile"]?.bool ?? v } }
+            }))
+            .toggleStyle(.switch).controlSize(.small).disabled(!loaded)
+            Text(on ? "An: sichere neue Dokumente mit zuverlässiger Erkennung kommen automatisch in vorhandene Ordner. Neue Ordner, Vorschläge und Änderungen an bestehenden Einordnungen warten hier auf deine Bestätigung."
+                    : "Aus: neue Dokumente werden analysiert, aber nichts wird eingeordnet und kein Ordner angelegt – alles wartet hier auf deine Bestätigung.")
+                .font(Theme.caption).foregroundStyle(Theme.ink2).fixedSize(horizontal: false, vertical: true)
+        }
+        .task {
+            if let r: JSONValue = try? await api?.get("notebook/settings") { on = r["autoFile"]?.bool ?? false }
+            loaded = true
+        }
+    }
 }

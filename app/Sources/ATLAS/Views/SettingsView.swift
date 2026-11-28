@@ -100,6 +100,16 @@ struct SettingsView: View {
             }
             .padding(.bottom, 24)
 
+            SectionLabel(text: "Notizbuch").padding(.bottom, 8)
+            Panel {
+                VStack(alignment: .leading, spacing: 8) {
+                    AutoFileToggle()
+                    Text("Unabhängig davon gilt immer: ein Vorschlag legt nie einen Ordner an, neue Ordner entstehen nur mit deiner Bestätigung, und eine bestehende Einordnung wird nie ohne deine Zustimmung ersetzt. Vorschläge bestätigst du unter Notizbuch → „Notizbuch ordnen“ oder im Dokument.")
+                        .font(Theme.caption).foregroundStyle(Theme.ink3).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.bottom, 24)
+
             SectionLabel(text: "Lokale KI").padding(.bottom, 8)
             aiPanel.padding(.bottom, 24)
 

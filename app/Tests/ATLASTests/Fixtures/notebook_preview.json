@@ -1,21 +1,28 @@
 {
  "stats": {
-  "analysed": 1,
-  "confident": 1,
+  "analysed": 2,
+  "confident": 2,
   "suggested": 0,
   "review": 0,
   "multi_topic": 0,
   "user_kept": 0,
   "recognition_incomplete": 0,
-  "pending": 0,
+  "pending": 1,
   "versions": 0,
   "waiting": 0,
   "recognition": {
-   "nicht_noetig": 1
+   "nicht_noetig": 2
   },
-  "classification": {}
+  "classification": {},
+  "new_proposals": 1
  },
- "new_categories": [],
+ "auto_file": false,
+ "new_categories": [
+  {
+   "path": "Physik › Quantenmechanik › Wellenfunktion",
+   "documents": 1
+  }
+ ],
  "merge_candidates": [],
  "review": [],
  "documents": [
@@ -56,7 +63,96 @@
    "existing_path": false,
    "user_assigned": false,
    "pending": false,
-   "new_categories": []
+   "new_categories": [],
+   "current": [
+    {
+     "label": "Physik › Quantenmechanik",
+     "role": "primary",
+     "state": "auto"
+    },
+    {
+     "label": "Mathematik › Funktionalanalysis",
+     "role": "secondary",
+     "state": "auto"
+    },
+    {
+     "label": "Physik › Quantenmechanik › Hilbertraum",
+     "role": "topic",
+     "state": "auto"
+    }
+   ],
+   "proposed": [],
+   "proposal": null,
+   "rejected": false,
+   "approval": null,
+   "removes_filing": false,
+   "explanation": []
+  },
+  {
+   "note_id": 3,
+   "title": "Wellenfunktion",
+   "doc_type": "typed",
+   "status": "ok",
+   "path": [
+    "Physik",
+    "Quantenmechanik",
+    "Wellenfunktion"
+   ],
+   "confidence": "hoch",
+   "genre": "theory",
+   "outcome": "auto",
+   "outcome_label": "automatisch einordnen",
+   "topics": [],
+   "secondary": [],
+   "reason": "Wellenfunktion",
+   "notes": [],
+   "recognition": "none",
+   "recognition_level": "nicht_noetig",
+   "recognition_label": "getippt – keine Erkennung nötig",
+   "recognition_reasons": [
+    "getippter Text – keine Erkennung nötig"
+   ],
+   "open_items": {
+    "words": 0,
+    "formulas": 0,
+    "regions": 0,
+    "pages": 0
+   },
+   "classification_level": null,
+   "decision_reasons": [],
+   "normalised": [],
+   "model_path": null,
+   "tags": [],
+   "subject_open": null,
+   "version_of": null,
+   "group": null,
+   "existing_path": false,
+   "user_assigned": false,
+   "pending": true,
+   "new_categories": [
+    "Physik › Quantenmechanik › Wellenfunktion"
+   ],
+   "current": [],
+   "proposed": [
+    {
+     "label": "Physik › Quantenmechanik › Wellenfunktion",
+     "role": "primary",
+     "state": "auto",
+     "new": true,
+     "new_folders": [
+      "Physik › Quantenmechanik › Wellenfunktion"
+     ]
+    }
+   ],
+   "proposal": {
+    "kind": "new",
+    "reason": "Automatisches Einordnen ist aus – Vorschlag unter „Notizbuch ordnen“",
+    "at": "2026-11-28T14:32:08+00:00"
+   },
+   "rejected": false,
+   "approval": "bulk",
+   "removes_filing": false,
+   "explanation": []
   }
  ],
  "new_category_overlaps": [],

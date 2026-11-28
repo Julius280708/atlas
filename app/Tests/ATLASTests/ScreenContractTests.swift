@@ -19,7 +19,7 @@ struct ScreenContractTests {
 
     @Test func testNotebookList() throws {
         let notes = try decode([NoteSummary].self, "notes")
-        #expect(notes.count == 2)
+        #expect(notes.count == 3)                                     // incl. the pending proposal (V8.2)
         #expect(notes.contains { $0.tags.contains("qm") })
         #expect(!(notes.contains { ($0.preview ?? "").contains(":::") }), Comment(rawValue: "previews must not show Markdown markers"))
     }
@@ -228,7 +228,7 @@ struct ScreenContractTests {
 
     @Test func testUnifiedNotebookOverviewAndList() throws {
         let o = try decode(NotebookOverview.self, "notebook_overview")
-        #expect(o.all == 2 && o.favorites == 1)
+        #expect(o.all == 3 && o.favorites == 1)
         let physik = try #require(o.tree.first { $0.name == "Physik" })
         let qm = try #require(physik.children.first { $0.name == "Quantenmechanik" })
         #expect(qm.children.first?.name == "Hilbertraum")                 // any depth
@@ -261,6 +261,24 @@ struct ScreenContractTests {
         #expect(!regions.contains { ($0.reading ?? "").contains("\\pruefen") }, Comment(rawValue: "review markers are not part of the reading"))
         #expect(!regions.contains { ($0.reasons ?? []).contains { $0.contains("(n)") } })
         #expect(Fmt.relative(ISO8601DateFormatter().string(from: Date().addingTimeInterval(2))) == "gerade eben")
+    }
+
+    /// V8.2: the organiser shows, per proposal, the existing and the proposed filing, new folders and how it is approved;
+    /// the setting "Neue Dokumente automatisch einordnen" comes from the engine (default off).
+    @Test func testApprovalWorkflowContract() throws {
+        let settings = try decode(JSONValue.self, "notebook_settings")
+        #expect(settings["autoFile"]?.bool == false)
+        let p = try decode(JSONValue.self, "notebook_preview")
+        #expect(p["autoFile"]?.bool == false && p["stats"]?["newProposals"]?.int == 1)
+        let d = try #require(p["documents"]?.array.first { $0["approval"]?.string == "bulk" })
+        #expect(d["pending"]?.bool == true && d["current"]?.array.isEmpty == true && d["removesFiling"]?.bool == false)
+        let prop = try #require(d["proposed"]?.array.first)
+        #expect(prop["label"]?.string == "Physik › Quantenmechanik › Wellenfunktion" && prop["new"]?.bool == true && prop["role"]?.string == "primary")
+        #expect(d["proposal"]?["kind"]?.string == "new" && d["explanation"]?.array.isEmpty == true)
+        let filed = try #require(p["documents"]?.array.first { $0["title"]?.string == "Hilbertraum" })
+        #expect(filed["approval"] == .null && (filed["current"]?.array.count ?? 0) >= 2)    // filed: primary + further
+        let org = try decode(JSONValue.self, "note_organisation")
+        #expect(org["versionOf"] == .null)
     }
 
     @Test func testNotebookSearchCategoriesAndOrganiser() throws {

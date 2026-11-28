@@ -21,17 +21,44 @@
     "Thema: Hilbertraum",
     "Titel"
    ],
-   "score": 6.0,
+   "score": 5.5,
    "role": "explains",
    "role_label": "erklärt das Thema",
    "reading": null,
    "signals": {
     "phrase": false,
     "keywords": 1.0,
-    "semantic_z": -0.176,
+    "semantic_z": -0.173,
     "similarity": 0.0,
     "title": 1.0,
     "category": 1.0
+   }
+  },
+  {
+   "note_id": 3,
+   "title": "Wellenfunktion",
+   "doc_type": "typed",
+   "genre": "theory",
+   "subject": null,
+   "topic": null,
+   "excerpt": "Die Wellenfunktion im Hilbertraum beschreibt den Zustand. Die Wellenfunktion im Hilbertraum beschreibt den Zustand. Die Wellenfunktion im Hilbertraum beschreibt den Zustand. Die Wellenfunktion im Hilbertraum beschreibt d…",
+   "page": null,
+   "section": null,
+   "matched": [
+    "Bedeutung",
+    "Text"
+   ],
+   "score": 4.0,
+   "role": "mentions",
+   "role_label": "erwähnt es",
+   "reading": null,
+   "signals": {
+    "phrase": false,
+    "keywords": 1.0,
+    "semantic_z": 0.204,
+    "similarity": 0.378,
+    "title": 0,
+    "category": 0
    }
   }
  ],

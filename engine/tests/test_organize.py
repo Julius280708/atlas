@@ -3,6 +3,7 @@ import pytest
 
 from atlas_engine.notebook import notes as N
 from atlas_engine.notebook import organize as ORG
+from tests.test_notebook_v8 import _org
 
 TEXT_QM = ("Die Schrödinger-Gleichung beschreibt die Zeitentwicklung eines Quantenzustands. Der Hamilton-Operator ist "
            "ein hermitescher Operator auf einem Hilbertraum, seine Eigenwerte sind die Energien. Die lineare Algebra "
@@ -34,7 +35,13 @@ def _note(db, text=TEXT_QM, title="QM Vorlesung 3"):
 async def test_confidence_policy(fake_engine, conf, state):
     db = fake_engine.db
     nid = _note(db)
-    out = await ORG.organise(db, LLM(conf), nid)
+    if state == "suggested":
+        # V8.2 (C): a suggestion never creates a folder; with its folders present it is filed as a suggestion
+        from atlas_engine.notebook import taxonomy as T
+        with T.approved_creation():
+            for p in (["Physik", "Quantenmechanik"], ["Mathematik", "Lineare Algebra"]):
+                await T.resolve_path(db, None, p, origin="user")
+    out = await _org(db, LLM(conf), nid)
     v = ORG.view(db, nid)
     if state is None:
         assert v["subjects"] == [] and out["applied"]["applied"] is False      # → "Noch nicht zugeordnet"
@@ -51,9 +58,9 @@ async def test_confidence_policy(fake_engine, conf, state):
 async def test_manual_reassignment_is_kept_and_persists(fake_engine):
     db = fake_engine.db
     nid = _note(db)
-    await ORG.organise(db, LLM("hoch"), nid)
+    await _org(db, LLM("hoch"), nid)
     ORG.assign_manual(db, nid, {"fach": "Mathematik", "teilgebiet": "Funktionalanalysis"})
-    await ORG.organise(db, LLM("hoch"), nid)                                       # re-classification must not undo it
+    await _org(db, LLM("hoch"), nid)                                       # re-classification must not undo it
     v = ORG.view(db, nid)
     assert [s["label"] for s in v["subjects"]] == ["Mathematik › Funktionalanalysis"] and v["subjects"][0]["state"] == "user"
     from atlas_engine.db import Database
@@ -68,8 +75,8 @@ async def test_exact_duplicate_detected_and_original_kept(fake_engine):
     db = fake_engine.db
     a = _note(db, title="A")
     b = _note(db, title="B (Kopie)")
-    await ORG.organise(db, LLM(), a)
-    out = await ORG.organise(db, LLM(), b)
+    await _org(db, LLM(), a)
+    out = await _org(db, LLM(), b)
     assert out["duplicates"] and out["duplicates"][0]["note_id"] == a
     assert db.scalar("SELECT duplicate_of FROM notes WHERE id=?", (b,)) == a
     assert db.scalar("SELECT count(*) FROM notes") == 2                             # nothing deleted
@@ -78,7 +85,7 @@ async def test_exact_duplicate_detected_and_original_kept(fake_engine):
 async def test_concept_links_need_a_passage_from_the_note(fake_engine):
     db = fake_engine.db
     nid = _note(db)
-    await ORG.organise(db, LLM(), nid)
+    await _org(db, LLM(), nid)
     rows = db.q("SELECT c.name, nc.evidence FROM note_concepts nc JOIN concepts c ON c.id=nc.concept_id WHERE nc.note_id=? "
                 "AND nc.evidence IS NOT NULL", (nid,))
     assert [r["name"] for r in rows] == ["Schrödinger-Gleichung"]                   # the invented term was rejected
@@ -88,7 +95,7 @@ async def test_concept_links_need_a_passage_from_the_note(fake_engine):
 async def test_empty_subtopics_are_not_listed_after_reassignment(fake_engine):
     db = fake_engine.db
     nid = _note(db)
-    await ORG.organise(db, LLM("hoch"), nid)                         # → Physik › Quantenmechanik
+    await _org(db, LLM("hoch"), nid)                         # → Physik › Quantenmechanik
     ORG.assign_manual(db, nid, {"fach": "Physik", "teilgebiet": "Atomphysik"})
     physik = next(t for t in ORG.tree(db) if t["name"] == "Physik")
     assert [c["name"] for c in physik["children"]] == ["Atomphysik"]

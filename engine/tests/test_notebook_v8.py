@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw
 
 from atlas_engine.notebook import content as C
 from atlas_engine.notebook import links as LK
+from atlas_engine.db import jloads
 from atlas_engine.notebook import notes as N
 from atlas_engine.notebook import organize as ORG
 from atlas_engine.notebook import reorganise as RO
@@ -82,7 +83,14 @@ def _note(db, body, title="Notiz"):
 
 
 async def _org(db, llm, nid, **k):
-    return await ORG.organise(db, llm, nid, **k)
+    """Analyse a document and — as the user would in "Notizbuch ordnen" — approve its proposal with "Ordnung
+    übernehmen" (V8.2: nothing is filed without that approval). A filed document's differing proposal stays pending:
+    bulk approval never replaces an existing filing."""
+    from atlas_engine.notebook import reorganise as RO
+    out = await ORG.organise(db, llm, nid, **k)
+    if k.get("apply_now", True) and (jloads(db.scalar("SELECT classification FROM notes WHERE id=?", (nid,)), {}) or {}).get("pending"):
+        await RO.apply_all(db, llm, ids=[nid])
+    return out
 
 
 # ------------------------------------------------------------------------------------------------- content
@@ -133,6 +141,10 @@ async def test_multi_topic_document_gets_topics_with_pages_and_genre(fake_engine
 async def test_low_confidence_is_never_filed_as_certain(fake_engine, conf, state):
     db = fake_engine.db
     nid = _note(db, ABL)
+    if state == "suggested":
+        # V8.2 (C): a suggestion never creates a folder — with the folder present it is filed as a suggestion
+        with T.approved_creation():
+            await T.resolve_path(db, None, ["Mathematik", "Analysis", "Ableitungen"], origin="user")
     await _org(db, Model(conf), nid)
     prim = [s for s in ORG.view(db, nid)["subjects"] if s["role"] == "primary"]
     assert (prim[0]["state"] if prim else None) == state
@@ -171,25 +183,26 @@ def test_category_variants_and_non_variants():
 
 
 async def test_synonyms_do_not_create_duplicate_categories(fake_engine, monkeypatch):
-    db = fake_engine.db
-    monkeypatch.setattr(T, "SIBLING_ASK", -1.0)            # the toy embedding cannot tell; let the model decide every time
-    llm = Model(same={"Stochastik": "Wahrscheinlichkeitsrechnung"})
-    a, _ = await T.resolve_path(db, llm, ["Mathematik", "Wahrscheinlichkeitsrechnung"])
-    b, new = await T.resolve_path(db, llm, ["Mathematik", "Stochastik"])          # model: same topic → alias
-    assert a == b and new == []
-    c, _ = await T.resolve_path(db, llm, ["Mathematik", "Wahrscheinlichkeitsrechnung", "Bedingte Wahrscheinlichkeit"])
-    d, _ = await T.resolve_path(db, llm, ["Mathematik", "Stochastik", "Bedingte Wahrscheinlichkeit"])
-    assert c == d
-    e, _ = await T.resolve_path(db, llm, ["Mathematik", "Analysis I"])
-    f, _ = await T.resolve_path(db, llm, ["Mathematik", "Analysis"])
-    assert e == f
-    g, _ = await T.resolve_path(db, llm, ["Wirtschaft", "Mikroökonomie"])
-    h, _ = await T.resolve_path(db, llm, ["Wirtschaft", "Makroökonomie"])        # the model says "not the same"
-    assert g != h
-    # subjects are never merged by the model, even if it would say so
-    llm2 = Model(same={"Physik": "Mathematik"})
-    p, _ = await T.resolve_path(db, llm2, ["Physik", "Mechanik"])
-    assert T.path_of(db, p) == ["Physik", "Mechanik"] and T.find(db, "Physik", None) != T.find(db, "Mathematik", None)
+    with T.approved_creation():  # taxonomy mechanics: folders are created as inside an explicit approval (V8.2)
+        db = fake_engine.db
+        monkeypatch.setattr(T, "SIBLING_ASK", -1.0)            # the toy embedding cannot tell; let the model decide every time
+        llm = Model(same={"Stochastik": "Wahrscheinlichkeitsrechnung"})
+        a, _ = await T.resolve_path(db, llm, ["Mathematik", "Wahrscheinlichkeitsrechnung"])
+        b, new = await T.resolve_path(db, llm, ["Mathematik", "Stochastik"])          # model: same topic → alias
+        assert a == b and new == []
+        c, _ = await T.resolve_path(db, llm, ["Mathematik", "Wahrscheinlichkeitsrechnung", "Bedingte Wahrscheinlichkeit"])
+        d, _ = await T.resolve_path(db, llm, ["Mathematik", "Stochastik", "Bedingte Wahrscheinlichkeit"])
+        assert c == d
+        e, _ = await T.resolve_path(db, llm, ["Mathematik", "Analysis I"])
+        f, _ = await T.resolve_path(db, llm, ["Mathematik", "Analysis"])
+        assert e == f
+        g, _ = await T.resolve_path(db, llm, ["Wirtschaft", "Mikroökonomie"])
+        h, _ = await T.resolve_path(db, llm, ["Wirtschaft", "Makroökonomie"])        # the model says "not the same"
+        assert g != h
+        # subjects are never merged by the model, even if it would say so
+        llm2 = Model(same={"Physik": "Mathematik"})
+        p, _ = await T.resolve_path(db, llm2, ["Physik", "Mechanik"])
+        assert T.path_of(db, p) == ["Physik", "Mechanik"] and T.find(db, "Physik", None) != T.find(db, "Mathematik", None)
 
 
 async def test_rename_merge_move_delete_keep_documents_and_are_remembered(fake_engine):
@@ -254,9 +267,13 @@ async def test_unchanged_and_small_edits_do_not_reclassify_large_edits_do(fake_e
     N.update(db, nid, {"body": "Angebot und Nachfrage bestimmen den Marktpreis; das Gleichgewicht liegt im Schnittpunkt. " * 4})
     out = await _org(db, llm, nid)
     assert not out.get("skipped") and out["path"][0] == "Wirtschaft"
+    # V8.2 (D): the filing stays until the user approves the differing analysis
+    assert ORG.view(db, nid)["subjects"][0]["label"].startswith("Mathematik") and out["pending"]
+    await ORG.approve(db, llm, nid)
     assert ORG.view(db, nid)["subjects"][0]["label"].startswith("Wirtschaft")
     kinds = [r["kind"] for r in db.q("SELECT kind FROM org_log WHERE note_id=? ORDER BY id", (nid,))]
-    assert kinds.count("skipped") >= 2 and kinds.count("applied") == 2           # every decision is recorded
+    assert kinds.count("skipped") >= 2 and kinds.count("applied") == 1 and kinds.count("pending") == 2 \
+        and kinds.count("approved") == 1                                         # every decision is recorded
 
 
 async def test_user_assignment_is_feedback_and_never_overwritten(fake_engine):
@@ -480,9 +497,10 @@ async def test_preview_shows_near_duplicates_among_categories_it_would_create(fa
     # found on the real notebook: one preview proposed "Metallische Bindung und Elektronengas" and "… und Eigenschaften"
     # side by side, and "Religion" next to the existing "Theologie" — the merge list only looked at existing categories
     db = fake_engine.db
-    phys = T.create(db, "Physik", None, "auto")
-    T.create(db, "Mechanik", phys, "auto")
-    T.create(db, "Optik", phys, "auto")                                   # existing pair: not this check's business
+    with T.approved_creation():                                          # folders an earlier approved run created
+        phys = T.create(db, "Physik", None, "auto")
+        T.create(db, "Mechanik", phys, "auto")
+        T.create(db, "Optik", phys, "auto")                               # existing pair: not this check's business
     new = {"Physik › Klassische Mechanik": 1, "Physik › Festkörperphysik": 2,
            "Mathematik › Analysis › Integrale": 1, "Mathematik › Analysis › Ableitungen": 1}
 
@@ -611,16 +629,17 @@ def test_formula_extraction_never_shifts_pairs():
 
 
 async def test_area_given_as_subject_and_containment_merge_proposals(fake_engine):
-    db = fake_engine.db
-    llm = Model()
-    a, _ = await T.resolve_path(db, llm, ["Mathematik", "Stochastik"])
-    b, _ = await T.resolve_path(db, llm, ["Stochastik", "Wahrscheinlichkeitstheorie"])   # model wrote the area as subject
-    assert T.path_of(db, b) == ["Mathematik", "Stochastik", "Wahrscheinlichkeitstheorie"] and not T.find(db, "Stochastik", None)
-    await T.resolve_path(db, llm, ["Mathematik", "Analysis", "Folgen"])
-    await T.resolve_path(db, llm, ["Mathematik", "Analysis", "Folgen und Grenzwerte"])
-    m = T.merge_candidates(db)
-    assert any({x["a_label"].split(" › ")[-1], x["b_label"].split(" › ")[-1]} == {"Folgen", "Folgen und Grenzwerte"} for x in m)
-    assert not any("Stochastik" in x["a_label"] and "Analysis" in x["b_label"] for x in m)
+    with T.approved_creation():  # taxonomy mechanics: folders are created as inside an explicit approval (V8.2)
+        db = fake_engine.db
+        llm = Model()
+        a, _ = await T.resolve_path(db, llm, ["Mathematik", "Stochastik"])
+        b, _ = await T.resolve_path(db, llm, ["Stochastik", "Wahrscheinlichkeitstheorie"])   # model wrote the area as subject
+        assert T.path_of(db, b) == ["Mathematik", "Stochastik", "Wahrscheinlichkeitstheorie"] and not T.find(db, "Stochastik", None)
+        await T.resolve_path(db, llm, ["Mathematik", "Analysis", "Folgen"])
+        await T.resolve_path(db, llm, ["Mathematik", "Analysis", "Folgen und Grenzwerte"])
+        m = T.merge_candidates(db)
+        assert any({x["a_label"].split(" › ")[-1], x["b_label"].split(" › ")[-1]} == {"Folgen", "Folgen und Grenzwerte"} for x in m)
+        assert not any("Stochastik" in x["a_label"] and "Analysis" in x["b_label"] for x in m)
 
 
 async def test_numbered_lectures_of_one_subject_continue_each_other_even_in_different_areas(fake_engine):

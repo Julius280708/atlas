@@ -90,6 +90,7 @@ handwriting pipeline, its files and its V7 learning stay untouched; only the han
 7. **Confidence**: model level + embedding check + agreement with the nearest user-verified documents; recognition
    incomplete is reported separately ("Erkennung unvollständig") and caps automatic filing at *suggested*.
 8. **Apply** (policy unchanged; user decisions never overwritten), then **relationships** with evidence.
+   *Superseded by V8.2 (see §3 and docs/notebook-v8.2.md): nothing is applied without the user's approval.*
 
 ### Bulk reorganisation
 Analyse-all (dry run, resumable: already-analysed unchanged documents are skipped; cancellable) → **preview** (counts,
@@ -111,3 +112,13 @@ Import routes automatically: scans/photos → handwriting pipeline; text PDFs, M
 ### Rollback
 Code: tag `v8-start`. Data: automatic DB backup before migration 11 (`db.backup('pre-v8')`) and `org_snapshots` for
 every bulk/category operation. Original files are never moved, renamed or deleted by organisation.
+
+
+## 3. Since V8.2 — organisation only with approval (current rule)
+
+The "apply" step of §2 is no longer automatic. One function, `organize.auto_policy`, decides what an analysis may do on
+its own: with "Neue Dokumente automatisch einordnen" off (default) nothing; on, only a confident result into folders that
+already exist. Suggestions never create folders; an existing filing is never replaced — a differing analysis becomes a
+change proposal. The approval boundary is "Notizbuch ordnen": "Ordnung übernehmen" (new documents, restore point) and
+per-document Übernehmen / Ablehnen. `taxonomy.create` refuses an automatic folder outside `approved_creation()`.
+Details, audit of every path and tests: [notebook-v8.2.md](notebook-v8.2.md).

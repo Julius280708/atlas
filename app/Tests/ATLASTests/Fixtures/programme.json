@@ -9,9 +9,9 @@
  "status": "active",
  "language": "en",
  "current_module_id": 1,
- "created_at": "2026-11-28T10:35:15+00:00",
- "updated_at": "2026-11-28T10:35:15+00:00",
- "last_opened_at": "2026-11-28T10:35:50+00:00",
+ "created_at": "2026-11-28T14:31:32+00:00",
+ "updated_at": "2026-11-28T14:31:32+00:00",
+ "last_opened_at": "2026-11-28T14:32:08+00:00",
  "modules": [
   {
    "id": 1,
@@ -89,7 +89,7 @@
    "started_at": null,
    "completed_at": null,
    "review": {
-    "at": "2026-11-28T10:35:22+00:00",
+    "at": "2026-11-28T14:31:40+00:00",
     "sources": [],
     "corrections": [],
     "terminology": [],
@@ -199,7 +199,7 @@
    "started_at": null,
    "completed_at": null,
    "review": {
-    "at": "2026-11-28T10:35:29+00:00",
+    "at": "2026-11-28T14:31:47+00:00",
     "sources": [],
     "corrections": [],
     "terminology": [],
@@ -309,7 +309,7 @@
    "started_at": null,
    "completed_at": null,
    "review": {
-    "at": "2026-11-28T10:35:36+00:00",
+    "at": "2026-11-28T14:31:54+00:00",
     "sources": [],
     "corrections": [],
     "terminology": [],
@@ -419,11 +419,32 @@
    "started_at": null,
    "completed_at": null,
    "review": {
-    "at": "2026-11-28T10:35:43+00:00",
-    "sources": [],
+    "at": "2026-11-28T14:32:03+00:00",
+    "sources": [
+     {
+      "title": "Text file",
+      "url": "https://en.wikipedia.org/wiki/Text_file",
+      "lang": "en"
+     }
+    ],
     "corrections": [],
+    "suggestions": [
+     {
+      "original": "original text",
+      "corrected": "corrected text",
+      "reason": "reason text",
+      "source": null
+     },
+     {
+      "original": "original text",
+      "corrected": "corrected text",
+      "reason": "reason text",
+      "source": null
+     }
+    ],
+    "overall": "overall text",
     "terminology": [],
-    "overall": "No reference articles could be retrieved (offline?)."
+    "terminology_fixes": 0
    },
    "applications": [
     "applications0 text",

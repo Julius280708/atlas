@@ -13,6 +13,9 @@ Category IDs are stable: renames change the name, merges move assignments and ke
 Original files are never touched by any of this."""
 from __future__ import annotations
 
+import contextvars
+from contextlib import contextmanager
+
 import re
 
 import numpy as np
@@ -87,7 +90,34 @@ def find(db: Database, name: str, parent_id: int | None) -> int | None:
     return None
 
 
-def create(db: Database, name: str, parent_id: int | None, origin: str = "auto") -> int:
+class FolderNotApproved(PermissionError):
+    """An automatic code path tried to create a folder without the user's explicit approval (V8.2 invariant)."""
+
+
+# V8.2: folders are created only by the user ("user": the assignment sheet, "Neuer Ordner", an individually confirmed
+# proposal) or inside an explicit approval ("Ordnung übernehmen" for folders the preview listed). Every other attempt —
+# a background analysis, an import, an edit, a reprocessed handwriting document, a suggestion — raises instead of
+# silently creating a folder. This is the single place where a folder is created (besides restoring a restore point).
+_APPROVED = contextvars.ContextVar("atlas_folder_creation_approved", default=False)
+
+
+@contextmanager
+def approved_creation():
+    """The user approved this operation (and the new folders it shows): automatic folder creation is allowed inside."""
+    token = _APPROVED.set(True)
+    try:
+        yield
+    finally:
+        _APPROVED.reset(token)
+
+
+def creation_approved() -> bool:
+    return _APPROVED.get()
+
+
+def create(db: Database, name: str, parent_id: int | None, origin: str) -> int:
+    if origin != "user" and not _APPROVED.get():
+        raise FolderNotApproved(f"Ordner „{clean_name(name)}“ würde ohne deine Bestätigung angelegt – abgebrochen.")
     name = clean_name(name)
     return db.exec("INSERT INTO subjects(name, parent_id, key, origin, created_at) VALUES(?,?,?,?,?)",
                    (name, parent_id, key(name), origin, now_iso()))

@@ -516,9 +516,6 @@ def _split(label: str) -> list[str]:
 async def apply_result(db: Database, llm, note_id: int, result: dict, *, dry: bool = False, plan: dict | None = None) -> dict:
     """File the document according to the confidence policy. dry=True only reports what would happen (preview)."""
     user = db.scalar("SELECT count(*) FROM note_subjects WHERE note_id=? AND state='user'", (note_id,))
-    if not dry and result.get("genre"):
-        if not db.scalar("SELECT count(*) FROM org_feedback WHERE note_id=? AND action='genre'", (note_id,)):
-            db.exec("UPDATE notes SET genre=? WHERE id=?", (result["genre"], note_id))
     if user:
         return {"applied": False, "reason": "von dir zugeordnet"}
     from . import duplicates as DUP
@@ -532,6 +529,17 @@ async def apply_result(db: Database, llm, note_id: int, result: dict, *, dry: bo
             _mark_applied(db, note_id, result)
         return {"applied": False, "reason": result.get("reason") if result.get("status") != "ok" else "geringe Konfidenz – Zu überprüfen"}
     state = "auto" if result["confidence"] == "hoch" else "suggested"
+    if not dry:
+        # V8.2: decide BEFORE writing anything whether this would need new folders. A suggestion never creates a
+        # folder (invariant C), and outside an explicit approval nothing does (B) — the proposal then stays pending.
+        need = await _new_folders(db, llm, result)
+        if need and (state == "suggested" or not T.creation_approved()):
+            return {"applied": False, "needs_folders": need, "state": state,
+                    "reason": ("Vorschlag – " if state == "suggested" else "") + "neuer Ordner nötig ("
+                              + "; ".join(need) + ") – nur nach deiner Bestätigung"}
+    if not dry and result.get("genre"):
+        if not db.scalar("SELECT count(*) FROM org_feedback WHERE note_id=? AND action='genre'", (note_id,)):
+            db.exec("UPDATE notes SET genre=? WHERE id=?", (result["genre"], note_id))
     sid, new = await T.resolve_path(db, llm, _result_path(result), dry=dry, plan=plan)
     resolved_topics = []
     for t in result.get("topics") or []:
@@ -572,6 +580,210 @@ async def apply_result(db: Database, llm, note_id: int, result: dict, *, dry: bo
     _mark_applied(db, note_id, result)
     _log(db, note_id, "applied", {"state": state, "path": T.label(db, sid), "new_categories": new})
     return {"applied": True, "state": state, "subject_id": sid, "new_categories": new}
+
+
+async def _new_folders(db: Database, llm, result: dict) -> list[str]:
+    """The folders applying this result would create (resolved exactly like an apply, nothing written)."""
+    plan: dict = {"new": {}}
+    new: list[str] = []
+    _, n = await T.resolve_path(db, llm, _result_path(result), dry=True, plan=plan)
+    new += n
+    for t in result.get("topics") or []:
+        new += (await T.resolve_path(db, llm, t["path"], dry=True, plan=plan))[1]
+    for sec in result.get("secondary") or []:
+        if (parts := _split(sec)):
+            new += (await T.resolve_path(db, llm, parts, dry=True, plan=plan))[1]
+    return list(dict.fromkeys(new))
+
+
+# ---------------------------------------------------------------------------- V8.2: who may change the organisation
+AUTO_FILE_SETTING = "org.auto_file_new"   # "Neue Dokumente automatisch einordnen" — default OFF
+
+
+def auto_file_enabled(db: Database) -> bool:
+    return bool(db.get_setting(AUTO_FILE_SETTING, False))
+
+
+def set_auto_file(db: Database, on: bool) -> bool:
+    db.set_setting(AUTO_FILE_SETTING, bool(on))
+    _log(db, None, "setting", {"auto_file_new": bool(on)})
+    return bool(on)
+
+
+def current_filing(db: Database, note_id: int) -> dict:
+    """The document's assignments as they are now (primary first)."""
+    rows = db.q("SELECT subject_id, role, state FROM note_subjects WHERE note_id=? ORDER BY role='primary' DESC, role, subject_id",
+                (note_id,))
+    items = [{"subject_id": r["subject_id"], "label": T.label(db, r["subject_id"]), "role": r["role"], "state": r["state"]}
+             for r in rows]
+    return {"filed": bool(items), "user": any(i["state"] == "user" for i in items), "items": items}
+
+
+def outcome_of(result: dict) -> str:
+    dec = result.get("decision") or {}
+    if result.get("status") != "ok":
+        return "review"
+    return dec.get("outcome") or {"hoch": "auto", "mittel": "suggest"}.get(result.get("confidence"), "review")
+
+
+async def proposed_filing(db: Database, llm, result: dict) -> list[dict]:
+    """What applying the result would file (labels; new folders marked), in the shape of current_filing()['items']."""
+    if outcome_of(result) not in ("auto", "suggest"):
+        return []
+    state = "auto" if result.get("confidence") == "hoch" else "suggested"
+    out = []
+
+    async def one(path, role):
+        sid, new = await T.resolve_path(db, llm, path, dry=True)
+        label = T.label(db, sid) if sid else (new[-1] if new else " › ".join(path))
+        if not any(o["label"] == label for o in out):
+            out.append({"label": label, "role": role, "state": state, "new": bool(new), "new_folders": new})
+    await one(_result_path(result), "primary")
+    for t in result.get("topics") or []:
+        await one(t["path"], "topic")
+    for sec in result.get("secondary") or []:
+        if (parts := _split(sec)):
+            await one(parts, "secondary")
+    return out
+
+
+def _same(current: dict, proposed: list[dict]) -> bool:
+    key = lambda items: sorted((i["label"], i["role"], i["state"]) for i in items)     # noqa: E731
+    return bool(proposed) and key(current["items"]) == key(proposed)
+
+
+def _pending(db: Database, note_id: int, result: dict, kind: str, reason: str) -> dict:
+    """Keep the organisation as it is; store the analysis as a proposal for "Notizbuch ordnen"."""
+    result["pending"] = True
+    result["proposal"] = {"kind": kind, "reason": reason, "at": now_iso()}
+    result.pop("rejected", None)
+    db.exec("UPDATE notes SET classification=? WHERE id=?", (jdumps(result), note_id))
+    if result.get("genre") and not db.scalar("SELECT genre FROM notes WHERE id=?", (note_id,)):
+        db.exec("UPDATE notes SET genre=? WHERE id=?", (result["genre"], note_id))      # only fills an empty field
+    _log(db, note_id, "pending", {"kind": kind, "reason": reason, "path": " › ".join(_result_path(result) or [])})
+    return {"applied": False, "pending": True, "proposal": kind, "reason": reason}
+
+
+async def auto_policy(db: Database, llm, note_id: int, result: dict) -> dict:
+    """V8.2 — the ONLY automatic path from an analysis to the organisation (import, edit, studio change, finished or
+    repeated recognition, re-analysis, resumed work). Rules:
+      * your own assignments are never touched; another reading of the same original is never filed;
+      * D: a document that is already filed keeps its filing — a different new analysis becomes a pending proposal;
+      * A: with "Neue Dokumente automatisch einordnen" off (default) nothing is filed — proposals only;
+      * C: a suggestion ("Vorschlag") is never applied automatically and never creates a folder;
+      * B: when on, only a confident result ("automatisch") is filed, and only into folders that already exist.
+    Everything else waits in the organiser preview for "Ordnung übernehmen" / per-document approval."""
+    from . import duplicates as DUP
+    cur = current_filing(db, note_id)
+    if cur["user"]:
+        return {"applied": False, "reason": "von dir zugeordnet"}
+    if (canon := DUP.version_of(db, note_id)):
+        return {"applied": False, "reason": f"Version von Dokument #{canon}", "version_of": canon}
+    outcome = outcome_of(result)
+    if cur["filed"]:
+        proposed = await proposed_filing(db, llm, result)
+        if _same(cur, proposed):
+            _mark_applied(db, note_id, result)
+            return {"applied": False, "kept": True, "reason": "neue Analyse bestätigt die bestehende Einordnung"}
+        return _pending(db, note_id, result, "change",
+                        "Die bestehende Einordnung bleibt erhalten – die neue Analyse weicht ab und wartet auf deine Bestätigung")
+    if outcome in ("review", "wait"):
+        _mark_applied(db, note_id, result)               # nothing to file, nothing filed: "Zu überprüfen"
+        db.exec("UPDATE notes SET class_confidence=? WHERE id=?",
+                (CONF_VALUE["gering"] if result.get("status") == "ok" else None, note_id))
+        return {"applied": False, "reason": result.get("reason") if result.get("status") != "ok" else "geringe Konfidenz – Zu überprüfen"}
+    if not auto_file_enabled(db):
+        return _pending(db, note_id, result, "new", "Automatisches Einordnen ist aus – Vorschlag unter „Notizbuch ordnen“")
+    if outcome != "auto":
+        return _pending(db, note_id, result, "new", "Vorschlag – wird erst nach deiner Bestätigung eingeordnet")
+    need = await _new_folders(db, llm, result)
+    if need:
+        return _pending(db, note_id, result, "new_folder",
+                        "Neuer Ordner nötig (" + "; ".join(need) + ") – wird nur nach deiner Bestätigung angelegt")
+    try:
+        out = await apply_result(db, llm, note_id, result)       # no approval context: creating a folder would raise
+    except T.FolderNotApproved as e:
+        return _pending(db, note_id, result, "new_folder", str(e))
+    if not out.get("applied") and out.get("needs_folders"):
+        return _pending(db, note_id, result, "new_folder", out["reason"])
+    return out
+
+
+def _check_pending(db: Database, note_id: int) -> dict:
+    c = jloads(db.scalar("SELECT classification FROM notes WHERE id=?", (note_id,)), {}) or {}
+    if not c.get("pending"):
+        raise ValueError("Für dieses Dokument wartet kein Vorschlag.")
+    if c.get("version") != VERSION:
+        raise ValueError("Mit einer älteren ATLAS-Version analysiert – bitte zuerst neu analysieren.")
+    return c
+
+
+async def approve(db: Database, llm, note_id: int) -> dict:
+    """Your explicit confirmation of ONE document's proposal (organiser preview or document header). Applied as your
+    decision (state 'user', like the assignment sheet): its folders may be created; an existing filing is replaced
+    — or removed when the proposal is "Zu überprüfen". A restore point is taken first."""
+    from . import duplicates as DUP
+    from . import links as LK
+    c = _check_pending(db, note_id)
+    if (canon := DUP.version_of(db, note_id)):
+        # a further reading of the same original is never filed on its own (it follows its group)
+        raise ValueError(f"Weitere Lesung desselben Originals wie Dokument #{canon} – wird nicht getrennt eingeordnet.")
+    title = db.scalar("SELECT title FROM notes WHERE id=?", (note_id,)) or ""
+    before = current_filing(db, note_id)
+    snap = T.snapshot(db, f"vor Bestätigung: „{title[:40]}“")
+    outcome = outcome_of(c)
+    if outcome in ("auto", "suggest"):
+        with T.approved_creation():
+            sid, new = await T.resolve_path(db, llm, _result_path(c), origin="user")
+            extra = []
+            for role, paths in (("topic", [t["path"] for t in c.get("topics") or []]),
+                                ("secondary", [p for p in (_split(x) for x in c.get("secondary") or []) if p])):
+                for p in paths:
+                    xsid, xnew = await T.resolve_path(db, llm, p, origin="user")
+                    new += xnew
+                    if xsid and xsid != sid:
+                        extra.append((xsid, role))
+        with db.tx() as cx:
+            cx.execute("DELETE FROM note_subjects WHERE note_id=?", (note_id,))
+            cx.execute("INSERT INTO note_subjects(note_id, subject_id, role, confidence, state, reason, created_at) VALUES(?,?,?,?,?,?,?)",
+                       (note_id, sid, "primary", 1.0, "user", "Vorschlag von dir bestätigt", now_iso()))
+            for xsid, role in extra:
+                cx.execute("INSERT OR IGNORE INTO note_subjects(note_id, subject_id, role, confidence, state, reason, created_at) "
+                           "VALUES(?,?,?,?,?,?,?)", (note_id, xsid, role, 1.0, "user", "Vorschlag von dir bestätigt", now_iso()))
+        db.exec("UPDATE notes SET subject=?, class_confidence=1.0 WHERE id=?", (T.path_of(db, sid)[0], note_id))
+        if c.get("genre") and not db.scalar("SELECT count(*) FROM org_feedback WHERE note_id=? AND action='genre'", (note_id,)):
+            db.exec("UPDATE notes SET genre=? WHERE id=?", (c["genre"], note_id))
+        _tags(db, note_id, c.get("tags") or [])
+        result = {"applied": True, "state": "user", "subject_id": sid, "new_categories": new}
+    else:
+        # "Zu überprüfen" / subject open: confirming means the automatic filing is taken away (yours stays untouched —
+        # a document you assigned yourself never has a pending proposal)
+        db.exec("DELETE FROM note_subjects WHERE note_id=? AND state IN ('auto','suggested')", (note_id,))
+        db.exec("UPDATE notes SET class_confidence=? WHERE id=?", (CONF_VALUE["gering"], note_id))
+        result = {"applied": True, "state": "review", "new_categories": []}
+    c["proposal"] = {**(c.get("proposal") or {}), "approved_at": now_iso()}
+    _mark_applied(db, note_id, c)
+    after = current_filing(db, note_id)
+    db.exec("INSERT INTO org_feedback(note_id, action, before, after, created_at) VALUES(?,?,?,?,?)",
+            (note_id, "accept", jdumps({"subjects": [{"path": i["label"], "role": i["role"], "state": i["state"]} for i in before["items"]]}),
+             jdumps({"subjects": [{"path": i["label"], "role": i["role"], "state": i["state"]} for i in after["items"]]}), now_iso()))
+    link_programme(db, note_id, c)
+    LK.compute(db, note_id)
+    _log(db, note_id, "approved", {"before": [i["label"] for i in before["items"]], "after": [i["label"] for i in after["items"]],
+                                   "new_categories": result["new_categories"], "snapshot": snap})
+    return {**result, "snapshot": snap, "before": before["items"], "after": after["items"]}
+
+
+def reject(db: Database, note_id: int) -> dict:
+    """Rejecting a proposal changes nothing in the organisation: assignments, folders, links stay exactly as they are.
+    The analysis is kept (marked rejected) and is proposed again only after the content changes substantially."""
+    c = _check_pending(db, note_id)
+    c["pending"] = False
+    c["rejected"] = True
+    c["proposal"] = {**(c.get("proposal") or {}), "rejected_at": now_iso()}
+    db.exec("UPDATE notes SET classification=? WHERE id=?", (jdumps(c), note_id))
+    _log(db, note_id, "rejected", {"path": " › ".join(_result_path(c) or []), "kept": [i["label"] for i in current_filing(db, note_id)["items"]]})
+    return {"rejected": True, "kept": current_filing(db, note_id)["items"]}
 
 
 def _mark_applied(db: Database, note_id: int, result: dict) -> None:
@@ -803,7 +1015,15 @@ async def organise(db: Database, llm, note_id: int, progress=None, *, force: boo
             DUP.scan(db, [note_id])
         except Exception as e:  # noqa: BLE001 - duplicate detection never blocks organising
             _log(db, note_id, "skipped", {"duplicates": f"{type(e).__name__}: {e}"})
+    before = jloads(db.scalar("SELECT classification FROM notes WHERE id=?", (note_id,)), {}) or {}
     result = await analyse(db, llm, note_id, force=force)
+    if result["status"] not in ("unchanged", "small_change") and before.get("status"):
+        # V8.2: what the previous analysis said — the preview explains a differing proposal with it
+        result["previous"] = {"path": before.get("path"), "outcome": (before.get("decision") or {}).get("outcome"),
+                              "recognition_level": before.get("recognition_level"), "at": before.get("at"),
+                              "classification_level": (before.get("classification_evidence") or {}).get("level"),
+                              "version": before.get("version")}
+        db.exec("UPDATE notes SET classification=? WHERE id=?", (jdumps(result), note_id))
     if result["status"] in ("unchanged", "small_change"):
         if result["status"] == "unchanged":
             _log(db, note_id, "skipped", {"reason": "Inhalt unverändert"})
@@ -811,7 +1031,7 @@ async def organise(db: Database, llm, note_id: int, progress=None, *, force: boo
         return {**prev, "skipped": result["status"], "applied": {"applied": False, "reason": result["status"]}}
     pr(0.45, "Inhalt wird analysiert und eingeordnet", step=1, steps=4)
     if apply_now:
-        applied = await apply_result(db, llm, note_id, result)
+        applied = await auto_policy(db, llm, note_id, result)       # V8.2: never applies past the user's approval
     else:
         result["pending"] = True
         db.exec("UPDATE notes SET classification=? WHERE id=?", (jdumps(result), note_id))
@@ -825,8 +1045,12 @@ async def organise(db: Database, llm, note_id: int, progress=None, *, force: boo
             concepts = []
     pr(0.8, "Dubletten und Zusammenhänge werden geprüft", step=3, steps=4)
     dups = duplicates(db, note_id)
-    prog = link_programme(db, note_id, result) if apply_now else None
-    links = LK.compute(db, note_id) if apply_now else []
+    # relationships and the programme link are organisation too: changed only together with an applied filing, or
+    # computed for the first time for a document that has none yet (nothing existing is replaced)
+    did_apply = bool(applied.get("applied"))
+    has_links = bool(db.scalar("SELECT count(*) FROM note_links WHERE origin='auto' AND (a=? OR b=?)", (note_id, note_id)))
+    prog = link_programme(db, note_id, result) if apply_now and did_apply else None
+    links = LK.compute(db, note_id) if apply_now and (did_apply or not has_links) else []
     summary = {**result, "applied": applied, "duplicates": dups, "programme_linked": prog, "concepts": concepts,
                "links": len(links)}
     db.exec("UPDATE notes SET classification=? WHERE id=?", (jdumps(summary), note_id))
@@ -850,7 +1074,8 @@ def view(db: Database, note_id: int) -> dict:
     n = db.one("SELECT duplicate_of, genre, class_confidence, recognition_status, doc_type, source_format, source_path, "
                "analysed_at FROM notes WHERE id=?", (note_id,))
     dup_of = n["duplicate_of"] if n else None
-    return {"classification": c, "subjects": subs, "duplicate_of": dup_of,
+    from . import duplicates as DUP
+    return {"classification": c, "subjects": subs, "duplicate_of": dup_of, "version_of": DUP.version_of(db, note_id),
             "duplicate_title": db.scalar("SELECT title FROM notes WHERE id=?", (dup_of,)) if dup_of else None,
             "related": related(db, note_id), "genre": n["genre"] if n else None,
             "genre_label": GENRE_LABEL.get(n["genre"]) if n and n["genre"] else None,

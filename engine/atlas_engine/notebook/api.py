@@ -127,10 +127,39 @@ def register(app: FastAPI, eng) -> None:  # noqa: ANN001, C901
         return await RO.preview(db, llm)
 
     @app.post("/notebook/reorganise/apply")
-    async def apply_all():
+    async def apply_all(body: dict[str, Any] | None = None):
+        """"Ordnung übernehmen": the explicit approval of the preview — optionally only the selected documents."""
         if (r := _bulk_running()):
             raise HTTPException(409, "Eine Neuordnung läuft bereits.")
-        return {"job_id": jobs.start("notebook_apply", lambda pr: RO.apply_all(db, llm, pr))}
+        ids = [int(x) for x in (body or {}).get("ids") or []] or None
+        return {"job_id": jobs.start("notebook_apply", lambda pr: RO.apply_all(db, llm, pr, ids=ids))}
+
+    # ---- V8.2: the setting and per-document approval ---------------------------------------------------------------
+    @app.get("/notebook/settings")
+    async def notebook_settings():
+        return {"auto_file": ORG.auto_file_enabled(db)}
+
+    @app.put("/notebook/settings")
+    async def set_notebook_settings(body: dict[str, Any]):
+        if "auto_file" in body:
+            ORG.set_auto_file(db, bool(body["auto_file"]))
+        return {"auto_file": ORG.auto_file_enabled(db)}
+
+    @app.post("/notebook/proposals/{nid}/approve")
+    async def approve_proposal(nid: int):
+        if _bulk_running():
+            raise HTTPException(409, "Eine Neuordnung läuft gerade.")
+        try:
+            return await ORG.approve(db, llm, nid)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+
+    @app.post("/notebook/proposals/{nid}/reject")
+    async def reject_proposal(nid: int):
+        try:
+            return ORG.reject(db, nid)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
 
     @app.get("/notebook/snapshots")
     async def snapshots():

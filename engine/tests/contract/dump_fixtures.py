@@ -124,16 +124,25 @@ async def build(eng):
                                                           "learning_value": "hoch", "difficulty_fit": "passend"}}),
              json.dumps([{"kind": "course", "title": "Electricity and Magnetism: Maxwell’s Equations", "institution": "MIT",
                           "url": "https://learn.mit.edu/x", "detail": "MITx Online", "access": "free_online", "source": "mit_learn"}])))
-    # automatic organisation of the typed note
+    # organisation of the typed note, as approved by the user ("Ordnung übernehmen", V8.2)
     from atlas_engine.notebook import organize as ORG
-    await ORG.apply_result(db, None, nid, {"status": "ok", "fach": "Physik", "teilgebiet": "Quantenmechanik", "confidence": "hoch",
-                                           "reason": "Hilbertraum", "secondary": ["Mathematik › Funktionalanalysis"], "tags": ["Hilbertraum"],
-                                           "genre": "theory", "topics": [{"path": ["Physik", "Quantenmechanik", "Hilbertraum"], "pages": [1]}]})
+    from atlas_engine.notebook import taxonomy as T
+    with T.approved_creation():
+        await ORG.apply_result(db, None, nid, {"status": "ok", "fach": "Physik", "teilgebiet": "Quantenmechanik", "confidence": "hoch",
+                                               "reason": "Hilbertraum", "secondary": ["Mathematik › Funktionalanalysis"], "tags": ["Hilbertraum"],
+                                               "genre": "theory", "topics": [{"path": ["Physik", "Quantenmechanik", "Hilbertraum"], "pages": [1]}]})
     db.exec("UPDATE notes SET favorite=1 WHERE id=?", (nid,))
     from atlas_engine.notebook import links as LK
     LK.compute(db, nid)
     db.exec("UPDATE notes SET classification=? WHERE id=?", (json.dumps({"status": "ok", "fach": "Physik", "teilgebiet": "Quantenmechanik",
             "confidence": "hoch", "reason": "Hilbertraum"}), nid))
+    # V8.2: a new document analysed with automatic filing OFF — a pending proposal in the organiser preview
+    prop = N.create_typed(db, title="Wellenfunktion", body="Die Wellenfunktion im Hilbertraum beschreibt den Zustand. " * 5)
+    await ORG.organise(db, llm, prop)
+    ORG._pending(db, prop, {"status": "ok", "version": ORG.VERSION, "fach": "Physik", "teilgebiet": "Quantenmechanik",
+                            "path": ["Physik", "Quantenmechanik", "Wellenfunktion"], "confidence": "hoch", "reason": "Wellenfunktion",
+                            "decision": {"outcome": "auto", "reasons": []}, "recognition_level": "nicht_noetig", "genre": "theory"},
+                 "new", "Automatisches Einordnen ist aus – Vorschlag unter „Notizbuch ordnen“")
     return {"pid": pid, "nid": nid, "imp": imp, "open_exam": open_exam, "graded": graded, "rid": rid,
             "rid_new": rid_new, "rid_failed": rid_failed, "rid_v2": rid_v2,
             "resource": db.scalar("SELECT id FROM resources LIMIT 1"),
@@ -164,7 +173,7 @@ def main():
         "notebook_preview": "/notebook/reorganise/preview", "notebook_learning": "/notebook/learning",
         "notebook_snapshots": "/notebook/snapshots", "notes_favorites": "/notes?favorites=true",
         "notebook_duplicates": "/notebook/duplicates", "note_versions": f"/notes/{ids['nid']}/versions",
-        "note_reliability": f"/notes/{ids['nid']}/reliability",
+        "note_reliability": f"/notes/{ids['nid']}/reliability", "notebook_settings": "/notebook/settings",
     }
     OUT.mkdir(parents=True, exist_ok=True)
     with TestClient(create_app(eng)) as c:

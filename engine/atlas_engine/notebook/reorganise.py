@@ -137,6 +137,16 @@ async def preview(db: Database, llm) -> dict:
         g = DUP.group_of(db, r["id"])
         path = c.get("path") or []
         new_here = would.get("new_categories", [])
+        # V8.2: existing vs proposed filing, per document — what approving would change, and why it differs
+        cur = ORG.current_filing(db, r["id"])
+        proposed = await ORG.proposed_filing(db, llm, c) if pending and not user and not canon else []
+        change = pending and not user and not canon and cur["filed"]
+        if change:
+            stats["changes"] = stats.get("changes", 0) + 1
+        elif pending and not user and not canon:
+            stats["new_proposals"] = stats.get("new_proposals", 0) + 1
+        if c.get("rejected"):
+            stats["rejected"] = stats.get("rejected", 0) + 1
         docs.append({"note_id": r["id"], "title": r["title"], "doc_type": r["doc_type"], "status": c.get("status"),
                      "path": path, "confidence": conf, "genre": c.get("genre"), "outcome": outcome,
                      "outcome_label": R.OUTCOME_LABEL.get(outcome, outcome),
@@ -153,15 +163,52 @@ async def preview(db: Database, llm) -> dict:
                                                     "canonical": g["canonical_note_id"], "members": [m["id"] for m in g["members"]]}
                                                    if g else None),
                      "existing_path": bool(path) and not any(x.endswith(" › ".join(path)) or x == " › ".join(path) for x in new_here),
-                     "user_assigned": bool(user), "pending": pending, "new_categories": new_here})
+                     "user_assigned": bool(user), "pending": pending, "new_categories": new_here,
+                     "current": [{"label": i["label"], "role": i["role"], "state": i["state"]} for i in cur["items"]],
+                     "proposed": proposed, "proposal": c.get("proposal"), "rejected": bool(c.get("rejected")),
+                     "approval": None if not pending or user or canon else ("individual" if change else "bulk"),
+                     "removes_filing": bool(change and not proposed),
+                     "explanation": _explain(c, cur["items"], proposed) if change else []})
     sims = await _sibling_similarities(db, llm)
     review = [d for d in docs if not d["user_assigned"] and d["outcome"] in ("review", "wait", "stale")]
-    return {"stats": stats, "new_categories": [{"path": k, "documents": v} for k, v in sorted(plan["new"].items())],
+    return {"stats": stats, "auto_file": ORG.auto_file_enabled(db), "new_categories": [{"path": k, "documents": v} for k, v in sorted(plan["new"].items())],
             "merge_candidates": T.merge_candidates(db, sims), "review": review, "documents": docs,
             "new_category_overlaps": await _new_category_overlaps(db, llm, plan["new"]),
             "matched_existing": plan.get("matched", []),
             "duplicate_groups": [g for g in DUP.groups(db) if g],
             "existing_categories": db.scalar("SELECT count(*) FROM subjects")}
+
+
+def _explain(c: dict, current: list[dict], proposed: list[dict]) -> list[str]:
+    """Why a new analysis differs from the existing filing — in plain words, for the preview (V8.2)."""
+    from . import reliability as R
+    out: list[str] = []
+    prev = c.get("previous") or {}
+    lab = lambda lv: R.LEVEL_LABEL.get(lv, lv)              # noqa: E731
+    if prev.get("recognition_level") and c.get("recognition_level") and prev["recognition_level"] != c["recognition_level"]:
+        out.append(f"Erkennung vorher {lab(prev['recognition_level'])}, jetzt {lab(c['recognition_level'])}")
+    if prev.get("path") and c.get("path") and prev["path"] != c["path"]:
+        out.append("Vorige Analyse: " + " › ".join(prev["path"]) + " – neue Analyse: " + " › ".join(c["path"]))
+    role = {"primary": "Hauptordner", "topic": "weiteres Thema", "secondary": "weiteres Fach"}
+    cur_p = next((i["label"] for i in current if i["role"] == "primary"), None)
+    new_p = next((i["label"] for i in proposed if i["role"] == "primary"), None)
+    if cur_p and new_p and cur_p != new_p:
+        out.append(f"Hauptordner: {cur_p} → {new_p}" + (" (neuer Ordner)" if any(i.get("new") for i in proposed if i["role"] == "primary") else ""))
+    if cur_p and not new_p:
+        dec = c.get("decision") or {}
+        why = "Fach offen: " + " oder ".join(dec["subject_open"]) if dec.get("subject_open") else "Einordnung unsicher"
+        out.append(f"Die Einordnung unter {cur_p} würde entfernt ({why}) – das Dokument käme nach „Zu überprüfen“")
+    cur_o = {(i["label"], i["role"]) for i in current if i["role"] != "primary"}
+    new_o = {(i["label"], i["role"]) for i in proposed if i["role"] != "primary"}
+    for label, r in sorted(cur_o - new_o):
+        out.append(f"{role.get(r, r)} {label} entfiele")
+    for label, r in sorted(new_o - cur_o):
+        out.append(f"{role.get(r, r)} {label} käme hinzu")
+    if any(i["state"] == "auto" for i in current) and proposed and all(i["state"] == "suggested" for i in proposed):
+        out.append("Bisher automatisch eingeordnet – jetzt nur noch ein Vorschlag")
+    for x in (c.get("classification_evidence") or {}).get("conflict") or []:
+        out.append(x)
+    return out
 
 
 async def _new_category_overlaps(db: Database, llm, new: dict) -> list[dict]:
@@ -239,33 +286,57 @@ async def _sibling_similarities(db: Database, llm) -> dict:
     return out
 
 
-async def apply_all(db: Database, llm, progress=None) -> dict:
+async def apply_all(db: Database, llm, progress=None, ids: list[int] | None = None) -> dict:
+    """"Ordnung übernehmen" — the explicit approval of the preview (V8.2), behind one restore point:
+      * only documents that are NOT filed yet (new documents) — a proposal that would change or remove an existing
+        filing is never applied in bulk; it needs its own "Übernehmen" (ORG.approve);
+      * confident results are filed (state 'auto'); the new folders the preview listed for them are created here;
+      * suggestions are filed as suggestions only into folders that exist — a suggestion never creates a folder;
+      * rejected proposals and analyses of older versions are skipped; your own assignments are never touched.
+    `ids` limits the approval to the documents the user selected."""
+    from . import duplicates as DUP
     from . import links as LK
     pr = progress or (lambda *a, **k: None)
     rows = [(r["id"], jloads(r["classification"], {}) or {}) for r in
             db.q("SELECT id, classification FROM notes WHERE coalesce(status,'') NOT IN ('merged','version')")]
+    if ids is not None:
+        rows = [(nid, c) for nid, c in rows if nid in set(ids)]
     # an analysis made by an older version (e.g. V8 before the reliability check) is never applied: analyse again first
     stale = [nid for nid, c in rows if c.get("pending") and c.get("version") != ORG.VERSION]
-    ids = [nid for nid, c in rows if c.get("pending") and c.get("version") == ORG.VERSION]
-    snap = T.snapshot(db, f"vor Neuordnung ({len(ids)} Dokumente)")
-    applied = {"auto": 0, "suggested": 0, "not_filed": 0, "user_kept": 0, "stale_skipped": len(stale)}
+    pend = [nid for nid, c in rows if c.get("pending") and c.get("version") == ORG.VERSION]
+    filed = [nid for nid in pend if ORG.current_filing(db, nid)["filed"] and not ORG.current_filing(db, nid)["user"]]
+    todo = [nid for nid in pend if nid not in filed]
+    snap = T.snapshot(db, f"vor Neuordnung ({len(todo)} Dokumente)")
+    applied = {"auto": 0, "suggested": 0, "not_filed": 0, "user_kept": 0, "stale_skipped": len(stale),
+               "changes_need_individual_approval": len(filed), "waiting_for_folder": 0}
     new_categories: set[str] = set()
-    for i, nid in enumerate(ids):
-        pr(i / max(1, len(ids)) * 0.8, f"Wird eingeordnet: {i + 1} von {len(ids)}", step=i, steps=len(ids))
-        c = jloads(db.scalar("SELECT classification FROM notes WHERE id=?", (nid,)), {}) or {}
-        out = await ORG.apply_result(db, llm, nid, c)
-        if out.get("applied"):
-            applied[out["state"]] += 1
-            new_categories |= set(out.get("new_categories") or [])
-        elif out.get("reason") == "von dir zugeordnet":
-            applied["user_kept"] += 1
-            c["pending"] = False
-            db.exec("UPDATE notes SET classification=? WHERE id=?", (jdumps(c), nid))
-        else:
-            applied["not_filed"] += 1
-        ORG.link_programme(db, nid, c)
+    done: list[int] = []
+    with T.approved_creation():
+        for i, nid in enumerate(todo):
+            pr(i / max(1, len(todo)) * 0.8, f"Wird eingeordnet: {i + 1} von {len(todo)}", step=i, steps=len(todo))
+            c = jloads(db.scalar("SELECT classification FROM notes WHERE id=?", (nid,)), {}) or {}
+            if DUP.version_of(db, nid):
+                applied["not_filed"] += 1
+                continue
+            out = await ORG.apply_result(db, llm, nid, c)
+            if out.get("applied"):
+                applied[out["state"]] += 1
+                new_categories |= set(out.get("new_categories") or [])
+                done.append(nid)
+                ORG.link_programme(db, nid, c)
+            elif out.get("reason") == "von dir zugeordnet":
+                applied["user_kept"] += 1
+                c["pending"] = False
+                db.exec("UPDATE notes SET classification=? WHERE id=?", (jdumps(c), nid))
+            elif out.get("needs_folders"):
+                applied["waiting_for_folder"] += 1          # a suggestion whose folder is missing: stays a proposal
+                c["proposal"] = {"kind": "new_folder", "reason": out["reason"], "at": now_iso()}
+                db.exec("UPDATE notes SET classification=? WHERE id=?", (jdumps(c), nid))
+            else:
+                applied["not_filed"] += 1
     pr(0.85, "Zusammenhänge werden ermittelt")
     links = 0
-    for nid in ids:
+    for nid in done:
         links += len(LK.compute(db, nid))
-    return {"snapshot": snap, "documents": len(ids), "applied": applied, "new_categories": sorted(new_categories), "links": links}
+    return {"snapshot": snap, "documents": len(todo), "applied": applied, "new_categories": sorted(new_categories),
+            "links": links, "skipped_changes": filed}

@@ -15,6 +15,7 @@ from atlas_engine.notebook import reorganise as RO
 from atlas_engine.notebook import taxonomy as T
 from atlas_engine.notebook import unify as U
 from tests.test_notebook_v8 import ABL, Model
+from tests.test_notebook_v8 import _org
 
 # unambiguous physics (the metallic-bonding page itself is a physics/chemistry borderline case, see test below)
 PHYS = ("# Elektronengas im Festkörper\nKraft, Energie und Impuls im Kristallgitter: Elastischer Bereich mit Federkonstante "
@@ -66,7 +67,7 @@ async def test_incomplete_handwriting_is_never_filed_automatically(fake_engine, 
     poor = _studio(db, paths, _img(tmp_path / "b.png", "b"), PHYS * 2, open_words=30, open_math=2, regions=(20, 15), title="Bindung 2")
     mid = _studio(db, paths, _img(tmp_path / "c.png", "c"), PHYS * 2, open_words=6, regions=(20, 19), title="Bindung 3")
     llm = Model()
-    res = {n: await ORG.organise(db, llm, n) for n in (clean, poor, mid)}
+    res = {n: await _org(db, llm, n) for n in (clean, poor, mid)}
     assert res[clean]["recognition_level"] == "gut" and res[clean]["decision"]["outcome"] == "auto"
     assert res[poor]["recognition_level"] == "schlecht" and res[poor]["decision"]["outcome"] == "review"
     assert res[mid]["recognition_level"] == "eingeschraenkt" and res[mid]["decision"]["outcome"] == "suggest"
@@ -82,10 +83,10 @@ async def test_poor_text_with_a_clear_file_name_gets_a_suggestion_not_a_filing(f
     nid = _studio(db, paths, _img(tmp_path / "13-10-2026 Physik H.png"), PHYS * 2, open_words=40, regions=(20, 14),
                   title="13-10-2026 Physik H")
     # no folder exists yet: from uncertain text none is created → review, the proposal stays visible as text
-    first = await ORG.organise(db, Model(), nid)
+    first = await _org(db, Model(), nid)
     assert first["decision"]["outcome"] == "review" and db.scalar("SELECT count(*) FROM subjects") == 0
-    T.create(db, "Mechanik", T.create(db, "Physik", None))
-    out = await ORG.organise(db, Model(), nid, force=True)
+    T.create(db, "Mechanik", T.create(db, "Physik", None, "user"), "user")
+    out = await _org(db, Model(), nid, force=True)
     assert out["recognition_level"] == "schlecht"
     assert out["classification_evidence"]["level"] == "hoch"
     assert out["decision"]["outcome"] == "suggest"                                 # useful, but not verified
@@ -194,7 +195,7 @@ async def test_similar_text_alone_is_never_grouped(fake_engine):
     b = N.create_typed(db, title="Ableitungen Zusammenfassung", body=ABL + " Kurz.")
     llm = Model()
     for n in (a, b):
-        await ORG.organise(db, llm, n)
+        await _org(db, llm, n)
     r = DUP.scan(db)
     assert all(p["kind"] == "similar" for p in r["pairs"]) and not r["groups"]
     assert DUP.version_of(db, a) is None and DUP.version_of(db, b) is None
@@ -206,7 +207,7 @@ async def test_a_reading_is_not_filed_separately_and_delete_never_orphans(fake_e
     a = _studio(db, paths, src, METALL, open_words=1)
     b = _studio(db, paths, src, METALL + " zweite Lesung", open_words=8)
     DUP.scan(db)
-    out = await ORG.organise(db, Model(), b)
+    out = await _org(db, Model(), b)
     assert out["decision"]["outcome"] == "version"
     assert db.scalar("SELECT count(*) FROM note_subjects WHERE note_id=?", (b,)) == 0
     gid = DUP.group_of(db, a)["id"]
@@ -232,12 +233,13 @@ def test_normalisation_rules():
 
 async def test_religion_continues_in_the_existing_theologie(fake_engine):
     db = fake_engine.db
-    th = T.create(db, "Theologie", None)
-    T.create(db, "Erfahrungstheologie", th)
+    th = T.create(db, "Theologie", None, "user")
+    T.create(db, "Erfahrungstheologie", th, "user")
     sid, new = await T.resolve_path(db, None, ["Religion", "Erfahrungstheologie"])
     assert T.label(db, sid) == "Theologie › Erfahrungstheologie" and new == []
-    phys = T.create(db, "Physik", None)
-    sid2, _ = await T.resolve_path(db, None, ["Chemie", "Metallbindung"])
+    phys = T.create(db, "Physik", None, "user")
+    with T.approved_creation():
+        sid2, _ = await T.resolve_path(db, None, ["Chemie", "Metallbindung"])
     assert T.path_of(db, sid2)[0] == "Chemie" and sid2 != phys                   # subjects are never merged by rule
 
 
@@ -245,7 +247,7 @@ async def test_preview_does_not_create_near_duplicates_or_typo_folders(fake_engi
     """V8 preview proposed 14 folders for 6 documents, incl. 'Funktionsscharren …', '… Elektronengas' next to
     '… Eigenschaften', and 'Religion' beside 'Theologie'."""
     db = fake_engine.db
-    T.create(db, "Theologie", None)
+    T.create(db, "Theologie", None, "user")
 
     class M(Model):
         async def chat_json(self, role, messages, schema, **k):
@@ -294,7 +296,7 @@ async def test_unsupported_topic_becomes_a_keyword_not_a_folder(fake_engine):
                 r["themen"] = [{"teilgebiet": "Analysis", "thema": "Taylorreihen", "abschnitte": [1]}]
             return r
     nid = N.create_typed(db, title="Ableitungen", body=ABL)
-    out = await ORG.organise(db, M(), nid)
+    out = await _org(db, M(), nid)
     assert not any(t["path"][-1] == "Taylorreihen" for t in out["topics"])
     assert "Taylorreihen" in out["tags"] and any("Taylorreihen" in x for x in out["normalised"])
 
@@ -312,9 +314,9 @@ async def test_classification_is_stable_when_the_model_rephrases(fake_engine):
             return r
     llm = M()
     nid = N.create_typed(db, title="Bindung", body=PHYS * 2)
-    await ORG.organise(db, llm, nid)
+    await _org(db, llm, nid)
     first = {r["subject_id"] for r in db.q("SELECT subject_id FROM note_subjects WHERE note_id=?", (nid,))}
-    await ORG.organise(db, llm, nid, force=True)
+    await _org(db, llm, nid, force=True)
     second = {r["subject_id"] for r in db.q("SELECT subject_id FROM note_subjects WHERE note_id=?", (nid,))}
     assert first == second and db.scalar("SELECT count(*) FROM subjects WHERE name LIKE 'Elastische%'") == 1
 
@@ -331,7 +333,7 @@ async def test_a_new_analysis_version_reclassifies_unchanged_documents(fake_engi
     V8 classification (all 'hoch')."""
     db = fake_engine.db
     nid = N.create_typed(db, title="Ableitungen", body=ABL)
-    await ORG.organise(db, Model(), nid)
+    await _org(db, Model(), nid)
     c = json.loads(db.scalar("SELECT classification FROM notes WHERE id=?", (nid,)))
     c["version"] = "v8"
     c.pop("decision", None)
@@ -360,7 +362,7 @@ async def test_search_tells_explains_exercises_solution_and_mentions_apart(fake_
                              "Kraft, Masse und Beschleunigung bestimmen die Bewegung. " * 3)
     llm = M()
     for n in (theory, ex, sol, mention):
-        await ORG.organise(db, llm, n)
+        await _org(db, llm, n)
     r = await SR.search(db, llm, "Ableitungen")
     role = {x["note_id"]: x["role"] for x in r["results"]}
     assert role[theory] == "explains" and role[ex] == "exercises" and role[sol] == "solution" and role[mention] == "mentions"
@@ -403,8 +405,8 @@ async def test_stale_v8_analyses_are_never_applied(fake_engine):
 async def test_uncertain_recognition_never_creates_folders(fake_engine, tmp_path):
     """User decision after the V8.1 preview: no permanent categories from uncertain recognition results."""
     db, paths = fake_engine.db, fake_engine.paths
-    phys = T.create(db, "Physik", None)
-    fk = T.create(db, "Festkörperphysik", phys)
+    phys = T.create(db, "Physik", None, "user")
+    fk = T.create(db, "Festkörperphysik", phys, "user")
 
     class M(Model):
         async def chat_json(self, role, messages, schema, **k):
@@ -415,7 +417,7 @@ async def test_uncertain_recognition_never_creates_folders(fake_engine, tmp_path
             return r
     nid = _studio(db, paths, _img(tmp_path / "x.png"), PHYS * 2, open_words=6, regions=(20, 19))
     n0 = db.scalar("SELECT count(*) FROM subjects")
-    out = await ORG.organise(db, M(), nid)
+    out = await _org(db, M(), nid)
     assert out["recognition_level"] == "eingeschraenkt"
     assert out["path"] == ["Physik", "Festkörperphysik"] and out["topics"] == []          # cut back to what exists
     assert "Elektronengas" in out["tags"] and "Elastischer Bereich" in out["tags"]
@@ -428,7 +430,7 @@ async def test_uncertain_recognition_never_creates_folders(fake_engine, tmp_path
 async def test_subject_borderline_stays_open(fake_engine):
     """User decision: metallic bonding stays between Chemie and Physik until reviewed — no suggestion for either."""
     db = fake_engine.db
-    T.create(db, "Physik", None)
+    T.create(db, "Physik", None, "user")
 
     class M(Model):
         async def chat_json(self, role, messages, schema, **k):
@@ -439,7 +441,7 @@ async def test_subject_borderline_stays_open(fake_engine):
     text = ("Atom Atom Kation Kation Bindung Bindung Bindung Valenzelektron Atomrümpfe duktil. "
             "elektrisch, Spannung Spannung Spannung, Ladung Ladung, Kristallgitter, elastisch, plastisch, Verformung, Elektronengas.")
     nid = N.create_typed(db, title="Metallische Bindung", body=text * 2)
-    out = await ORG.organise(db, M(), nid)
+    out = await _org(db, M(), nid)
     assert out["decision"]["outcome"] == "review" and set(out["decision"]["subject_open"]) == {"Physik", "Chemie"}
     assert any("Fach offen" in x["text"] for x in out["decision"]["reasons"])
     assert db.scalar("SELECT count(*) FROM note_subjects WHERE note_id=? AND state IN ('auto','suggested')", (nid,)) == 0
@@ -450,7 +452,7 @@ async def test_subject_borderline_stays_open(fake_engine):
 async def test_a_side_remark_does_not_create_a_new_subject(fake_engine):
     """Installed V8.1.1 preview: 'nicht ethisch (Kant)' in the religion note created a new subject 'Philosophie'."""
     db = fake_engine.db
-    T.create(db, "Theologie", None)
+    T.create(db, "Theologie", None, "user")
 
     class M(Model):
         async def chat_json(self, role, messages, schema, **k):
@@ -461,9 +463,9 @@ async def test_a_side_remark_does_not_create_a_new_subject(fake_engine):
             return r
     body = "Schleiermacher: Gefühl schlechthinniger Abhängigkeit, Gott, Glaube, Frömmigkeit, Religion. " * 3 + "Nicht ethisch (Kant)."
     nid = N.create_typed(db, title="13-10-2026 Religion H", body=body)
-    out = await ORG.organise(db, M(), nid)
+    out = await _org(db, M(), nid)
     assert out["secondary"] == [] and "Philosophie" in out["tags"]
     assert not db.one("SELECT id FROM subjects WHERE name='Philosophie'")
-    T.create(db, "Philosophie", None)                                          # once the subject exists, it is linked
-    out = await ORG.organise(db, M(), nid, force=True)
+    T.create(db, "Philosophie", None, "user")                                          # once the subject exists, it is linked
+    out = await _org(db, M(), nid, force=True)
     assert out["secondary"] == ["Philosophie"]

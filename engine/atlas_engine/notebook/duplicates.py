@@ -221,14 +221,24 @@ def _group(db: Database, pairs: list[dict]) -> list[int]:
         evidence = {"pairs": [p for p in pairs if {p["a"], p["b"]} <= members]}
         if existing:
             gid = existing[0]["id"]
-            db.exec("UPDATE doc_groups SET kind=?, evidence=?, updated_at=? WHERE id=?", (kind, jdumps(evidence), now_iso(), gid))
+            # V8.2: a scan of ONE member only sees that member's pairs — merge them into the stored evidence instead of
+            # replacing it (the #5–#6 pair was lost when #3 was re-checked); an unchanged group is left untouched
+            old = jloads(db.scalar("SELECT evidence FROM doc_groups WHERE id=?", (gid,)), {}) or {}
+            seen = {(p["a"], p["b"]): p for p in old.get("pairs") or []}
+            for p in evidence["pairs"]:
+                seen[(p["a"], p["b"])] = p
+            evidence = {**old, "pairs": [seen[k] for k in sorted(seen)]}
+            if db.one("SELECT 1 FROM doc_groups WHERE id=? AND kind=? AND evidence=?", (gid, kind, jdumps(evidence))) is None:
+                db.exec("UPDATE doc_groups SET kind=?, evidence=?, updated_at=? WHERE id=?", (kind, jdumps(evidence), now_iso(), gid))
         else:
             gid = db.exec("INSERT INTO doc_groups(kind, canonical_note_id, state, evidence, created_at, updated_at) VALUES(?,?,?,?,?,?)",
                           (kind, None, "proposed", jdumps(evidence), now_iso(), now_iso()))
         for m in members:
             db.exec("INSERT OR IGNORE INTO doc_group_members(group_id, note_id) VALUES(?,?)", (gid, m))
         if db.scalar("SELECT state FROM doc_groups WHERE id=?", (gid,)) == "proposed":
-            db.exec("UPDATE doc_groups SET canonical_note_id=? WHERE id=?", (choose_canonical(db, sorted(members)), gid))
+            canon = choose_canonical(db, sorted(members))
+            if db.scalar("SELECT canonical_note_id FROM doc_groups WHERE id=?", (gid,)) != canon:
+                db.exec("UPDATE doc_groups SET canonical_note_id=? WHERE id=?", (canon, gid))
         out.append(gid)
     return out
 

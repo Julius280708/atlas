@@ -1079,3 +1079,13 @@ no region detail, search race, "erwähnt es" for one shared word, lost root sign
 plurals, "in 0 Sekunden", squeezed progress row, unexplained further-subject rows, stale list rows. Search on the real
 notebook 13/13 P@1 (was 12/13), synthetic unchanged. Nothing applied to the notebook; not installed. Tests: engine 273,
 Swift 21.
+
+## V8.2 — organisation only with the user's approval (2026-11-28)
+
+Report: docs/notebook-v8.2.md. Setting "Neue Dokumente automatisch einordnen" (default off, Einstellungen → Notizbuch and
+"Notizbuch ordnen"); when on, only confident documents into existing folders. A suggestion never creates a folder; an
+existing filing is never replaced by a new analysis (edit, reprocessing, worse recognition) — it becomes a change proposal
+with before/after and reasons, approved or rejected per document. "Ordnung übernehmen" applies new documents only.
+`taxonomy.create` refuses automatic folders outside an approval. Found on the way: approving could file a further reading;
+a duplicate scan of one reading dropped the group's other evidence. Live on a copy of the real notebook 26/26 checks;
+nothing changed in the real notebook; built, not installed.
