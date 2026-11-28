@@ -24,6 +24,7 @@
    "score": 6.0,
    "role": "explains",
    "role_label": "erklärt das Thema",
+   "reading": null,
    "signals": {
     "phrase": false,
     "keywords": 1.0,

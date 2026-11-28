@@ -273,9 +273,28 @@ extension AtlasLink where L == Text {
 struct JobProgress: View {
     let job: Job
     var fallback: String = "Arbeitet…"
+    /// narrow places (the Notizbuch sidebar): bar and count on one line, the step below — side by side the step
+    /// was squeezed to "Wird / für…" and the count to "1 von / 4" (V8.1.3)
+    var compact = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            if compact {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        if let steps = job.steps, steps > 0, let step = job.step {
+                            ProgressView(value: Double(min(step, steps)), total: Double(steps)).progressViewStyle(.linear).tint(Theme.accent)
+                            Text(countLabel(step, steps)).font(Theme.caption.monospacedDigit()).foregroundStyle(Theme.ink3).fixedSize()
+                        } else {
+                            ProgressView().controlSize(.small)
+                            Spacer(minLength: 0)
+                        }
+                        if let e = elapsed(at: ctx.date) { Text(e).font(Theme.caption.monospacedDigit()).foregroundStyle(Theme.ink3).fixedSize() }
+                    }
+                    Text(job.message ?? fallback).font(Theme.caption).foregroundStyle(Theme.ink2).lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
             HStack(spacing: 10) {
                 if let steps = job.steps, steps > 0, let step = job.step {
                     ProgressView(value: Double(min(step, steps)), total: Double(steps)).progressViewStyle(.linear)
@@ -286,6 +305,7 @@ struct JobProgress: View {
                 }
                 Text(job.message ?? fallback).font(Theme.body).foregroundStyle(Theme.ink2).lineLimit(2)
                 if let e = elapsed(at: ctx.date) { Text(e).font(Theme.caption.monospacedDigit()).foregroundStyle(Theme.ink3) }
+            }
             }
         }
     }

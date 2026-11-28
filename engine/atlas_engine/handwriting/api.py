@@ -345,6 +345,7 @@ def layout_view(rec: dict, page_images: list) -> dict:
 
     from PIL import Image as _Image
 
+    from ..textutil import de_count as _dc
     from . import latexfix as _LF
     checks = {c["rid"]: c for c in ((rec.get("verification") or {}).get("regions") or {}).get("items") or []}
     out = []
@@ -361,14 +362,25 @@ def layout_view(rec: dict, page_images: list) -> dict:
             st = r.get("status")
             if st in ("noise", "empty", "in_figure_dropped", "contained"):
                 continue
-            final = r.get("final") or ""
+            final = r.get("final")
+            if final is None:
+                # readings from before V5 (V2–V4 records) have no "final": the text is the main reading, or the second
+                # reading where only the second reader read it — without this every such region showed as unread
+                final = r.get("second") if st == "second_only" else (r.get("primary") if st == "read" else "")
+            final = final or ""
             words = _re.findall(r"[A-Za-zÄÖÜäöüß]{3,}", _re.sub(r"\\[A-Za-z]+", " ", _LF._MATH_SEG.sub(" ", final)))
             has_math = bool(_LF._MATH_SEG.search(final))
             kind = ("unread" if st in ("unread",) or not final.strip() else
                     "formula" if has_math and len(words) < 2 else "mixed" if has_math else "text")
             c = checks.get(r["rid"]) or {}
             regs.append({"rid": r["rid"], "box": r.get("box"), "kind": kind, "status": st, "frame": r.get("frame"),
-                         "verified": bool(c.get("verified")), "reasons": c.get("reasons") or []})
+                         # stored reasons were written as "1 offene Stelle(n)" before V8.1.3
+                         "verified": bool(c.get("verified")), "reasons": [_dc(x) for x in c.get("reasons") or []],
+                         # what was read there (shown when the region is selected on the original page) — without the
+                         # review markers the document uses
+                         "reading": _re.sub(r"\\pruefen\{[^{}]*\}", "", final).strip()[:600] or None,
+                         "second": ((r.get("second") or "")[:600] or None) if (r.get("second") or "").strip() != final.strip() else None,
+                         "open_items": r.get("items") or 0})
         st_ = pg.get("structure") or {}
         out.append({"page": pg.get("page", k + 1), "width": w, "height": h, "regions": regs,
                     "figures": [{"n": f.get("n"), "box": f.get("box"), "kind": f.get("kind")} for f in pg.get("figures") or []],

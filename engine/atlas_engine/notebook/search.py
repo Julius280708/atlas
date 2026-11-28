@@ -77,7 +77,7 @@ HUB_SAMPLE = 512               # passages used to estimate how "close to everyth
 W_TITLE, W_CATEGORY_PRIMARY, W_CATEGORY_TOPIC, W_CONCEPT, W_GENRE = 1.5, 1.5, 1.0, 0.5, 1.0
 ROLE_LABEL = {"explains": "erklärt das Thema", "exercises": "Übungen dazu", "solution": "Lösung dazu",
               "formulas": "Formeln dazu", "summary": "Zusammenfassung dazu", "mentions": "erwähnt es",
-              "similar": "nur inhaltlich ähnlich"}
+              "partial": "einzelne Wörter passen", "similar": "nur inhaltlich ähnlich"}
 
 
 _HUB_CACHE: dict = {}
@@ -245,6 +245,8 @@ async def search(db: Database, llm, q: str, *, limit: int = 30, genre: str | Non
     if subject_id:
         ids = T.descendants(db, subject_id)
         allowed = {r["note_id"] for r in db.q(f"SELECT note_id FROM note_subjects WHERE subject_id IN ({','.join('?' * len(ids))})", ids)}
+    from . import duplicates as DUP
+    reading = DUP.readings(db, list(doc))
     out = []
     for nid, d in doc.items():
         m = meta.get(nid)
@@ -258,10 +260,16 @@ async def search(db: Database, llm, q: str, *, limit: int = 30, genre: str | Non
         score = (p.get("score") or 0) + W_TITLE * d.get("title", 0) + d.get("category", 0) + W_CONCEPT * d.get("concept", 0)
         if want and g_doc in want:
             score += W_GENRE
-        lexical = bool(p.get("kw") or p.get("phrase") or p.get("fts") or p.get("formula") or d.get("title") or
-                       d.get("category") or d.get("concept"))
+        # text evidence = the passage contains the query's words. With several words, ONE shared word is not enough
+        # (V8.1.3: "komplexe Zahlen" listed the metallic-bonding notes as "erwähnt es" for "Zahl der Elektronen")
+        need = 1.0 if len(terms) <= 2 else 2 / 3
+        text_hit = bool(p.get("phrase") or (p.get("kw") or 0) >= need - 1e-9 or (len(terms) <= 1 and p.get("fts")))
+        partial = not text_hit and bool((p.get("kw") or 0) > 0 or p.get("fts"))
+        lexical = bool(text_hit or p.get("formula") or d.get("title") or d.get("category") or d.get("concept"))
         treats = bool(d.get("category") or (d.get("title", 0) >= 0.99) or p.get("phrase"))
-        if not lexical:
+        if not lexical and partial:
+            role = "partial"          # shares some of the query's words — shown, but not claimed to mention the topic
+        elif not lexical:
             if not p.get("sem"):
                 continue
             role = "similar"
@@ -279,13 +287,14 @@ async def search(db: Database, llm, q: str, *, limit: int = 30, genre: str | Non
         out.append({"note_id": nid, "title": m["title"], "doc_type": m["doc_type"], "genre": g_doc,
                     "subject": T.label(db, prim["subject_id"]) if prim else None, "topic": topic,
                     "excerpt": _excerpt(p.get("text") or "", terms) if p.get("text") else None, "page": page,
-                    "section": p.get("section"), "matched": sorted(d["why"]), "score": round(score, 3),
-                    "role": role, "role_label": ROLE_LABEL[role],
+                    "section": p.get("section"),
+                    "matched": sorted(d["why"] if text_hit or "Text" not in d["why"] else (d["why"] - {"Text"}) | {"einzelne Wörter"}), "score": round(score, 3),
+                    "role": role, "role_label": ROLE_LABEL[role], "reading": reading.get(nid),
                     "signals": {"phrase": bool(p.get("phrase")), "keywords": round(p.get("kw") or 0, 2),
                                 "semantic_z": p.get("z"), "similarity": p.get("sim"), "title": d.get("title", 0),
                                 "category": d.get("category", 0)}})
     # documents that treat the topic before those that mention it before merely similar ones; score within each band
-    band = {"explains": 0, "exercises": 0, "solution": 0, "formulas": 0, "summary": 0, "mentions": 1, "similar": 2}
+    band = {"explains": 0, "exercises": 0, "solution": 0, "formulas": 0, "summary": 0, "mentions": 1, "partial": 2, "similar": 3}
     out.sort(key=lambda x: (band[x["role"]], -(x["genre"] in want) if want else 0, -x["score"]))
     similar = [x for x in out if x["role"] == "similar"]
     out = [x for x in out if x["role"] != "similar"]

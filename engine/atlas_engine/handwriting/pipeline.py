@@ -23,6 +23,7 @@ from . import reader as R
 from . import store as S
 from . import template as T
 from . import tikz as TZ
+from ..textutil import de_count
 
 INK_MIN = 0.0015          # bands with less ink (after grid removal) are blank paper
 
@@ -1288,7 +1289,7 @@ def _apply_learning(items: list[dict], tex: str, revdir: Path, learn_ex: dict, c
             tex = tex.replace(it["marker"], new_marker, 1)
             it["marker"], it["reading"] = new_marker, new_reading
             it["alternatives"] = [reading] + alts
-            it["why"] = (it.get("why") or "") + f" · verbessert mit {len(sug['samples'])} bestätigten Beispiel(en)"
+            it["why"] = (it.get("why") or "") + de_count(f" · verbessert mit {len(sug['samples'])} bestätigten Beispiel(en)")
             comp["learned_applied"] = comp.get("learned_applied", 0) + 1
         else:
             it["learned"]["decision"] = "suggest"

@@ -18,12 +18,12 @@
  "figures_reconstructed": 1,
  "compile_ok": 1,
  "compile_errors": [],
- "compiled_at": "2026-11-26T16:20:29+00:00",
+ "compiled_at": "2026-11-28T10:39:50+00:00",
  "source_edited_at": null,
  "note_id": 2,
  "meta": {},
- "created_at": "2026-11-26T16:20:09+00:00",
- "updated_at": "2026-11-26T16:20:29+00:00",
+ "created_at": "2026-11-28T10:39:29+00:00",
+ "updated_at": "2026-11-28T10:39:50+00:00",
  "items": [
   {
    "id": 4,
@@ -46,7 +46,7 @@
    "meta": {
     "marker": "\\unsicher[konkret]{konkret}",
     "source": "disagreement",
-    "why": " · verbessert mit 1 bestätigten Beispiel(en)",
+    "why": " · verbessert mit 1 bestätigten Beispiel",
     "rid": "p1-r02",
     "learned": {
      "decision": "apply",
@@ -73,8 +73,8 @@
      "before": "kontroll"
     }
    },
-   "created_at": "2026-11-26T16:20:24+00:00",
-   "updated_at": "2026-11-26T16:20:24+00:00"
+   "created_at": "2026-11-28T10:39:44+00:00",
+   "updated_at": "2026-11-28T10:39:44+00:00"
   },
   {
    "id": 5,
@@ -100,7 +100,7 @@
     "why": "Leser uneinig: „a“ oder „·b“?",
     "rid": "p1-r03"
    },
-   "created_at": "2026-11-26T16:20:24+00:00",
+   "created_at": "2026-11-28T10:39:44+00:00",
    "updated_at": null
   },
   {
@@ -125,7 +125,7 @@
     "why": null,
     "rid": "p1-r04"
    },
-   "created_at": "2026-11-26T16:20:24+00:00",
+   "created_at": "2026-11-28T10:39:44+00:00",
    "updated_at": null
   }
  ],
@@ -386,7 +386,7 @@
     "paragraphs": []
    }
   ],
-  "started": "2026-11-26T16:20:09+00:00",
+  "started": "2026-11-28T10:39:29+00:00",
   "reading": "regions",
   "completeness": {
    "regions": 4,
@@ -549,7 +549,7 @@
       "verified": false,
       "agreement": 1.0,
       "reasons": [
-       "1 offene Stelle(n)"
+       "1 offene Stelle"
       ],
       "source": null,
       "class": null
@@ -560,8 +560,8 @@
       "verified": false,
       "agreement": 0.667,
       "reasons": [
-       "1 offene Stelle(n)",
-       "1 Formel(n) unsicher/fehlend",
+       "1 offene Stelle",
+       "1 Formel unsicher/fehlend",
        "Leser stimmen zu 67% überein"
       ],
       "source": null,
@@ -574,7 +574,7 @@
       "agreement": 1.0,
       "reasons": [
        "nur zweiter Leser",
-       "1 offene Stelle(n)",
+       "1 offene Stelle",
        "zu kurz für eine Bestätigung"
       ],
       "source": null,
@@ -591,12 +591,12 @@
    "score": 82,
    "score_note": "0.45·Textabdeckung im PDF + 0.35·Formeln (gesetzt 1, unsicher 0.5, nur Original 0.25) + 0.20·Zeichnungen (TikZ ok 1, TikZ prüfen 0.7, Original 0.4); 0 ohne PDF"
   },
-  "finished": "2026-11-26T16:20:24+00:00",
-  "seconds": 15.6,
+  "finished": "2026-11-28T10:39:44+00:00",
+  "seconds": 14.8,
   "compile": {
    "ok": true,
    "errors": [],
-   "seconds": 7.5
+   "seconds": 9.1
   },
   "repaired_bands": 0,
   "failed_bands": 0
@@ -604,11 +604,11 @@
  "pages": [
   "page-001.png"
  ],
- "tex_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmphix0_xvv/data/handwritten/0002-Krafte_V2/Krafte_V2.tex",
- "pdf_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmphix0_xvv/data/handwritten/0002-Krafte_V2/Krafte_V2.pdf",
+ "tex_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmp6gc75yqc/data/handwritten/0002-Krafte_V2/Krafte_V2.tex",
+ "pdf_file": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmp6gc75yqc/data/handwritten/0002-Krafte_V2/Krafte_V2.pdf",
  "history": [
   {
-   "name": "20261126-172024-819062-review-4.tex",
+   "name": "20261128-113944-477574-review-4.tex",
    "size": 7746
   }
  ],

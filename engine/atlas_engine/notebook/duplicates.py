@@ -290,6 +290,25 @@ def groups(db: Database, states: tuple[str, ...] = ("proposed", "confirmed")) ->
         f"WHERE g.state IN ({','.join('?' * len(states))}) GROUP BY g.id ORDER BY g.id", states)]
 
 
+def readings(db: Database, note_ids: list[int] | None = None) -> dict[int, dict]:
+    """V8.1.3: how to tell readings of one original apart in lists and search ("Test", "Test" was ambiguous): for every
+    document in a proposed or confirmed group — its number, source, date of recognition, the group's canonical
+    document and state. Cheap (no reliability computation); documents without a group are absent."""
+    rows = db.q("SELECT m.note_id, g.id AS group_id, g.state, g.canonical_note_id, n.hw_doc_id, n.created_at, "
+                "h.created_at AS recognised_at, (SELECT count(*) FROM doc_group_members x WHERE x.group_id=g.id) AS size "
+                "FROM doc_groups g JOIN doc_group_members m ON m.group_id=g.id JOIN notes n ON n.id=m.note_id "
+                "LEFT JOIN hw_documents h ON h.id=n.hw_doc_id WHERE g.state IN ('proposed','confirmed')")
+    out = {}
+    for r in rows:
+        if note_ids is not None and r["note_id"] not in note_ids:
+            continue
+        out[r["note_id"]] = {"group_id": r["group_id"], "state": r["state"], "canonical_note_id": r["canonical_note_id"],
+                             "canonical": r["note_id"] == r["canonical_note_id"], "size": r["size"],
+                             "source": "Handschrift-Studio" if r["hw_doc_id"] else "Notizbuch-Import",
+                             "date": r["recognised_at"] or r["created_at"]}
+    return out
+
+
 def version_of(db: Database, note_id: int) -> int | None:
     """The canonical document if this one is another reading of it (proposed or confirmed group)."""
     g = db.one("SELECT g.canonical_note_id FROM doc_groups g JOIN doc_group_members m ON m.group_id=g.id "

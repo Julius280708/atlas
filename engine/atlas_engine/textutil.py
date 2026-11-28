@@ -64,3 +64,12 @@ def clip(text: str | None, n: int) -> str:
 def slugify(text: str, maxlen: int = 60) -> str:
     s = concept_key(text).replace(" ", "-")
     return (s[:maxlen].strip("-")) or "untitled"
+
+
+_BRACKET_PLURAL = re.compile(r"\b(\d+)(\s+(?:[\wäöüÄÖÜß-]+\s+)?)([A-ZÄÖÜ][\wäöüß]*)\((n|en|e|s|er)\)")
+
+
+def de_count(text: str) -> str:
+    """German counts without "(n)" plurals: "1 offene Stelle(n)" → "1 offene Stelle", "3 Formel(n)" → "3 Formeln".
+    Also repairs such texts already stored in recognition records (V8.1.3)."""
+    return _BRACKET_PLURAL.sub(lambda m: m.group(1) + m.group(2) + m.group(3) + ("" if m.group(1) == "1" else m.group(4)), text or "")

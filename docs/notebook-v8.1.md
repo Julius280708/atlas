@@ -268,3 +268,85 @@ dark mode of the V8.1 views have **not** been visually inspected (dark mode and 
 assignment sheet need clicks, which need Accessibility permission for the terminal — not inspected.
 
 Tests: engine 266, Swift 20.
+
+## 12. V8.1.3 — visual verification of the installed V8.1.2 and fixes (2026-11-28)
+
+Reliability and verification only: no organisation applied, no folder created or moved, no assignment changed in the
+user's notebook, version group #3/#5/#6 still a proposal, #3 still undecided (Physik or Chemie). Backup before any change:
+`~/ATLAS-Backups/pre-v8.1.3-work-20261128-1104` (consistent SQLite online backup through a read-only connection while
+V8.1.2 was running, 4 038 files, `data.sha256`, `RESTORE.md`; 209 originals and key tables identical to the live data and
+to `pre-v8.1.3-20261128-1030`). All five earlier backups verify against their hash lists.
+
+**How it was inspected.** The installed V8.1.2 (`/Applications/ATLAS.app`, 3e7314a) was started as a second, normal
+(focusable) instance on a *copy* of the real data (`ATLAS_DATA_DIR`), driven with real mouse clicks and keystrokes
+(Accessibility and Screen Recording were granted), in dark mode; V8.1.3 was then checked the same way in dark and light
+mode on a fresh copy. The user's own running ATLAS and its data were never touched. Every displayed value that matters was
+compared with the database (read-only). Window captures do not render popover vibrancy: a popover that looked grey and
+unreadable in a window capture was checked on a full-screen capture and is fine — not a defect.
+
+### Interactions actually performed
+
+| interaction | result |
+|---|---|
+| navigate Start → Notizbuch, Alle Notizen, Mathematik (select, expand), Mathematik › Mechanik, Favoriten | ok |
+| search by typing + Return ("komplexe Zahlen", "Nullstellen", "Nullstellen in Abhängigkeit von a"), two searches in quick succession | ok; race found in code (below), not reproduced by hand |
+| open a search result, back to "Suchergebnisse" | ok |
+| open the assignment sheet ("Ändern…") on #1 and #3, cancel (Abbrechen / Esc) | shows primary and further subject as in the DB; DB unchanged afterwards |
+| details popover (ⓘ) | ok |
+| handwriting studio for #5 and #6: Dokument, Prüfen (scroll), Originalseiten, switch reading via the versions line | defects below |
+| select recognition regions on the original page | no reaction in V8.1.2 (hover tooltip only); V8.1.3: popover with the reading |
+| import dialog, Go-to-folder, import two Markdown test documents (copy only) | ok; filed automatically (see remaining points) |
+| organiser preview (Notizbuch ordnen), scroll — nothing applied | ok |
+
+### Problems found and fixed
+
+| # | problem (seen on the real data) | cause | fix |
+|---|---|---|---|
+| 1 | Studio "Originalseiten" of both Test readings: "14 Bereiche, 0 bestätigt, 14 nicht gelesen", every region red | V2/V4 records store the text as `primary`/`second`, the overlay only read `final` (V5+) | fallback to the main / second reading; regions now Text / Text + Formel |
+| 2 | clicking a region did nothing — the reading was not visible anywhere on the page | not implemented | click → popover: region, kind, confirmed?, open items, reading, second reader when it differs, reasons |
+| 3 | an older, slower search could replace the results of a newer one | no request ordering | only the newest search's answer is shown (also after clearing the field / changing section) |
+| 4 | "komplexe Zahlen": the metallic-bonding readings were listed as "erwähnt es" (they contain "Zahl der Elektronen") | one shared word counted as a mention | new result kind "einzelne Wörter passen", ranked after mentions; "gefunden über: einzelne Wörter" |
+| 5 | search excerpt "\|z\| = a^2+b^2" (root lost), `*Legende:*`, `Zahl\ der\`, `,,Elektronengas` | excerpt cleaner kept only the contents of `\sqrt{}` and ran `^2→²` before removing braces | √(…), `\frac`, `^{2}`, TeX spaces, Markdown emphasis, German quotes; list previews „…“ |
+| 6 | "Test" / "Test" indistinguishable in the list and in search; versions line "1★ 2 3" | readings had no visible identity; numbers were positions, not the document numbers used everywhere else | "#5 · Handschrift-Studio · 20. Nov. 2026 · weitere Lesung von #3 (Vorschlag)"; versions line "#3 Import 27. Nov. 2026 ★ (diese) · #5 Studio … · #6 Studio …"; readings grouped as "Weitere Lesungen – werden nicht getrennt eingeordnet" |
+| 7 | #3 header: "automatisch · hohe Sicherheit" while the pending analysis says "Fach offen: Physik oder Chemie" | the old V8 filing's confidence was shown next to a contradicting new analysis | "automatisch (frühere Analyse) · neue Analyse: Fach offen – Physik oder Chemie (nicht übernommen)" |
+| 8 | studio "Lesesicherheit 89 %" next to "Erkennung: schlecht" in the notebook, unexplained | two different measures | "Modell-Lesesicherheit", explained in the tooltip; details popover uses the same recognition level as the organiser |
+| 9 | studio header of a reading: "Zu überprüfen – Zuordnung unsicher" + "Mögliche Dublette von …" + "3 Lesungen …" | three labels for one fact; readings are never filed on their own | "Weitere Lesung eines anderen Dokuments – wird nicht getrennt eingeordnet" + the versions line only |
+| 10 | versions line centred in the studio header | parent stack centres | left-aligned |
+| 11 | "1 Zeichnung(en)", "1 offene Stelle(n)", "Formel(n)", "Dokument(en)", "Seite(n)", "Beispiel(en)" | bracket plurals (also stored in existing recognition records) | correct singular/plural at the source and when stored reasons are shown |
+| 12 | after an import: "Bearbeitet in 0 Sekunden" | time stamp a moment ahead of the clock | "gerade eben" |
+| 13 | sidebar import progress squeezed to "1 von / 4", "Wird / für…" | horizontal layout in a narrow column | compact layout (bar + count, step below) |
+| 14 | in "Mathematik › Mechanik" the metallic-bonding note appeared under "Physik › Festkörperphysik" with no reason | listed through its further subject, not said | group "Mathematik › Mechanik (weiteres Fach)" and "hier über …" on the row |
+| 15 | that "hier über …" line was missing on the first visit of a category | lazy list kept the rendering of a document that moved into another section (rows keyed by id) | rows keyed by their full content |
+
+### Measurements
+
+Search evaluation (`tests/live/notebook_v81_search_eval.py`, same data and labels as V8.1; results
+`tests/live/notebook_v813_search_results.json`):
+
+| set | V8.1.2: P@1 / MRR / nDCG@5 / irrelevant above relevant | V8.1.3 |
+|---|---|---|
+| synthetic (16 + 2 negative) | 15/16 / 0.969 / 0.987 / 0 | 15/16 / 0.969 / 0.987 / 0 |
+| real notebook (13 + 3 negative; labels not confirmed by the user) | 12/13 / 0.962 / 0.972 / 1 | **13/13 / 1.000 / 1.000 / 0** |
+
+The first version of fix 4 dropped partial matches entirely and lost relevant documents (synthetic MRR 0.938, nDCG 0.944:
+"Übungen zur bedingten Wahrscheinlichkeit" lost the exercise sheet); replaced by the visible "einzelne Wörter passen"
+kind. The V8.1 known miss ("Nullstellen in Abhängigkeit von a" ranked the religion note first) is fixed.
+
+Tests: engine **273 passed** (266 before; 7 new in `tests/test_notebook_v813.py`), Swift **21 passed** (20 before; 1 new
+contract test; fixtures regenerated). No migration; schema stays 13. After all inspection: 209 originals byte-identical,
+notes / assignments / categories / aliases / links / version groups / page recognition / `hw_items` / `hw_documents`
+identical to the baseline taken before the work.
+
+### Not verified / remaining
+
+* V8.1.3 is built (`scripts/build_app.sh`) and checked on copies of the real data, **not installed** — installing needs
+  ATLAS to be quit, which was left to the user.
+* A *handwritten* import (recognition pipeline, ~15 min per document with the local model) was not run; only Markdown
+  imports. The import dialog's handwriting route was not exercised in this session.
+* The search race (3) was fixed from the code; it did not reproduce by hand in two attempts.
+* Importing into the real notebook files a typed document automatically when recognition is not needed and the evidence is
+  clear — in the test copy both test imports created a new folder (Kettenregel; Produktregel und Kettenregel). This is the
+  V8 continuous-organisation behaviour, unchanged; it matters before the user imports anything into the real notebook.
+* The review crop of a word in reading #5 ("des") is a narrow vertical strip — a stored word box from the 20 Nov run, not a
+  display error; left as is.
+* "Zu überprüfen" in the sidebar still counts the two readings (#5, #6) — they have no filing; unchanged.

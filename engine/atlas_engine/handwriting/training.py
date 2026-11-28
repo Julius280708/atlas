@@ -22,6 +22,7 @@ from ..db import Database, jdumps, jloads, now_iso
 from . import pages as P
 from . import personal as PS
 from .reader import strip_reply
+from ..textutil import de_count
 
 FINETUNE_MIN_EQUATIONS = 300
 LINE_PROMPT = ("Transcribe this single line of handwriting exactly as written (keep the writer's spelling and abbreviations). "
@@ -283,7 +284,7 @@ async def evaluate_profile(db: Database, llm, paths, progress, limit: int = 120,
     docs = sorted({_doc_key(r) for r in rows})
     if len(rows) < 6 or len(docs) < 2:
         raise ValueError(f"Zu wenige bestätigte Korrekturen für eine Messung auf ungesehenen Dokumenten: {len(rows)} "
-                         f"Beispiele aus {len(docs)} Dokument(en) (mindestens 6 aus 2 Dokumenten).")
+                         + de_count(f"Beispiele aus {len(docs)} Dokument(en) (mindestens 6 aus 2 Dokumenten)."))
     model = llm.handwriting_model() if hasattr(llm, "handwriting_model") else None
     cat = lambda k: "math" if k == "equation" else "text"  # noqa: E731
     res = {a: [] for a in ("base", "all", "relevant")}

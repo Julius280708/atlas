@@ -74,6 +74,9 @@ struct ScreenContractTests {
     @Test func testPlainLabelsRemoveTeX() {
         #expect(plainLabel("$\\mathbb{R}^n$ vs. $\\mathbb{C}^n$") == "ℝⁿ vs. ℂⁿ")
         #expect(plainLabel("Eigenvalue") == "Eigenvalue")
+        // V8.1.3: a root must survive, as must exponents in braces; Markdown and LaTeX quotes are cleaned
+        #expect(plainLabel("$$ \\left| z \\right|= \\sqrt{a^{2}+b^{2}} $$", limit: 80) == " | z |= √(a²+b²) ")
+        #expect(plainLabel("*Legende:* Zahl\\ der\\ Elektronen ,,Elektronengas''", limit: 80) == "Legende: Zahl der Elektronen „Elektronengas“")
     }
 
     // MARK: Library & Research
@@ -233,6 +236,31 @@ struct ScreenContractTests {
         #expect(fav.count == 1 && fav[0].favorite == 1 && fav[0].genre == "theory")
         #expect(fav[0].subjectPathFull == ["Physik", "Quantenmechanik"] && fav[0].topicCount == 1)
         #expect(DocKind.genre(fav[0].genre) == "Theorie")
+    }
+
+    /// V8.1.3: readings of one original, a document listed through a further subject, region readings — the exact
+    /// JSON shape the engine sends (snake_case), through the app's own decoder.
+    @Test func testReadingsScopeAndRegionDetails() throws {
+        let json = #"""
+        [{"id": 6, "title": "Test", "origin": "handwriting", "status": "needs_review", "created_at": "2026-11-23T18:59:37+00:00",
+          "updated_at": "2026-11-27T14:14:33+00:00", "page_count": 2, "review_count": 0, "tags": [],
+          "reading": {"group_id": 1, "state": "proposed", "canonical_note_id": 3, "canonical": false, "size": 3,
+                      "source": "Handschrift-Studio", "date": "2026-11-23T18:59:37+00:00"}},
+         {"id": 3, "title": "Metallische Bindung und Elektronengas", "origin": "import", "status": "needs_review",
+          "created_at": "2026-11-27T08:01:53+00:00", "updated_at": "2026-11-27T08:01:53+00:00", "page_count": 2,
+          "review_count": 2, "tags": [], "subject_path_full": ["Physik", "Festkörperphysik"], "reading": null,
+          "in_scope_as": {"path": ["Mathematik", "Mechanik"], "role": "secondary"}}]
+        """#
+        let notes = try API.decode([NoteSummary].self, Data(json.utf8), "readings")
+        let r = try #require(notes[0].reading)
+        #expect(r.line(noteId: 6).hasPrefix("#6 · Handschrift-Studio · ") && r.line(noteId: 6).hasSuffix("weitere Lesung von #3 (Vorschlag)"))
+        #expect(notes[1].reading == nil && notes[1].inScopeAs?.label == "Mathematik › Mechanik (weiteres Fach)")
+        let l = try decode(HWLayout.self, "hw_layout_v5")
+        let regions = l.pages.flatMap(\.regions)
+        #expect(regions.contains { ($0.reading ?? "").isEmpty == false })
+        #expect(!regions.contains { ($0.reading ?? "").contains("\\pruefen") }, Comment(rawValue: "review markers are not part of the reading"))
+        #expect(!regions.contains { ($0.reasons ?? []).contains { $0.contains("(n)") } })
+        #expect(Fmt.relative(ISO8601DateFormatter().string(from: Date().addingTimeInterval(2))) == "gerade eben")
     }
 
     @Test func testNotebookSearchCategoriesAndOrganiser() throws {

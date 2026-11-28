@@ -19,9 +19,9 @@
   }
  ],
  "warnings": [],
- "seconds": 2.3,
- "pdf": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmphix0_xvv/data/handwritten/0001-Krafte_01-10-2026/Krafte_01-10-2026.pdf",
+ "seconds": 2.8,
+ "pdf": "/var/folders/jh/rytcyrnj3v33x5833xf2xy_40000gn/T/tmp6gc75yqc/data/handwritten/0001-Krafte_01-10-2026/Krafte_01-10-2026.pdf",
  "log_tail": "Package marginnote Info: xpos seems to be 68.28644pt on input line 128.\nLaTeX Font Info:    Font shape `T1/LibertinusSerif-TLF/m/n' will be\n(Font)              scaled to size 10.0pt on input line 130.\nLaTeX Font Info:    Trying to load font information for T1+fvm on input line 142.\n (/usr/local/texlive/2025/texmf-dist/tex/latex/bera/t1fvm.fd\nFile: t1fvm.fd 2004/09/07 scalable font definitions for T1/fvm.\n)\nLaTeX Font Info:    Font shape `T1/fvm/m/n' will be\n(Font)              scaled to size 8.6pt on input line 142.\nPackage microtype Info: Loading generic protrusion settings for font family\n(microtype)             `fvm' (encoding: T1).\n(microtype)             For optimal results, create family-specific settings.\n(microtype)             See the microtype manual for details.\n (.build/Krafte_01-10-2026.unc\nLaTeX Font Info:    Font shape `T1/LibertinusSerif-TLF/b/n' will be\n(Font)              scaled to size 10.0pt on input line 1.\n)\n\\tf@unc=\\write5\n\\openout5 = `Krafte_01-10-2026.unc'.\n\n\n./Krafte_01-10-2026.tex:143: Undefined control sequence.\nl.143 \\oops\n           \nThe control sequence at the end of the top line\nof your error message was never \\def'ed. If you have\nmisspelled it (e.g., `\\hobx'), type `I' and the correct\nspelling (e.g., `I\\hbox'). Otherwise just continue,\nand I'll forget about whatever was undefined.\n\n \nHere is how much of TeX's memory you used:\n 55930 strings out of 473190\n 1348723 string characters out of 5715800\n 2064782 words of memory out of 5000000\n 78320 multiletter control sequences out of 15000+600000\n 625624 words of font info for 112 fonts, out of 8000000 for 9000\n 1141 hyphenation exceptions out of 8191\n 108i,11n,107p,10936b,1114s stack positions out of 10000i,1000n,20000p,200000b,200000s\n./Krafte_01-10-2026.tex:143:  ==> Fatal error occurred, no output PDF file produced!",
  "pdf_updated": false,
- "compiled_at": "2026-11-26T16:20:01+00:00"
+ "compiled_at": "2026-11-28T10:39:20+00:00"
 }

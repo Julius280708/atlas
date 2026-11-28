@@ -153,9 +153,19 @@ def list_notes(db: Database, *, q: str | None = None, subject: str | None = None
     for t in db.q("SELECT nt.note_id, t.name FROM note_tags nt JOIN tags t ON t.id=nt.tag_id"):
         tags.setdefault(t["note_id"], []).append(t["name"])
     from . import taxonomy as TX
+    from . import duplicates as DUP
+    reading = DUP.readings(db)
+    in_scope = set(TX.descendants(db, subject_id)) if subject_id else set()
     labels: dict[int, list[str]] = {}
     for r in rows:
+        if subject_id and r["primary_subject_id"] not in in_scope:
+            # V8.1.3: listed here only through a further subject/topic — say which, instead of showing the document
+            # under its primary heading ("Physik › Festkörperphysik" inside "Mathematik › Mechanik") without a reason
+            a = db.one("SELECT subject_id, role FROM note_subjects WHERE note_id=? AND state IN ('auto','user') AND role != 'primary' "
+                       f"AND subject_id IN ({','.join('?' * len(in_scope))}) ORDER BY role", (r["id"], *in_scope))
+            r["in_scope_as"] = {"path": TX.path_of(db, a["subject_id"]), "role": a["role"]} if a else None
         r["tags"] = tags.get(r["id"], [])
+        r["reading"] = reading.get(r["id"])          # V8.1.3: tells "Test" from "Test" (source, date, number)
         sid = r["primary_subject_id"]
         if sid:
             if sid not in labels:
@@ -173,6 +183,8 @@ def plain_preview(md: str) -> str:
     t = re.sub(r"^:::.*$", " ", md, flags=re.M)
     t = re.sub(r"\$\$.*?\$\$", " … ", t, flags=re.S)
     t = re.sub(r"^#+\s*", "", t, flags=re.M)
+    # handwriting output writes German quotes the LaTeX way (,,Elektronengas`` / ,,…'') — before ` is stripped
+    t = t.replace(",,", "„").replace("``", "“").replace("''", "“")
     t = re.sub(r"[*_`>]|<!--.*?-->", "", t)
     t = re.sub(r"\[\?alt:.*?\?\]", "", t, flags=re.S)
     return re.sub(r"\s+", " ", t).strip()[:200]

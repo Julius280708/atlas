@@ -27,6 +27,7 @@ from pathlib import Path
 
 from . import latexfix as LF
 from . import lines as LN
+from ..textutil import de_count
 
 AGREE_OK = 0.8      # region confirmed when the second reading agrees at least this much (calibrated on dev, §5)
 AGREE_LOW = 0.5     # below: the readers read different things
@@ -401,10 +402,10 @@ def verify(rec: dict, pages_out: list[dict], figures: dict, tex: str, compile_re
         if rid in not_pdf:
             why.append("nicht im PDF")
         if r.get("items"):
-            why.append(f"{r['items']} offene Stelle(n)")
+            why.append(de_count(f"{r['items']} offene Stelle(n)"))
         bad_f = [e for e in led_by.get(rid, []) if e["status"] not in ("reconstructed", "text")]
         if bad_f:
-            why.append(f"{len(bad_f)} Formel(n) unsicher/fehlend")
+            why.append(de_count(f"{len(bad_f)} Formel(n) unsicher/fehlend"))
         agr = round(_sim(_clean_marks(final), LF.sanitize(sec)), 3) if sec.strip() else None
         if agr is None:
             why.append("keine unabhängige Lesung")
@@ -431,7 +432,7 @@ def verify(rec: dict, pages_out: list[dict], figures: dict, tex: str, compile_re
         if tc is not None and tc < 0.9:
             reasons.append(f"Textabdeckung {tc:.0%}")
         if fcov["missing"]:
-            reasons.append(f"{fcov['missing']} Formel(n) fehlen")
+            reasons.append(de_count(f"{fcov['missing']} Formel(n)") + (" fehlt" if fcov["missing"] == 1 else " fehlen"))
         if fpres < 0.95:
             reasons.append(f"Formeln erhalten {fpres:.0%}")
         if rep["diagrams"]["lost"]:
@@ -446,11 +447,11 @@ def verify(rec: dict, pages_out: list[dict], figures: dict, tex: str, compile_re
             if open_items:
                 soft.append(f"{open_items} Stellen zu prüfen")
             if fcov["unresolved"]:
-                soft.append(f"{fcov['unresolved']} Formel(n) nur als Original")
+                soft.append(de_count(f"{fcov['unresolved']} Formel(n) nur als Original"))
             if rep["segmentation"]["status"] == "WARNING":
                 soft.append("Segmentierung prüfen")
             if rep["diagrams"]["original_image"]:
-                soft.append(f"{rep['diagrams']['original_image']} Zeichnung(en) nur als Original")
+                soft.append(de_count(f"{rep['diagrams']['original_image']} Zeichnung(en) nur als Original"))
             if n_r and n_ok < n_r:
                 soft.append(f"{n_r - n_ok} von {n_r} Bereichen nicht bestätigt")
             if soft:

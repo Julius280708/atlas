@@ -31,6 +31,7 @@ struct SearchHit: Decodable, Identifiable, Hashable {
     let matched: [String]
     var role: String? = nil           // V8.1: explains | exercises | solution | formulas | summary | mentions | similar
     var roleLabel: String? = nil
+    var reading: ReadingInfo? = nil
     var id: Int { noteId }
 }
 
@@ -115,6 +116,7 @@ struct NotebookView: View {
     @State private var scope: NoteScope = .all
     @State private var mode: Mode = .browse
     @State private var query = ""
+    @State private var searchSeq = 0          // V8.1.3: only the answer to the newest search is shown
     @State private var search: SearchResponse?
     @State private var searching = false
     @AppStorage("notebook.layout") private var layout = "list"
@@ -213,9 +215,9 @@ struct NotebookView: View {
                 TextField("Im Notizbuch suchen", text: $query)
                     .textFieldStyle(.plain).focused($searchFocused)
                     .onSubmit { Task { await runSearch() } }
-                    .onChange(of: query) { if query.isEmpty { search = nil } }
+                    .onChange(of: query) { if query.isEmpty { searchSeq += 1; search = nil } }
                 if !query.isEmpty {
-                    Button { query = ""; search = nil } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.ink3) }
+                    Button { searchSeq += 1; query = ""; search = nil } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.ink3) }
                         .buttonStyle(.plain)
                 }
             }
@@ -249,7 +251,7 @@ struct NotebookView: View {
             }
             Divider()
             VStack(alignment: .leading, spacing: 6) {
-                if let job = importJob { JobProgress(job: job, fallback: "Wird verarbeitet…").font(Theme.caption) }
+                if let job = importJob { JobProgress(job: job, fallback: "Wird verarbeitet…", compact: true) }
                 if let b = overview?.bulk {
                     Label(b.kind == "notebook_apply" ? "Wird eingeordnet…" : (b.message ?? "Wird analysiert…"), systemImage: "wand.and.stars")
                         .font(Theme.caption).foregroundStyle(Theme.accent).lineLimit(1)
@@ -327,7 +329,9 @@ struct NotebookView: View {
                                     }
                                     .padding(.horizontal, 20).padding(.bottom, 14)
                                 } else {
-                                    ForEach(g.1) { n in
+                                    // keyed by the whole row (V8.1.3): keyed by id, a document that moved into another
+                                    // section kept its previous rendering ("hier über …" missing on the first visit)
+                                    ForEach(g.1, id: \.self) { n in
                                         NoteListRow(note: n, favorite: { toggleFavorite(n) })
                                             .contentShape(Rectangle()).onTapGesture { open(n.id) }.contextMenu { menu(n) }
                                         Divider().padding(.leading, 52)
@@ -344,6 +348,7 @@ struct NotebookView: View {
                     }
                     .padding(.vertical, 6)
                 }
+
             }
         }
         .background(dropTargeted ? Theme.accentSoft.opacity(0.4) : Theme.canvas)
@@ -415,6 +420,8 @@ struct NotebookView: View {
         Button("Neu einordnen") { Task { _ = try? await api?.post("notes/\(n.id)/organise/force", as: JSONValue.self); model.flash("Wird neu eingeordnet") } }
     }
 
+    static let readingsGroup = "Weitere Lesungen – werden nicht getrennt eingeordnet"
+
     private var groups: [(String, [NoteSummary])] {
         switch grouping {
         case "none": return [("", notes)]
@@ -439,6 +446,8 @@ struct NotebookView: View {
             // by subject: inside a category its next level, elsewhere the top level (Fach › Gebiet)
             let depth: Int = { if case .subject = scope { return 3 }; return 2 }()
             let d = Dictionary(grouping: notes) { n -> String in
+                if let r = n.reading, !r.canonical { return Self.readingsGroup }
+                if let s = n.inScopeAs { return s.label }
                 let p = n.subjectPathFull ?? []
                 if p.isEmpty { return n.subjectState == "suggested" ? "Mit Vorschlag – zu überprüfen" : "Zu überprüfen" }
                 if n.subjectState == "suggested" { return "Mit Vorschlag – zu überprüfen" }
@@ -447,6 +456,7 @@ struct NotebookView: View {
             return d.keys.sorted { a, b in
                 let ra = a.hasPrefix("Mit Vorschlag") || a == "Zu überprüfen", rb = b.hasPrefix("Mit Vorschlag") || b == "Zu überprüfen"
                 if ra != rb { return !ra }
+                if (a == Self.readingsGroup) != (b == Self.readingsGroup) { return b == Self.readingsGroup }
                 return a.localizedStandardCompare(b) == .orderedAscending
             }.map { ($0, d[$0]!) }
         }
@@ -455,7 +465,7 @@ struct NotebookView: View {
     // MARK: actions
 
     private func setScope(_ s: NoteScope) {
-        scope = s; search = nil; query = ""; mode = .browse
+        scope = s; searchSeq += 1; search = nil; query = ""; mode = .browse
         Task { await load() }
     }
 
@@ -516,10 +526,17 @@ struct NotebookView: View {
     private func runSearch() async {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty, let api else { search = nil; return }
+        searchSeq += 1
+        let seq = searchSeq
         searching = true
         mode = .browse
-        defer { searching = false }
-        do { search = try await api.get("notebook/search", query: ["q": q]) } catch { self.error = error.localizedDescription }
+        defer { if seq == searchSeq { searching = false } }
+        do {
+            let r: SearchResponse = try await api.get("notebook/search", query: ["q": q])
+            // an older, slower search must not replace the results of a newer one (seen: field "Angebot und
+            // Nachfrage", list still "komplexe Zahlen")
+            if seq == searchSeq { search = r }
+        } catch { if seq == searchSeq { self.error = error.localizedDescription } }
     }
 
     private func toggleFavorite(_ n: NoteSummary) {
@@ -764,9 +781,19 @@ struct NoteListRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(note.title).font(Theme.body.weight(.medium)).lineLimit(1)
-                    if note.duplicateOf != nil { Image(systemName: "doc.on.doc").font(.system(size: 10)).foregroundStyle(Theme.caution).help("Mögliche Dublette") }
+                    if note.reading == nil, note.duplicateOf != nil {
+                        Image(systemName: "doc.on.doc").font(.system(size: 10)).foregroundStyle(Theme.caution).help("Mögliche Dublette")
+                    }
                 }
                 NoteMetaLine(note: note)
+                if let r = note.reading {
+                    // V8.1.3: "Test" and "Test" were indistinguishable — number, source, date, which one is shown
+                    Label(r.line(noteId: note.id), systemImage: "doc.on.doc").font(Theme.caption).foregroundStyle(Theme.ink2).lineLimit(1)
+                }
+                if let s = note.inScopeAs {
+                    Text("hier über \(s.label)").font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1)
+                        .help("Hauptsächlich eingeordnet unter \((note.subjectPathFull ?? []).joined(separator: " › ")); in dieser Kategorie über eine weitere Zuordnung")
+                }
                 if let p = note.preview, !p.isEmpty {
                     Text(plainLabel(p.replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "#", with: ""), limit: 300))
                         .font(Theme.caption).foregroundStyle(Theme.ink2).lineLimit(2)
@@ -863,6 +890,9 @@ struct SearchResultsView: View {
                             Image(systemName: DocKind.symbol(r.docType)).foregroundStyle(Theme.accent).frame(width: 22).padding(.top, 2)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(r.title).font(Theme.body.weight(.medium))
+                                if let rd = r.reading {
+                                    Label(rd.line(noteId: r.noteId), systemImage: "doc.on.doc").font(Theme.caption).foregroundStyle(Theme.ink2).lineLimit(1)
+                                }
                                 HStack(spacing: 6) {
                                     Text(DocKind.label(r.docType)).foregroundStyle(Theme.ink2)
                                     if let s = r.subject { Text("·").foregroundStyle(Theme.ink3); Text(s).foregroundStyle(Theme.accent).lineLimit(1) }
@@ -870,7 +900,7 @@ struct SearchResultsView: View {
                                     if let g = DocKind.genre(r.genre) { Tag(text: g) }
                                     if let p = r.page { Text("Seite \(p)").foregroundStyle(Theme.ink2) }
                                     if let rl = r.roleLabel {
-                                        Text(rl).foregroundStyle(r.role == "similar" ? Theme.ink3 : (r.role == "mentions" ? Theme.ink2 : Theme.accent))
+                                        Text(rl).foregroundStyle(r.role == "similar" || r.role == "partial" ? Theme.ink3 : (r.role == "mentions" ? Theme.ink2 : Theme.accent))
                                     }
                                 }
                                 .font(Theme.caption).lineLimit(1)

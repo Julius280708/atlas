@@ -17,7 +17,10 @@
      "status": "read",
      "frame": null,
      "verified": true,
-     "reasons": []
+     "reasons": [],
+     "reading": "Eine gelesene Zeile mit Text",
+     "second": null,
+     "open_items": 0
     },
     {
      "rid": "p1-r02",
@@ -32,8 +35,11 @@
      "frame": "p1-F1",
      "verified": false,
      "reasons": [
-      "1 offene Stelle(n)"
-     ]
+      "1 offene Stelle"
+     ],
+     "reading": "Eine gelesene Zeile mit Text",
+     "second": "Eine gelesene Zeile mit Text",
+     "open_items": 1
     },
     {
      "rid": "p1-r03",
@@ -48,8 +54,11 @@
      "frame": "p1-F1",
      "verified": false,
      "reasons": [
-      "1 offene Stelle(n)"
-     ]
+      "1 offene Stelle"
+     ],
+     "reading": "Eine gelesene Zeile mit Text",
+     "second": "Eine gelesene Zeile mit Text",
+     "open_items": 1
     },
     {
      "rid": "p1-r04",
@@ -64,8 +73,11 @@
      "frame": "p1-F1",
      "verified": false,
      "reasons": [
-      "1 offene Stelle(n)"
-     ]
+      "1 offene Stelle"
+     ],
+     "reading": "Eine gelesene Zeile mit Text",
+     "second": "Eine gelesene Zeile mit Text",
+     "open_items": 1
     },
     {
      "rid": "p1-r05",
@@ -80,8 +92,11 @@
      "frame": null,
      "verified": false,
      "reasons": [
-      "1 offene Stelle(n)"
-     ]
+      "1 offene Stelle"
+     ],
+     "reading": "Eine gelesene Zeile mit Text",
+     "second": "Eine gelesene Zeile mit Text",
+     "open_items": 1
     },
     {
      "rid": "p1-r06",
@@ -96,8 +111,11 @@
      "frame": null,
      "verified": false,
      "reasons": [
-      "1 offene Stelle(n)"
-     ]
+      "1 offene Stelle"
+     ],
+     "reading": "Eine gelesene Zeile mit Text",
+     "second": "Eine gelesene Zeile mit Text",
+     "open_items": 1
     },
     {
      "rid": "p1-r07",
@@ -112,8 +130,11 @@
      "frame": null,
      "verified": false,
      "reasons": [
-      "1 offene Stelle(n)"
-     ]
+      "1 offene Stelle"
+     ],
+     "reading": "Eine gelesene Zeile mit Text",
+     "second": "Eine gelesene Zeile mit Text",
+     "open_items": 1
     },
     {
      "rid": "p1-r08",
@@ -128,8 +149,11 @@
      "frame": null,
      "verified": false,
      "reasons": [
-      "1 offene Stelle(n)"
-     ]
+      "1 offene Stelle"
+     ],
+     "reading": "Eine gelesene Zeile mit Text",
+     "second": "Eine gelesene Zeile mit Text",
+     "open_items": 1
     }
    ],
    "figures": [

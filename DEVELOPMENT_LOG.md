@@ -1068,3 +1068,14 @@ three documents; "Religion" beside "Theologie"; "Funktionsscharren" as a folder;
 - Fixed on the way: version upgrade skipped as "small change"; stale analyses would have been applied; deleting the shown
   reading orphaned versions; restore points did not cover version groups.
 - Not visually inspected (window capture permission lost during the session).
+
+## V8.1.3 — visual verification of the installed V8.1.2, UI fixes (2026-11-28)
+
+Report: docs/notebook-v8.1.md §12, screenshots docs/screenshots/v8.1.3 (before/after, dark and light). Inspected with real
+clicks on a copy of the real notebook (installed V8.1.2, then V8.1.3): dark mode, search, handwriting studio (regions),
+import dialog + two test imports, assignment sheet. 15 defects fixed — wrong "nicht gelesen" regions for V2/V4 readings,
+no region detail, search race, "erwähnt es" for one shared word, lost root sign in excerpts, indistinguishable readings
+("#5 · Handschrift-Studio · 20. Nov. 2026 · weitere Lesung von #3"), "hohe Sicherheit" next to an open subject, bracket
+plurals, "in 0 Sekunden", squeezed progress row, unexplained further-subject rows, stale list rows. Search on the real
+notebook 13/13 P@1 (was 12/13), synthetic unchanged. Nothing applied to the notebook; not installed. Tests: engine 273,
+Swift 21.

@@ -1,0 +1,1474 @@
+{
+ "synthetic": {
+  "v8": {
+   "summary": {
+    "queries": 16,
+    "negative_queries": 2,
+    "p_at_1": "15/16",
+    "mrr": 0.969,
+    "ndcg5": 0.987,
+    "noise_above_relevant": 0,
+    "negative_results_shown": [
+     0,
+     0
+    ]
+   },
+   "rows": [
+    {
+     "query": "Angebot und Nachfrage",
+     "ranked": [
+      "mikro_vl3.md",
+      "mikro_vl4.md",
+      "matrizen_multiplikation.md",
+      "bedingte_wk_theorie.md",
+      "makro_geldpolitik.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 2,
+      "of": 2
+     }
+    },
+    {
+     "query": "Wo habe ich über das Marktgleichgewicht geschrieben?",
+     "ranked": [
+      "mikro_vl3.md",
+      "mikro_vl4.md",
+      "matrizen_multiplikation.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Preiselastizität",
+     "ranked": [
+      "mikro_vl4.md",
+      "matrizen_multiplikation.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Monopol",
+     "ranked": [
+      "mikro_vl4.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Inflation und Geldmenge",
+     "ranked": [
+      "makro_geldpolitik.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Kettenregel",
+     "ranked": [
+      "analysis_drei_themen.md",
+      "matrizen_multiplikation.md",
+      "bedingte_wk_theorie.md",
+      "stochastik_uebungsblatt.md",
+      "schwingung_dgl.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Kurvendiskussion Wendepunkte",
+     "ranked": [
+      "analysis_drei_themen.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Satz von Bayes",
+     "ranked": [
+      "bedingte_wk_theorie.md",
+      "stochastik_uebungsblatt.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 2,
+      "of": 2
+     }
+    },
+    {
+     "query": "Übungen zur bedingten Wahrscheinlichkeit",
+     "ranked": [
+      "bedingte_wk_theorie.md",
+      "stochastik_uebungsblatt.md"
+     ],
+     "m": {
+      "p_at_1": 0,
+      "rr": 0.5,
+      "ndcg5": 0.797,
+      "noise_above": 0,
+      "found": 2,
+      "of": 2
+     }
+    },
+    {
+     "query": "kinetische Energie",
+     "ranked": [
+      "energie_erklaerung.md",
+      "formelsammlung_mechanik.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 2,
+      "of": 2
+     }
+    },
+    {
+     "query": "E_{kin} = \\frac{1}{2} m v^2",
+     "ranked": [
+      "formelsammlung_mechanik.md",
+      "energie_erklaerung.md",
+      "gauss_loesung.md",
+      "mikro_vl4.md",
+      "bedingte_wk_theorie.md",
+      "analysis_drei_themen.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 2,
+      "of": 2
+     }
+    },
+    {
+     "query": "Matrixmultiplikation",
+     "ranked": [
+      "matrizen_multiplikation.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Lösung lineares Gleichungssystem",
+     "ranked": [
+      "gauss_loesung.md",
+      "matrizen_multiplikation.md",
+      "analysis_drei_themen.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "harmonischer Oszillator Differentialgleichung",
+     "ranked": [
+      "schwingung_dgl.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Federkonstante",
+     "ranked": [
+      "schwingung_dgl.md",
+      "matrizen_multiplikation.md",
+      "bedingte_wk_theorie.md",
+      "stochastik_uebungsblatt.md",
+      "makro_geldpolitik.md",
+      "analysis_drei_themen.md",
+      "mikro_vl4.md",
+      "formelsammlung_mechanik.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "explain conditional probability",
+     "ranked": [
+      "bedingte_wk_theorie.md",
+      "stochastik_uebungsblatt.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 2,
+      "of": 2
+     }
+    },
+    {
+     "query": "Photosynthese",
+     "ranked": [],
+     "m": {
+      "negative": true,
+      "shown": 0
+     }
+    },
+    {
+     "query": "Französische Revolution",
+     "ranked": [],
+     "m": {
+      "negative": true,
+      "shown": 0
+     }
+    }
+   ]
+  },
+  "v8.1": {
+   "summary": {
+    "queries": 16,
+    "negative_queries": 2,
+    "p_at_1": "15/16",
+    "mrr": 0.969,
+    "ndcg5": 0.987,
+    "noise_above_relevant": 0,
+    "negative_results_shown": [
+     3,
+     3
+    ]
+   },
+   "rows": [
+    {
+     "query": "Angebot und Nachfrage",
+     "ranked": [
+      "mikro_vl3.md",
+      "mikro_vl4.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 2,
+      "of": 2
+     },
+     "roles": [
+      "explains",
+      "partial"
+     ],
+     "pages": [
+      null,
+      null
+     ]
+    },
+    {
+     "query": "Wo habe ich über das Marktgleichgewicht geschrieben?",
+     "ranked": [
+      "mikro_vl3.md",
+      "mikro_vl4.md",
+      "matrizen_multiplikation.md",
+      "makro_geldpolitik.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "mentions",
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "query": "Preiselastizität",
+     "ranked": [
+      "mikro_vl4.md",
+      "matrizen_multiplikation.md",
+      "schwingung_dgl.md",
+      "stochastik_uebungsblatt.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "mentions",
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "query": "Monopol",
+     "ranked": [
+      "mikro_vl4.md",
+      "mikro_vl3.md",
+      "matrizen_multiplikation.md",
+      "schwingung_dgl.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "mentions",
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "query": "Inflation und Geldmenge",
+     "ranked": [
+      "makro_geldpolitik.md",
+      "mikro_vl3.md",
+      "mikro_vl4.md",
+      "matrizen_multiplikation.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "mentions",
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "query": "Kettenregel",
+     "ranked": [
+      "analysis_drei_themen.md",
+      "matrizen_multiplikation.md",
+      "stochastik_uebungsblatt.md",
+      "bedingte_wk_theorie.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "mentions",
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "query": "Kurvendiskussion Wendepunkte",
+     "ranked": [
+      "analysis_drei_themen.md",
+      "stochastik_uebungsblatt.md",
+      "erinnerung.md",
+      "schwingung_dgl.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "partial",
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "query": "Satz von Bayes",
+     "ranked": [
+      "bedingte_wk_theorie.md",
+      "stochastik_uebungsblatt.md",
+      "schwingung_dgl.md",
+      "erinnerung.md",
+      "matrizen_multiplikation.md",
+      "analysis_drei_themen.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 2,
+      "of": 2
+     },
+     "roles": [
+      "mentions",
+      "mentions",
+      "partial",
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "query": "Übungen zur bedingten Wahrscheinlichkeit",
+     "ranked": [
+      "bedingte_wk_theorie.md",
+      "stochastik_uebungsblatt.md"
+     ],
+     "m": {
+      "p_at_1": 0,
+      "rr": 0.5,
+      "ndcg5": 0.797,
+      "noise_above": 0,
+      "found": 2,
+      "of": 2
+     },
+     "roles": [
+      "explains",
+      "partial"
+     ],
+     "pages": [
+      null,
+      null
+     ]
+    },
+    {
+     "query": "kinetische Energie",
+     "ranked": [
+      "formelsammlung_mechanik.md",
+      "energie_erklaerung.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 2,
+      "of": 2
+     },
+     "roles": [
+      "formulas",
+      "explains"
+     ],
+     "pages": [
+      null,
+      null
+     ]
+    },
+    {
+     "query": "E_{kin} = \\frac{1}{2} m v^2",
+     "ranked": [
+      "energie_erklaerung.md",
+      "formelsammlung_mechanik.md",
+      "gauss_loesung.md",
+      "mikro_vl4.md",
+      "bedingte_wk_theorie.md",
+      "analysis_drei_themen.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 2,
+      "of": 2
+     },
+     "roles": [
+      "explains",
+      "formulas",
+      "partial",
+      "partial",
+      "partial",
+      "partial"
+     ],
+     "pages": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "query": "Matrixmultiplikation",
+     "ranked": [
+      "matrizen_multiplikation.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "explains"
+     ],
+     "pages": [
+      null
+     ]
+    },
+    {
+     "query": "Lösung lineares Gleichungssystem",
+     "ranked": [
+      "gauss_loesung.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "solution"
+     ],
+     "pages": [
+      null
+     ]
+    },
+    {
+     "query": "harmonischer Oszillator Differentialgleichung",
+     "ranked": [
+      "schwingung_dgl.md",
+      "formelsammlung_mechanik.md",
+      "gauss_loesung.md",
+      "erinnerung.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "mentions",
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "query": "Federkonstante",
+     "ranked": [
+      "schwingung_dgl.md",
+      "matrizen_multiplikation.md",
+      "stochastik_uebungsblatt.md",
+      "makro_geldpolitik.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "mentions",
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "query": "explain conditional probability",
+     "ranked": [
+      "bedingte_wk_theorie.md",
+      "stochastik_uebungsblatt.md",
+      "matrizen_multiplikation.md"
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 2,
+      "of": 2
+     },
+     "roles": [
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "query": "Photosynthese",
+     "ranked": [
+      "matrizen_multiplikation.md",
+      "erinnerung.md",
+      "makro_geldpolitik.md"
+     ],
+     "m": {
+      "negative": true,
+      "shown": 3
+     },
+     "roles": [
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "query": "Französische Revolution",
+     "ranked": [
+      "stochastik_uebungsblatt.md",
+      "schwingung_dgl.md",
+      "erinnerung.md"
+     ],
+     "m": {
+      "negative": true,
+      "shown": 3
+     },
+     "roles": [
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      null,
+      null,
+      null
+     ]
+    }
+   ]
+  }
+ },
+ "real": {
+  "v8": {
+   "summary": {
+    "queries": 13,
+    "negative_queries": 3,
+    "p_at_1": "12/13",
+    "mrr": 0.962,
+    "ndcg5": 0.964,
+    "noise_above_relevant": 2,
+    "negative_results_shown": [
+     2,
+     2,
+     2
+    ]
+   },
+   "rows": [
+    {
+     "query": "komplexe Zahlen Betrag",
+     "ranked": [
+      1
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Gaußsche Zahlenebene",
+     "ranked": [
+      1,
+      2
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Addition von Vektoren in der Zahlenebene",
+     "ranked": [
+      1
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "konjugiert komplexe Zahl",
+     "ranked": [
+      1,
+      5,
+      3,
+      6
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Schleiermacher",
+     "ranked": [
+      2,
+      1
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Gefühl der Abhängigkeit",
+     "ranked": [
+      2,
+      4
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Wo habe ich über Religion geschrieben?",
+     "ranked": [
+      2
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "metallische Bindung",
+     "ranked": [
+      3,
+      5,
+      6,
+      2
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 3,
+      "of": 3
+     }
+    },
+    {
+     "query": "Elektronengas",
+     "ranked": [
+      3,
+      6,
+      5,
+      1,
+      2
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 3,
+      "of": 3
+     }
+    },
+    {
+     "query": "plastischer Bereich",
+     "ranked": [
+      3,
+      1,
+      6,
+      5,
+      2
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 0.906,
+      "noise_above": 1,
+      "found": 3,
+      "of": 3
+     }
+    },
+    {
+     "query": "Funktionsschar",
+     "ranked": [
+      4,
+      1,
+      2
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Nullstellen in Abhängigkeit von a",
+     "ranked": [
+      1,
+      4,
+      2
+     ],
+     "m": {
+      "p_at_1": 0,
+      "rr": 0.5,
+      "ndcg5": 0.631,
+      "noise_above": 1,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "x^3 - 3ax",
+     "ranked": [
+      4
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     }
+    },
+    {
+     "query": "Angebot und Nachfrage",
+     "ranked": [
+      1,
+      2
+     ],
+     "m": {
+      "negative": true,
+      "shown": 2
+     }
+    },
+    {
+     "query": "Kettenregel",
+     "ranked": [
+      1,
+      2
+     ],
+     "m": {
+      "negative": true,
+      "shown": 2
+     }
+    },
+    {
+     "query": "Photosynthese",
+     "ranked": [
+      1,
+      2
+     ],
+     "m": {
+      "negative": true,
+      "shown": 2
+     }
+    }
+   ]
+  },
+  "v8.1": {
+   "summary": {
+    "queries": 13,
+    "negative_queries": 3,
+    "p_at_1": "13/13",
+    "mrr": 1.0,
+    "ndcg5": 1.0,
+    "noise_above_relevant": 0,
+    "negative_results_shown": [
+     3,
+     3,
+     3
+    ]
+   },
+   "rows": [
+    {
+     "query": "komplexe Zahlen Betrag",
+     "ranked": [
+      1,
+      3,
+      6,
+      5
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "explains",
+      "partial",
+      "partial",
+      "partial"
+     ],
+     "pages": [
+      2,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "query": "Gaußsche Zahlenebene",
+     "ranked": [
+      1,
+      2,
+      4,
+      3
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "mentions",
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      1,
+      1,
+      1,
+      2
+     ]
+    },
+    {
+     "query": "Addition von Vektoren in der Zahlenebene",
+     "ranked": [
+      1,
+      2,
+      4,
+      3
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "mentions",
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      1,
+      1,
+      1,
+      2
+     ]
+    },
+    {
+     "query": "konjugiert komplexe Zahl",
+     "ranked": [
+      1,
+      5,
+      3,
+      6,
+      4,
+      2
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "mentions",
+      "partial",
+      "partial",
+      "partial",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "query": "Schleiermacher",
+     "ranked": [
+      2,
+      1,
+      4,
+      3
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "mentions",
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      1,
+      1,
+      1,
+      2
+     ]
+    },
+    {
+     "query": "Gefühl der Abhängigkeit",
+     "ranked": [
+      2,
+      4,
+      1,
+      3
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "mentions",
+      "partial",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "query": "Wo habe ich über Religion geschrieben?",
+     "ranked": [
+      2
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "explains"
+     ],
+     "pages": [
+      1
+     ]
+    },
+    {
+     "query": "metallische Bindung",
+     "ranked": [
+      5,
+      6,
+      3,
+      2
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 3,
+      "of": 3
+     },
+     "roles": [
+      "explains",
+      "explains",
+      "explains",
+      "partial"
+     ],
+     "pages": [
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "query": "Elektronengas",
+     "ranked": [
+      3,
+      6,
+      5
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 3,
+      "of": 3
+     },
+     "roles": [
+      "explains",
+      "mentions",
+      "mentions"
+     ],
+     "pages": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "query": "plastischer Bereich",
+     "ranked": [
+      6,
+      5,
+      3
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 3,
+      "of": 3
+     },
+     "roles": [
+      "explains",
+      "explains",
+      "partial"
+     ],
+     "pages": [
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "query": "Funktionsschar",
+     "ranked": [
+      4
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "explains"
+     ],
+     "pages": [
+      1
+     ]
+    },
+    {
+     "query": "Nullstellen in Abhängigkeit von a",
+     "ranked": [
+      4,
+      2,
+      1,
+      3
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "mentions",
+      "partial",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      1,
+      1,
+      1,
+      2
+     ]
+    },
+    {
+     "query": "x^3 - 3ax",
+     "ranked": [
+      4
+     ],
+     "m": {
+      "p_at_1": 1,
+      "rr": 1.0,
+      "ndcg5": 1.0,
+      "noise_above": 0,
+      "found": 1,
+      "of": 1
+     },
+     "roles": [
+      "explains"
+     ],
+     "pages": [
+      1
+     ]
+    },
+    {
+     "query": "Angebot und Nachfrage",
+     "ranked": [
+      2,
+      1,
+      4
+     ],
+     "m": {
+      "negative": true,
+      "shown": 3
+     },
+     "roles": [
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "query": "Kettenregel",
+     "ranked": [
+      1,
+      2,
+      4
+     ],
+     "m": {
+      "negative": true,
+      "shown": 3
+     },
+     "roles": [
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "query": "Photosynthese",
+     "ranked": [
+      2,
+      1,
+      4
+     ],
+     "m": {
+      "negative": true,
+      "shown": 3
+     },
+     "roles": [
+      "similar",
+      "similar",
+      "similar"
+     ],
+     "pages": [
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  }
+ }
+}

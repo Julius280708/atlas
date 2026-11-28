@@ -31,6 +31,7 @@ import re
 
 from ..db import Database, jloads
 from . import normalize as NZ
+from ..textutil import de_count
 
 # recognition thresholds (share of uncertain words, share of regions read)
 REC_GOOD_UNCERTAIN = 0.03
@@ -154,7 +155,7 @@ def _from_import(db: Database, note_id: int, out: dict) -> None:
     if out["uncertain_math"]:
         r.append(f"{out['uncertain_math']} von {out['math_total']} Formeln brauchen eine Korrektur")
     if out["pages_corrected"] and out["pages_corrected"] < out["pages"]:
-        r.append(f"{out['pages_corrected']} Seite(n) von dir korrigiert")
+        r.append(de_count(f"{out['pages_corrected']} Seite(n) von dir korrigiert"))
     # notebook imports have no per-word uncertainty: a page flagged for review counts as uncertain throughout
     if out["pages"]:
         out["coverage"] = round(1 - out["pages_to_check"] / out["pages"], 3) if out["pages_to_check"] < out["pages"] else None

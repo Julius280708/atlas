@@ -293,6 +293,8 @@ enum Fmt {
 
     static func relative(_ s: String?) -> String {
         guard let d = date(s) else { return "" }
+        // "Bearbeitet in 0 Sekunden": a time stamp a moment ahead of this clock read as the future
+        if d.timeIntervalSinceNow > -45 { return "gerade eben" }
         let f = RelativeDateTimeFormatter()
         f.locale = Fmt.locale
         f.unitsStyle = .full

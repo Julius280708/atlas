@@ -30,6 +30,35 @@ struct NoteSummary: Decodable, Identifiable, Hashable {
     var classConfidence: Double? = nil
     var subjectPathFull: [String]? = nil
     var topicCount: Int? = nil
+    var reading: ReadingInfo? = nil       // V8.1.3: one of several readings of the same original
+    var inScopeAs: InScope? = nil         // V8.1.3: in an opened category only through a further subject/topic
+}
+
+struct InScope: Decodable, Hashable {
+    let path: [String]
+    let role: String
+    var label: String { path.joined(separator: " › ") + (role == "secondary" ? " (weiteres Fach)" : " (weiteres Thema)") }
+}
+
+/// V8.1.3: identifies one reading of an original that was read more than once ("Test", "Test" were indistinguishable).
+/// Readings are named by their document number — the number the organiser and the decisions use ("#3", "#6").
+struct ReadingInfo: Decodable, Hashable {
+    let groupId: Int
+    let state: String
+    let canonicalNoteId: Int?
+    let canonical: Bool
+    let size: Int
+    let source: String
+    let date: String?
+
+    /// "Handschrift-Studio · 23. Nov. 2026"
+    var origin: String { [source, Fmt.day(date)].filter { !$0.isEmpty }.joined(separator: " · ") }
+
+    /// "Lesung #6 · Handschrift-Studio · 23. Nov. 2026 · gleiches Original wie #3 (Vorschlag)"
+    func line(noteId: Int) -> String {
+        let of = canonical ? "\(size) Lesungen desselben Originals, diese wird angezeigt" : "weitere Lesung von #\(canonicalNoteId ?? 0)"
+        return "#\(noteId) · \(origin) · \(of)" + (state == "confirmed" ? "" : " (Vorschlag)")
+    }
 }
 
 struct SubjectNode: Decodable, Identifiable, Hashable {

@@ -99,11 +99,11 @@
    "err_b": 0
   },
   "status": "NOT ESTABLISHED",
-  "note": "Zu wenig echte Korrekturen: 2 aus 2 Dokument(en) — mindestens 6 aus 2 Dokumenten nötig. Wirksamkeit nicht belegt."
+  "note": "Zu wenig echte Korrekturen: 2 aus 2 Dokumenten — mindestens 6 aus 2 Dokumenten nötig. Wirksamkeit nicht belegt."
  },
  "history": [
   {
-   "at": "2026-11-26T16:20:41+00:00",
+   "at": "2026-11-28T10:40:04+00:00",
    "corrections": 2,
    "documents": 2,
    "status": "NOT ESTABLISHED",

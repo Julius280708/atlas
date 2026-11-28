@@ -262,7 +262,7 @@ struct HWProfileView: View {
                 }
             }
             if let v = stats?.validation, v.status != "MEASURED" {
-                Text((v.note ?? "Wirkung nicht gemessen.") + " Bisher: \(v.samples) Korrekturen aus \(v.documents) Dokument(en).")
+                Text((v.note ?? "Wirkung nicht gemessen.") + " Bisher: \(v.samples) " + (v.samples == 1 ? "Korrektur" : "Korrekturen") + " aus \(v.documents) " + (v.documents == 1 ? "Dokument." : "Dokumenten."))
                     .font(Theme.caption).foregroundStyle(Theme.caution).fixedSize(horizontal: false, vertical: true)
             }
             Text("Liest jede bestätigte Stelle dreimal: ohne Personalisierung, mit den Korrekturen aller anderen Dokumente und nur mit passenden Korrekturen (Text bzw. Formeln) anderer Dokumente. Eine Stelle hilft nie beim Lesen ihres eigenen Dokuments. Fehler: Zeichenfehlerrate (Text) bzw. Formelabstand gegenüber deiner Fassung. Braucht Korrekturen aus mindestens zwei Dokumenten.")

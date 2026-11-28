@@ -19,13 +19,25 @@ struct OrganisationBar: View {
         let c = info?["classification"]
         HStack(spacing: 8) {
             Image(systemName: "folder").font(.system(size: 11)).foregroundStyle(Theme.ink3)
-            if let p = primary, p["state"]?.string != "suggested" {
+            if c?["decision"]?["outcome"]?.string == "version" {
+                // V8.1.3: a further reading of another document is never filed on its own — not "Zu überprüfen"
+                Text("Weitere Lesung eines anderen Dokuments – wird nicht getrennt eingeordnet")
+                    .font(Theme.caption).foregroundStyle(Theme.ink2).lineLimit(1)
+                    .help((c?["decision"]?["reasons"]?.array ?? []).compactMap { $0["text"]?.string }.joined(separator: "\n"))
+            } else if let p = primary, p["state"]?.string != "suggested" {
+                let pending = c?["pending"]?.bool == true
                 Text(p["label"]?.string ?? "").font(Theme.caption.weight(.medium)).lineLimit(1)
-                // the confidence stored WITH this filing — a newer, not yet applied analysis is said separately
-                Text(p["state"]?.string == "user" ? "von dir zugeordnet" : "automatisch · \(filedConf(p["confidence"]?.double))"
-                     + (c?["pending"]?.bool == true ? " · neue Analyse noch nicht übernommen" : ""))
+                // the confidence stored WITH this filing. While a newer analysis is pending, that old confidence is
+                // not repeated ("hohe Sicherheit" next to "Fach offen" contradicted itself) — the new verdict is shown
+                Text(p["state"]?.string == "user" ? "von dir zugeordnet"
+                     : (pending ? "automatisch (frühere Analyse)" : "automatisch · \(filedConf(p["confidence"]?.double))"))
                     .font(Theme.caption).foregroundStyle(Theme.ink3).lineLimit(1)
                     .help(c?["reason"]?.string ?? "")
+                if pending, let v = pendingVerdict(c) {
+                    Text(v.text).font(Theme.caption).foregroundStyle(v.caution ? Theme.caution : Theme.ink3).lineLimit(1)
+                        .help("Die neue Analyse ist noch nicht übernommen; sie ändert nichts, bis du „Ordnung übernehmen“ wählst oder selbst zuordnest.\n"
+                              + (c?["decision"]?["reasons"]?.array ?? []).compactMap { $0["text"]?.string }.joined(separator: "\n"))
+                }
             } else if let p = primary {
                 Text("Vorschlag: \(p["label"]?.string ?? "")").font(Theme.caption.weight(.medium)).foregroundStyle(Theme.caution).lineLimit(1)
                     .help((c?["reason"]?.string ?? "") + ((c?["notes"]?.strings ?? []).isEmpty ? "" : "\n" + (c?["notes"]?.strings ?? []).joined(separator: "; ")))
@@ -48,7 +60,8 @@ struct OrganisationBar: View {
                     .popover(isPresented: $showTopics, arrowEdge: .bottom) { topicsPopover(topics) }
             }
             Button(primary == nil ? "Zuordnen…" : "Ändern…") { editing = true }.buttonStyle(.atlasLink).font(Theme.caption)
-            if let d = info?["duplicateTitle"]?.string {
+            if let d = info?["duplicateTitle"]?.string, c?["decision"]?["outcome"]?.string != "version" {
+                // (readings of one original are named by the line below — not twice in different words)
                 Label("Mögliche Dublette von „\(d)“", systemImage: "doc.on.doc").font(Theme.caption).foregroundStyle(Theme.caution).lineLimit(1)
             }
             Spacer(minLength: 4)
@@ -127,7 +140,8 @@ struct OrganisationBar: View {
             detail("Typ", DocKind.label(info?["docType"]?.string))
             detail("Quellformat", info?["sourceFormat"]?.string.map { ["pdf": "PDF", "image": "Bild/Scan", "markdown": "Markdown", "text": "Text", "typed": "in ATLAS geschrieben"][$0] ?? $0 })
             if let files = info?["sourcePath"]?.strings, !files.isEmpty { detail("Original", files.joined(separator: ", ")) }
-            detail("Erkennung", info?["recognitionStatus"]?.string.map { ["none": "nicht nötig", "processing": "läuft", "partial": "unvollständig – offene Stellen",
+            // the same recognition level as the organiser and the version line (not the older "unvollständig")
+            detail("Erkennung", recognitionText(c) ?? info?["recognitionStatus"]?.string.map { ["none": "nicht nötig", "processing": "läuft", "partial": "unvollständig – offene Stellen",
                                                                             "complete": "vollständig", "failed": "fehlgeschlagen"][$0] ?? $0 })
             if let v = info?["confidence"]?.double { detail("Sicherheit", "\(Int((v * 100).rounded())) %") }
             if let r = c?["reason"]?.string, !r.isEmpty { detail("Begründung", r) }
@@ -153,6 +167,34 @@ struct OrganisationBar: View {
     private func filedConf(_ v: Double?) -> String {
         guard let v else { return "Sicherheit unbekannt" }
         return v >= 0.85 ? "hohe Sicherheit" : (v >= 0.5 ? "mittlere Sicherheit" : "geringe Sicherheit")
+    }
+
+    /// "eingeschränkt (offen: 1 Formel, 2 Seiten)" from the stored analysis
+    private func recognitionText(_ c: JSONValue?) -> String? {
+        let d = c?["recognitionDetail"]
+        guard let level = d?["level"]?.string else { return nil }
+        let label = ["nicht_noetig": "getippt – keine Erkennung nötig", "verifiziert": "von dir korrigiert", "gut": "gut",
+                     "eingeschraenkt": "eingeschränkt", "schlecht": "schlecht", "ausstehend": "läuft noch"][level] ?? level
+        let open = openItemsText(.object(["words": d?["uncertainWords"] ?? .null, "formulas": d?["uncertainMath"] ?? .null,
+                                          "regions": d?["openRegions"] ?? .null, "pages": d?["pagesToCheck"] ?? .null]))
+        return open.isEmpty ? label : "\(label) (offen: \(open))"
+    }
+
+    /// What the newer, not yet applied analysis would do — in the organiser's words.
+    private func pendingVerdict(_ c: JSONValue?) -> (text: String, caution: Bool)? {
+        guard let o = c?["decision"]?["outcome"]?.string else { return ("· neue Analyse noch nicht übernommen", false) }
+        let path = (c?["path"]?.strings ?? []).joined(separator: " › ")
+        switch o {
+        case "review":
+            if let open = c?["decision"]?["subjectOpen"]?.strings, open.count >= 2 {
+                return ("· neue Analyse: Fach offen – \(open.joined(separator: " oder ")) (nicht übernommen)", true)
+            }
+            return ("· neue Analyse: zu überprüfen (nicht übernommen)", true)
+        case "suggest": return ("· neue Analyse: Vorschlag\(path.isEmpty ? "" : " " + path) (nicht übernommen)", true)
+        case "auto": return ("· neue Analyse: \(path.isEmpty ? "automatisch" : path) (nicht übernommen)", false)
+        case "wait": return ("· neue Analyse wartet auf die Erkennung", false)
+        default: return ("· neue Analyse noch nicht übernommen", false)
+        }
     }
 
     private func conf(_ c: JSONValue?) -> String {
@@ -685,23 +727,58 @@ struct VersionsLine: View {
                         Text("Weitere Lesung von").foregroundStyle(Theme.ink2)
                         Button(c["title"]?.string ?? "") { model.open(.notebook, .note(canonical ?? 0)) }.buttonStyle(.atlasLink)
                     } else {
+                        // V8.1.3: readings are named by their document number (as in the organiser and its reasons:
+                        // "wie Dokument #3"), with source and date; the one on screen is marked, not a link
                         Text("\(members.count) Lesungen desselben Originals" + (confirmed ? "" : " (Vorschlag)") + ":").foregroundStyle(Theme.ink2)
                         ForEach(Array(members.enumerated()), id: \.offset) { i, m in
-                            let mid = m["id"]?.int ?? 0
-                            Button("\(i + 1)" + (mid == canonical ? " ★" : "")) { model.open(.notebook, .note(mid)) }
-                                .buttonStyle(.atlasLink)
-                                .help("\(m["title"]?.string ?? "") · Erkennung: \(m["recognition"]?["label"]?.string ?? "–")")
-                                .disabled(mid == noteId)
+                            if i > 0 { Text("·").foregroundStyle(Theme.ink3) }
+                            member(m, canonical: canonical)
                         }
                     }
                 }
-                .font(Theme.caption)
+                .font(Theme.caption).lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)      // was centred in the studio header
             } else {
                 // a view with no content never appears, so its .task would never load the group
                 Color.clear.frame(height: 0)
             }
         }
         .task(id: noteId) { group = (try? await api?.get("notes/\(noteId)/versions", as: JSONValue.self))?["group"] }
+    }
+}
+
+extension VersionsLine {
+    /// "#6 Studio 23. Nov. 2026" — a link, or marked when it is the reading on screen
+    @ViewBuilder
+    func member(_ m: JSONValue, canonical: Int?) -> some View {
+        let mid = m["id"]?.int ?? 0
+        let label = Self.memberLabel(m, canonical: canonical)
+        Group {
+            if mid == noteId {
+                Text(label + " (diese)").fontWeight(.semibold).foregroundStyle(Theme.ink)
+            } else {
+                Button(label) { model.open(.notebook, .note(mid)) }.buttonStyle(.atlasLink)
+            }
+        }
+        .help(Self.memberHelp(m, canonical: canonical))
+    }
+
+    static func memberDate(_ m: JSONValue) -> String { Fmt.day(m["recognisedAt"]?.string ?? m["createdAt"]?.string) }
+
+    static func memberLabel(_ m: JSONValue, canonical: Int?) -> String {
+        let mid = m["id"]?.int ?? 0
+        let src = m["source"]?.string == "Handschrift-Studio" ? "Studio" : "Import"
+        return "#\(mid) \(src) \(memberDate(m))" + (mid == canonical ? " ★" : "")
+    }
+
+    static func memberHelp(_ m: JSONValue, canonical: Int?) -> String {
+        let mid = m["id"]?.int ?? 0
+        let reasons: [String] = m["recognition"]?["reasons"]?.strings ?? []
+        var t = "#\(mid) „\(m["title"]?.string ?? "")“ · \(m["source"]?.string ?? "") · \(memberDate(m))"
+        t += "\nErkennung: " + (m["recognition"]?["label"]?.string ?? "–")
+        if !reasons.isEmpty { t += " – " + reasons.joined(separator: ", ") }
+        if mid == canonical { t += "\n★ wird angezeigt, wenn du die Lesungen zusammenfasst" }
+        return t
     }
 }
 

@@ -18,6 +18,8 @@ import re
 import numpy as np
 from PIL import Image
 
+from ..textutil import de_count
+
 DESC_H, DESC_W = 32, 128
 
 
@@ -553,8 +555,8 @@ def evaluate(db) -> dict:
                         "symbol_acc_b": round(1 - m["err_b"] / m["atoms"], 3) if m["atoms"] else None}
     res["note"] = ("Leave-one-document-out: corrections of one document are judged only with examples of the others."
                    if enough else
-                   f"Zu wenig echte Korrekturen: {res['corrections']} aus {res['documents']} Dokument(en) — mindestens "
-                   "6 aus 2 Dokumenten nötig. Wirksamkeit nicht belegt.")
+                   de_count(f"Zu wenig echte Korrekturen: {res['corrections']} aus {res['documents']} Dokument(en) — mindestens ")
+                   + "6 aus 2 Dokumenten nötig. Wirksamkeit nicht belegt.")
     return res
 
 

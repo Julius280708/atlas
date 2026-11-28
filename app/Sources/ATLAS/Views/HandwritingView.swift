@@ -309,7 +309,13 @@ struct HWWorkspace: View {
                     if let s = doc?.subject, !s.isEmpty { Text(s) }
                     if let d = doc?.docDate { Text(d) }
                     if let doc { Text(doc.pageCount == 1 ? "1 Seite" : "\(doc.pageCount) Seiten") }
-                    if let c = doc?.confidence { Text("Lesesicherheit \(Int((c * 100).rounded())) %").help("Mittlere Wahrscheinlichkeit, die das Lesemodell seinen Wörtern gibt – ein Anhaltspunkt, keine gemessene Genauigkeit") }
+                    if let c = doc?.confidence {
+                        // V8.1.3: not the same measure as "Erkennung: eingeschränkt/schlecht" in the notebook — say so
+                        Text("Modell-Lesesicherheit \(Int((c * 100).rounded())) %")
+                            .help("Mittlere Wahrscheinlichkeit, die das Lesemodell seinen eigenen Wörtern gibt – ein Anhaltspunkt, keine gemessene Genauigkeit. "
+                                  + "Die Erkennungsstufe im Notizbuch (gut / eingeschränkt / schlecht) zählt dagegen die noch offenen Stellen "
+                                  + "(unsichere Wörter, Formeln, ungeprüfte Bereiche) und entscheidet, ob ein Dokument automatisch eingeordnet wird.")
+                    }
                     if let doc, doc.figureCount > 0 { Text("Zeichnungen \(doc.figuresReconstructed)/\(doc.figureCount) als TikZ") }
                     if let c = doc?.recognition?.completeness, let n = c.regions, n > 0 {
                         let missing = (c.unread ?? 0) + (c.secondOnly ?? 0)
@@ -817,6 +823,7 @@ struct HWFigures: View {
 struct HWLayoutRegion: Decodable, Hashable {
     let rid: String; let box: [Int]?; let kind: String; let status: String?; let frame: String?
     let verified: Bool; let reasons: [String]?
+    var reading: String? = nil; var second: String? = nil; var openItems: Int? = nil     // V8.1.3: shown when selected
 }
 struct HWLayoutFigure: Decodable, Hashable { let n: Int?; let box: [Int]?; let kind: String? }
 struct HWLayoutShape: Decodable, Hashable { let fid: String?; let gid: String?; let box: [Int]? }
@@ -834,6 +841,7 @@ struct HWPages: View {
     let pages: [String]
     @Environment(\.api) private var api
     @State private var layout: HWLayout?
+    @State private var selected: HWLayoutRegion?
     @AppStorage("hw.showLayout") private var showLayout = true
 
     static func colour(_ kind: String, verified: Bool) -> Color {
@@ -870,6 +878,58 @@ struct HWPages: View {
         .task(id: docId) { layout = try? await api?.get("hw/documents/\(docId)/layout") }
     }
 
+    static func kindLabel(_ k: String) -> String {
+        ["formula": "Formel", "mixed": "Text + Formel", "unread": "nicht gelesen", "text": "Text"][k] ?? k
+    }
+
+    private func regionHelp(_ r: HWLayoutRegion) -> String {
+        let reasons = (r.reasons ?? []).isEmpty ? "" : " · " + (r.reasons ?? []).joined(separator: ", ")
+        return "\(r.rid) · \(Self.kindLabel(r.kind))" + (r.verified ? " · bestätigt" : "") + reasons + " – klicken für die Lesung"
+    }
+
+    private func regionBox(_ r: HWLayoutRegion, _ rc: CGRect) -> some View {
+        let c = Self.colour(r.kind, verified: r.verified)
+        let shown = Binding(get: { selected == r }, set: { if !$0, selected == r { selected = nil } })
+        return Rectangle().fill(c.opacity(0.07))
+            .overlay(Rectangle().stroke(c, lineWidth: 1.5))
+            .overlay(Rectangle().stroke(Theme.ink, lineWidth: selected == r ? 3 : 0))
+            .frame(width: rc.width, height: rc.height)
+            .contentShape(Rectangle())
+            .onTapGesture { selected = selected == r ? nil : r }
+            .popover(isPresented: shown, arrowEdge: .trailing) { regionDetail(r).frame(width: 440) }
+            .help(regionHelp(r))
+            .offset(x: rc.minX, y: rc.minY)
+    }
+
+    /// V8.1.3: what ATLAS read in the selected region (the overlay only had a hover tooltip with its id)
+    private func regionDetail(_ r: HWLayoutRegion) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 2).stroke(Self.colour(r.kind, verified: r.verified), lineWidth: 2).frame(width: 12, height: 9)
+                Text("Bereich \(r.rid)").font(Theme.caption.weight(.semibold))
+                Text(Self.kindLabel(r.kind) + (r.verified ? " · bestätigt" : " · nicht bestätigt")
+                     + (r.status == "second_only" ? " · nur vom zweiten Leser gelesen" : "")
+                     + ((r.openItems ?? 0) > 0 ? " · \(r.openItems ?? 0) offen im Reiter Prüfen" : ""))
+                    .font(Theme.caption).foregroundStyle(Theme.ink2)
+                Spacer()
+                Button { selected = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain).foregroundStyle(Theme.ink3).help("Schließen")
+            }
+            if let t = r.reading, !t.isEmpty {
+                Text(t).font(.system(.caption, design: .monospaced)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("Nicht gelesen – im Dokument steht ein Ausschnitt des Originals.").font(Theme.caption).foregroundStyle(Theme.caution)
+            }
+            if let s2 = r.second, !s2.isEmpty {
+                Text("Zweiter Leser: " + s2).font(.system(.caption, design: .monospaced)).foregroundStyle(Theme.ink2)
+                    .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+            }
+            if let rs = r.reasons, !rs.isEmpty { Text(rs.joined(separator: " · ")).font(Theme.caption).foregroundStyle(Theme.ink3) }
+        }
+        .padding(10).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.separator))
+    }
+
     private var legend: some View {
         HStack(spacing: 10) {
             ForEach([("Text bestätigt", Color.green), ("Text", Color.blue), ("Formel", Color.purple), ("Text + Formel", Color.teal),
@@ -886,7 +946,7 @@ struct HWPages: View {
         let ok = lp.regions.filter(\.verified).count
         let un = lp.regions.filter { $0.kind == "unread" }.count
         return Text("· \(lp.regions.count) Bereiche, \(ok) bestätigt" + (un > 0 ? ", \(un) nicht gelesen" : "")
-                    + (lp.frames.isEmpty ? "" : ", \(lp.frames.count) Rahmen") + (lp.figures.isEmpty ? "" : ", \(lp.figures.count) Zeichnung(en)"))
+                    + (lp.frames.isEmpty ? "" : ", \(lp.frames.count) Rahmen") + (lp.figures.isEmpty ? "" : ", \(lp.figures.count) " + (lp.figures.count == 1 ? "Zeichnung" : "Zeichnungen")))
             .font(Theme.caption).foregroundStyle(Theme.ink3)
     }
 
@@ -913,13 +973,7 @@ struct HWPages: View {
                     }
                 }
                 ForEach(lp.regions, id: \.self) { r in
-                    if let b = r.box, b.count == 4 {
-                        Rectangle().fill(Self.colour(r.kind, verified: r.verified).opacity(0.07))
-                            .overlay(Rectangle().stroke(Self.colour(r.kind, verified: r.verified), lineWidth: 1.5))
-                            .frame(width: Self.rect(b, sx, sy).width, height: Self.rect(b, sx, sy).height).offset(x: Self.rect(b, sx, sy).minX, y: Self.rect(b, sx, sy).minY)
-                            .help("\(r.rid) · \(r.kind)" + (r.verified ? " · bestätigt" : "")
-                                  + ((r.reasons ?? []).isEmpty ? "" : " · " + (r.reasons ?? []).joined(separator: ", ")))
-                    }
+                    if let b = r.box, b.count == 4 { regionBox(r, Self.rect(b, sx, sy)) }
                 }
                 ForEach(Array((lp.uncovered ?? []).enumerated()), id: \.offset) { _, b in
                     if b.count == 4 {
@@ -1028,7 +1082,7 @@ struct HWVerificationReport: View {
                     }
                     if let s = v.segmentation, (s.readingOrderInversions ?? 0) > 0 {
                         GridRow { Text("Reihenfolge").foregroundStyle(Theme.ink3)
-                            Text("\(s.readingOrderInversions ?? 0) Stelle(n) außer der Reihe – prüfen") }
+                            Text("\(s.readingOrderInversions ?? 0) " + ((s.readingOrderInversions ?? 0) == 1 ? "Stelle" : "Stellen") + " außer der Reihe – prüfen") }
                     }
                 }
                 .font(Theme.caption)

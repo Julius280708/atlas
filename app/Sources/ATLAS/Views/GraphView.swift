@@ -523,6 +523,16 @@ struct NodeInspector: View {
 /// Concept names sometimes contain TeX ("$\\mathbb{R}^n$"); graph labels show readable Unicode instead.
 func plainLabel(_ s: String, limit: Int = 34) -> String {
     var t = s
+    // V8.1.3: structures whose meaning is lost when only their contents are kept ("|z| = a^2+b^2" for a root)
+    t = t.replacingOccurrences(of: #"\\left\s*|\\right\s*"#, with: "", options: .regularExpression)
+    t = t.replacingOccurrences(of: #"\\sqrt\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}"#, with: "√($1)", options: .regularExpression)
+    t = t.replacingOccurrences(of: #"\\frac\{([^{}]*)\}\{([^{}]*)\}"#, with: "($1)/($2)", options: .regularExpression)
+    t = t.replacingOccurrences(of: #"\^\{([^{}]{1,3})\}"#, with: "^$1", options: .regularExpression)
+    t = t.replacingOccurrences(of: #"_\{([^{}]{1,3})\}"#, with: "_$1", options: .regularExpression)
+    t = t.replacingOccurrences(of: #"\\[ ,;:!]"#, with: " ", options: .regularExpression)       // TeX spaces "\ " "\,"
+    // Markdown emphasis and German quotes written the LaTeX way (,,Wort`` / ,,Wort'')
+    t = t.replacingOccurrences(of: #"\*\*?([^*\n]+?)\*\*?"#, with: "$1", options: .regularExpression)
+    t = t.replacingOccurrences(of: ",,", with: "„").replacingOccurrences(of: "``", with: "“").replacingOccurrences(of: "''", with: "“")
     let map: [(String, String)] = [("\\mathbb{R}", "ℝ"), ("\\mathbb{C}", "ℂ"), ("\\mathbb{N}", "ℕ"), ("\\mathbb{Z}", "ℤ"), ("\\mathbb{Q}", "ℚ"),
         ("\\alpha", "α"), ("\\beta", "β"), ("\\gamma", "γ"), ("\\delta", "δ"), ("\\epsilon", "ε"), ("\\lambda", "λ"),
         ("\\mu", "μ"), ("\\pi", "π"), ("\\sigma", "σ"), ("\\psi", "ψ"), ("\\phi", "φ"), ("\\omega", "ω"), ("\\hbar", "ħ"),
