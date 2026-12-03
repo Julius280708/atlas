@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>ATLAS Reference Studio</title>
+<link rel="stylesheet" href="/katex/katex.min.css">
+<script src="/katex/katex.min.js"></script>
+<style>
+  :root { --bg:#fafaf8; --panel:#fff; --fg:#1d1d1f; --muted:#6e6e73; --border:#dcdcd8; --accent:#2f6fde;
+          --warn:#b25e00; --warnbg:#fff1dc; --ok:#1d7a3a; --okbg:#e3f4e8; --bad:#b3261e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1c1e; --panel:#242426; --fg:#f2f2f2; --muted:#9a9aa0; --border:#3a3a3c; --accent:#6a9cff;
+            --warn:#ffb74d; --warnbg:#3b2c14; --ok:#6fcf8a; --okbg:#18301f; --bad:#ff7b72; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; background:var(--bg);
+         color:var(--fg); display:grid; grid-template-columns: 230px 1fr 1fr; height:100vh; overflow:hidden; }
+  aside, main, section { overflow:auto; }
+  aside { border-right:1px solid var(--border); background:var(--panel); padding:10px 0; }
+  aside h1 { font-size:13px; margin:0 12px 8px; color:var(--muted); font-weight:600; letter-spacing:.02em; }
+  .counts { margin:0 12px 10px; font-size:12px; color:var(--muted); }
+  .pg { display:flex; justify-content:space-between; gap:6px; padding:5px 12px; cursor:pointer; font-size:12.5px; }
+  .pg:hover { background:var(--bg); }
+  .pg.sel { background:var(--accent); color:#fff; }
+  .badge { font-size:10.5px; padding:1px 6px; border-radius:8px; white-space:nowrap; }
+  .b-empty { color:var(--muted); border:1px solid var(--border); }
+  .b-draft { background:var(--warnbg); color:var(--warn); }
+  .b-verified { background:var(--okbg); color:var(--ok); }
+  .pg.sel .badge { background:rgba(255,255,255,.25); color:#fff; border-color:transparent; }
+  main { position:relative; background:#888; }
+  #viewer { width:100%; height:100%; overflow:auto; cursor:grab; }
+  #viewer img { display:block; transform-origin:0 0; user-select:none; -webkit-user-drag:none; }
+  .zoom { position:absolute; top:8px; right:14px; display:flex; gap:4px; z-index:2; }
+  section { padding:14px 16px 40px; border-left:1px solid var(--border); background:var(--panel); }
+  h2 { font-size:15px; margin:0 0 2px; }
+  .sub { color:var(--muted); font-size:12px; margin-bottom:12px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; align-items:end; }
+  label { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:2px; }
+  input, textarea { font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:5px 7px; }
+  input[type=number] { width:64px; }
+  textarea#body { width:100%; min-height:300px; font:13px/1.55 ui-monospace, "SF Mono", Menlo, monospace; resize:vertical; }
+  button { font:inherit; font-size:12.5px; padding:5px 10px; border-radius:6px; border:1px solid var(--border);
+           background:var(--panel); color:var(--fg); cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .tools { display:flex; gap:6px; margin:6px 0; flex-wrap:wrap; }
+  .help { font-size:12px; color:var(--muted); background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:8px 10px; margin:8px 0 12px; }
+  .help code { font-size:11.5px; }
+  h3 { font-size:13px; margin:18px 0 6px; }
+  #preview { border:1px solid var(--border); border-radius:6px; padding:8px 10px; font-size:14px; }
+  #preview .ln { display:grid; grid-template-columns: 28px 1fr; gap:6px; min-height:1.5em; }
+  #preview .no { color:var(--muted); font-size:11px; text-align:right; padding-top:2px; }
+  .unc { background:var(--warnbg); color:var(--warn); border-bottom:2px dotted var(--warn); padding:0 2px; border-radius:3px; }
+  .fig { color:var(--muted); font-style:italic; }
+  .err { color:var(--bad); font-family:ui-monospace, monospace; font-size:12px; }
+  .f { display:grid; grid-template-columns: 1fr; gap:4px; border:1px solid var(--border); border-radius:6px; padding:6px 8px; margin-bottom:6px; }
+  .f .where { font-size:11px; color:var(--muted); }
+  .f input { width:100%; font-family:ui-monospace, monospace; font-size:12.5px; }
+  .f .render { min-height:1.4em; overflow-x:auto; }
+  .f.unsure { border-color:var(--warn); }
+  .save { position:sticky; bottom:-40px; background:var(--panel); padding:10px 0; border-top:1px solid var(--border); margin-top:16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  #msg { font-size:12px; color:var(--muted); }
+  .dirty #msg { color:var(--warn); }
+</style>
+</head>
+<body>
+<aside>
+  <h1>TEST PAGES</h1>
+  <div class="counts" id="counts"></div>
+  <div id="list"></div>
+</aside>
+<main>
+  <div class="zoom"><button id="zout">−</button><button id="zfit">Fit</button><button id="zin">+</button></div>
+  <div id="viewer"><img id="img" alt="original page"></div>
+</main>
+<section id="ed">
+  <h2 id="title">Choose a page</h2>
+  <div class="sub" id="src"></div>
+  <div class="row">
+    <label>Subject <input id="subject" size="14"></label>
+    <label>Frames <input id="frames" type="number" min="0"></label>
+    <label>Graphs <input id="graphs" type="number" min="0"></label>
+    <label>Diagrams <input id="diagrams" type="number" min="0"></label>
+  </div>
+  <div class="help">
+    Type exactly what is written, <b>one handwritten line per line</b>, in reading order. Leave out crossed-out text.<br>
+    Formulas: <code>$f'(x) = 2x$</code> · Uncertain passage: select it and press <b>Mark uncertain</b> → <code>[?…?]</code>
+    · Drawing labels: <code>% figure: x y Hochpunkt</code>
+  </div>
+  <div class="tools">
+    <button id="bUnc" title="Wrap the selection in [? ?]">Mark uncertain</button>
+    <button id="bMath" title="Wrap the selection in $ $">Make formula $…$</button>
+    <button id="bFig">Add figure line</button>
+  </div>
+  <textarea id="body" spellcheck="false" placeholder="Your transcription of this page…"></textarea>
+  <h3>Preview</h3>
+  <div id="preview"></div>
+  <h3>Formulas <span id="fcount" style="color:var(--muted);font-weight:normal"></span></h3>
+  <div class="sub">Correct a formula here or in the text; both stay in step. A red message means the LaTeX does not compile.</div>
+  <div id="formulas"></div>
+  <div class="save">
+    <button id="bSave">Save draft</button>
+    <button id="bVerify" class="primary">Save as verified</button>
+    <span id="msg"></span>
+  </div>
+</section>
+<script>
+const $ = id => document.getElementById(id);
+let pages = [], cur = null, dirty = false, scale = 1;
+
+function esc(s) { return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function tex(t, display=false) {
+  try { return katex.renderToString(t, {throwOnError:true, displayMode:display}); }
+  catch (e) { return `<span class="err">${esc(t)} — ${esc(e.message.replace(/^KaTeX parse error: /,''))}</span>`; }
+}
+// formulas: $…$ (not $$), uncertain: [?…?]
+function formulas(text) {
+  const out = []; const re = /\$([^$\n]+)\$/g; let m;
+  while ((m = re.exec(text))) {
+    const before = text.slice(0, m.index);
+    const line = before.split("\n").length;
+    const opens = (before.match(/\[\?/g)||[]).length, closes = (before.match(/\?\]/g)||[]).length;
+    out.push({tex:m[1], start:m.index, end:m.index+m[0].length, line, unsure: opens > closes});
+  }
+  return out;
+}
+function renderLine(l) {
+  if (/^\s*% figure:/.test(l)) return `<span class="fig">${esc(l)}</span>`;
+  let html = "", i = 0;
+  const re = /\$([^$\n]+)\$|\[\?|\?\]/g; let m;
+  while ((m = re.exec(l))) {
+    html += esc(l.slice(i, m.index));
+    if (m[0] === "[?") html += '<span class="unc" title="uncertain">';
+    else if (m[0] === "?]") html += "</span>";
+    else html += tex(m[1]);
+    i = m.index + m[0].length;
+  }
+  html += esc(l.slice(i));
+  const o = (l.match(/\[\?/g)||[]).length - (l.match(/\?\]/g)||[]).length;
+  return html + "</span>".repeat(Math.max(0, o));
+}
+function refresh() {
+  const t = $("body").value;
+  $("preview").innerHTML = t.split("\n").map((l, k) =>
+    `<div class="ln"><span class="no">${k+1}</span><span>${renderLine(l) || "&nbsp;"}</span></div>`).join("");
+  const fs = formulas(t);
+  $("fcount").textContent = fs.length ? `(${fs.length})` : "";
+  const box = $("formulas"); box.innerHTML = "";
+  fs.forEach((f, k) => {
+    const d = document.createElement("div"); d.className = "f" + (f.unsure ? " unsure" : "");
+    d.innerHTML = `<div class="where">line ${f.line}${f.unsure ? " · marked uncertain" : ""}</div>
+      <div class="render">${tex(f.tex, true)}</div><input value="${esc(f.tex)}">`;
+    const inp = d.querySelector("input");
+    inp.addEventListener("change", () => {
+      const cur = formulas($("body").value)[k]; if (!cur) return;
+      const v = $("body").value;
+      $("body").value = v.slice(0, cur.start) + "$" + inp.value.replace(/\$/g, "") + "$" + v.slice(cur.end);
+      setDirty(true); refresh();
+    });
+    inp.addEventListener("input", () => { d.querySelector(".render").innerHTML = tex(inp.value, true); });
+    box.appendChild(d);
+  });
+}
+function setDirty(v) { dirty = v; document.body.classList.toggle("dirty", v); $("msg").textContent = v ? "Unsaved changes" : $("msg").textContent; }
+function wrap(a, b) {
+  const ta = $("body"), s = ta.selectionStart, e = ta.selectionEnd;
+  if (s === e) { $("msg").textContent = "Select the passage first."; return; }
+  ta.value = ta.value.slice(0, s) + a + ta.value.slice(s, e) + b + ta.value.slice(e);
+  ta.focus(); ta.setSelectionRange(s, e + a.length + b.length); setDirty(true); refresh();
+}
+function badge(st) { return `<span class="badge b-${st}">${st}</span>`; }
+async function loadList() {
+  pages = await (await fetch("/api/pages")).json();
+  const n = s => pages.filter(p => p.status === s).length;
+  $("counts").textContent = `${n("verified")} verified · ${n("draft")} draft · ${n("empty")} empty`;
+  $("list").innerHTML = pages.map(p => `<div class="pg${p.stem===cur?" sel":""}" data-s="${p.stem}">
+     <span>${esc(p.stem.replace(/_/g," "))}</span>${badge(p.status)}</div>`).join("");
+  document.querySelectorAll(".pg").forEach(el => el.onclick = () => open(el.dataset.s));
+}
+async function open(stem) {
+  if (dirty && !confirm("Discard unsaved changes on this page?")) return;
+  cur = stem;
+  const d = await (await fetch("/api/page/" + encodeURIComponent(stem))).json();
+  $("title").textContent = stem.replace(/_/g, " ");
+  $("src").textContent = `${d.head.file || ""} · page ${d.head.page || ""}` +
+    (d.head.verified_by_user === "yes" ? " · verified" : "");
+  for (const k of ["subject","frames","graphs","diagrams"]) $(k).value = d.head[k] || (k==="subject" ? "" : "0");
+  $("body").value = d.body;
+  $("img").onload = fit; $("img").src = "/image/" + encodeURIComponent(stem) + ".png";
+  dirty = false; document.body.classList.remove("dirty"); $("msg").textContent = "";
+  refresh(); loadList();
+}
+async function save(verified) {
+  if (!cur) return;
+  const body = $("body").value;
+  if (verified) {
+    const fs = formulas(body), bad = fs.filter(f => { try { katex.renderToString(f.tex, {throwOnError:true}); return false; } catch { return true; } });
+    const unc = (body.match(/\[\?/g)||[]).length;
+    let q = "Mark this page as verified?\n\nYou checked every line against the original page.";
+    if (bad.length) q += `\n\n${bad.length} formula(s) do not compile.`;
+    if (unc) q += `\n${unc} passage(s) are marked uncertain (they stay marked).`;
+    if (!confirm(q)) return;
+  }
+  const head = {}; for (const k of ["subject","frames","graphs","diagrams"]) head[k] = $(k).value;
+  const r = await fetch("/api/page/" + encodeURIComponent(cur), {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({head, body, verified})});
+  const j = await r.json();
+  if (!r.ok) { $("msg").textContent = j.error || "Not saved."; return; }
+  dirty = false; document.body.classList.remove("dirty");
+  $("msg").textContent = `Saved ${new Date().toLocaleTimeString()} — ${j.status}`;
+  loadList();
+}
+// image zoom and pan
+function apply() { const im = $("img"); im.style.width = (im.naturalWidth * scale) + "px"; }
+function fit() { const im = $("img"); scale = ($("viewer").clientWidth - 4) / im.naturalWidth; apply(); }
+$("zin").onclick = () => { scale *= 1.25; apply(); };
+$("zout").onclick = () => { scale /= 1.25; apply(); };
+$("zfit").onclick = fit;
+let drag = null; const v = $("viewer");
+v.addEventListener("mousedown", e => { drag = {x:e.clientX, y:e.clientY, l:v.scrollLeft, t:v.scrollTop}; v.style.cursor = "grabbing"; });
+addEventListener("mouseup", () => { drag = null; v.style.cursor = "grab"; });
+addEventListener("mousemove", e => { if (drag) { v.scrollLeft = drag.l - (e.clientX - drag.x); v.scrollTop = drag.t - (e.clientY - drag.y); } });
+v.addEventListener("wheel", e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); scale *= e.deltaY < 0 ? 1.1 : 1/1.1; apply(); } }, {passive:false});
+addEventListener("resize", () => { if ($("img").naturalWidth) fit(); });
+// editor
+$("body").addEventListener("input", () => { setDirty(true); refresh(); });
+for (const k of ["subject","frames","graphs","diagrams"]) $(k).addEventListener("input", () => setDirty(true));
+$("bUnc").onclick = () => wrap("[?", "?]");
+$("bMath").onclick = () => wrap("$", "$");
+$("bFig").onclick = () => { const ta = $("body"); ta.value += (ta.value && !ta.value.endsWith("\n") ? "\n" : "") + "% figure: "; ta.focus(); setDirty(true); refresh(); };
+$("bSave").onclick = () => save(false);
+$("bVerify").onclick = () => save(true);
+addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); save(false); } });
+addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+loadList().then(() => { if (pages.length) open(pages[0].stem); });
+</script>
+</body>
+</html>

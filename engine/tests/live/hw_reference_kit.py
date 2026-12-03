@@ -2,7 +2,8 @@
 
     # 1. new pages (PDFs or photos) in a folder that no earlier set used → page images + one template per page
     PYTHONPATH=. .venv/bin/python tests/live/hw_reference_kit.py prepare <folder> <work_dir>
-    # 2. the writer fills each <work_dir>/<page>.txt (one handwritten line per line, formulas as $…$, header fields)
+    # 2. the writer fills each <work_dir>/<page>.txt — easiest in the reference studio (nextgen/reference_studio/server.py):
+    #    one handwritten line per line, formulas as $…$, uncertain passages as [?…?], header fields
     # 3. build the reference set (only pages marked verified_by_user: yes)
     PYTHONPATH=. .venv/bin/python tests/live/hw_reference_kit.py build <work_dir> tests/data/handwriting/reference_v5.json
 
@@ -106,10 +107,15 @@ def build(work: str, out_path: str, allow_unverified: bool = False) -> None:
         if not body or (not verified and not allow_unverified):
             skipped.append((txt.name, "empty" if not body else "not verified by the writer"))
             continue
-        text = [ln for ln in body if not ln.startswith("% figure:")]
+        raw = [ln for ln in body if not ln.startswith("% figure:")]
+        # uncertain passages, written [?…?] in the reference studio: kept in the text, listed separately
+        uncertain = [m.group(1).strip() for ln in raw for m in re.finditer(r"\[\?(.*?)\?\]", ln)]
+        unsure_tex = {m.group(1).strip() for u in uncertain for m in re.finditer(r"\$([^$]+)\$", u)}
+        text = [ln.replace("[?", "").replace("?]", "") for ln in raw]
         maths = [m.group(1).strip() for ln in text for m in re.finditer(r"\$([^$]+)\$", ln)]
         pages.append({"file": head["file"], "page": int(head["page"]), "subject": head.get("subject") or "",
-                      "text": text, "math": [{"tex": t, "alts": _alts(t)} for t in maths],
+                      "text": text, "math": [{"tex": t, "alts": _alts(t), "uncertain": t in unsure_tex} for t in maths],
+                      "uncertain": uncertain,
                       "figures": [{"kind": "labels", "labels": ln[len("% figure:"):].split()} for ln in body
                                   if ln.startswith("% figure:")],
                       "structure": {k: int(head.get(k) or 0) for k in ("frames", "graphs", "diagrams")},
@@ -119,7 +125,7 @@ def build(work: str, out_path: str, allow_unverified: bool = False) -> None:
              + ("verified by the writer" if all(p["verified_by_user"] for p in pages) else
                 "PARTLY NOT VERIFIED by the writer (built with --allow-unverified)")
              + ". Never used for development; run once per frozen version.")
-    Path(out_path).write_text(json.dumps({"about": about, "pages": pages}, ensure_ascii=False, indent=1))
+    Path(out_path).write_text(json.dumps({"about": about, "independent_test_set": True, "never_train": True, "pages": pages}, ensure_ascii=False, indent=1))
     print(f"{len(pages)} pages → {out_path}; skipped: {skipped}")
 
 
