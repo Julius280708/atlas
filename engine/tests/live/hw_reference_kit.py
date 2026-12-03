@@ -113,7 +113,7 @@ def build(work: str, out_path: str, allow_unverified: bool = False) -> None:
         unsure_tex = {m.group(1).strip() for u in uncertain for m in re.finditer(r"\$([^$]+)\$", u)}
         text = [ln.replace("[?", "").replace("?]", "") for ln in raw]
         maths = [m.group(1).strip() for ln in text for m in re.finditer(r"\$([^$]+)\$", ln)]
-        pages.append({"file": head["file"], "page": int(head["page"]), "subject": head.get("subject") or "",
+        pages.append({"key": txt.stem, "file": head["file"], "page": int(head["page"]), "subject": head.get("subject") or "",
                       "text": text, "math": [{"tex": t, "alts": _alts(t), "uncertain": t in unsure_tex} for t in maths],
                       "uncertain": uncertain,
                       "figures": [{"kind": "labels", "labels": ln[len("% figure:"):].split()} for ln in body

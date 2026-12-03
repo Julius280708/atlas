@@ -89,7 +89,7 @@ def main():
     if set_name == "dev26":
         R = refs()
     else:
-        R = {f"{Path(p['file']).stem.replace(' ', '_')}_p{p['page']}": p
+        R = {p.get("key") or f"{Path(p['file']).stem.replace(' ', '_')}_p{p['page']}": p
              for p in json.loads(Path(sys.argv[2]).read_text())["pages"]}
     A = arms(set_name)
     keys = sorted(set(R).intersection(*[set(v) for v in A.values()])) if A else []

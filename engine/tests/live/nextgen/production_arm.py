@@ -36,8 +36,9 @@ def run(set_name: str, refs: list[tuple[str, Path]], source: Path) -> None:
                    "HW_REF": str(ref)}
             subprocess.run([str(PY), "-u", str(ENGINE / "tests" / "live" / "hw_eval.py"), "run", f"_p3prod{suffix}"],
                            env=env, cwd=ENGINE, check=True)
+        keys = {(q["file"], q["page"]): q.get("key") for q in json.loads(ref.read_text())["pages"]}
         for p in json.loads(res.read_text())["pages"]:
-            key = f"{Path(p['file']).stem.replace(' ', '_')}_p{p['page']}"
+            key = keys.get((p["file"], p["page"])) or f"{Path(p['file']).stem.replace(' ', '_')}_p{p['page']}"
             tex = next(Path(p["dir"]).glob("*.tex"), None)
             src = (Path(p["dir"]) / "source.tex") if (Path(p["dir"]) / "source.tex").exists() else tex
             bodies[key] = {"tex": src.read_text() if src else "", "seconds": p["seconds"], "text_scores": p["text"]}
