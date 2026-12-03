@@ -48,6 +48,9 @@ EQUATION_LABELS = {"Equation-Block", "Formula"}
 
 # Ink-support limits, set on the 26 development pages (calibrate_ink.py; never on the independent test pages)
 MIN_INK_CHARS = 0.6            # a block needs ink worth at least this many characters (1 unit = 0.35 hc² of ink)
+MATH_CONFIRM_DIST = 0.0        # a formula counts as confirmed only when another reader matches it after normalisation
+                               # (flag_variants.py, dev pages: 0.25 → 0.0 cut silent formula errors 23 → 13, +6 marks)
+MARK_DELETIONS = True          # mark Chandra words the witness did not read at all (see calibration in the report)
 MAX_LETTERS_PER_INK = 25.0     # letters ≤ this × ink units. Measured (calibrate_ink.py): genuine handwriting ≤ 8.7
                                # (349 blocks, median 1.4); Phase-2 runaway cut-out readings 79 … 7000 (5 of 5)
 
@@ -129,7 +132,26 @@ class Ink:
                 "lines": lines, "room": round(lines * width / hc, 1), "hc": hc}
 
     def uncovered(self, boxes) -> list[tuple[int, int, int, int]]:
-        return L.uncovered_ink(self.mask, self.scale, list(boxes))
+        """Handwriting no read block covers. Leaves out what is not writing: marks in the outer 6 % of the page width
+        (margin rule, binding shadow), solid near-square blobs (punch holes) and spots with less ink than ~2 characters
+        (grid, fold shadows)."""
+        W = self.wm.shape[1] * self.scale
+        out = []
+        for b in L.uncovered_ink(self.mask, self.scale, list(boxes)):
+            if b[2] < 0.06 * W or b[0] > 0.94 * W:
+                continue
+            if self.support(b)["ink_chars"] < 2.0:
+                continue
+            s_ = self.scale
+            sub = self.mask[int(b[1] / s_):int(b[3] / s_) + 1, int(b[0] / s_):int(b[2] / s_) + 1]
+            w, h = b[2] - b[0], b[3] - b[1]
+            square = 0.6 <= w / max(h, 1) <= 1.6
+            if sub.size and sub.mean() > 0.5 and square:
+                continue                                   # solid round/square blob: punch hole, not writing
+            if square and 0.015 * W <= max(w, h) <= 0.045 * W and (b[2] < 0.15 * W or b[0] > 0.85 * W):
+                continue                                   # hole-sized round blob near the page edge (desk shows through)
+            out.append(b)
+        return out
 
 
 def ink_check(b: Block, ink: Ink) -> None:
@@ -197,7 +219,7 @@ def mark_words(body: str, witness_plain: str) -> tuple[str, int]:
     sm = difflib.SequenceMatcher(None, ctoks, wtoks, autojunk=False)
     marks = []
     for op, i1, i2, j1, j2 in sm.get_opcodes():
-        if op not in ("replace", "delete"):
+        if op not in ("replace", "delete") or (op == "delete" and not MARK_DELETIONS):
             continue
         alt = " ".join(wtoks[j1:j2])
         for i in range(i1, i2):
@@ -223,7 +245,7 @@ def mark_math(body: str, others: list[str]) -> tuple[str, list[dict]]:
     for m in MATH_RE.finditer(body):
         tex = (m.group(1) or m.group(2)).strip()
         best = min(((tex_distance(tex, o), o) for o in others), default=(1.0, ""))
-        ok = best[0] <= 0.25
+        ok = best[0] <= MATH_CONFIRM_DIST
         res.append({"chandra": tex, "closest_other": best[1], "distance": round(best[0], 3), "confirmed": ok})
         if not ok and others and "\\unsicher" not in body[max(0, m.start() - 12):m.start()]:
             out.append(body[last:m.start()])

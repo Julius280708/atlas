@@ -36,7 +36,8 @@ def score(ref: dict, body: str) -> dict:
             "formula_omitted": s.get("math_omitted", 0) or 0,
             "words_ref": s["words_ref"], "words_wrong": ww, "words_wrong_flagged": wf,
             "words_flagged_correct": s["words_flagged_correct"], "words_flagged_total": s["words_flagged_total"],
-            "math_wrong": mw, "math_wrong_flagged": mf, "silent_errors": (ww - wf) + (mw - mf)}
+            "math_wrong": mw, "math_wrong_flagged": mf, "silent_errors": (ww - wf) + (mw - mf),
+            "math_correct_flagged": sum(1 for m in s.get("math") or [] if m["exact"] and m.get("flagged"))}
 
 
 def agg(rows: list[dict]) -> dict:
@@ -52,6 +53,7 @@ def agg(rows: list[dict]) -> dict:
             "words_wrong": S("words_wrong"), "words_wrong_flagged": S("words_wrong_flagged"),
             "math_wrong": S("math_wrong"), "math_wrong_flagged": S("math_wrong_flagged"),
             "silent_errors": S("silent_errors"), "flags_on_correct_words": S("words_flagged_correct"),
+            "flags_on_correct_formulas": S("math_correct_flagged"),
             "s_per_page": round(sum(r["seconds"] or 0 for r in rows) / n, 1)}
 
 
@@ -105,13 +107,13 @@ def main():
     (OUT / set_name / "compare.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
     print(f"set {set_name}: {len(keys)} pages scored on every arm")
     print("| arm | CER | WER | word recall | formulas exact | symbol acc | omitted | wrong words marked | wrong formulas "
-          "marked | silent errors | marks on correct words | s/page |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+          "marked | silent errors | marks on correct words | marks on correct formulas | s/page |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for name, v in report["arms"].items():
         a = v["all"]
         print(f"| {name} | {a['cer']} | {a['wer']} | {a['word_recall']} | {a['formula_exact']} | {a['formula_symbol_acc']} | "
               f"{a['formula_omitted']} | {a['words_wrong_flagged']}/{a['words_wrong']} | {a['math_wrong_flagged']}/"
-              f"{a['math_wrong']} | {a['silent_errors']} | {a['flags_on_correct_words']} | {a['s_per_page']} |")
+              f"{a['math_wrong']} | {a['silent_errors']} | {a['flags_on_correct_words']} | {a['flags_on_correct_formulas']} | {a['s_per_page']} |")
     for name, v in report["arms"].items():
         print(f"\n{name}")
         for g, a in v["groups"].items():
