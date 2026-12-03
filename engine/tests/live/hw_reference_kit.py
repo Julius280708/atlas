@@ -71,6 +71,9 @@ def prepare(folder: str, work: str) -> None:
                 continue
             hashes[h] = f"{f.name}:{k}"
             stem = re.sub(r"[^\w.-]+", "_", f.stem) + f"_p{k}"
+            if any(g != f and g.stem == f.stem and g.suffix.lower() in (".pdf", ".png", ".jpg", ".jpeg", ".heic")
+                   for g in src.iterdir()):  # same name as another scan (e.g. .jpeg and .pdf): keep both
+                stem = re.sub(r"[^\w.-]+", "_", f.stem) + f"_{f.suffix.lower().lstrip('.')}_p{k}"
             Image.open(img_path).save(out / f"{stem}.png")
             txt = out / f"{stem}.txt"
             if not txt.exists():
