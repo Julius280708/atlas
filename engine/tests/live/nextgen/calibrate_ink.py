@@ -35,7 +35,7 @@ def main():
             PL.ink_check(b, ink)
             if b.status == "figure":
                 continue
-            ratio = b.ink.get("letters", 0) / max(b.ink["room"], 1.0)
+            ratio = b.ink.get("letters", 0) / max(b.ink["ink_chars"], 0.5)
             genuine.append((round(ratio, 2), b.ink["ink_chars"], key, b.bid, b.label, b.body[:60].replace("\n", " ")))
             if b.status == "rejected":
                 rejected.append((key, b.bid, b.label, b.reasons, b.body[:80].replace("\n", " "), b.ink))
@@ -44,7 +44,7 @@ def main():
     for r in rejected:
         print("  REJECTED", r)
     rs = [g[0] for g in genuine]
-    print("letters/room  max %.2f  p99 %.2f  p95 %.2f  median %.2f" % (rs[-1], rs[int(.99 * len(rs))], rs[int(.95 * len(rs))],
+    print("letters/ink  max %.2f  p99 %.2f  p95 %.2f  median %.2f" % (rs[-1], rs[int(.99 * len(rs))], rs[int(.95 * len(rs))],
                                                                        rs[len(rs) // 2]))
     print("highest ratios:", *genuine[-5:], sep="\n  ")
     print("lowest ink:", *sorted(genuine, key=lambda g: g[1])[:5], sep="\n  ")

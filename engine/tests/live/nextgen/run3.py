@@ -140,7 +140,7 @@ def phase_witness(set_name: str, todo: list[dict]) -> None:
             res, t0 = {}, time.time()
             for b in blocks:
                 PL.ink_check(b, ink)
-                if b.status in ("rejected", "figure"):
+                if b.status in ("rejected", "figure", "crossed_out"):
                     continue
                 r = eng.read(L.region_crop(img, b.box, pad=0.15), "formula" if b.label in PL.EQUATION_LABELS else "text")
                 text = r.text
@@ -177,7 +177,7 @@ def phase_combine(set_name: str, todo: list[dict], production: dict | None = Non
         run_h[pg["key"]] = [{"id": 0, "text": res["body"], "seconds": round(secs, 1), "meta": {"mode": res["mode"]}}]
         run_c[pg["key"]] = [{"id": 0, "text": (jload(root / pg["key"] / "chandra.json") or {}).get("text", ""),
                              "seconds": (ch or {}).get("seconds", 0)}]
-        run_g[pg["key"]] = [{"id": 0, "text": "\n\n".join(b.body for b in blocks if b.status not in ("rejected", "figure")),
+        run_g[pg["key"]] = [{"id": 0, "text": "\n\n".join(b.body for b in blocks if b.status not in ("rejected", "figure", "crossed_out")),
                              "seconds": (ch or {}).get("seconds", 0)}]
         print(f"{pg['key']}: {res['mode']} {res['counts']}", flush=True)
     jsave(root / "run_hybrid.json", run_h)

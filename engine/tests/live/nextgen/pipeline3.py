@@ -47,8 +47,9 @@ FIGURE_LABELS = {"Figure", "Image", "Diagram", "Chart", "Picture"}
 EQUATION_LABELS = {"Equation-Block", "Formula"}
 
 # Ink-support limits, set on the 26 development pages (calibrate_ink.py; never on the independent test pages)
-MIN_INK_CHARS = 0.6            # a block needs at least this many character-sized blobs of ink (in hc² units)
-MAX_LETTERS_PER_ROOM = 2.6     # letters ≤ this × room, room = written lines × inked width / character height
+MIN_INK_CHARS = 0.6            # a block needs ink worth at least this many characters (1 unit = 0.35 hc² of ink)
+MAX_LETTERS_PER_INK = 25.0     # letters ≤ this × ink units. Measured (calibrate_ink.py): genuine handwriting ≤ 8.7
+                               # (349 blocks, median 1.4); Phase-2 runaway cut-out readings 79 … 7000 (5 of 5)
 
 
 @dataclass
@@ -58,7 +59,7 @@ class Block:
     box: tuple[int, int, int, int]               # page pixels
     html: str
     body: str                                    # LaTeX body of Chandra's reading
-    status: str = "unchecked"                    # rejected | figure | agrees | disputed | unchecked
+    status: str = "unchecked"                    # rejected | figure | crossed_out | agrees | disputed | unchecked
     reasons: list[str] = field(default_factory=list)
     ink: dict = field(default_factory=dict)
     witness: dict = field(default_factory=dict)
@@ -79,6 +80,8 @@ def parse_blocks(text: str, size: tuple[int, int]) -> list[Block]:
         x0, y0, x1, y1 = (int(v) for v in m.groups()[:4])
         box = (int(x0 * W / 1000), int(y0 * H / 1000), int(x1 * W / 1000), int(y1 * H / 1000))
         label, inner = m.group(5), m.group(6)
+        if re.fullmatch(r"\s*(<p>\s*)?<img\b[^>]*/?>\s*(</p>\s*)?", inner):
+            label = "Figure"                       # any block that is only a picture (e.g. Chemical-Block) is a drawing
         body = "" if label in FIGURE_LABELS else to_body(f"<div>{inner}</div>").strip()
         body = re.sub(r"\n{3,}", "\n\n", body)
         out.append(Block(f"b{k + 1:02d}", label, box, inner.strip(), body))
@@ -86,7 +89,8 @@ def parse_blocks(text: str, size: tuple[int, int]) -> list[Block]:
 
 
 def letters(t: str) -> int:
-    t = re.sub(r"\\(frac|sqrt|cdot|left|right|text|mathrm|begin|end|quad|times|leq|geq|neq|to|infty|int|sum|lim)\b", " ", t)
+    """Written characters of a reading: letters and digits, LaTeX command names (\\operatorname, \\frac …) not counted."""
+    t = re.sub(r"\\[A-Za-z]+", " ", t)
     return len(re.findall(r"[A-Za-zÄÖÜäöüß0-9]", t))
 
 
@@ -136,14 +140,19 @@ def ink_check(b: Block, ink: Ink) -> None:
     n = letters(b.body)
     b.ink["letters"] = n
     if not b.body.strip():
-        b.status, b.reasons = "rejected", ["empty reading"]
+        if "<del>" in b.html:
+            b.status, b.reasons = "crossed_out", []        # struck-out writing: left out, as in the references
+        elif b.ink["ink_chars"] >= MIN_INK_CHARS:
+            b.status, b.reasons = "rejected", ["handwriting here was not transcribed (empty reading)"]
+        else:
+            b.status, b.reasons = "rejected", ["empty reading"]
     elif looping(b.html) or looping(b.body):
         b.status, b.reasons = "rejected", ["generation loop (repeated text)"]
     elif b.ink["ink_chars"] < MIN_INK_CHARS and n > 0:
         b.status, b.reasons = "rejected", ["no handwriting under this passage"]
-    elif n > MAX_LETTERS_PER_ROOM * max(b.ink["room"], 1.0) and n > 8:
-        b.status, b.reasons = "rejected", [f"more text than the handwriting can hold ({n} letters, room for about "
-                                           f"{int(MAX_LETTERS_PER_ROOM * b.ink['room'])})"]
+    elif n > MAX_LETTERS_PER_INK * max(b.ink["ink_chars"], 0.5) and n > 12:
+        b.status, b.reasons = "rejected", [f"more text than the handwriting can hold ({n} letters on ink worth about "
+                                           f"{b.ink['ink_chars']:.0f} characters)"]
 
 
 # ---- witness comparison ----------------------------------------------------------------------------------------------
@@ -226,7 +235,7 @@ def mark_math(body: str, others: list[str]) -> tuple[str, list[dict]]:
 
 def combine(blocks: list[Block]) -> None:
     for b in blocks:
-        if b.status in ("rejected", "figure"):
+        if b.status in ("rejected", "figure", "crossed_out"):
             b.marked = ""
             continue
         w = b.witness.get("text")
@@ -269,12 +278,12 @@ def page_result(key: str, img: Image.Image, chandra: dict | None, ink: Ink, bloc
             "chandra": {k: v for k, v in (chandra or {}).items() if k != "text"},
             "blocks": [asdict(b) for b in blocks], "review": review, "body": body,
             "counts": {s: sum(1 for b in blocks if b.status == s) for s in
-                       ("agrees", "disputed", "unchecked", "rejected", "figure")} | {"not_read": sum(
+                       ("agrees", "disputed", "unchecked", "rejected", "figure", "crossed_out")} | {"not_read": sum(
                            1 for r in review if r["kind"] == "not_read")}}
 
 
 COLOURS = {"agrees": (46, 160, 67), "disputed": (230, 150, 0), "unchecked": (120, 120, 120), "rejected": (220, 30, 30),
-           "figure": (60, 110, 220)}
+           "figure": (60, 110, 220), "crossed_out": (160, 160, 160)}
 
 
 def overlay(img: Image.Image, res: dict, dest: Path) -> None:
