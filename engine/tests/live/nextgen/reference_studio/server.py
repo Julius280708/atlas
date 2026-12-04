@@ -105,7 +105,10 @@ class H(BaseHTTPRequestHandler):
             return self._json([{"stem": p.stem, "status": status(p)} for p in sorted(WORK.glob("*.txt"))])
         m = re.match(r"^/api/page/([^/]+)$", path)
         if m and NAME.match(m.group(1)) and (WORK / f"{m.group(1)}.txt").exists():
-            return self._json(parse((WORK / f"{m.group(1)}.txt").read_text()))
+            d = parse((WORK / f"{m.group(1)}.txt").read_text())
+            orig = WORK / "latex-originals" / f"{m.group(1)}.tex"  # the writer's own full LaTeX, before conversion
+            d["latex_original"] = orig.read_text() if orig.is_file() else None
+            return self._json(d)
         m = re.match(r"^/image/([^/]+)\.png$", path)
         if m and NAME.match(m.group(1)) and (WORK / f"{m.group(1)}.png").exists():
             return self._send(200, (WORK / f"{m.group(1)}.png").read_bytes(), "image/png")
