@@ -29,11 +29,29 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": 
          ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf"}
 
 
+BLK_START = re.compile(r"^\s*% latex(?::\s*(\w+))?\s*$")
+BLK_END = re.compile(r"^\s*% end latex\s*$")
+
+
+def open_blocks(body: str) -> int:
+    """Number of LaTeX blocks ("% latex: kind" … "% end latex") left without their closing line."""
+    inside = False
+    for ln in body.splitlines():
+        if not inside and BLK_START.match(ln):
+            inside = True
+        elif inside and BLK_END.match(ln):
+            inside = False
+    return int(inside)
+
+
 def parse(txt: str) -> dict:
-    head, body = {}, []
+    head, body, inside = {}, [], False
     for ln in txt.splitlines():
         m = re.match(r"#\s*(\w+):\s*(.*)$", ln)
-        if m and m.group(1) in HEAD_KEYS:
+        if inside or (not inside and BLK_START.match(ln)):  # inside a LaTeX block every line is kept verbatim
+            inside = not BLK_END.match(ln) if inside else True
+            body.append(ln.rstrip())
+        elif m and m.group(1) in HEAD_KEYS:
             head[m.group(1)] = m.group(2).strip()
         elif ln.startswith("#"):
             continue
@@ -114,6 +132,8 @@ class H(BaseHTTPRequestHandler):
         verified = bool(d.get("verified"))
         if verified and not d.get("body", "").strip():
             return self._json({"error": "An empty page cannot be marked verified."}, 400)
+        if verified and open_blocks(d.get("body", "")):
+            return self._json({"error": "A LaTeX block has no closing line “% end latex”."}, 400)
         head["verified_by_user"] = "yes" if verified else "no"
         hist = WORK / ".history"
         hist.mkdir(exist_ok=True)

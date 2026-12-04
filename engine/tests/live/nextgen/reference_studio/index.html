@@ -52,6 +52,12 @@
   #preview .no { color:var(--muted); font-size:11px; text-align:right; padding-top:2px; }
   .unc { background:var(--warnbg); color:var(--warn); border-bottom:2px dotted var(--warn); padding:0 2px; border-radius:3px; }
   .fig { color:var(--muted); font-style:italic; }
+  .blk { border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:6px; padding:6px 8px; margin:4px 0; }
+  .blk .where { font-size:11px; color:var(--muted); margin-bottom:4px; }
+  .blk pre { margin:0; font:12px/1.45 ui-monospace, "SF Mono", Menlo, monospace; white-space:pre-wrap; }
+  .blk .note { font-size:11px; color:var(--muted); margin-top:4px; }
+  .blk.bad { border-left-color:var(--bad); }
+  select { font:inherit; font-size:12.5px; color:var(--fg); background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:4px 6px; }
   .err { color:var(--bad); font-family:ui-monospace, monospace; font-size:12px; }
   .f { display:grid; grid-template-columns: 1fr; gap:4px; border:1px solid var(--border); border-radius:6px; padding:6px 8px; margin-bottom:6px; }
   .f .where { font-size:11px; color:var(--muted); }
@@ -85,12 +91,20 @@
   <div class="help">
     Type exactly what is written, <b>one handwritten line per line</b>, in reading order. Leave out crossed-out text.<br>
     Formulas: <code>$f'(x) = 2x$</code> · Uncertain passage: select it and press <b>Mark uncertain</b> → <code>[?…?]</code>
-    · Drawing labels: <code>% figure: x y Hochpunkt</code>
+    · Drawing labels: <code>% figure: x y Hochpunkt</code><br>
+    <b>Whole LaTeX</b> (drawings, graphs, tables, multi-line maths): press <b>Insert LaTeX block</b> and write any LaTeX
+    (TikZ, <code>aligned</code>, <code>array</code>, …) between <code>% latex: figure</code> and <code>% end latex</code>.
+    Everything inside is kept exactly as you write it.
   </div>
   <div class="tools">
     <button id="bUnc" title="Wrap the selection in [? ?]">Mark uncertain</button>
     <button id="bMath" title="Wrap the selection in $ $">Make formula $…$</button>
     <button id="bFig">Add figure line</button>
+    <select id="blkKind" title="What the LaTeX block shows">
+      <option value="figure">figure</option><option value="graph">graph</option><option value="diagram">diagram</option>
+      <option value="table">table</option><option value="math">maths (several lines)</option>
+    </select>
+    <button id="bBlk" title="Insert a block for whole LaTeX at the cursor">Insert LaTeX block</button>
   </div>
   <textarea id="body" spellcheck="false" placeholder="Your transcription of this page…"></textarea>
   <h3>Preview</h3>
@@ -113,8 +127,26 @@ function tex(t, display=false) {
   try { return katex.renderToString(t, {throwOnError:true, displayMode:display}); }
   catch (e) { return `<span class="err">${esc(t)} — ${esc(e.message.replace(/^KaTeX parse error: /,''))}</span>`; }
 }
+// LaTeX blocks: lines between "% latex: <kind>" and "% end latex", kept verbatim
+const BLK_START = /^\s*% latex(?::\s*(\w+))?\s*$/, BLK_END = /^\s*% end latex\s*$/;
+function blocks(text) {
+  const ls = text.split("\n"), out = []; let open = null;
+  ls.forEach((l, i) => {
+    if (open === null) { const m = l.match(BLK_START); if (m) open = {kind:(m[1]||"figure").toLowerCase(), from:i}; }
+    else if (BLK_END.test(l)) { out.push({...open, to:i, code:ls.slice(open.from+1, i).join("\n"), closed:true}); open = null; }
+  });
+  if (open) out.push({...open, to:ls.length-1, code:ls.slice(open.from+1).join("\n"), closed:false});
+  return out;
+}
+// the text with block lines blanked (same length), so $…$ inside a block is not taken as a separate formula
+function outsideBlocks(text) {
+  const ls = text.split("\n");
+  for (const b of blocks(text)) for (let i = b.from; i <= b.to; i++) ls[i] = " ".repeat(ls[i].length);
+  return ls.join("\n");
+}
 // formulas: $…$ (not $$), uncertain: [?…?]
 function formulas(text) {
+  text = outsideBlocks(text);
   const out = []; const re = /\$([^$\n]+)\$/g; let m;
   while ((m = re.exec(text))) {
     const before = text.slice(0, m.index);
@@ -139,10 +171,28 @@ function renderLine(l) {
   const o = (l.match(/\[\?/g)||[]).length - (l.match(/\?\]/g)||[]).length;
   return html + "</span>".repeat(Math.max(0, o));
 }
+function renderBlock(b) {
+  let shown = "", note = "";
+  const body = b.code.replace(/^\s*\\\[|\\\]\s*$/g, "").replace(/^\s*\$\$|\$\$\s*$/g, "");
+  if (/\\begin\{tikzpicture\}|\\draw|\\node/.test(body)) note = "TikZ: no live preview here; kept exactly as written.";
+  else {
+    try { shown = katex.renderToString(body, {throwOnError:true, displayMode:true}); }
+    catch (e) { note = "No preview: " + e.message.replace(/^KaTeX parse error: /, "") + " (kept as written)"; }
+  }
+  const where = `LaTeX block · ${esc(b.kind)} · lines ${b.from+1}–${b.to+1}` + (b.closed ? "" : " · <b>missing “% end latex”</b>");
+  return `<div class="blk${b.closed ? "" : " bad"}"><div class="where">${where}</div>` +
+    (shown ? `<div>${shown}</div>` : "") + `<pre>${esc(b.code) || "&nbsp;"}</pre>` +
+    (note ? `<div class="note">${esc(note)}</div>` : "") + `</div>`;
+}
 function refresh() {
-  const t = $("body").value;
-  $("preview").innerHTML = t.split("\n").map((l, k) =>
-    `<div class="ln"><span class="no">${k+1}</span><span>${renderLine(l) || "&nbsp;"}</span></div>`).join("");
+  const t = $("body").value, ls = t.split("\n"), bs = blocks(t);
+  let html = "";
+  for (let k = 0; k < ls.length; k++) {
+    const b = bs.find(x => x.from === k);
+    if (b) { html += renderBlock(b); k = b.to; continue; }
+    html += `<div class="ln"><span class="no">${k+1}</span><span>${renderLine(ls[k]) || "&nbsp;"}</span></div>`;
+  }
+  $("preview").innerHTML = html;
   const fs = formulas(t);
   $("fcount").textContent = fs.length ? `(${fs.length})` : "";
   const box = $("formulas"); box.innerHTML = "";
@@ -195,7 +245,9 @@ async function save(verified) {
   const body = $("body").value;
   if (verified) {
     const fs = formulas(body), bad = fs.filter(f => { try { katex.renderToString(f.tex, {throwOnError:true}); return false; } catch { return true; } });
-    const unc = (body.match(/\[\?/g)||[]).length;
+    const unc = (outsideBlocks(body).match(/\[\?/g)||[]).length;
+    const open = blocks(body).filter(b => !b.closed).length;
+    if (open) { alert(`${open} LaTeX block(s) have no closing line “% end latex”. Add it, then save as verified.`); return; }
     let q = "Mark this page as verified?\n\nYou checked every line against the original page.";
     if (bad.length) q += `\n\n${bad.length} formula(s) do not compile.`;
     if (unc) q += `\n${unc} passage(s) are marked uncertain (they stay marked).`;
@@ -228,6 +280,21 @@ for (const k of ["subject","frames","graphs","diagrams"]) $(k).addEventListener(
 $("bUnc").onclick = () => wrap("[?", "?]");
 $("bMath").onclick = () => wrap("$", "$");
 $("bFig").onclick = () => { const ta = $("body"); ta.value += (ta.value && !ta.value.endsWith("\n") ? "\n" : "") + "% figure: "; ta.focus(); setDirty(true); refresh(); };
+const BLK_TEMPLATES = {
+  figure: "\\begin{tikzpicture}\n\n\\end{tikzpicture}",
+  diagram: "\\begin{tikzpicture}\n\n\\end{tikzpicture}",
+  graph: "\\begin{tikzpicture}\n\\draw[->] (-1,0) -- (4,0) node[right] {$x$};\n\\draw[->] (0,-1) -- (0,3) node[above] {$y$};\n\n\\end{tikzpicture}",
+  table: "\\begin{array}{c|c}\n x & y \\\\ \\hline\n  &  \n\\end{array}",
+  math: "\\begin{aligned}\n\n\\end{aligned}",
+};
+$("bBlk").onclick = () => {
+  const ta = $("body"), kind = $("blkKind").value, pos = ta.selectionStart, v = ta.value;
+  const pre = pos > 0 && v[pos-1] !== "\n" ? "\n" : "", post = pos < v.length && v[pos] !== "\n" ? "\n" : "";
+  const ins = `${pre}% latex: ${kind}\n${BLK_TEMPLATES[kind]}\n% end latex${post}`;
+  ta.value = v.slice(0, pos) + ins + v.slice(pos);
+  const inner = pos + pre.length + `% latex: ${kind}\n`.length + BLK_TEMPLATES[kind].indexOf("\n") + 1;
+  ta.focus(); ta.setSelectionRange(inner, inner); setDirty(true); refresh();
+};
 $("bSave").onclick = () => save(false);
 $("bVerify").onclick = () => save(true);
 addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); save(false); } });

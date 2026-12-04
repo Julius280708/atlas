@@ -90,21 +90,57 @@ def _alts(t: str) -> list[str]:
     return alts_for(t)
 
 
+# Whole LaTeX written by the writer in the reference studio: "% latex: <kind>" … "% end latex", kept verbatim.
+# figure/graph/diagram blocks count as figures (their labels are what the scorer looks for in the TikZ output);
+# math blocks add one formula per row; table blocks are kept in "latex_blocks" only (not scored yet).
+BLK_START = re.compile(r"^\s*% latex(?::\s*(\w+))?\s*$")
+BLK_END = re.compile(r"^\s*% end latex\s*$")
+FIGURE_KINDS = ("figure", "graph", "diagram")
+
+
+def _latex_labels(code: str) -> list[str]:
+    """The written labels of a drawing: node texts and label={…} of TikZ code, else every $…$ in it."""
+    texts = [m.group(1) for m in re.finditer(r"\bnode\b[^{;]*?\{((?:[^{}]|\{[^{}]*\})*)\}", code)]
+    texts += [m.group(1) for m in re.finditer(r"label\s*=\s*(?:[^:{},]*:)?\{((?:[^{}]|\{[^{}]*\})*)\}", code)]
+    if not texts:
+        texts = re.findall(r"\$[^$]+\$", code)
+    return [w for t in texts for w in re.findall(r"\$[^$]+\$|\S+", t)]
+
+
+def _math_rows(code: str) -> list[str]:
+    """One formula per row of a multi-line maths block (aligned, align*, gathered, …): wrappers and & removed."""
+    code = re.sub(r"\\(begin|end)\{[^}]*\}(\{[^}]*\})?|^\s*(\\\[|\$\$)|(\\\]|\$\$)\s*$", "", code.strip())
+    rows = [re.sub(r"\s+", " ", r.replace("&", "")).strip() for r in re.split(r"\\\\(?:\[[^]]*\])?", code)]
+    return [r for r in rows if r]
+
+
 def build(work: str, out_path: str, allow_unverified: bool = False) -> None:
     pages, skipped = [], []
     for txt in sorted(Path(work).expanduser().glob("*.txt")):
-        head, body = {}, []
+        head, body, blocks, blk = {}, [], [], None
         for ln in txt.read_text().splitlines():
             m = re.match(r"#\s*(\w+):\s*(.*)$", ln)
-            if m and m.group(1) in ("file", "page", "subject", "transcribed_by", "verified_by_user", "frames", "graphs",
+            if blk is not None:  # inside a LaTeX block: every line verbatim, until "% end latex"
+                if BLK_END.match(ln):
+                    blocks.append(blk)
+                    blk = None
+                else:
+                    blk["latex"].append(ln.rstrip())
+            elif BLK_START.match(ln):
+                blk = {"kind": (BLK_START.match(ln).group(1) or "figure").lower(), "latex": []}
+            elif m and m.group(1) in ("file", "page", "subject", "transcribed_by", "verified_by_user", "frames", "graphs",
                                      "diagrams"):
                 head[m.group(1)] = m.group(2).strip()
             elif ln.startswith("#") or not ln.strip():
                 continue
             else:
                 body.append(ln.rstrip())
+        if blk is not None:
+            skipped.append((txt.name, "LaTeX block without \"% end latex\""))
+            continue
+        blocks = [dict(b, latex="\n".join(b["latex"]).strip("\n")) for b in blocks]
         verified = head.get("verified_by_user", "no").lower() in ("yes", "ja", "true")
-        if not body or (not verified and not allow_unverified):
+        if not (body or blocks) or (not verified and not allow_unverified):
             skipped.append((txt.name, "empty" if not body else "not verified by the writer"))
             continue
         raw = [ln for ln in body if not ln.startswith("% figure:")]
@@ -113,11 +149,15 @@ def build(work: str, out_path: str, allow_unverified: bool = False) -> None:
         unsure_tex = {m.group(1).strip() for u in uncertain for m in re.finditer(r"\$([^$]+)\$", u)}
         text = [ln.replace("[?", "").replace("?]", "") for ln in raw]
         maths = [m.group(1).strip() for ln in text for m in re.finditer(r"\$([^$]+)\$", ln)]
+        maths += [r for b in blocks if b["kind"] == "math" for r in _math_rows(b["latex"])]
         pages.append({"key": txt.stem, "file": head["file"], "page": int(head["page"]), "subject": head.get("subject") or "",
                       "text": text, "math": [{"tex": t, "alts": _alts(t), "uncertain": t in unsure_tex} for t in maths],
                       "uncertain": uncertain,
                       "figures": [{"kind": "labels", "labels": ln[len("% figure:"):].split()} for ln in body
-                                  if ln.startswith("% figure:")],
+                                  if ln.startswith("% figure:")]
+                                 + [{"kind": b["kind"], "labels": _latex_labels(b["latex"]), "latex": b["latex"]}
+                                    for b in blocks if b["kind"] in FIGURE_KINDS],
+                      "latex_blocks": blocks,
                       "structure": {k: int(head.get(k) or 0) for k in ("frames", "graphs", "diagrams")},
                       "transcribed_by": head.get("transcribed_by") or "", "verified_by_user": verified,
                       "crossed_out": []})
